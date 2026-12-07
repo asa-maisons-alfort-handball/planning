@@ -43,6 +43,7 @@
 .indf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .indf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
 .indl{padding:0;list-style:none}.indl li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.hist{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}.hist th,.hist td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}.hist th{font-size:13px;color:var(--mut);font-weight:600}.hist .num{text-align:right;font-variant-numeric:tabular-nums}.hist tbody tr:first-child{font-weight:600}
 .wa{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;font-size:15px;border:1px solid var(--line);max-width:70ch}
 @media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}.sugl{margin-left:0}}
 </style>
@@ -74,6 +75,7 @@
    <a class="tab" href="#palais" data-v="palais">Palais des Sports</a>
    <a class="tab" href="#indispos" data-v="indispos">Indisponibilités</a>
    <a class="tab" href="#message" data-v="message">Message WhatsApp</a>
+   <a class="tab" href="#historique" data-v="historique">Historique</a>
   </nav>
  </div>
 </header>
@@ -96,6 +98,11 @@
   <p class="how">Les dates notées ici s'affichent sur le site public, bloquent les propositions de créneaux et signalent les matchs à reprogrammer.</p>
   <form class="indf" id="indForm"><input type="date" id="indD" required aria-label="Date"><input id="indM" placeholder="Motif (ex. tournoi de badminton)" aria-label="Motif" style="flex:1 1 220px"><button class="btn pri" type="submit">Ajouter et publier</button></form>
   <ul class="indl" id="indList"></ul>
+ </section>
+ <section id="v-historique" hidden>
+  <h2 style="font-size:28px">Historique des imports Gesthand</h2>
+  <p class="note" id="histNow"></p>
+  <div class="scroll"><table class="hist"><thead><tr><th>Date et heure</th><th>Origine</th><th class="num">À venir</th><th class="num">Passées</th><th class="num">Changements</th><th class="num">Résultats</th></tr></thead><tbody id="histList"></tbody></table></div>
  </section>
  <section id="v-message" hidden>
   <h2 style="font-size:28px">Message pour le groupe WhatsApp des coachs</h2>

@@ -5,7 +5,7 @@ const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
 const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const $ = s => document.querySelector(s);
 const TODAY = today();
-let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, IND = [], UP = [], AN = null, PENDING = null;
+let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], UP = [], AN = null, PENDING = null;
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
@@ -45,8 +45,8 @@ $('#logout').addEventListener('click', () => { store.set(null); TOKEN = null; lo
 
 async function load() {
   say('Chargement des données…');
-  const [p, c, s] = await Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] })]);
-  ST = p; CH = c; IND = s.indispos || [];
+  const [p, c, s, h] = await Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] }), readJson('data/imports.json', { imports: [] })]);
+  ST = p; CH = c; IND = s.indispos || []; HIST = h.imports || [];
   say(''); render();
 }
 
@@ -98,8 +98,10 @@ async function onFiles(files) {
 async function publish() {
   const b = $('#publish'); b.disabled = true; b.textContent = 'Publication…';
   try {
-    await commit({ 'data/planning.json': PENDING.planning, 'data/changes.json': PENDING.changes }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + PENDING.names.join(', '));
-    ST = PENDING.planning; CH = PENDING.changes; PENDING = null; render();
+    const entry = { at: PENDING.changes.at, source: 'fichiers', up: PENDING.planning.up.length, past: PENDING.planning.past.length, changes: PENDING.changes.items.length, results: PENDING.changes.results.length };
+    const hist = [entry, ...HIST].slice(0, 100);
+    await commit({ 'data/planning.json': PENDING.planning, 'data/changes.json': PENDING.changes, 'data/imports.json': { imports: hist } }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + PENDING.names.join(', '));
+    ST = PENDING.planning; CH = PENDING.changes; HIST = hist; PENDING = null; render();
     $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Publié</h3><p>Le site et les agendas seront à jour d'ici une à deux minutes. Le message pour les coachs est prêt dans l'onglet « Message WhatsApp ».</p><div class="acts"><a class="btn pri" href="#message">Voir le message</a></div></div>`;
   } catch (err) { b.disabled = false; b.textContent = 'Publier sur le site'; say('Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.'); }
 }
@@ -165,7 +167,12 @@ function message() {
   $('#chAt').textContent = CH.at ? 'Changements de l\'import du ' + new Date(CH.at).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' }) : '';
   $('#wa').textContent = waText(CH, SITE);
 }
-function render() { UP = (ST.up || []).map(enrich); AN = analyse(UP, IND, TODAY); figs(); alertes(); palais(); indispos(); message(); }
+function historique() {
+  const ago = iso => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? 'il y a moins d\'une heure' : h < 48 ? 'il y a ' + Math.round(h) + ' h' : 'il y a ' + Math.round(h / 24) + ' jours'; };
+  $('#histNow').textContent = HIST.length ? 'Dernier import ' + ago(HIST[0].at) + '.' : 'Aucun import enregistré.';
+  $('#histList').innerHTML = HIST.map(i => `<tr><td>${esc(new Date(i.at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(i.source)}</td><td class="num">${i.up}</td><td class="num">${i.past}</td><td class="num">${i.changes}</td><td class="num">${i.results}</td></tr>`).join('');
+}
+function render() { UP = (ST.up || []).map(enrich); AN = analyse(UP, IND, TODAY); figs(); alertes(); palais(); indispos(); message(); historique(); }
 
 document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
@@ -175,7 +182,7 @@ document.addEventListener('click', async e => {
 });
 $('#waCopy').addEventListener('click', async e => { try { await navigator.clipboard.writeText(waText(CH, SITE)); e.target.textContent = 'Message copié'; } catch { e.target.textContent = 'Copie refusée : sélectionne le texte'; } });
 
-const VIEWS = ['importer', 'a-traiter', 'palais', 'indispos', 'message'];
+const VIEWS = ['importer', 'a-traiter', 'palais', 'indispos', 'message', 'historique'];
 function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
 window.addEventListener('hashchange', route); route();
 

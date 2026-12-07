@@ -19,5 +19,8 @@ const at = new Date().toISOString(), d = diff(cur.up, up, cur.past, past);
 const changes = { at, items: d.items, results: d.results };
 writeFileSync('data/planning.json', JSON.stringify({ up, past, importedAt: at }, null, 1) + '\n');
 writeFileSync('data/changes.json', JSON.stringify(changes, null, 1) + '\n');
+let H = { imports: [] }; try { H = JSON.parse(readFileSync('data/imports.json', 'utf8')); } catch { }
+H.imports = [{ at, source: 'automatique', up: up.length, past: past.length, changes: d.items.length, results: d.results.length }, ...H.imports].slice(0, 100);
+writeFileSync('data/imports.json', JSON.stringify(H, null, 1) + '\n');
 console.log(`${up.length} rencontres à venir, ${past.length} passées. ${d.items.length} changement(s), ${d.results.length} résultat(s).\n`);
 console.log(waText(changes, 'https://asa-maisons-alfort-handball.github.io/planning/'));

@@ -24,7 +24,7 @@ function head() {
   $('#figs').innerHTML = `<div class="fig1"><b>${we.length}</b><span>matchs ce week-end, dont ${we.filter(m => m.home).length} à domicile</span></div>
   <div class="fig1"><b>${fut.filter(m => m.dated).length}</b><span>matchs à venir avec date et horaire</span></div>
   <div class="fig1"><b>${fut.filter(m => !m.dated).length}</b><span>matchs dont la date reste à fixer</span></div>`;
-  $('#src').textContent = META.importedAt ? 'Mis à jour le ' + new Date(META.importedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : '';
+  if (META.importedAt) { const d = new Date(META.importedAt); $('#src').textContent = `Données Gesthand du ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`; }
 }
 
 /* ---------- Planning ---------- */
