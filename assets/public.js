@@ -125,6 +125,8 @@ $('#wNext').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf
 $('#myTeam').addEventListener('change', e => { MY = e.target.value; store.set('equipe', MY); equipe(); });
 window.addEventListener('hashchange', route);
 route();
+// Android : Google n'affiche pas la fenêtre d'ajout d'agenda sur téléphone, on prévient
+if (/Android/i.test(navigator.userAgent)) { $('#androidTip').hidden = false; document.body.classList.add('android'); }
 
 (async () => {
   try {

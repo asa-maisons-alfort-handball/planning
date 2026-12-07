@@ -98,7 +98,7 @@ export function teamHtml(team, up, past, TODAY, links) {
   const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span>` : m.home ? '<span class="tag t-todo">À fixer</span>' : '<span class="tag t-wait">Attente adv.</span>';
   return `<div class="hero" style="background:${s[0]};color:${s[1]}">${hero}
    <div class="hacts"><details class="addcal"><summary class="btn hb1" style="color:${s[0]}">Ajouter à mon agenda</summary><div class="addm">
-    <a class="btn pri" href="${esc(links.webcal)}">Sur iPhone</a><a class="btn" href="${esc(links.google)}" target="_blank" rel="noopener">Google Agenda</a><button class="btn" data-copy="${esc(links.https)}">Copier l'adresse</button></div></details>
+    <a class="btn pri" href="${esc(links.webcal)}">Sur iPhone</a><a class="btn" href="${esc(links.google)}" target="_blank" rel="noopener">Google Agenda</a><button class="btn" data-copy="${esc(links.https)}">Copier l'adresse</button><p class="atip">Android&nbsp;: passe d'abord le navigateur en «&nbsp;Version pour ordinateur&nbsp;» (menu ⋮), sinon Google n'affiche pas la fenêtre d'ajout.</p></div></details>
    ${addr && !nx.home ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
   ${v.length ? `<div class="sec"><h3>Derniers résultats</h3><span class="note">${wins} victoire${wins > 1 ? 's' : ''} sur ${v.length}</span></div><div class="resg">${v.map(m => { const r = score(m); return `<div class="rc">${resHtml(r)}<span>${esc(m.opp)}</span></div>`; }).join('')}</div>` : ''}
   <div class="sec"><h3>À venir</h3><span class="note">${fut.length} match${fut.length > 1 ? 's' : ''}</span></div>
