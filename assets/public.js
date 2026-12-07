@@ -79,7 +79,8 @@ function weekend() {
 
 /* ---------- Mon équipe ---------- */
 function equipe() {
-  const ts = sortTeams([...UP, ...PAST]);
+  const ORD = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11'], rk = k => (ORD.indexOf(k) + 99) % 99;
+  const ts = sortTeams([...UP, ...PAST]).sort((a, b) => rk(a.k) - rk(b.k) || a.team.localeCompare(b.team, 'fr', { numeric: true }));
   if (MY && !ts.some(t => t.team === MY)) MY = '';
   $('#myTeam').innerHTML = (MY ? '' : '<option value="">Choisis ton équipe…</option>') + ts.map(t => `<option ${t.team === MY ? 'selected' : ''}>${esc(t.team)}</option>`).join('');
   $('#teamv').innerHTML = MY ? teamHtml(MY, UP, PAST, TODAY, links(slug(MY))) : '<p class="empty">Choisis ton équipe : ce téléphone s\'en souviendra pour tes prochaines visites.</p>';
