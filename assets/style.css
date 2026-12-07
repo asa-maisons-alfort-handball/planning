@@ -194,3 +194,10 @@ main{padding:24px max(5vw,16px) 64px}
 .wres.r-v span{color:var(--ok)}
 .wres b{font:700 22px/1.05 var(--disp);font-variant-numeric:tabular-nums}
 .rc .wres{width:auto}.rc .wres b{font-size:19px}
+
+/* bandeau de mise à jour, au-dessus du bandeau noir */
+.fresh{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 16px;background:light-dark(#efefec,#1c1c1c);color:light-dark(#3a3a3a,#cfcfcf);font-size:11px;line-height:1.35;text-align:center}
+.fresh[hidden]{display:none}
+.fdot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.fresh.old .fdot{background:var(--or)}
+@media(max-width:600px){.fresh{font-size:10px;padding:2px 12px}.fdot{width:5px;height:5px}}

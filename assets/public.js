@@ -24,7 +24,14 @@ function head() {
   $('#figs').innerHTML = `<div class="fig1"><b>${we.length}</b><span>matchs ce week-end, dont ${we.filter(m => m.home).length} à domicile</span></div>
   <div class="fig1"><b>${fut.filter(m => m.dated).length}</b><span>matchs à venir avec date et horaire</span></div>
   <div class="fig1"><b>${fut.filter(m => !m.dated).length}</b><span>matchs dont la date reste à fixer</span></div>`;
-  if (META.importedAt) { const d = new Date(META.importedAt); $('#src').textContent = `Données Gesthand du ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`; }
+  // Bandeau de mise à jour : « aujourd'hui à 10:36 », « hier à 18:12 », sinon « le 30 novembre à 09:05 »
+  if (META.importedAt) {
+    const d = new Date(META.importedAt), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+    const n = Math.round((day(now) - day(d)) / 864e5), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const quand = n <= 0 ? `aujourd'hui à ${h}` : n === 1 ? `hier à ${h}` : `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) })} à ${h}`;
+    $('#freshTxt').textContent = 'Mis à jour ' + quand;
+    $('#fresh').classList.toggle('old', n > 1); $('#fresh').hidden = false;
+  }
 }
 
 /* ---------- Planning ---------- */
