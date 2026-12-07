@@ -248,3 +248,4 @@ main{padding:24px max(5vw,16px) 64px}
 .lgdbox[open] .lgdhint{display:none}
 .legend:has(.lgrow){flex-direction:column;gap:8px}
 .lgrow{display:flex;flex-wrap:wrap;gap:6px 16px}
+@media(min-width:700px){.legend:has(.lgrow){width:fit-content;max-width:100%}.lgrow+.lgrow{justify-content:space-between}}
