@@ -218,3 +218,10 @@ main{padding:24px max(5vw,16px) 64px}
 .fresh.old .fdot{background:var(--or)}
 @media(max-width:600px){.fresh{font-size:10px;padding:2px 12px}.fdot{width:5px;height:5px}}
 .catrow{margin-top:22px}.catrow>h3{font:700 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:0 0 -4px}
+/* textes d'explication justifiés, avec césure */
+.how{hyphens:auto;-webkit-hyphens:auto}
+@media(min-width:600px){.how{text-align:justify}}
+.how li{margin:8px 0}
+.inl{display:inline-flex;vertical-align:-2px;padding:1px 4px;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
+.card .acts .btn.ico{width:40px;padding:0;flex:none}
+.btn.ico.done{color:var(--ok);border-color:var(--ok)}

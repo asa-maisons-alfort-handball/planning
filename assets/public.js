@@ -86,11 +86,12 @@ function equipe() {
 }
 
 /* ---------- Agendas ---------- */
+const COPY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function agendas() {
   const card = (team, k, list, s) => {
     const nx = list.filter(m => m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0], L = links(s);
     return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${fds(nx.le)} à ${hm(nx.t)} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
-    <div class="acts"><a class="btn pri" href="${esc(L.webcal)}">S'abonner sur iPhone</a><a class="btn" href="${esc(L.google)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn" data-copy="${esc(L.https)}">Copier l'adresse</button></div></div>`;
+    <div class="acts"><a class="btn pri" href="${esc(L.webcal)}">S'abonner sur iPhone</a><a class="btn" href="${esc(L.google)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn ico" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
   };
   // Une catégorie par ligne, de la N2 aux U11, puis l'agenda de tout le club
   const ts = sortTeams(UP), ordre = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
@@ -108,7 +109,11 @@ function route() {
 const save = () => store.set('filtres', F);
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy],[data-day]'); if (!t) return;
-  if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'Adresse copiée'; } catch { t.textContent = t.dataset.copy; } return; }
+  if (t.dataset.copy) {
+    try { await navigator.clipboard.writeText(t.dataset.copy); if (t.classList.contains('ico')) { const h = t.innerHTML; t.innerHTML = ICO.ok; t.classList.add('done'); setTimeout(() => { t.innerHTML = h; t.classList.remove('done'); }, 1600); } else t.textContent = 'Adresse copiée'; }
+    catch { prompt('Adresse de l\'agenda :', t.dataset.copy); }
+    return;
+  }
   if (t.dataset.day) { W.day = t.dataset.day; weekend(); return; }
   if (t.dataset.c) { F.cat = t.dataset.c; F.team = 'ALL'; } else if (t.dataset.loc) F.loc = t.dataset.loc; else F.st = t.dataset.st;
   save(); bars(); planning();
