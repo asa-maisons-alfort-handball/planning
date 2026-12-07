@@ -228,3 +228,5 @@ main{padding:24px max(5vw,16px) 64px}
 .tip{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--ld13);font-size:14px;line-height:1.5}
 .atip{display:none;flex-basis:100%;margin:2px 0 0;font-size:12px;color:#5a6b80;line-height:1.4}
 .android .atip{display:block}
+/* boutons d'agenda selon l'appareil */
+.android .b-ios,.android .b-desk,.ios .b-desk{display:none!important}

@@ -91,7 +91,7 @@ function agendas() {
   const card = (team, k, list, s) => {
     const nx = list.filter(m => m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0], L = links(s);
     return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${fds(nx.le)} à ${hm(nx.t)} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
-    <div class="acts"><a class="btn pri" href="${esc(L.webcal)}">S'abonner sur iPhone</a><a class="btn" href="${esc(L.google)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn ico" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
+    <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}">S'abonner sur iPhone</a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
   };
   // L'agenda de tout le club en premier, puis une catégorie par ligne, de la N2 aux U11
   const ts = sortTeams(UP), ordre = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
@@ -125,8 +125,12 @@ $('#wNext').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf
 $('#myTeam').addEventListener('change', e => { MY = e.target.value; store.set('equipe', MY); equipe(); });
 window.addEventListener('hashchange', route);
 route();
-// Android : Google n'affiche pas la fenêtre d'ajout d'agenda sur téléphone, on prévient
-if (/Android/i.test(navigator.userAgent)) { $('#androidTip').hidden = false; document.body.classList.add('android'); }
+// Appareil : chacun ne voit que les boutons d'agenda qui fonctionnent chez lui
+{
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/i.test(ua);
+  document.body.classList.add(ios ? 'ios' : android ? 'android' : 'desk');
+  if (android) $('#androidTip').hidden = false;
+}
 
 (async () => {
   try {
