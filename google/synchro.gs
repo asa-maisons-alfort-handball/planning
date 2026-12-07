@@ -17,6 +17,8 @@ const SOURCE = 'https://asa-maisons-alfort-handball.github.io/planning/data/even
 const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const TZ = 'Europe/Paris';
 const PREFIXE = 'ASA Handball – ';
+const MAX_CREATIONS = 2;   // nouveaux agendas créés au plus par passage (limite de Google sur les comptes récents)
+const PAUSE_EVENT = 800;   // pause en millisecondes après chaque création d'événement
 
 function installer() {
   ScriptApp.getProjectTriggers()
@@ -37,12 +39,24 @@ function synchroniser() {
     const props = PropertiesService.getScriptProperties();
     const debut = jour(data.from), fin = jour(data.to);
     const limite = Date.now() + 5 * 60 * 1000; // Apps Script coupe à 6 minutes : on s'arrête avant
+    let creations = 0;
     for (const c of data.calendars) {
       if (Date.now() > limite) { console.log('Temps écoulé, la suite sera faite au prochain passage.'); break; }
-      const cal = agenda(c, props);
-      const evs = data.events.filter(e => e.cals.indexOf(c.slug) >= 0);
-      const n = synchroniserAgenda(cal, evs, debut, fin, limite);
-      console.log(c.name + ' : ' + evs.length + ' matchs, ' + n + ' modification(s)');
+      try {
+        const existe = !!props.getProperty('cal_' + c.slug);
+        if (!existe && creations >= MAX_CREATIONS) { console.log(c.name + ' : agenda créé au prochain passage.'); continue; }
+        const cal = agenda(c, props);
+        if (!existe) creations++;
+        const evs = data.events.filter(e => e.cals.indexOf(c.slug) >= 0);
+        const n = synchroniserAgenda(cal, evs, debut, fin, limite);
+        console.log(c.name + ' : ' + evs.length + ' matchs, ' + n + ' modification(s)');
+      } catch (err) {
+        if (/trop grand nombre|too many|rate limit|quota/i.test(String(err))) {
+          console.warn('Google limite les créations pour le moment. Le prochain passage, dans une heure, reprendra là où celui-ci s\'est arrêté.');
+          break;
+        }
+        throw err;
+      }
     }
   } finally {
     verrou.releaseLock();
@@ -67,7 +81,7 @@ function synchroniserAgenda(cal, evs, debut, fin, limite) {
       const ev = e.allDay ? cal.createAllDayEvent(e.title, s, f, opts) : cal.createEvent(e.title, s, f, opts);
       ev.setTag('uid', e.uid);
       n++;
-      Utilities.sleep(250); // Google limite le nombre de créations rapprochées
+      Utilities.sleep(PAUSE_EVENT); // Google limite le nombre de créations rapprochées
       continue;
     }
     let modif = false;
@@ -96,6 +110,7 @@ function agenda(c, props) {
       summary: 'Matchs ' + (c.slug === 'club' ? 'de toutes les équipes' : 'de l\'équipe ' + c.name) + ' de l\'ASA Maisons-Alfort Handball, mis à jour automatiquement. Planning complet : ' + SITE
     });
     props.setProperty(cle, cal.getId());
+    Utilities.sleep(5000);
     try {
       Calendar.Acl.insert({ role: 'reader', scope: { type: 'default' } }, cal.getId()); // agenda public en lecture
     } catch (err) {
