@@ -28,7 +28,8 @@
   const out = {};
   for (const [k, u] of Object.entries(URLS)) {
     const r = await fetch(u, { credentials: 'include', cache: 'no-store' });
-    if (!r.ok) throw new Error('export ' + k + ' : HTTP ' + r.status);
+    // session expirée : Gesthand répond par une erreur 500 vide (constaté le 07/12/2026, moins d'une heure sans activité)
+    if (!r.ok) throw new Error(r.status === 500 ? 'session expirée : reconnexion nécessaire' : 'export ' + k + ' : HTTP ' + r.status);
     const b = new Uint8Array(await r.arrayBuffer());
     let t = new TextDecoder('utf-8').decode(b); if (t.includes('�')) t = new TextDecoder('windows-1252').decode(b);
     if (/name="password"|g-recaptcha/i.test(t)) throw new Error('session expirée : reconnexion nécessaire');

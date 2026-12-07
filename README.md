@@ -62,3 +62,5 @@ Gesthand Extraction demande de cocher « Je ne suis pas un robot » à chaque co
 1. `scripts/gesthand-extraction.js`, exécuté dans l'onglet connecté à extraction.gesthand.net, récupère les exports « Rencontres à venir » et « Rencontres passées » (toutes les semaines), ne garde que les informations sur les matchs et renvoie seulement les différences avec le planning publié.
 2. `node scripts/appliquer-import.mjs differences.json` applique ces différences à `data/planning.json`, prépare `data/changes.json` et affiche le message WhatsApp. Il sort avec le code 3 s'il n'y a rien à publier.
 3. Un commit sur `main` publie le site et les agendas.
+
+La session Gesthand expire en moins d'une heure sans activité : il faut se reconnecter à chaque import, ce qui exclut une tâche planifiée sans personne.
