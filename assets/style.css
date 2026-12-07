@@ -244,3 +244,5 @@ main{padding:24px max(5vw,16px) 64px}
 .wkn .ibtn:not(:disabled):hover{background:var(--ld18)}
 .seg button{color:var(--mut)}
 .seg button[aria-pressed=true]{background:#d6e1ee;color:var(--ink)}
+.lgdhint{margin-left:6px;font-weight:400;color:var(--mut);font-size:.9em}
+.lgdbox[open] .lgdhint{display:none}

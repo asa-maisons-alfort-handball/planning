@@ -111,5 +111,5 @@ export function legendHtml(up) {
   return `<span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span>`
     + cs.map(k => { const tn = [...new Set(up.filter(m => m.k === k).map(m => m.team))].sort();
       return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${shade(k, t)[0]}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('')
-    + `<span>équipe 1 la plus foncée</span><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i>à fixer (domicile)</span><span><i class="sw w"></i>attente adversaire</span>`;
+    + `<span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i>à fixer (domicile)</span><span><i class="sw w"></i>attente adversaire</span>`;
 }
