@@ -104,8 +104,28 @@ export function plageOk(m) { const p = PLAGES[dow(m.le)]; return !!p && m.t >= p
 
 // Repère conflits, horaires hors règles, matchs sur indisponibilités, et propose un créneau
 // au Palais des Sports pour chaque match à domicile sans date.
+/* ---------- Contraintes des entraîneurs ----------
+   eviter  : ne pas programmer l'équipe à domicile en même temps que les matchs d'une autre équipe
+             (avant/apres : marge en minutes ; un déplacement de l'autre équipe bloque toute la journée)
+   prefere : jour et plage d'heures de début préférés pour les matchs à domicile de l'équipe */
+export const CONTRAINTES = [
+  { team: 'U11 · équipe 1', type: 'eviter', avec: 'N2 (Entente)', avant: 90, apres: 30, raison: "l'entraîneur des U11 éq. 1 joue en N2" },
+  { team: 'U11 · équipe 3', type: 'prefere', jour: 0, de: 600, a: 660, libelle: 'dimanche matin', raison: "l'entraîneur des U11 éq. 3 préfère le dimanche matin" }
+];
+const evite = (c, UP, d, t, dur) => { // vrai si le créneau gêne l'autre équipe
+  for (const o of UP) if (o.team === c.avec && o.dated && o.le === d) {
+    if (!o.home) return true;
+    if (t < o.t + o.dur + c.apres && t + dur > o.t - c.avant) return true;
+  }
+  return false;
+};
+const prefOk = (c, d, t) => dow(d) === c.jour && t >= c.de && t <= c.a;
+
+// Repère conflits, horaires hors règles, matchs sur indisponibilités et contraintes d'entraîneurs,
+// et propose un créneau au Palais des Sports pour chaque match à domicile sans date.
 export function analyse(UP, IND, TODAY) {
-  const ind = new Set(IND.map(i => i.d)), booked = {}, clash = new Set(), A = { todo: [], wait: [], clash: [], rule: [], plage: [], ind: [] };
+  const ind = new Set(IND.map(i => i.d)), booked = {}, clash = new Set(), A = { todo: [], wait: [], clash: [], rule: [], plage: [], ind: [], coach: [] };
+  const C = team => CONTRAINTES.filter(c => c.team === team);
   for (const m of UP.filter(m => m.pds && m.dated && m.le >= TODAY)) (booked[m.le] = booked[m.le] || []).push([m.t, m.t + m.dur, m]);
   for (const d in booked) {
     const L = booked[d].sort((a, b) => a[0] - b[0]);
@@ -117,17 +137,41 @@ export function analyse(UP, IND, TODAY) {
     if (m.home && !ruleOk(m)) A.rule.push(m);
     if (m.pds && !plageOk(m)) A.plage.push(m);
     if (m.pds && ind.has(m.le)) A.ind.push(m);
+    if (m.home) for (const c of C(m.team)) {
+      if (c.type === 'eviter' && evite(c, UP, m.le, m.t, m.dur)) A.coach.push([m, 'en même temps qu\'un match ' + c.avec + ' : ' + c.raison]);
+      if (c.type === 'prefere' && !prefOk(c, m.le, m.t)) A.coach.push([m, 'pas le ' + c.libelle + ' : ' + c.raison]);
+    }
   }
-  A.todo.sort((a, b) => a.wk.localeCompare(b.wk)); A.wait.sort((a, b) => a.wk.localeCompare(b.wk));
+  A.wait.sort((a, b) => a.wk.localeCompare(b.wk));
+  // les équipes avec contraintes passent en premier dans leur semaine, pour avoir le choix des créneaux
+  A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || C(b.team).length - C(a.team).length);
   const sug = {};
   for (const m of A.todo) {
-    const sat = add(monOf(m.wk), 5); let found = null;
-    for (const d of [sat, add(sat, 1)]) {
-      if (ind.has(d) || d < TODAY) continue;
-      const p = PLAGES[dow(d)], r = (RULES[dow(d)] || {})[m.k]; if (!p || !r) continue;
-      const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - m.dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
-      for (let t = lo; t <= hi && !found; t += 15) if (!(booked[d] || []).some(b => t < b[1] && t + m.dur > b[0])) found = { d, t };
-      if (found) { (booked[found.d] = booked[found.d] || []).push([found.t, found.t + m.dur, { ...m, sug: 1 }]); break; }
+    const sat = add(monOf(m.wk), 5), cs = C(m.team), pref = cs.find(c => c.type === 'prefere'), ev = cs.filter(c => c.type === 'eviter');
+    const days = pref && pref.jour === 0 ? [add(sat, 1), sat] : [sat, add(sat, 1)];
+    let found = null;
+    const essai = strict => {
+      for (const d of days) {
+        if (ind.has(d) || d < TODAY) continue;
+        const p = PLAGES[dow(d)], r = (RULES[dow(d)] || {})[m.k]; if (!p || !r) continue;
+        const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - m.dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
+        for (let t = lo; t <= hi; t += 15) {
+          if ((booked[d] || []).some(b => t < b[1] && t + m.dur > b[0])) continue;
+          if (ev.some(c => evite(c, UP, d, t, m.dur))) continue;
+          if (strict && pref && !prefOk(pref, d, t)) continue;
+          return { d, t };
+        }
+      }
+      return null;
+    };
+    found = essai(true);
+    if (found && pref) found.note = 'le ' + pref.libelle + ', comme le préfère l\'entraîneur';
+    if (!found && pref) { found = essai(false); if (found) found.note = 'le ' + pref.libelle + ' est complet ou impossible'; }
+    if (found) {
+      const nf = ev.filter(c => UP.some(o => o.team === c.avec && o.wk === m.wk && !o.dated));
+      if (nf.length) found.note = (found.note ? found.note + ' ; ' : '') + 'match ' + nf.map(c => c.avec).join(', ') + ' pas encore fixé cette semaine : à vérifier';
+      else if (ev.length) found.note = (found.note ? found.note + ' ; ' : '') + 'compatible avec les matchs ' + ev.map(c => c.avec).join(', ');
+      (booked[found.d] = booked[found.d] || []).push([found.t, found.t + m.dur, { ...m, sug: 1 }]);
     }
     sug[m.code] = found;
   }

@@ -122,9 +122,9 @@ $('#indForm').addEventListener('submit', async e => {
 /* ---------- affichage ---------- */
 function say(t) { const m = $('#msg'); m.textContent = t; m.classList.toggle('on', !!t); }
 function figs() {
-  const A = AN.A, nX = A.clash.length + A.rule.length + A.plage.length + A.ind.length;
+  const A = AN.A, nX = A.clash.length + A.rule.length + A.plage.length + A.ind.length + A.coach.length;
   $('#figs').innerHTML = `<div class="fig1 ${A.todo.length ? 'hot' : ''}"><b>${A.todo.length}</b><span>matchs à domicile à conclure</span></div>
-  <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>alertes (conflits, horaires, indisponibilités)</span></div>
+  <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>alertes (conflits, horaires, indisponibilités, entraîneurs)</span></div>
   <div class="fig1"><b>${A.wait.length}</b><span>déplacements en attente de l'adversaire</span></div>`;
   $('#nAl').textContent = A.todo.length + nX || '';
   $('#who').textContent = ST.importedAt ? 'Dernier import : ' + new Date(ST.importedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : 'Aucun import pour l\'instant';
@@ -133,8 +133,9 @@ function alertes() {
   const A = AN.A, line = (m, extra, act) => `<div class="it"><div class="what">${chip(m.k, m.team)} ${ha(m)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b><small>${m.dated ? fd(m.le) + ' à ' + hm(m.t) + ' · ' : 'semaine ' + esc(m.wk.slice(5)) + ' · '}${esc(m.kind)} ${esc(m.poule)} · code ${esc(m.code)}${extra ? ' · ' + extra : ''}</small></div><div class="act">${act || ''}</div></div>`;
   const sec = (t, n, note, body) => n ? `<div class="al"><h3>${t}<small>${n}</small></h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>` : '';
   const todo = A.todo.map(m => { const s = AN.sug[m.code]; const txt = s ? `${m.code} ; ${s.d.split('-').reverse().join('/')} ; ${hm(s.t)} ; Palais des Sports` : '';
-    return line(m, '', s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
+    return line(m, s && s.note ? esc(s.note) : '', s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
   $('#alerts').innerHTML = (sec('À conclure par nous', A.todo.length, 'Matchs à domicile sans date ni horaire. Le créneau proposé respecte le règlement de la catégorie, les plages du Palais des Sports, les indisponibilités et les matchs déjà fixés. « Copier » donne une ligne code ; date ; heure ; salle à reporter dans Gesthand.', todo)
+    + sec('Contraintes des entraîneurs', A.coach.length, 'Matchs déjà fixés qui ne respectent pas une contrainte d\'entraîneur. Les contraintes sont décrites en tête de assets/model.js.', A.coach.map(([m, why]) => line(m, esc(why))).join(''))
     + sec('Chevauchements au Palais des Sports', A.clash.length, '', A.clash.map(([a, b]) => line(a, 'chevauche ' + esc(b.team) + ' à ' + hm(b.t))).join(''))
     + sec('Sur une indisponibilité du Palais des Sports', A.ind.length, 'Inversion ou report à demander au club adverse, en joignant le courrier de la mairie.', A.ind.map(m => line(m, esc((IND.find(i => i.d === m.le) || {}).m || ''))).join(''))
     + sec('Horaire hors règlement', A.rule.length, 'Heures de début autorisées par les instances (tableau Planification).', A.rule.map(m => line(m)).join(''))
@@ -155,7 +156,7 @@ function palais() {
   $('#pds').innerHTML = wks.length ? wks.map(k => { const sat = add(monOf(k), 5), todo = AN.A.todo.filter(m => m.wk === k);
     const L = wkLabel(k);
     return `<div class="week" style="margin-top:26px"><h2>${L.big}<small>${L.small}</small></h2>${lane(sat)}${lane(add(sat, 1))}
-    ${todo.length ? `<ul class="sugl">${todo.map(m => { const s = AN.sug[m.code]; return `<li>${esc(m.team)} contre ${esc(m.opp)} : ${s ? 'proposé <b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' : '<b>aucun créneau libre ce week-end</b>'}</li>`; }).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="empty">Aucun match à domicile à venir.</p>';
+    ${todo.length ? `<ul class="sugl">${todo.map(m => { const s = AN.sug[m.code]; return `<li>${esc(m.team)} contre ${esc(m.opp)} : ${s ? 'proposé <b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' + (s.note ? ' (' + esc(s.note) + ')' : '') : '<b>aucun créneau libre ce week-end</b>'}</li>`; }).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="empty">Aucun match à domicile à venir.</p>';
 }
 function indispos() {
   $('#indList').innerHTML = IND.slice().sort((a, b) => a.d.localeCompare(b.d)).map(i => `<li><b style="white-space:nowrap">${fd(i.d)}</b><span style="flex:1">${esc(i.m)}</span><button class="cp" data-del="${esc(i.d)}">Retirer</button></li>`).join('') || '<li class="note">Aucune indisponibilité notée.</li>';
