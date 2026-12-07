@@ -138,7 +138,7 @@ main{padding:24px max(5vw,16px) 64px}
 .tl{position:relative;margin-left:52px}
 .hr{position:absolute;left:-52px;right:0;border-top:1px dashed var(--line)}
 .hr span{position:absolute;top:-9px;left:0;font-size:12px;color:var(--mut);background:var(--bg);padding-right:6px}
-.lane{position:absolute;top:0;bottom:0}.lane.l1{left:0;width:calc(50% - 4px)}.lane.l2{left:calc(50% + 4px);width:calc(50% - 4px)}
+.tl>.lane{position:absolute;top:0;bottom:0}.tl>.lane.l1{left:0;width:calc(50% - 4px)}.tl>.lane.l2{left:calc(50% + 4px);width:calc(50% - 4px)}
 .blk2{position:absolute;box-sizing:border-box;border-radius:10px;padding:5px 7px;overflow:hidden;display:flex;flex-direction:column;gap:1px;border:2px solid var(--bg);font-size:12px;line-height:1.25}
 .blk2 b{font:700 13px/1.25 Inter,system-ui,sans-serif}
 .wsum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:14px}
