@@ -217,3 +217,4 @@ main{padding:24px max(5vw,16px) 64px}
 .fdot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
 .fresh.old .fdot{background:var(--or)}
 @media(max-width:600px){.fresh{font-size:10px;padding:2px 12px}.fdot{width:5px;height:5px}}
+.catrow{margin-top:22px}.catrow>h3{font:700 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:0 0 -4px}
