@@ -12,10 +12,10 @@ export const RULES = {                                                    // heu
 // Une teinte par catégorie, 3 nuances : équipe 1 foncée, 2 moyenne, 3 claire. [fond, texte]
 // Orange, rouge et vert sont réservés à l'état des conclusions.
 export const CATS = {
-  U11: ['-11 ans', [['#86198f', '#fff'], ['#c026d3', '#fff'], ['#f0abfc', '#3b0740']]],
-  U13: ['-13 ans', [['#0e5a73', '#fff'], ['#1593b8', '#fff'], ['#9fdcef', '#062b38']]],
-  U15: ['-15 ans', [['#334155', '#fff'], ['#64748b', '#fff'], ['#cbd5e1', '#1e293b']]],
-  U18: ['-18 ans', [['#4c1d95', '#fff'], ['#7c4ddb', '#fff'], ['#c9b6f7', '#250f52']]],
+  U11: ['U11', [['#86198f', '#fff'], ['#c026d3', '#fff'], ['#f0abfc', '#3b0740']]],
+  U13: ['U13', [['#0e5a73', '#fff'], ['#1593b8', '#fff'], ['#9fdcef', '#062b38']]],
+  U15: ['U15', [['#334155', '#fff'], ['#64748b', '#fff'], ['#cbd5e1', '#1e293b']]],
+  U18: ['U18', [['#4c1d95', '#fff'], ['#7c4ddb', '#fff'], ['#c9b6f7', '#250f52']]],
   SEN: ['Seniors', [['#1e3a8a', '#fff'], ['#3b6ff0', '#fff'], ['#b4c8fb', '#0f1f4d']]],
   N2: ['N2 (Entente)', [['#111827', '#fff'], ['#111827', '#fff'], ['#111827', '#fff']]],
   AUT: ['Autre', [['#5b6776', '#fff'], ['#8794a3', '#fff'], ['#c4ccd6', '#1c2530']]]
@@ -92,7 +92,8 @@ export function enrich(m) {
 }
 export const tnOf = team => { const n = String(team).match(/équipe (\d)/); return n ? +n[1] : (/D3/.test(team) ? 2 : 1); };
 export const shade = (k, team) => CATS[k][1][Math.min(tnOf(team), 3) - 1];
-export const slug = team => team.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Adresse stable des agendas : « U11 · équipe 1 » donne toujours moins-11-ans-equipe-1
+export const slug = team => team.replace(/^U(\d+)\b/, '-$1 ans').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home ? 'todo' : 'wait') : 'done';
 export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team => ({ team, k: list.find(m => m.team === team).k }))
   .sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || a.team.localeCompare(b.team));
