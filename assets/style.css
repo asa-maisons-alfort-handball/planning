@@ -246,3 +246,5 @@ main{padding:24px max(5vw,16px) 64px}
 .seg button[aria-pressed=true]{background:#d6e1ee;color:var(--ink)}
 .lgdhint{margin-left:6px;font-weight:400;color:var(--mut);font-size:.9em}
 .lgdbox[open] .lgdhint{display:none}
+.legend:has(.lgrow){flex-direction:column;gap:8px}
+.lgrow{display:flex;flex-wrap:wrap;gap:6px 16px}
