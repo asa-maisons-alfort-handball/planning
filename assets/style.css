@@ -187,3 +187,6 @@ main{padding:24px max(5vw,16px) 64px}
  .wdc:not(.sel){display:block}.wdc .day{display:block;margin-top:0}
 }
 .ud span:last-child:not(:first-child){font-size:11px;font-weight:600;text-transform:none;color:var(--mut)}
+
+/* scores alignés : largeur fixe, chiffres de même largeur */
+.rt .score{min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}

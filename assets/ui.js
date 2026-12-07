@@ -27,7 +27,7 @@ function mrow(m, past, clash) {
   const right = past ? (sc.r ? `<span class="res r-${sc.r}">${sc.r.toUpperCase()}</span><span class="score">${sc.txt}</span>` : '<span class="note">score à venir</span>') : statusTag(m, past, clash);
   return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}"><span class="bar" style="background:${s[0]}"></span>
   <span class="tm2">${m.dated ? hm(m.t) : '<span class="fx">À fixer</span>'}</span>
-  <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${esc(short(m.team))} · ${esc(m.dated || m.home ? place(m) : 'date à venir')}</span></div>
+  <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${esc(short(m.team))}${past && !m.salleN && !m.home ? '' : ' · ' + esc(m.dated || m.home ? place(m) : 'date à venir')}</span></div>
   <span class="rt">${right}</span></div>`;
 }
 export function weekHead(k, cur, counts, tag = 'h2') {
