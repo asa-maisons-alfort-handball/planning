@@ -230,3 +230,4 @@ main{padding:24px max(5vw,16px) 64px}
 .android .atip{display:block}
 /* boutons d'agenda selon l'appareil */
 .android .b-ios,.android .b-desk,.ios .b-desk{display:none!important}
+.foot{padding:8px max(5vw,16px) 40px;font-size:13px;color:var(--mut)}.foot summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}.foot p{max-width:80ch;line-height:1.5}
