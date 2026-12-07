@@ -189,4 +189,8 @@ main{padding:24px max(5vw,16px) 64px}
 .ud span:last-child:not(:first-child){font-size:11px;font-weight:600;text-transform:none;color:var(--mut)}
 
 /* scores alignés : largeur fixe, chiffres de même largeur */
-.rt .score{min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
+.wres{display:flex;flex-direction:column;align-items:center;width:5.4em;text-align:center}
+.wres span{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.wres.r-v span{color:var(--ok)}
+.wres b{font:700 22px/1.05 var(--disp);font-variant-numeric:tabular-nums}
+.rc .wres{width:auto}.rc .wres b{font-size:19px}
