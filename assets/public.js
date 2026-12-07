@@ -3,7 +3,7 @@ import { chip, weeksHtml, legendHtml } from './ui.js';
 
 const $ = s => document.querySelector(s);
 const TODAY = today();
-let UP = [], PAST = [], IND = new Map(), META = {};
+let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {};
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('asa-' + k, JSON.stringify(v)); } catch { } } };
 const F = Object.assign({ cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }, store.get('filtres') || {});
 
@@ -40,8 +40,10 @@ function agendas() {
   const card = (team, k, list, s) => {
     const nx = list.filter(m => m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
     const u = url(s), wc = u.replace(/^https?:/, 'webcal:');
+    // Agenda Google du club s'il existe (mis à jour dans l'heure), sinon abonnement au fichier .ics
+    const g = GCAL[s] ? 'https://calendar.google.com/calendar/u/0?cid=' + encodeURIComponent(btoa(GCAL[s])) : 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(wc);
     return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} matchs${nx ? ` · prochain ${fds(nx.le)} à ${hm(nx.t)} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
-    <div class="acts"><a class="btn pri" href="${esc(wc)}">S'abonner sur iPhone</a><a class="btn" href="${esc('https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(wc))}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn" data-copy="${esc(u)}">Copier l'adresse</button></div></div>`;
+    <div class="acts"><a class="btn pri" href="${esc(wc)}">S'abonner sur iPhone</a><a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn" data-copy="${esc(u)}">Copier l'adresse</button></div></div>`;
   };
   $('#cals').innerHTML = sortTeams(UP).map(t => card(t.team, t.k, UP.filter(m => m.team === t.team), slug(t.team))).join('') + card('Tous les matchs du club', '', UP, 'club');
 }
@@ -69,7 +71,8 @@ route();
 
 (async () => {
   try {
-    const [p, s] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), fetch('data/settings.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+    const [p, s, gc] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), fetch('data/settings.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('data/google.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+    GCAL = gc || {};
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p;
     IND = new Map((s.indispos || []).map(i => [i.d, i.m]));
     figs(); render(); agendas();

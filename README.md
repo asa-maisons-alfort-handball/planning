@@ -48,7 +48,9 @@ Les indisponibilités du Palais des Sports se gèrent depuis la page d'administr
 - `index.html`, `admin.html` et `assets/` : les pages, sans dépendance à installer.
 - `data/planning.json` : les rencontres à venir et passées, écrites par la page d'administration.
 - `data/changes.json` : les changements du dernier import (message WhatsApp).
-- `scripts/build.mjs` : construit le site et un fichier `.ics` par équipe dans `_site/`.
+- `data/google.json` : identifiants des agendas Google du club, utilisés par les boutons « Ajouter à Google Agenda ».
+- `scripts/build.mjs` : construit le site, un fichier `.ics` par équipe et `data/events.json` (lu par le script Google) dans `_site/`.
+- `google/` : le script qui met à jour les agendas Google du club, et sa procédure d'installation.
 - `.github/workflows/publier.yml` : à chaque modification, reconstruit et publie le site sur GitHub Pages.
 
 Pour tester en local : `node scripts/build.mjs`, puis `python3 -m http.server -d _site`.
