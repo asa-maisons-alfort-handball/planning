@@ -228,3 +228,12 @@ main{padding:24px max(5vw,16px) 64px}
 /* boutons d'agenda selon l'appareil */
 .android .b-ios,.android .b-desk,.ios .b-desk{display:none!important}
 .foot{padding:8px max(5vw,16px) 40px;font-size:13px;color:var(--mut)}.foot summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}.foot p{max-width:80ch;line-height:1.5}
+
+/* filtres : rail gris, choix actif en gris-bleu doux */
+.filters .opts:has(.chip){display:inline-flex;width:fit-content;max-width:100%;gap:2px;background:var(--ld18);padding:3px;border-radius:12px}
+.filters .chip{min-height:36px;border:0;border-radius:9px;background:transparent;color:var(--mut);font-weight:500}
+.filters .chip:hover{color:var(--ink)}
+.filters .chip[aria-pressed=true]{background:#d6e1ee;color:var(--ink);font-weight:600}
+.filters select{background-color:#d6e1ee;border-color:#d6e1ee;color:var(--ink);font-weight:600;border-radius:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .filters .chip[aria-pressed=true],:root:not([data-theme=light]) .filters select{background-color:#24405e;border-color:#24405e}}
+:root[data-theme=dark] .filters .chip[aria-pressed=true],:root[data-theme=dark] .filters select{background-color:#24405e;border-color:#24405e}
