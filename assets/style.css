@@ -1,9 +1,9 @@
 /* VOICE: club bulletin board, clear and practical, readable by any coach in 5 seconds
    IDEA: the gym's weekend sheet pinned at the entrance: weeks, hanging times, the court's timeline
    PICTURE: the planning itself (week list); in admin, the Palais des Sports timeline
-   COLOUR and TYPE: sky field, ink; orange = conclusion to enter, green = entered; Outfit + Inter
-   LAYOUT: sky band with key figures, tab row, one wide working column */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mut:light-dark(#5a6b80,#93a6bc);--line:light-dark(#dfe7ef,#1f3349);--soft:light-dark(#f2f7fb,#11243a);--sky:light-dark(#4fb3e8,#14476b);--skyink:light-dark(#10223a,#eaf5fd);--or:#ff7a1a;--orink:light-dark(#a34a00,#ffa463);--red:#e6261f;--ok:light-dark(#0f7a4a,#5fd39b);--okbg:light-dark(#e3f5ec,#123a29);--home:light-dark(#eef5fb,#12283d)}
+   COLOUR and TYPE: club black band with a red touch, ink; orange = conclusion to enter, green = entered; Outfit + Inter
+   LAYOUT: black club band with key figures, tab row, one wide working column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mut:light-dark(#5a6b80,#93a6bc);--line:light-dark(#dfe7ef,#1f3349);--soft:light-dark(#f2f7fb,#11243a);--top:light-dark(#161616,#0f0f0f);--topink:#ffffff;--topmut:#bdbdbd;--topcard:light-dark(#2a2a2a,#1f1f1f);--club:#c4161c;--focus:#3b6ff0;--or:#ff7a1a;--orink:light-dark(#a34a00,#ffa463);--red:#e6261f;--ok:light-dark(#0f7a4a,#5fd39b);--okbg:light-dark(#e3f5ec,#123a29);--home:light-dark(#eef5fb,#12283d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -14,24 +14,26 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-:is(.btn,.tab,.chip,select,input,textarea,a):focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+:is(.btn,.tab,.chip,select,input,textarea,a):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .note{font-size:14px;color:var(--mut)}
 .empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mut);text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* bandeau */
-.top{background:var(--sky);color:var(--skyink);padding:clamp(20px,3.5vw,44px) max(5vw,16px) 0}
+.top{background:var(--top);color:var(--topink);padding:clamp(20px,3.5vw,44px) max(5vw,16px) 0}
 .top .head{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
 .top h1{font-size:clamp(30px,5vw,46px);font-weight:700}
-.top .sub{margin:6px 0 0;font-weight:500;opacity:.88}
+.top .sub{margin:6px 0 0;font-weight:500;color:var(--topmut)}
+.top .note{color:var(--topmut)}
+.top .btn{background:transparent;color:var(--topink);border-color:#4a4a4a}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
-.fig1{background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.25));border-radius:14px;padding:14px 16px}
+.fig1{background:var(--topcard);border-radius:14px;padding:14px 16px}
 .fig1 b{display:block;font:700 clamp(26px,4vw,36px)/1 Outfit,sans-serif}
-.fig1 span{font-size:14px;font-weight:500}
-.fig1.hot b{color:light-dark(#b34700,#ffa463)}
+.fig1 span{font-size:14px;font-weight:500;color:var(--topmut)}
+.fig1.hot b{color:#ff9a4d}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-top:6px}
-.tab{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--skyink);font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center}
-.tab[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tab{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--topink);font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center}
+.tab[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--club)}
 .tab .n{margin-left:6px;background:var(--or);color:#1a0d00;border-radius:99px;padding:0 7px;font-size:12px}
 #msg{display:none;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px}
 #msg.on{display:block}
