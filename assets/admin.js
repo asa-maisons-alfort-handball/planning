@@ -1,4 +1,4 @@
-import { PLAGES, shade, esc, enrich, today, add, monOf, wkOf, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
+import { PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
 import { chip, ha } from './ui.js';
 
 const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
@@ -153,7 +153,8 @@ function palais() {
     return `<div class="lane"><b>${fds(d)}<small>${lb}</small></b><div class="track">${ticks}${bl}</div></div>`;
   };
   $('#pds').innerHTML = wks.length ? wks.map(k => { const sat = add(monOf(k), 5), todo = AN.A.todo.filter(m => m.wk === k);
-    return `<div class="week" style="margin-top:26px"><h2>Semaine ${+k.slice(5)}<small>${fd(sat)} et ${fd(add(sat, 1))}</small></h2>${lane(sat)}${lane(add(sat, 1))}
+    const L = wkLabel(k);
+    return `<div class="week" style="margin-top:26px"><h2>${L.big}<small>${L.small}</small></h2>${lane(sat)}${lane(add(sat, 1))}
     ${todo.length ? `<ul class="sugl">${todo.map(m => { const s = AN.sug[m.code]; return `<li>${esc(m.team)} contre ${esc(m.opp)} : ${s ? 'proposé <b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' : '<b>aucun créneau libre ce week-end</b>'}</li>`; }).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="empty">Aucun match à domicile à venir.</p>';
 }
 function indispos() {

@@ -1,27 +1,39 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { CATS, esc, shade, fds, hm, stOf, add, monOf, fd, wkOf } from './model.js';
+import { CATS, esc, shade, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5') };
+export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
 
 export const chip = (k, team) => { const s = shade(k, team); return `<span class="tm" style="background:${s[0]};color:${s[1]}">${esc(team)}</span>`; };
 export const ha = m => m.home ? `<span class="ha h">${ICO.h}Domicile</span>` : `<span class="ha a">${ICO.a}Extérieur</span>`;
-const salle = m => m.salle ? esc(m.salle) + (m.ville && !m.pds ? ' · ' + esc(m.ville) : '') : 'salle à venir';
-
-export function rowHtml(m, past, clash) {
-  const cl = !past && clash && clash.has(m.code);
-  const s = cl ? 'clash' : stOf(m, past);
-  const st = past ? `<span class="score">${esc(m.home ? m.scr : m.scv)} – ${esc(m.home ? m.scv : m.scr)}</span>`
-    : cl ? '<span class="tag t-bad">Chevauchement</span>'
-      : !m.dated ? (m.home ? '<span class="tag t-todo">À conclure</span>' : '<span class="tag t-wait">Attente adversaire</span>')
-        : `<span class="tag t-ok">${ICO.ok}Conclu</span>`;
-  const when = m.dated ? `${fds(m.le)}<small>${hm(m.t)}</small>` : `À fixer<small>sem. ${esc(m.wk.slice(5))}</small>`;
-  const where = m.dated || m.home ? salle(m) : '';
-  return `<div class="row ${m.home ? 'home' : 'away'} s-${s}"><div class="when">${when}</div><div class="hab">${ha(m)}</div><div class="tmw">${chip(m.k, m.team)}</div>
- <div class="vs">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b><small>${esc(m.kind)} · ${esc(m.poule)}${where ? ' · ' + where : ''}</small></div><div class="st">${st}</div></div>`;
+const short = team => team.replace(' · équipe ', ' éq. ');
+export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : m.salleN + (m.villeN ? ', ' + m.villeN : '')) : (m.home ? 'Palais des Sports' : 'salle à venir');
+const jourL = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate(); };
+export function statusTag(m, past, clash) {
+  if (past) return '';
+  if (clash && clash.has(m.code)) return '<span class="tag t-bad">Chevauchement</span>';
+  if (!m.dated) return m.home ? '<span class="tag t-todo">À fixer</span>' : '<span class="tag t-wait">Attente adv.</span>';
+  return `<span class="tag t-ok">${ICO.ok}Fixé</span>`;
+}
+export function score(m) {
+  const a = +(m.home ? m.scr : m.scv), b = +(m.home ? m.scv : m.scr);
+  const r = String(m.scr).trim() === '' ? '' : a > b ? 'v' : a < b ? 'd' : 'n';
+  return { a, b, r, txt: r ? `${a}–${b}` : '' };
 }
 
-// Liste par semaine. up/past : rencontres déjà filtrées. ind : Map date -> motif.
+/* ---------- Planning : tableau d'affichage ---------- */
+function mrow(m, past, clash) {
+  const s = shade(m.k, m.team), sc = past ? score(m) : null;
+  const right = past ? (sc.r ? `<span class="res r-${sc.r}">${sc.r.toUpperCase()}</span><span class="score">${sc.txt}</span>` : '<span class="note">score à venir</span>') : statusTag(m, past, clash);
+  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}"><span class="bar" style="background:${s[0]}"></span>
+  <span class="tm2">${m.dated ? hm(m.t) : '<span class="fx">À fixer</span>'}</span>
+  <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${esc(short(m.team))} · ${esc(m.dated || m.home ? place(m) : 'date à venir')}</span></div>
+  <span class="rt">${right}</span></div>`;
+}
+export function weekHead(k, cur, counts, tag = 'h2') {
+  const L = wkLabel(k), c = counts || {};
+  return `<${tag} class="wkh"><span class="big">${L.big}</span><small>${L.small}${k === cur ? ' · cette semaine' : ''}</small>${c.done ? `<span class="wc ok">${c.done} fixé${c.done > 1 ? 's' : ''}</span>` : ''}${c.todo ? `<span class="wc td">${c.todo} à fixer</span>` : ''}${c.wait ? `<span class="wc wt">${c.wait} en attente</span>` : ''}</${tag}>`;
+}
 export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
   const cur = wkOf(TODAY), W = {};
   for (const m of up) { if (!showPast && m.dated && m.le < TODAY) continue; (W[m.wk] = W[m.wk] || { up: [], past: [] }).up.push(m); }
@@ -29,22 +41,71 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
   const ks = Object.keys(W).filter(k => k && (showPast || k >= cur)).sort();
   if (!ks.length) return '<p class="empty">Aucun match pour ce filtre.</p>';
   return ks.map(k => {
-    const mon = monOf(k), sat = add(mon, 5), sun = add(mon, 6), w = W[k];
-    const key = m => m.dated ? m.le + hm(m.t) : '9';
-    const L = [...w.past.map(m => [m, 1]), ...w.up.filter(m => !w.past.some(p => p.code && p.code === m.code)).map(m => [m, 0])]
-      .sort((a, b) => key(a[0]) < key(b[0]) ? -1 : key(a[0]) > key(b[0]) ? 1 : 0);
-    const c = { todo: 0, wait: 0, done: 0 }; for (const [m, p] of L) if (!p) c[stOf(m, 0)]++;
-    const bad = [sat, sun].filter(d => ind.has(d));
-    return `<div class="week"><h2>Semaine ${+k.slice(5)}<small>${fd(sat)} et ${fd(sun)}${k === cur ? ' · cette semaine' : ''}</small>${c.done ? `<span class="wc ok">${c.done} conclu${c.done > 1 ? 's' : ''}</span>` : ''}${c.todo ? `<span class="wc td">${c.todo} à conclure</span>` : ''}${c.wait ? `<span class="wc wt">${c.wait} en attente</span>` : ''}</h2>
+    const w = W[k], L = wkLabel(k);
+    const all = [...w.past.map(m => [m, 1]), ...w.up.filter(m => !w.past.some(p => p.code && p.code === m.code)).map(m => [m, 0])];
+    const c = { todo: 0, wait: 0, done: 0 }; for (const [m, p] of all) if (!p) c[stOf(m, 0)]++;
+    const days = {}; for (const x of all) { const key = x[0].dated ? x[0].le : 'z'; (days[key] = days[key] || []).push(x); }
+    const bad = [L.sat, L.sun].filter(d => ind.has(d));
+    return `<div class="week">${weekHead(k, cur, c)}
   ${bad.length ? `<p class="warn">Palais des Sports indisponible ${bad.map(fd).join(' et ')} : ${esc(ind.get(bad[0]))}</p>` : ''}
-  ${L.map(([m, p]) => rowHtml(m, p, clash)).join('')}</div>`;
+  ${Object.keys(days).sort().map(d => `<h3 class="day">${d === 'z' ? 'Date à fixer' : jourL(d)}</h3>` + days[d].sort((a, b) => (a[0].t ?? 0) - (b[0].t ?? 0)).map(([m, p]) => mrow(m, p, clash)).join('')).join('')}</div>`;
   }).join('');
+}
+export function nextCard(m, label) {
+  if (!m) return '';
+  const s = shade(m.k, m.team), d = D(m.le);
+  return `<div class="next" style="border-top-color:${s[0]}"><div class="nwhen"><span>${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><b>${hm(m.t)}</b></div>
+  <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(place(m))}</span></span></div></div>`;
+}
+
+/* ---------- Week-end : agenda par colonnes ---------- */
+function pack(list) { // place les matchs simultanés côte à côte dans une colonne
+  const L = list.slice().sort((a, b) => a.t - b.t), out = []; let group = [], end = -1;
+  const flush = () => { const cols = []; for (const m of group) { let i = cols.findIndex(e => e <= m.t); if (i < 0) { i = cols.length; cols.push(0); } cols[i] = m.t + m.dur; m._c = i; } for (const m of group) { m._n = cols.length; out.push(m); } group = []; };
+  for (const m of L) { if (m.t >= end && group.length) flush(); group.push(m); end = Math.max(end, m.t + m.dur); }
+  if (group.length) flush(); return out;
+}
+export function weekendHtml(list, day, ind) {
+  const warn = ind.has(day) ? `<p class="warn" style="margin:0 0 12px">Palais des Sports indisponible : ${esc(ind.get(day))}</p>` : '';
+  if (!list.length) return warn + '<p class="empty">Aucun match ce jour-là.</p>';
+  const PX = 64, lo = Math.floor(Math.min(...list.map(m => m.t)) / 60) * 60, hi = Math.ceil(Math.max(...list.map(m => m.t + m.dur)) / 60) * 60;
+  const y = t => (t - lo) / 60 * PX;
+  let grid = ''; for (let h = lo; h <= hi; h += 60) grid += `<div class="hr" style="top:${y(h)}px"><span>${h / 60}h</span></div>`;
+  const lane = (ms, side) => pack(ms).map(m => { const s = shade(m.k, m.team), w = 100 / m._n;
+    return `<div class="blk2" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;background:${s[0]};color:${s[1]}" title="${esc(hm(m.t) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}"><b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : 'à '}${esc(m.opp)}</span></div>`; }).join('');
+  const H = list.filter(m => m.home), A = list.filter(m => !m.home);
+  return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}Palais des Sports</span><span class="ln">${ICO.a}En déplacement</span></div>
+  <div class="tl" style="height:${y(hi) + 8}px">${grid}<div class="lane l1">${lane(H)}</div><div class="lane l2">${lane(A)}</div></div></div>`;
+}
+
+/* ---------- Mon équipe ---------- */
+export function teamHtml(team, up, past, TODAY, links) {
+  const mine = up.filter(m => m.team === team), done = past.filter(m => m.team === team && score(m).r).sort((a, b) => (b.le + hm(b.t)).localeCompare(a.le + hm(a.t)));
+  if (!mine.length && !done.length) return '<p class="empty">Aucun match pour cette équipe.</p>';
+  const k = (mine[0] || done[0]).k, s = shade(k, team);
+  const fut = mine.filter(m => !m.dated || m.le >= TODAY).sort((a, b) => (a.dated ? a.le + hm(a.t) : add(monOf(a.wk), 5) + '~').localeCompare(b.dated ? b.le + hm(b.t) : add(monOf(b.wk), 5) + '~'));
+  const nx = fut.find(m => m.dated);
+  const addr = nx ? [nx.salleN, nx.adr, nx.cp, nx.villeN].filter(Boolean).join(', ') : '';
+  const hero = nx ? (() => { const d = D(nx.le); return `<span class="lbl">Prochain match · ${nx.home ? 'domicile' : 'extérieur'}</span>
+    <h2 class="hday">${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</h2><span class="htime">${hm(nx.t)}</span>
+    <span class="hvs">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(addr || place(nx))}</span>`; })()
+    : `<span class="lbl">Prochain match</span><h2 class="hday">Date à venir</h2><span class="hplace">Aucun match à venir n'a encore de date.</span>`;
+  const v = done.slice(0, 4), wins = v.filter(m => score(m).r === 'v').length;
+  const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span>` : m.home ? '<span class="tag t-todo">À fixer</span>' : '<span class="tag t-wait">Attente adv.</span>';
+  return `<div class="hero" style="background:${s[0]};color:${s[1]}">${hero}
+   <div class="hacts"><details class="addcal"><summary class="btn hb1" style="color:${s[0]}">Ajouter à mon agenda</summary><div class="addm">
+    <a class="btn pri" href="${esc(links.webcal)}">Sur iPhone</a><a class="btn" href="${esc(links.google)}" target="_blank" rel="noopener">Google Agenda</a><button class="btn" data-copy="${esc(links.https)}">Copier l'adresse</button></div></details>
+   ${addr ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
+  ${v.length ? `<div class="sec"><h3>Derniers résultats</h3><span class="note">${wins} victoire${wins > 1 ? 's' : ''} sur ${v.length}</span></div><div class="resg">${v.map(m => { const r = score(m); return `<div class="rc"><span class="res r-${r.r}">${r.r.toUpperCase()}</span><b>${r.txt}</b><span>${esc(m.opp)}</span></div>`; }).join('')}</div>` : ''}
+  <div class="sec"><h3>À venir</h3><span class="note">${fut.length} match${fut.length > 1 ? 's' : ''}</span></div>
+  ${fut.map(m => { const d = m.dated ? D(m.le) : null; return `<div class="up"><div class="ud">${d ? `<span>${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]}</span><b>${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}</b>` : `<span>${esc(wkLabel(m.wk).small)}</span><b>${esc(wkLabel(m.wk).big.split(' ')[0])}</b>`}</div>
+   <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${m.dated ? hm(m.t) + ' · ' + esc(place(m)) : 'week-end du ' + esc(wkLabel(m.wk).big)}</span></div>${tagOf(m)}</div>`; }).join('') || '<p class="empty">Aucun match à venir.</p>'}`;
 }
 
 export function legendHtml(up) {
   const cs = Object.keys(CATS).filter(k => k !== 'AUT' && up.some(m => m.k === k));
-  return `<span>${ha({ home: true })} à domicile</span><span>${ha({ home: false })} à l'extérieur</span>`
+  return `<span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span>`
     + cs.map(k => { const tn = [...new Set(up.filter(m => m.k === k).map(m => m.team))].sort();
       return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${shade(k, t)[0]}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('')
-    + `<span>équipe 1 la plus foncée</span><span><i class="sw o"></i>conclu</span><span><i class="sw t"></i>à conclure</span><span><i class="sw w"></i>attente adversaire</span>`;
+    + `<span>équipe 1 la plus foncée</span><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i>à fixer (domicile)</span><span><i class="sw w"></i>attente adversaire</span>`;
 }

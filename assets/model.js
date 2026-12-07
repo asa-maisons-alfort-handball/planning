@@ -36,13 +36,34 @@ export const wkOf = s => { const d = D(s); const day = d.getUTCDay() || 7; d.set
 export const monOf = k => { const [y, w] = k.split('-').map(Number); const j = new Date(Date.UTC(y, 0, 4)); const day = j.getUTCDay() || 7; j.setUTCDate(j.getUTCDate() - (day - 1) + (w - 1) * 7); return S(j); };
 export const normWk = s => { const m = String(s || '').match(/(\d{4})\D+(\d{1,2})/); return m ? m[1] + '-' + pad(+m[2]) : ''; };
 const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-const JOURS_L = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+export const JOURS_L = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+export const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const fd = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export const fdl = s => { const d = D(s); return JOURS_L[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export const fds = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1); };
 export const mn = h => { const m = String(h || '').match(/(\d{1,2})[:h](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
 export const hm = t => pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+// Date du week-end en grand, numéro de semaine en petit : « 16-17 janv. » et « sem. 2 »
+const dn = d => d === 1 ? '1er' : String(d);
+export function wkLabel(k) {
+  const sat = add(monOf(k), 5), a = D(sat), b = D(add(sat, 1));
+  const big = a.getUTCMonth() === b.getUTCMonth() ? `${dn(a.getUTCDate())}-${dn(b.getUTCDate())} ${MOIS[a.getUTCMonth()]}` : `${dn(a.getUTCDate())} ${MOIS[a.getUTCMonth()]} – ${dn(b.getUTCDate())} ${MOIS[b.getUTCMonth()]}`;
+  return { big, small: 'sem. ' + +k.slice(5), sat, sun: add(sat, 1) };
+}
+// « HBC CHOISY-LE-ROI » -> « HBC Choisy-le-Roi »
+const SIGLES = new Set(['HB', 'HBC', 'US', 'AS', 'CA', 'ES', 'EC', 'JS', 'SCO', 'CSA', 'ASM', 'CHB', 'RSC', 'AC', 'ASA', 'SC', 'CS', 'N2', 'PSG', 'USM', 'CSM', 'AAS', 'ACBB', 'UMS', 'MJC']);
+const PETITS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'sur', 'en', 'et', 'aux', 'au', 'sous']);
+export function nice(s) {
+  s = String(s || '').replace(/\s+/g, ' ').trim();
+  if (!s || s !== s.toUpperCase()) return s;
+  const ws = s.split(' ');
+  return ws.map((w, i) => {
+    if (SIGLES.has(w.replace(/[.,()]/g, '')) || /^\(?\d/.test(w)) return w;
+    const start = i === 0 || ws[i - 1] === '/';
+    return w.toLowerCase().split('-').map((p, j) => (!(start && j === 0) && PETITS.has(p)) ? p
+      : p.replace(/^(l'|d')?(.)/, (m0, ap, c) => (ap === "l'" ? "L'" : ap || '') + c.toUpperCase())).join('-');
+  }).join(' ');
+}
 export const fh = t => Math.floor(t / 60) + 'h' + (t % 60 ? pad(t % 60) : '');
 
 /* ---------- Rencontres ---------- */
@@ -67,7 +88,7 @@ export function enrich(m) {
   const wk = m.le ? wkOf(m.le) : normWk(m.sem);
   const pds = home && (/palais des sports/i.test(m.salle || '') || !m.salle);
   const kind = /coupe/i.test(m.comp) ? 'Coupe' : /delayage/i.test(m.comp) ? 'Brassage' : 'Championnat';
-  return { ...m, k, home, opp: opp || '?', team, t, dated, wk, pds, kind, dur: DUR[k] || 90 };
+  return { ...m, k, home, opp: nice(opp) || '?', salleN: nice(m.salle), villeN: nice(m.ville), team, t, dated, wk, pds, kind, dur: DUR[k] || 90 };
 }
 export const tnOf = team => { const n = String(team).match(/équipe (\d)/); return n ? +n[1] : (/D3/.test(team) ? 2 : 1); };
 export const shade = (k, team) => CATS[k][1][Math.min(tnOf(team), 3) - 1];

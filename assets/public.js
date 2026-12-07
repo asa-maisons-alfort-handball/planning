@@ -1,27 +1,38 @@
-import { CATS, esc, enrich, today, add, monOf, wkOf, stOf, slug, sortTeams, fds, hm } from './model.js';
-import { chip, weeksHtml, legendHtml } from './ui.js';
+import { CATS, esc, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L } from './model.js';
+import { chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
-const TODAY = today();
+const TODAY = today(), CUR = wkOf(TODAY);
 let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {};
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('asa-' + k, JSON.stringify(v)); } catch { } } };
 const F = Object.assign({ cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }, store.get('filtres') || {});
+const W = { wk: null, day: null };
+let MY = store.get('equipe') || '';
 
-const okf = (m, past) => (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL' || m.team === F.team)
-  && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (F.st === 'ALL' || stOf(m, past) === F.st);
+/* ---------- liens d'agenda ---------- */
+function links(s) {
+  const https = new URL('ics/' + s + '.ics', location.href).href, webcal = https.replace(/^https?:/, 'webcal:');
+  const google = GCAL[s] ? 'https://calendar.google.com/calendar/u/0?cid=' + encodeURIComponent(btoa(GCAL[s])) : 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(webcal);
+  return { https, webcal, google };
+}
 
-function figs() {
-  const sat = add(monOf(wkOf(TODAY)), 5), sun = add(sat, 1);
-  const we = UP.filter(m => m.dated && (m.le === sat || m.le === sun));
+/* ---------- en-tête ---------- */
+function head() {
+  const L = wkLabel(CUR), we = UP.filter(m => m.dated && (m.le === L.sat || m.le === L.sun));
   const fut = UP.filter(m => !m.dated || m.le >= TODAY);
+  $('#wkline').textContent = `Ce week-end : ${L.big} (${L.small})`;
   $('#figs').innerHTML = `<div class="fig1"><b>${we.length}</b><span>matchs ce week-end, dont ${we.filter(m => m.home).length} à domicile</span></div>
   <div class="fig1"><b>${fut.filter(m => m.dated).length}</b><span>matchs à venir avec date et horaire</span></div>
   <div class="fig1"><b>${fut.filter(m => !m.dated).length}</b><span>matchs dont la date reste à fixer</span></div>`;
   $('#src').textContent = META.importedAt ? 'Mis à jour le ' + new Date(META.importedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : '';
 }
+
+/* ---------- Planning ---------- */
+const okf = (m, past) => (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL' || m.team === F.team)
+  && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (F.st === 'ALL' || stOf(m, past) === F.st);
 function bars() {
   const ks = ['ALL', ...Object.keys(CATS).filter(k => UP.some(m => m.k === k))];
-  $('#catBar').innerHTML = ks.map(k => `<button class="chip" data-c="${k}" aria-pressed="${F.cat === k}">${k === 'ALL' ? 'Toutes les catégories' : `<i class="sw" style="background:${CATS[k][1][1][0]}"></i>${CATS[k][0]}`}</button>`).join('');
+  $('#catBar').innerHTML = ks.map(k => `<button class="chip" data-c="${k}" aria-pressed="${F.cat === k}">${k === 'ALL' ? 'Toutes' : `<i class="sw" style="background:${CATS[k][1][1][0]}"></i>${CATS[k][0]}`}</button>`).join('');
   const teams = sortTeams(UP.filter(m => F.cat === 'ALL' || m.k === F.cat));
   if (F.team !== 'ALL' && !teams.some(t => t.team === F.team)) F.team = 'ALL';
   $('#team').innerHTML = `<option value="ALL">Toutes</option>` + teams.map(t => `<option ${t.team === F.team ? 'selected' : ''}>${esc(t.team)}</option>`).join('');
@@ -34,49 +45,78 @@ function bars() {
   $('#lgd').innerHTML = legendHtml(UP);
 }
 function planning() {
+  const nx = UP.filter(m => okf(m, 0) && m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
+  $('#nextc').innerHTML = nextCard(nx, F.team !== 'ALL' ? 'Prochain match de l\'équipe' : F.cat !== 'ALL' ? 'Prochain match ' + CATS[F.cat][0] : 'Prochain match du club');
   $('#weeks').innerHTML = weeksHtml(UP.filter(m => okf(m, 0)), PAST.filter(m => okf(m, 1)), { TODAY, showPast: F.past, ind: IND });
 }
+
+/* ---------- Week-end ---------- */
+const weeks = () => [...new Set(UP.filter(m => m.wk >= CUR).map(m => m.wk))].sort();
+const dayList = d => UP.filter(m => m.dated && m.le === d);
+function weekend() {
+  const ws = weeks(); if (!ws.length) { $('#wCal').innerHTML = '<p class="empty">Aucun match à venir.</p>'; return; }
+  if (!W.wk || !ws.includes(W.wk)) W.wk = ws.includes(CUR) ? CUR : ws[0];
+  const L = wkLabel(W.wk), i = ws.indexOf(W.wk);
+  if (W.day !== L.sat && W.day !== L.sun) W.day = dayList(L.sat).length || !dayList(L.sun).length ? L.sat : L.sun;
+  $('#wTitle').textContent = L.big; $('#wSub').textContent = L.small + (W.wk === CUR ? ' · cette semaine' : '');
+  $('#wPrev').innerHTML = ICO.l; $('#wNext').innerHTML = ICO.r;
+  $('#wPrev').disabled = i <= 0; $('#wNext').disabled = i >= ws.length - 1;
+  const lab = d => { const x = D(d), j = JOURS_L[x.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + x.getUTCDate(); };
+  $('#wDays').innerHTML = [L.sat, L.sun].map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${lab(d)} <span class="n2">${dayList(d).length}</span></button>`).join('');
+  $('#wCal').innerHTML = weekendHtml(dayList(W.day), W.day, IND);
+  const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated);
+  $('#wSum').innerHTML = `<span><b>${all.filter(m => m.dated && m.home).length}</b> au Palais des Sports</span><span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? `<span class="o"><b>${todo.length}</b> à fixer</span>` : '<span class="g">Tout est fixé</span>'}`;
+  $('#wTodo').innerHTML = todo.length ? `<h3 class="day">Date à fixer ce week-end</h3>` + todo.map(m => `<div class="up"><div class="mid"><span class="vs2">${chip(m.k, m.team)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span></div>${statusTag(m, 0)}</div>`).join('') : '';
+}
+
+/* ---------- Mon équipe ---------- */
+function equipe() {
+  const ts = sortTeams([...UP, ...PAST]);
+  if (MY && !ts.some(t => t.team === MY)) MY = '';
+  $('#myTeam').innerHTML = (MY ? '' : '<option value="">Choisis ton équipe…</option>') + ts.map(t => `<option ${t.team === MY ? 'selected' : ''}>${esc(t.team)}</option>`).join('');
+  $('#teamv').innerHTML = MY ? teamHtml(MY, UP, PAST, TODAY, links(slug(MY))) : '<p class="empty">Choisis ton équipe : ce téléphone s\'en souviendra pour tes prochaines visites.</p>';
+}
+
+/* ---------- Agendas ---------- */
 function agendas() {
-  const url = s => new URL('ics/' + s + '.ics', location.href).href;
   const card = (team, k, list, s) => {
-    const nx = list.filter(m => m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
-    const u = url(s), wc = u.replace(/^https?:/, 'webcal:');
-    // Agenda Google du club s'il existe (mis à jour dans l'heure), sinon abonnement au fichier .ics
-    const g = GCAL[s] ? 'https://calendar.google.com/calendar/u/0?cid=' + encodeURIComponent(btoa(GCAL[s])) : 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(wc);
+    const nx = list.filter(m => m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0], L = links(s);
     return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} matchs${nx ? ` · prochain ${fds(nx.le)} à ${hm(nx.t)} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
-    <div class="acts"><a class="btn pri" href="${esc(wc)}">S'abonner sur iPhone</a><a class="btn" href="${esc(g)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn" data-copy="${esc(u)}">Copier l'adresse</button></div></div>`;
+    <div class="acts"><a class="btn pri" href="${esc(L.webcal)}">S'abonner sur iPhone</a><a class="btn" href="${esc(L.google)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn" data-copy="${esc(L.https)}">Copier l'adresse</button></div></div>`;
   };
   $('#cals').innerHTML = sortTeams(UP).map(t => card(t.team, t.k, UP.filter(m => m.team === t.team), slug(t.team))).join('') + card('Tous les matchs du club', '', UP, 'club');
 }
-function render() { bars(); planning(); }
-function save() { store.set('filtres', F); }
-const VIEWS = ['planning', 'agendas'];
+
+/* ---------- navigation ---------- */
+const VIEWS = ['planning', 'week-end', 'mon-equipe', 'agendas'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'planning';
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false'));
 }
-
+const save = () => store.set('filtres', F);
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy]'); if (!t) return;
-  if (t.dataset.c) { F.cat = t.dataset.c; F.team = 'ALL'; }
-  else if (t.dataset.loc) F.loc = t.dataset.loc;
-  else if (t.dataset.st) F.st = t.dataset.st;
-  else { try { await navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'Adresse copiée'; } catch { t.textContent = t.dataset.copy; } return; }
-  save(); render();
+  const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy],[data-day]'); if (!t) return;
+  if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'Adresse copiée'; } catch { t.textContent = t.dataset.copy; } return; }
+  if (t.dataset.day) { W.day = t.dataset.day; weekend(); return; }
+  if (t.dataset.c) { F.cat = t.dataset.c; F.team = 'ALL'; } else if (t.dataset.loc) F.loc = t.dataset.loc; else F.st = t.dataset.st;
+  save(); bars(); planning();
 });
-$('#team').addEventListener('change', e => { F.team = e.target.value; save(); render(); });
+$('#team').addEventListener('change', e => { F.team = e.target.value; save(); bars(); planning(); });
 $('#fPast').addEventListener('change', e => { F.past = e.target.checked; save(); planning(); });
+$('#wPrev').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i > 0) { W.wk = ws[i - 1]; W.day = null; weekend(); } });
+$('#wNext').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i < ws.length - 1) { W.wk = ws[i + 1]; W.day = null; weekend(); } });
+$('#myTeam').addEventListener('change', e => { MY = e.target.value; store.set('equipe', MY); equipe(); });
 window.addEventListener('hashchange', route);
 route();
 
 (async () => {
   try {
-    const [p, s, gc] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), fetch('data/settings.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch('data/google.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
-    GCAL = gc || {};
-    UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p;
+    const j = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const [p, s, gc] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), j('data/settings.json'), j('data/google.json')]);
+    UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
     IND = new Map((s.indispos || []).map(i => [i.d, i.m]));
-    figs(); render(); agendas();
+    head(); bars(); planning(); weekend(); equipe(); agendas();
   } catch (err) {
     $('#weeks').innerHTML = '<p class="empty">Le planning n\'a pas pu être chargé. Réessaie dans un instant.</p>';
   }

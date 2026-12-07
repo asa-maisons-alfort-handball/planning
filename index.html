@@ -6,26 +6,28 @@
 <title>Planning ASA Handball</title>
 <meta name="description" content="Planning des matchs de l'ASA Maisons-Alfort Handball, par catégorie et par équipe, avec les agendas à ajouter à son téléphone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body class="pub">
 <header class="top">
  <div class="wrap">
   <div class="head">
-   <div><h1>Planning des matchs</h1><p class="sub">ASA Maisons-Alfort Handball · saison 2026-2027</p></div>
+   <div><p class="club"><span class="dot"></span>ASA Maisons-Alfort Handball · saison 2026-2027</p><h1 id="ttl">Planning des matchs</h1><p class="sub" id="wkline"></p></div>
    <p class="note" id="src" style="margin:0"></p>
   </div>
   <div class="figs" id="figs"></div>
-  <p id="msg" role="status"></p>
   <nav class="tabs">
    <a class="tab" href="#planning" data-v="planning">Planning</a>
-   <a class="tab" href="#agendas" data-v="agendas">Agendas pour téléphone</a>
+   <a class="tab" href="#week-end" data-v="week-end">Week-end</a>
+   <a class="tab" href="#mon-equipe" data-v="mon-equipe">Mon équipe</a>
+   <a class="tab" href="#agendas" data-v="agendas">Agendas</a>
   </nav>
  </div>
 </header>
 <main class="wrap">
  <section id="v-planning" hidden>
+  <div id="nextc"></div>
   <div class="filters">
    <div class="bar"><span class="fl">Catégorie</span><span class="opts" id="catBar"></span></div>
    <div class="bar"><span class="fl">Équipe</span><span class="opts"><select id="team" aria-label="Équipe"></select></span></div>
@@ -36,8 +38,27 @@
   <details class="lgdbox"><summary>Légende des couleurs</summary><div class="legend" id="lgd"></div></details>
   <div id="weeks"><p class="empty">Chargement du planning…</p></div>
  </section>
+
+ <section id="v-week-end" hidden>
+  <div class="wkn">
+   <button class="ibtn" id="wPrev" aria-label="Week-end précédent"></button>
+   <div class="wkt"><h2 id="wTitle"></h2><span id="wSub" class="note"></span></div>
+   <button class="ibtn" id="wNext" aria-label="Week-end suivant"></button>
+  </div>
+  <div class="seg" id="wDays"></div>
+  <div id="wCal"></div>
+  <div class="wsum" id="wSum"></div>
+  <div id="wTodo"></div>
+ </section>
+
+ <section id="v-mon-equipe" hidden>
+  <div class="tpick"><label for="myTeam" class="fl">Mon équipe</label><select id="myTeam"></select></div>
+  <div id="teamv"></div>
+  <p style="text-align:center;margin-top:18px"><a href="#planning">Voir le planning de tout le club</a></p>
+ </section>
+
  <section id="v-agendas" hidden>
-  <h2 style="font-size:28px">Ajouter les matchs à son téléphone</h2>
+  <h2 class="ptitle">Ajouter les matchs à son téléphone</h2>
   <p class="how">Chaque agenda contient les matchs d'une équipe, avec l'heure, la salle et l'adresse. Il se met à jour tout seul quand le planning change. Les matchs dont la date n'est pas encore fixée apparaissent sur toute la journée du samedi de leur semaine, avec la mention « date à confirmer ».</p>
   <div class="cards" id="cals"></div>
   <h3 style="font-size:20px;margin-top:32px">Comment faire</h3>
