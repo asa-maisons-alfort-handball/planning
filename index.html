@@ -26,13 +26,14 @@
 </header>
 <main class="wrap">
  <section id="v-planning" hidden>
-  <div class="bar" id="catBar"></div>
-  <div class="bar" id="fltBar"></div>
-  <div class="bar">
-   <label>Équipe <select id="team"></select></label>
-   <label><input type="checkbox" id="fPast"> Semaines passées et scores</label>
+  <div class="filters">
+   <div class="bar"><span class="fl">Catégorie</span><span class="opts" id="catBar"></span></div>
+   <div class="bar"><span class="fl">Équipe</span><span class="opts"><select id="team" aria-label="Équipe"></select></span></div>
+   <div class="bar"><span class="fl">Lieu</span><span class="opts" id="locBar"></span></div>
+   <div class="bar"><span class="fl">Date</span><span class="opts" id="dateBar"></span></div>
+   <div class="bar"><span class="fl"></span><span class="opts"><label><input type="checkbox" id="fPast"> Afficher aussi les semaines passées et les scores</label></span></div>
   </div>
-  <div class="legend" id="lgd"></div>
+  <details class="lgdbox"><summary>Légende des couleurs</summary><div class="legend" id="lgd"></div></details>
   <div id="weeks"><p class="empty">Chargement du planning…</p></div>
  </section>
  <section id="v-agendas" hidden>
