@@ -1,0 +1,23 @@
+// Applique les différences renvoyées par scripts/gesthand-extraction.js aux données du site.
+// Usage : node scripts/appliquer-import.mjs differences.json
+// Met à jour data/planning.json et data/changes.json, puis affiche le message WhatsApp.
+// Sort avec le code 3 s'il n'y a aucune différence (rien à publier).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { diff, waText } from '../assets/model.js';
+
+const patch = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const cur = JSON.parse(readFileSync('data/planning.json', 'utf8'));
+const apply = (list, p) => {
+  const out = list.filter(m => !p.retrait.includes(m.code)).map(m => p.modif.find(x => x.code === m.code) || m);
+  return out.concat(p.ajout.filter(m => !out.some(x => x.code === m.code)));
+};
+const n = (p) => p.ajout.length + p.retrait.length + p.modif.length;
+if (!n(patch.up) && !n(patch.past)) { console.log('Aucun changement dans Gesthand depuis le dernier import.'); process.exit(3); }
+const up = apply(cur.up, patch.up), past = apply(cur.past, patch.past);
+if (patch.total && (up.length !== patch.total.up || past.length !== patch.total.past)) { console.error('Nombre de rencontres incohérent, import annulé.'); process.exit(1); }
+const at = new Date().toISOString(), d = diff(cur.up, up, cur.past, past);
+const changes = { at, items: d.items, results: d.results };
+writeFileSync('data/planning.json', JSON.stringify({ up, past, importedAt: at }, null, 1) + '\n');
+writeFileSync('data/changes.json', JSON.stringify(changes, null, 1) + '\n');
+console.log(`${up.length} rencontres à venir, ${past.length} passées. ${d.items.length} changement(s), ${d.results.length} résultat(s).\n`);
+console.log(waText(changes, 'https://asa-maisons-alfort-handball.github.io/planning/'));

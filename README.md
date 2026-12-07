@@ -54,3 +54,11 @@ Les indisponibilités du Palais des Sports se gèrent depuis la page d'administr
 - `.github/workflows/publier.yml` : à chaque modification, reconstruit et publie le site sur GitHub Pages.
 
 Pour tester en local : `node scripts/build.mjs`, puis `python3 -m http.server -d _site`.
+
+## Import semi-automatique depuis Gesthand Extraction
+
+Gesthand Extraction demande de cocher « Je ne suis pas un robot » à chaque connexion : la connexion reste donc faite par une personne. Une fois la session ouverte dans un navigateur, l'import peut se faire sans toucher aux fichiers :
+
+1. `scripts/gesthand-extraction.js`, exécuté dans l'onglet connecté à extraction.gesthand.net, récupère les exports « Rencontres à venir » et « Rencontres passées » (toutes les semaines), ne garde que les informations sur les matchs et renvoie seulement les différences avec le planning publié.
+2. `node scripts/appliquer-import.mjs differences.json` applique ces différences à `data/planning.json`, prépare `data/changes.json` et affiche le message WhatsApp. Il sort avec le code 3 s'il n'y a rien à publier.
+3. Un commit sur `main` publie le site et les agendas.
