@@ -93,10 +93,10 @@ function agendas() {
     return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${fds(nx.le)} à ${hm(nx.t)} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
     <div class="acts"><a class="btn pri" href="${esc(L.webcal)}">S'abonner sur iPhone</a><a class="btn" href="${esc(L.google)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn ico" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
   };
-  // Une catégorie par ligne, de la N2 aux U11, puis l'agenda de tout le club
+  // L'agenda de tout le club en premier, puis une catégorie par ligne, de la N2 aux U11
   const ts = sortTeams(UP), ordre = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
-  $('#cals').innerHTML = ordre.filter(k => ts.some(t => t.k === k)).map(k => `<div class="catrow"><h3>${esc(CATS[k][0])}</h3><div class="cards">${ts.filter(t => t.k === k).map(t => card(t.team, t.k, UP.filter(m => m.team === t.team), slug(t.team))).join('')}</div></div>`).join('')
-    + `<div class="catrow"><h3>Tout le club</h3><div class="cards">${card('Tous les matchs du club', '', UP, 'club')}</div></div>`;
+  $('#cals').innerHTML = `<div class="catrow"><h3>Tout le club</h3><p class="note" style="margin:8px 0 0">Un seul agenda avec les matchs de toutes les équipes : inutile d'ajouter ensuite chaque équipe.</p><div class="cards">${card('Tous les matchs du club', '', UP, 'club')}</div></div>`
+    + ordre.filter(k => ts.some(t => t.k === k)).map(k => `<div class="catrow"><h3>${esc(CATS[k][0])}</h3><div class="cards">${ts.filter(t => t.k === k).map(t => card(t.team, t.k, UP.filter(m => m.team === t.team), slug(t.team))).join('')}</div></div>`).join('');
 }
 
 /* ---------- navigation ---------- */
