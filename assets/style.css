@@ -242,3 +242,5 @@ main{padding:24px max(5vw,16px) 64px}
 .wkn{background:var(--bg);border-radius:18px;padding:10px;margin-bottom:18px}
 .wkn .ibtn{border:0;background:var(--ld15)}
 .wkn .ibtn:not(:disabled):hover{background:var(--ld18)}
+.seg button{color:var(--mut)}
+.seg button[aria-pressed=true]{background:#d6e1ee;color:var(--ink)}
