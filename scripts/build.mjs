@@ -8,6 +8,17 @@ mkdirSync(out + '/ics', { recursive: true });
 for (const f of ['index.html', 'admin.html', 'assets', 'data']) cpSync(f, out + '/' + f, { recursive: true });
 writeFileSync(out + '/.nojekyll', '');
 
+// Version dans les adresses des fichiers : chaque publication est chargée tout de suite par les navigateurs
+const v = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 8);
+for (const f of ['index.html', 'admin.html']) {
+  const p = out + '/' + f;
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`));
+}
+for (const f of ['public.js', 'admin.js', 'ui.js']) {
+  const p = out + '/assets/' + f;
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/from '\.\/(model|ui)\.js'/g, `from './$1.js?v=${v}'`));
+}
+
 const p = JSON.parse(readFileSync('data/planning.json', 'utf8'));
 const up = (p.up || []).map(enrich);
 const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
