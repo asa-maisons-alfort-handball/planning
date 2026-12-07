@@ -1,5 +1,194 @@
 {
- "at": "",
- "items": [],
- "results": []
+ "at": "2026-12-07T09:36:01.714Z",
+ "items": [
+  {
+   "ty": "nouveau",
+   "k": "U11",
+   "team": "-11 ans · équipe 1",
+   "opp": "ENTENTE PLESSEENNE HB",
+   "home": true,
+   "txt": "sam. 12/12 à 15:00 · PALAIS DES SPORTS"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U11",
+   "team": "-11 ans · équipe 2",
+   "opp": "LA CAUDACIENNE HB",
+   "home": true,
+   "txt": "sam. 12/12 à 14:00 · PALAIS DES SPORTS"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U11",
+   "team": "-11 ans · équipe 3",
+   "opp": "CSA KREMLIN-BICETRE 2",
+   "home": false,
+   "txt": "dim. 13/12 à 10:00"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U13",
+   "team": "-13 ans · équipe 1",
+   "opp": "US CRETEIL HB 3",
+   "home": true,
+   "txt": "sam. 12/12 à 17:15 · PALAIS DES SPORTS"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U13",
+   "team": "-13 ans · équipe 2",
+   "opp": "US FONTENAY HB",
+   "home": true,
+   "txt": "sam. 12/12 à 16:00 · PALAIS DES SPORTS"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U18",
+   "team": "-18 ans · équipe 1",
+   "opp": "HBC ARCUEIL",
+   "home": false,
+   "txt": "sam. 12/12 à 18:30"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U18",
+   "team": "-18 ans · équipe 1",
+   "opp": "REVEIL DE NOGENT HB",
+   "home": false,
+   "txt": "sam. 19/12 à 15:45"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U13",
+   "team": "-13 ans · équipe 1",
+   "opp": "MAROLLES HB",
+   "home": false,
+   "txt": "sam. 09/01 à 15:15"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U13",
+   "team": "-13 ans · équipe 1",
+   "opp": "US VILLEJUIF HB 2",
+   "home": false,
+   "txt": "sam. 16/01 à 16:00"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U11",
+   "team": "-11 ans · équipe 1",
+   "opp": "MAROLLES HB",
+   "home": false,
+   "txt": "sam. 23/01 à 14:00"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U18",
+   "team": "-18 ans · équipe 1",
+   "opp": "CHENNEVIERES HBC",
+   "home": false,
+   "txt": "sam. 30/01 à 18:30"
+  },
+  {
+   "ty": "nouveau",
+   "k": "U11",
+   "team": "-11 ans · équipe 2",
+   "opp": "LA CAUDACIENNE HB",
+   "home": false,
+   "txt": "sam. 06/03 à 16:30"
+  }
+ ],
+ "results": [
+  {
+   "k": "SEN",
+   "team": "Seniors D1",
+   "opp": "RSC CHAMPIGNY",
+   "home": false,
+   "txt": "30 – 28"
+  },
+  {
+   "k": "U11",
+   "team": "-11 ans · équipe 1",
+   "opp": "US IVRY HB",
+   "home": true,
+   "txt": "13 – 22"
+  },
+  {
+   "k": "U13",
+   "team": "-13 ans · équipe 1",
+   "opp": "VILLIERS EC HB",
+   "home": false,
+   "txt": "25 – 43"
+  },
+  {
+   "k": "U18",
+   "team": "-18 ans · équipe 1",
+   "opp": "US IVRY HB",
+   "home": true,
+   "txt": "0 – 0"
+  },
+  {
+   "k": "N2",
+   "team": "N2 (Entente)",
+   "opp": "ST NAZAIRE HANDBALL",
+   "home": true,
+   "txt": "25 – 23"
+  },
+  {
+   "k": "SEN",
+   "team": "Seniors D1",
+   "opp": "AS SAINT-MANDE HB 3",
+   "home": false,
+   "txt": "38 – 34"
+  },
+  {
+   "k": "SEN",
+   "team": "Seniors D3",
+   "opp": "CA BOISSY HB 2",
+   "home": true,
+   "txt": "36 – 27"
+  },
+  {
+   "k": "U11",
+   "team": "-11 ans · équipe 1",
+   "opp": "AS SAINT-MANDE HB",
+   "home": false,
+   "txt": "26 – 15"
+  },
+  {
+   "k": "U11",
+   "team": "-11 ans · équipe 2",
+   "opp": "US IVRY HB 4",
+   "home": false,
+   "txt": "18 – 13"
+  },
+  {
+   "k": "U11",
+   "team": "-11 ans · équipe 3",
+   "opp": "US ORMESSON",
+   "home": true,
+   "txt": "18 – 6"
+  },
+  {
+   "k": "U13",
+   "team": "-13 ans · équipe 1",
+   "opp": "US IVRY HB 2",
+   "home": false,
+   "txt": "44 – 6"
+  },
+  {
+   "k": "U13",
+   "team": "-13 ans · équipe 2",
+   "opp": "STELLA SAINT-MAUR HB 2",
+   "home": false,
+   "txt": "7 – 30"
+  },
+  {
+   "k": "U18",
+   "team": "-18 ans · équipe 1",
+   "opp": "CHENNEVIERES HBC",
+   "home": true,
+   "txt": "27 – 28"
+  }
+ ]
 }
