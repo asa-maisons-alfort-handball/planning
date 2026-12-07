@@ -1,0 +1,180 @@
+import { PLAGES, shade, esc, enrich, today, add, monOf, wkOf, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
+import { chip, ha } from './ui.js';
+
+const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
+const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
+const $ = s => document.querySelector(s);
+const TODAY = today();
+let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, IND = [], UP = [], AN = null, PENDING = null;
+
+/* ---------- GitHub ---------- */
+async function gh(path, opt = {}) {
+  const r = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + path, {
+    method: opt.method || 'GET', cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + TOKEN, Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) },
+    body: opt.body ? JSON.stringify(opt.body) : undefined
+  });
+  if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+  return opt.raw ? r.text() : r.json();
+}
+const readJson = async (p, dflt) => { try { return JSON.parse(await gh('/contents/' + p + '?ref=' + BRANCH, { raw: true })); } catch (e) { if (e.status === 404) return dflt; throw e; } };
+async function commit(files, message) { // un seul commit pour plusieurs fichiers
+  const ref = await gh('/git/ref/heads/' + BRANCH), base = ref.object.sha;
+  const c = await gh('/git/commits/' + base);
+  const tree = await gh('/git/trees', { method: 'POST', body: { base_tree: c.tree.sha, tree: Object.entries(files).map(([path, o]) => ({ path, mode: '100644', type: 'blob', content: JSON.stringify(o, null, 1) + '\n' })) } });
+  const nc = await gh('/git/commits', { method: 'POST', body: { message, tree: tree.sha, parents: [base] } });
+  await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: nc.sha } });
+}
+
+/* ---------- connexion ---------- */
+const store = { get() { try { return localStorage.getItem('asa-admin-token'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('asa-admin-token', v) : localStorage.removeItem('asa-admin-token'); } catch { } } };
+async function login(tok, remember) {
+  TOKEN = tok;
+  const repo = await gh('');
+  if (!repo.permissions || !repo.permissions.push) { const e = new Error('droits'); e.status = 403; throw e; }
+  if (remember) store.set(tok);
+  $('#login').hidden = true; $('#app').hidden = false;
+  await load();
+}
+$('#loginF').addEventListener('submit', async e => {
+  e.preventDefault(); $('#loginMsg').textContent = 'Vérification…';
+  try { await login($('#tok').value.trim(), $('#remember').checked); }
+  catch (err) { TOKEN = null; $('#loginMsg').textContent = err.status === 401 ? 'Ce jeton n\'est pas valide ou a expiré.' : err.status === 403 || err.status === 404 ? 'Ce jeton ne donne pas le droit de modifier le projet planning.' : 'Connexion impossible : ' + err.message; }
+});
+$('#logout').addEventListener('click', () => { store.set(null); TOKEN = null; location.hash = ''; location.reload(); });
+
+async function load() {
+  say('Chargement des données…');
+  const [p, c, s] = await Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] })]);
+  ST = p; CH = c; IND = s.indispos || [];
+  say(''); render();
+}
+
+/* ---------- import ---------- */
+let XL = null;
+function loadXL() { if (XL) return XL; XL = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = () => ok(window.XLSX); s.onerror = () => { XL = null; ko(new Error('lib')); }; document.head.appendChild(s); }); return XL; }
+const nk = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+function cd(v) { if (v instanceof Date) return v.getFullYear() + '-' + pad(v.getMonth() + 1) + '-' + pad(v.getDate()); const s = String(v || '').trim(); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + '-' + pad(m[2]) + '-' + pad(m[1]); m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : ''; }
+function ch(v) { if (v instanceof Date) return pad(v.getHours()) + ':' + pad(v.getMinutes()); if (typeof v === 'number' && v < 1) return hm(Math.round(v * 1440)); const t = mn(v); return t == null ? '' : hm(t); }
+const sv = v => String(v ?? '').trim();
+async function readFile(f) {
+  const X = await loadXL(); const buf = await f.arrayBuffer(); let wb;
+  if (/\.csv$/i.test(f.name)) {
+    let txt = new TextDecoder('utf-8').decode(buf); if (txt.includes(String.fromCharCode(65533))) txt = new TextDecoder('windows-1252').decode(buf);
+    const h = txt.split('\n')[0]; wb = X.read(txt, { type: 'string', FS: (h.match(/;/g) || []).length > (h.match(/,/g) || []).length ? ';' : ',', raw: true });
+  } else wb = X.read(buf, { type: 'array', cellDates: true });
+  for (const n of wb.SheetNames) {
+    const rows = X.utils.sheet_to_json(wb.Sheets[n], { defval: '', raw: true }); if (!rows.length) continue;
+    const R = rows.map(r => { const o = {}; for (const k in r) o[nk(k)] = r[k]; return o; });
+    if (!('club rec' in R[0]) || !('competition' in R[0])) continue;
+    const past = 'sc rec' in R[0];
+    // On ne garde que les informations sur les matchs : aucun nom ni numéro de personne.
+    const out = R.filter(r => r.competition).map(r => ({
+      code: sv(r['code renc']), sem: sv(r.semaine), comp: sv(r.competition), poule: sv(r.poule), j: sv(r.j), le: cd(r.le), h: ch(r.horaire), rec: sv(r['club rec']), vis: sv(r['club vis']),
+      ...(past ? { scr: sv(r['sc rec']), scv: sv(r['sc vis']) } : { salle: sv(r['nom salle']), adr: sv(r['adresse salle']), cp: sv(r.cp), ville: sv(r.ville) })
+    }));
+    return { past, out };
+  }
+  throw new Error('format');
+}
+async function onFiles(files) {
+  if (!files.length) return;
+  $('#prev').innerHTML = '<div class="prev">Lecture des fichiers…</div>';
+  try {
+    let nu = null, np = null; for (const f of files) { const r = await readFile(f); if (r.past) np = r.out; else nu = r.out; }
+    const d = diff(ST.up, nu || ST.up, ST.past, np), at = new Date().toISOString();
+    PENDING = { planning: { up: nu || ST.up, past: np || ST.past, importedAt: at }, changes: { at, items: nu ? d.items : [], results: d.results }, names: files.map(f => f.name) };
+    const g = ty => PENDING.changes.items.filter(x => x.ty === ty).length;
+    $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Prêt à publier</h3>
+     <p>${nu ? `<b>${nu.length}</b> rencontres à venir` : 'Rencontres à venir : inchangées'} · ${np ? `<b>${np.length}</b> rencontres passées` : 'rencontres passées : inchangées'}</p>
+     <p>${g('conclu')} nouvelle(s) conclusion(s), ${g('modif')} changement(s) de date ou d'horaire, ${g('nouveau')} nouveau(x) match(s), ${PENDING.changes.results.length} résultat(s).</p>
+     ${!nu || !np ? '<p class="note">Un seul des deux fichiers a été déposé : l\'autre partie du planning reste telle qu\'elle est en ligne.</p>' : ''}
+     <div class="acts"><button class="btn pri" id="publish">Publier sur le site</button><button class="btn" id="cancel">Annuler</button></div></div>`;
+  } catch (err) {
+    PENDING = null;
+    $('#prev').innerHTML = `<div class="prev">${err.message === 'format' ? 'Ce fichier ne ressemble pas à un export « Rencontres à venir » ou « Rencontres passées » de Gesthand.' : err.message === 'lib' ? 'Impossible de charger le lecteur de fichiers. Réessaie dans un instant.' : 'Lecture impossible : ' + esc(err.message)}</div>`;
+  }
+}
+async function publish() {
+  const b = $('#publish'); b.disabled = true; b.textContent = 'Publication…';
+  try {
+    await commit({ 'data/planning.json': PENDING.planning, 'data/changes.json': PENDING.changes }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + PENDING.names.join(', '));
+    ST = PENDING.planning; CH = PENDING.changes; PENDING = null; render();
+    $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Publié</h3><p>Le site et les agendas seront à jour d'ici une à deux minutes. Le message pour les coachs est prêt dans l'onglet « Message WhatsApp ».</p><div class="acts"><a class="btn pri" href="#message">Voir le message</a></div></div>`;
+  } catch (err) { b.disabled = false; b.textContent = 'Publier sur le site'; say('Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.'); }
+}
+const drop = $('#drop');
+$('#file').addEventListener('change', e => { onFiles([...e.target.files]); e.target.value = ''; });
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); onFiles([...e.dataTransfer.files]); });
+
+/* ---------- indisponibilités ---------- */
+async function saveInd(n, what) {
+  try { await commit({ 'data/settings.json': { indispos: n.sort((a, b) => a.d.localeCompare(b.d)) } }, 'Indisponibilités du Palais des Sports : ' + what); IND = n; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
+}
+$('#indForm').addEventListener('submit', async e => {
+  e.preventDefault(); const d = $('#indD').value; if (!d) return; const m = $('#indM').value.trim() || 'Indisponible';
+  await saveInd(IND.filter(i => i.d !== d).concat([{ d, m }]), 'ajout du ' + d); $('#indForm').reset();
+});
+
+/* ---------- affichage ---------- */
+function say(t) { const m = $('#msg'); m.textContent = t; m.classList.toggle('on', !!t); }
+function figs() {
+  const A = AN.A, nX = A.clash.length + A.rule.length + A.plage.length + A.ind.length;
+  $('#figs').innerHTML = `<div class="fig1 ${A.todo.length ? 'hot' : ''}"><b>${A.todo.length}</b><span>matchs à domicile à conclure</span></div>
+  <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>alertes (conflits, horaires, indisponibilités)</span></div>
+  <div class="fig1"><b>${A.wait.length}</b><span>déplacements en attente de l'adversaire</span></div>`;
+  $('#nAl').textContent = A.todo.length + nX || '';
+  $('#who').textContent = ST.importedAt ? 'Dernier import : ' + new Date(ST.importedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : 'Aucun import pour l\'instant';
+}
+function alertes() {
+  const A = AN.A, line = (m, extra, act) => `<div class="it"><div class="what">${chip(m.k, m.team)} ${ha(m)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b><small>${m.dated ? fd(m.le) + ' à ' + hm(m.t) + ' · ' : 'semaine ' + esc(m.wk.slice(5)) + ' · '}${esc(m.kind)} ${esc(m.poule)} · code ${esc(m.code)}${extra ? ' · ' + extra : ''}</small></div><div class="act">${act || ''}</div></div>`;
+  const sec = (t, n, note, body) => n ? `<div class="al"><h3>${t}<small>${n}</small></h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>` : '';
+  const todo = A.todo.map(m => { const s = AN.sug[m.code]; const txt = s ? `${m.code} ; ${s.d.split('-').reverse().join('/')} ; ${hm(s.t)} ; Palais des Sports` : '';
+    return line(m, '', s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
+  $('#alerts').innerHTML = (sec('À conclure par nous', A.todo.length, 'Matchs à domicile sans date ni horaire. Le créneau proposé respecte le règlement de la catégorie, les plages du Palais des Sports, les indisponibilités et les matchs déjà fixés. « Copier » donne une ligne code ; date ; heure ; salle à reporter dans Gesthand.', todo)
+    + sec('Chevauchements au Palais des Sports', A.clash.length, '', A.clash.map(([a, b]) => line(a, 'chevauche ' + esc(b.team) + ' à ' + hm(b.t))).join(''))
+    + sec('Sur une indisponibilité du Palais des Sports', A.ind.length, 'Inversion ou report à demander au club adverse, en joignant le courrier de la mairie.', A.ind.map(m => line(m, esc((IND.find(i => i.d === m.le) || {}).m || ''))).join(''))
+    + sec('Horaire hors règlement', A.rule.length, 'Heures de début autorisées par les instances (tableau Planification).', A.rule.map(m => line(m)).join(''))
+    + sec('Hors des plages du Palais des Sports', A.plage.length, '', A.plage.map(m => line(m, 'fin à ' + hm(m.t + m.dur))).join(''))
+    + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à traiter.</p>';
+}
+function palais() {
+  const ind = new Set(IND.map(i => i.d)), cur = wkOf(TODAY);
+  const wks = [...new Set([...UP.filter(m => m.pds && (m.dated ? m.le >= TODAY : true)).map(m => m.wk), ...IND.filter(i => i.d >= TODAY).map(i => wkOf(i.d))])].filter(k => k >= cur).sort();
+  const lane = d => {
+    const p0 = PLAGES[dow(d)], p = [p0[0], dow(d) === 6 ? 23 * 60 : p0[1]], span = p[1] - p[0], lb = fh(p0[0]) + '-' + fh(p0[1]);
+    if (ind.has(d)) return `<div class="lane"><b>${fds(d)}<small>${lb}</small></b><div class="track off"><span class="off-l">Indisponible : ${esc((IND.find(i => i.d === d) || {}).m)}</span></div></div>`;
+    let ticks = ''; for (let h = Math.ceil(p[0] / 60) * 60; h < p[1]; h += 60) ticks += `<span class="tick" style="left:${(h - p[0]) / span * 100}%"><i>${h / 60}h</i></span>`;
+    const bl = (AN.booked[d] || []).map(([s, e, m]) => { const l = Math.max(0, (s - p[0]) / span * 100), w = Math.max(2, (Math.min(e, p[1]) - Math.max(s, p[0])) / span * 100), sh = shade(m.k, m.team);
+      return `<span class="blk ${m.sug ? 'sug' : ''} ${AN.clash.has(m.code) && !m.sug ? 'clash' : ''}" style="left:${l}%;width:${w}%;background:${sh[0]};color:${sh[1]}" title="${esc(hm(s) + ' ' + m.team + ' contre ' + m.opp)}">${esc(hm(s))} ${esc(m.team.replace(' · équipe ', ' éq.').replace(' ans', ''))}</span>`; }).join('');
+    return `<div class="lane"><b>${fds(d)}<small>${lb}</small></b><div class="track">${ticks}${bl}</div></div>`;
+  };
+  $('#pds').innerHTML = wks.length ? wks.map(k => { const sat = add(monOf(k), 5), todo = AN.A.todo.filter(m => m.wk === k);
+    return `<div class="week" style="margin-top:26px"><h2>Semaine ${+k.slice(5)}<small>${fd(sat)} et ${fd(add(sat, 1))}</small></h2>${lane(sat)}${lane(add(sat, 1))}
+    ${todo.length ? `<ul class="sugl">${todo.map(m => { const s = AN.sug[m.code]; return `<li>${esc(m.team)} contre ${esc(m.opp)} : ${s ? 'proposé <b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' : '<b>aucun créneau libre ce week-end</b>'}</li>`; }).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="empty">Aucun match à domicile à venir.</p>';
+}
+function indispos() {
+  $('#indList').innerHTML = IND.slice().sort((a, b) => a.d.localeCompare(b.d)).map(i => `<li><b style="white-space:nowrap">${fd(i.d)}</b><span style="flex:1">${esc(i.m)}</span><button class="cp" data-del="${esc(i.d)}">Retirer</button></li>`).join('') || '<li class="note">Aucune indisponibilité notée.</li>';
+}
+function message() {
+  $('#chAt').textContent = CH.at ? 'Changements de l\'import du ' + new Date(CH.at).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' }) : '';
+  $('#wa').textContent = waText(CH, SITE);
+}
+function render() { UP = (ST.up || []).map(enrich); AN = analyse(UP, IND, TODAY); figs(); alertes(); palais(); indispos(); message(); }
+
+document.addEventListener('click', async e => {
+  const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
+  const de = e.target.closest('[data-del]'); if (de) { await saveInd(IND.filter(i => i.d !== de.dataset.del), 'retrait du ' + de.dataset.del); return; }
+  if (e.target.id === 'publish') publish();
+  if (e.target.id === 'cancel') { PENDING = null; $('#prev').innerHTML = ''; }
+});
+$('#waCopy').addEventListener('click', async e => { try { await navigator.clipboard.writeText(waText(CH, SITE)); e.target.textContent = 'Message copié'; } catch { e.target.textContent = 'Copie refusée : sélectionne le texte'; } });
+
+const VIEWS = ['importer', 'a-traiter', 'palais', 'indispos', 'message'];
+function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
+window.addEventListener('hashchange', route); route();
+
+(async () => { const t = store.get(); if (t) { try { await login(t, true); return; } catch { store.set(null); } } $('#login').hidden = false; })();

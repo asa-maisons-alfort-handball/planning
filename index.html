@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning ASA Handball</title>
+<meta name="description" content="Planning des matchs de l'ASA Maisons-Alfort Handball, par catégorie et par équipe, avec les agendas à ajouter à son téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="head">
+   <div><h1>Planning des matchs</h1><p class="sub">ASA Maisons-Alfort Handball · saison 2026-2027</p></div>
+   <p class="note" id="src" style="color:inherit;opacity:.85;margin:0"></p>
+  </div>
+  <div class="figs" id="figs"></div>
+  <p id="msg" role="status"></p>
+  <nav class="tabs">
+   <a class="tab" href="#planning" data-v="planning">Planning</a>
+   <a class="tab" href="#agendas" data-v="agendas">Agendas pour téléphone</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+ <section id="v-planning" hidden>
+  <div class="bar" id="catBar"></div>
+  <div class="bar" id="fltBar"></div>
+  <div class="bar">
+   <label>Équipe <select id="team"></select></label>
+   <label><input type="checkbox" id="fPast"> Semaines passées et scores</label>
+  </div>
+  <div class="legend" id="lgd"></div>
+  <div id="weeks"><p class="empty">Chargement du planning…</p></div>
+ </section>
+ <section id="v-agendas" hidden>
+  <h2 style="font-size:28px">Ajouter les matchs à son téléphone</h2>
+  <p class="how">Chaque agenda contient les matchs d'une équipe, avec l'heure, la salle et l'adresse. Il se met à jour tout seul quand le planning change. Les matchs dont la date n'est pas encore fixée apparaissent sur toute la journée du samedi de leur semaine, avec la mention « date à confirmer ».</p>
+  <div class="cards" id="cals"></div>
+  <h3 style="font-size:20px;margin-top:32px">Comment faire</h3>
+  <ol class="how">
+   <li><b>iPhone</b> : touche « S'abonner sur iPhone », puis « S'abonner ». Dans Réglages, Calendrier, Comptes, Calendriers avec abonnement, tu peux choisir « Toutes les heures » pour recevoir les changements plus vite.</li>
+   <li><b>Google Agenda (Android)</b> : touche « Ajouter à Google Agenda » depuis un navigateur, de préférence sur ordinateur, puis confirme. L'agenda apparaît ensuite sur le téléphone. Google relit l'agenda à son rythme, en général en quelques heures.</li>
+   <li><b>Autre application</b> : « Copier l'adresse », puis colle-la dans l'option « S'abonner à un agenda » ou « Ajouter par URL ».</li>
+  </ol>
+ </section>
+</main>
+<script type="module" src="assets/public.js"></script>
+</body>
+</html>

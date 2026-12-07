@@ -1,0 +1,170 @@
+// Logique partagée par le site public, la page d'administration et la construction des agendas.
+// Aucune dépendance au navigateur : ce fichier est aussi lu par scripts/build.mjs (Node).
+
+/* ---------- Réglages (Gilles, 06/12/2026) ---------- */
+export const PLAGES = { 6: [9 * 60, 22 * 60 + 30], 0: [9 * 60, 18 * 60] }; // samedi 9h-22h30, dimanche 9h-18h
+export const LATE = k => k === 'SEN' || k === 'N2';                       // samedi : jusqu'à 23h si un match senior commence à 21h
+export const DUR = { U11: 60, U13: 75, U15: 90, U18: 120, SEN: 120, N2: 120 }; // durée de créneau (tableau Planification)
+export const RULES = {                                                    // heures de début autorisées, en minutes
+  6: { U11: [840, 1050], U13: [840, 1035], U15: [840, 1110], U18: [840, 1110], SEN: [1080, 1260], N2: [1080, 1260] },
+  0: { U11: [600, 990], U13: [600, 990], U15: [600, 990], U18: [600, 990], SEN: [600, 990], N2: [840, 960] }
+};
+// Une teinte par catégorie, 3 nuances : équipe 1 foncée, 2 moyenne, 3 claire. [fond, texte]
+// Orange, rouge et vert sont réservés à l'état des conclusions.
+export const CATS = {
+  U11: ['-11 ans', [['#86198f', '#fff'], ['#c026d3', '#fff'], ['#f0abfc', '#3b0740']]],
+  U13: ['-13 ans', [['#0e5a73', '#fff'], ['#1593b8', '#fff'], ['#9fdcef', '#062b38']]],
+  U15: ['-15 ans', [['#334155', '#fff'], ['#64748b', '#fff'], ['#cbd5e1', '#1e293b']]],
+  U18: ['-18 ans', [['#4c1d95', '#fff'], ['#7c4ddb', '#fff'], ['#c9b6f7', '#250f52']]],
+  SEN: ['Seniors', [['#1e3a8a', '#fff'], ['#3b6ff0', '#fff'], ['#b4c8fb', '#0f1f4d']]],
+  N2: ['N2 (Entente)', [['#111827', '#fff'], ['#111827', '#fff'], ['#111827', '#fff']]],
+  AUT: ['Autre', [['#5b6776', '#fff'], ['#8794a3', '#fff'], ['#c4ccd6', '#1c2530']]]
+};
+export const CAT_ORDER = Object.keys(CATS);
+
+/* ---------- Texte ---------- */
+export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Dates (chaînes AAAA-MM-JJ, calculs en UTC) ---------- */
+export const pad = n => String(n).padStart(2, '0');
+export const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+export const S = d => d.toISOString().slice(0, 10);
+export const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return S(d); };
+export const dow = s => D(s).getUTCDay();
+export const today = () => { const n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); };
+export const wkOf = s => { const d = D(s); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y = d.getUTCFullYear(); return y + '-' + pad(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
+export const monOf = k => { const [y, w] = k.split('-').map(Number); const j = new Date(Date.UTC(y, 0, 4)); const day = j.getUTCDay() || 7; j.setUTCDate(j.getUTCDate() - (day - 1) + (w - 1) * 7); return S(j); };
+export const normWk = s => { const m = String(s || '').match(/(\d{4})\D+(\d{1,2})/); return m ? m[1] + '-' + pad(+m[2]) : ''; };
+const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const JOURS_L = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+export const fd = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
+export const fdl = s => { const d = D(s); return JOURS_L[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
+export const fds = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1); };
+export const mn = h => { const m = String(h || '').match(/(\d{1,2})[:h](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+export const hm = t => pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+export const fh = t => Math.floor(t / 60) + 'h' + (t % 60 ? pad(t % 60) : '');
+
+/* ---------- Rencontres ---------- */
+export const us = s => /MAISONS/i.test(s || '');
+export function cat(c) {
+  c = (c || '').toLowerCase();
+  if (/nationale 2|coupe de france/.test(c)) return 'N2';
+  if (/-\s?11/.test(c)) return 'U11';
+  if (/-\s?13/.test(c)) return 'U13';
+  if (/-\s?15/.test(c)) return 'U15';
+  if (/-\s?18/.test(c)) return 'U18';
+  if (/\+16|departemental|senior/.test(c)) return 'SEN';
+  return 'AUT';
+}
+export function enrich(m) {
+  const k = cat(m.comp), home = us(m.rec), mine = home ? m.rec : m.vis, opp = home ? m.vis : m.rec;
+  let team;
+  if (k === 'N2') team = 'N2 (Entente)';
+  else if (k === 'SEN') team = /departemental 1/i.test(m.comp) ? 'Seniors D1' : /departemental 3/i.test(m.comp) ? 'Seniors D3' : 'Seniors';
+  else team = CATS[k][0] + ' · équipe ' + ((String(mine).match(/HB\s*(\d)\s*$/) || [0, '1'])[1]);
+  const t = mn(m.h), dated = !!(m.le && t != null);
+  const wk = m.le ? wkOf(m.le) : normWk(m.sem);
+  const pds = home && (/palais des sports/i.test(m.salle || '') || !m.salle);
+  const kind = /coupe/i.test(m.comp) ? 'Coupe' : /delayage/i.test(m.comp) ? 'Brassage' : 'Championnat';
+  return { ...m, k, home, opp: opp || '?', team, t, dated, wk, pds, kind, dur: DUR[k] || 90 };
+}
+export const tnOf = team => { const n = String(team).match(/équipe (\d)/); return n ? +n[1] : (/D3/.test(team) ? 2 : 1); };
+export const shade = (k, team) => CATS[k][1][Math.min(tnOf(team), 3) - 1];
+export const slug = team => team.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home ? 'todo' : 'wait') : 'done';
+export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team => ({ team, k: list.find(m => m.team === team).k }))
+  .sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || a.team.localeCompare(b.team));
+
+/* ---------- Contrôles ---------- */
+export function ruleOk(m) { if (!m.dated) return true; const r = (RULES[dow(m.le)] || {})[m.k]; return !!r && m.t >= r[0] && m.t <= r[1]; }
+export function plageOk(m) { const p = PLAGES[dow(m.le)]; return !!p && m.t >= p[0] && (m.t + m.dur <= p[1] || (dow(m.le) === 6 && LATE(m.k) && m.t === 1260)); }
+
+// Repère conflits, horaires hors règles, matchs sur indisponibilités, et propose un créneau
+// au Palais des Sports pour chaque match à domicile sans date.
+export function analyse(UP, IND, TODAY) {
+  const ind = new Set(IND.map(i => i.d)), booked = {}, clash = new Set(), A = { todo: [], wait: [], clash: [], rule: [], plage: [], ind: [] };
+  for (const m of UP.filter(m => m.pds && m.dated && m.le >= TODAY)) (booked[m.le] = booked[m.le] || []).push([m.t, m.t + m.dur, m]);
+  for (const d in booked) {
+    const L = booked[d].sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (L[j][0] < L[i][1]) { clash.add(L[i][2].code); clash.add(L[j][2].code); A.clash.push([L[i][2], L[j][2]]); }
+  }
+  for (const m of UP) {
+    if (!m.dated) { (m.home ? A.todo : A.wait).push(m); continue; }
+    if (m.le < TODAY) continue;
+    if (m.home && !ruleOk(m)) A.rule.push(m);
+    if (m.pds && !plageOk(m)) A.plage.push(m);
+    if (m.pds && ind.has(m.le)) A.ind.push(m);
+  }
+  A.todo.sort((a, b) => a.wk.localeCompare(b.wk)); A.wait.sort((a, b) => a.wk.localeCompare(b.wk));
+  const sug = {};
+  for (const m of A.todo) {
+    const sat = add(monOf(m.wk), 5); let found = null;
+    for (const d of [sat, add(sat, 1)]) {
+      if (ind.has(d) || d < TODAY) continue;
+      const p = PLAGES[dow(d)], r = (RULES[dow(d)] || {})[m.k]; if (!p || !r) continue;
+      const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - m.dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
+      for (let t = lo; t <= hi && !found; t += 15) if (!(booked[d] || []).some(b => t < b[1] && t + m.dur > b[0])) found = { d, t };
+      if (found) { (booked[found.d] = booked[found.d] || []).push([found.t, found.t + m.dur, { ...m, sug: 1 }]); break; }
+    }
+    sug[m.code] = found;
+  }
+  return { A, clash, sug, booked };
+}
+
+/* ---------- Différences entre deux imports ---------- */
+export function diff(oldUp, newUp, oldPast, newPast) {
+  const O = new Map(oldUp.map(m => [m.code, m])), items = [];
+  for (const n of newUp.map(enrich)) {
+    if (!n.code) continue; const o = O.get(n.code);
+    const when = n.dated ? `${fds(n.le)} à ${hm(n.t)}${n.home ? ' · ' + (n.salle || 'Palais des Sports') : ''}` : '';
+    const base = { k: n.k, team: n.team, opp: n.opp, home: n.home };
+    if (!o) { if (n.dated) items.push({ ty: 'nouveau', ...base, txt: when }); }
+    else if (!o.le && n.le) items.push({ ty: 'conclu', ...base, txt: when });
+    else if (o.le && (o.le !== n.le || o.h !== n.h)) items.push({ ty: 'modif', ...base, txt: n.dated ? when + ` (avant : ${fds(o.le)} à ${o.h})` : 'date retirée, à reconclure' });
+  }
+  const P = new Set(oldPast.map(m => m.code)), results = [];
+  if (newPast) for (const n of newPast.map(enrich)) if (n.code && !P.has(n.code) && String(n.scr).trim() !== '' && String(n.scv).trim() !== '') {
+    const a = n.home ? n.scr : n.scv, b = n.home ? n.scv : n.scr;
+    results.push({ k: n.k, team: n.team, opp: n.opp, home: n.home, txt: `${a} – ${b}` });
+  }
+  return { items, results };
+}
+export function waText(CH, url) {
+  if (!CH || !CH.at) return 'Le message sera prêt après le prochain import.';
+  const g = ty => CH.items.filter(x => x.ty === ty), b = a => a.map(x => `• ${x.team} ${x.home ? 'contre' : 'à'} ${x.opp} : ${x.txt}`).join('\n');
+  let t = `*Planning ASA Handball – mise à jour du ${new Date(CH.at).toLocaleDateString('fr-FR')}*`;
+  if (g('conclu').length) t += '\n\n*Nouvelles conclusions*\n' + b(g('conclu'));
+  if (g('modif').length) t += '\n\n*Changements*\n' + b(g('modif'));
+  if (g('nouveau').length) t += '\n\n*Nouveaux matchs*\n' + b(g('nouveau'));
+  if ((CH.results || []).length) t += '\n\n*Résultats*\n' + b(CH.results);
+  if (!CH.items.length && !(CH.results || []).length) t += '\n\nPas de changement depuis la dernière mise à jour.';
+  return t + '\n\nPlanning complet et agendas : ' + (url || '');
+}
+
+/* ---------- Agendas (.ics) ---------- */
+const ie = s => String(s || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+const enc = new TextEncoder();
+const fold = l => { // lignes de 75 octets au plus (norme iCalendar)
+  const out = []; let cur = '', n = 0;
+  for (const ch of l) { const b = enc.encode(ch).length; if (n + b > 75) { out.push(cur); cur = ' '; n = 1; } cur += ch; n += b; }
+  out.push(cur); return out.join('\r\n');
+};
+const st = d => d.replace(/-/g, '');
+export function ics(list, name, stamp) {
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ASA Maisons-Alfort Handball//Planning//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'X-WR-CALNAME:' + ie('ASA Handball – ' + name), 'X-WR-TIMEZONE:Europe/Paris', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
+    'BEGIN:VTIMEZONE', 'TZID:Europe/Paris', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+    'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
+  for (const m of list) {
+    if (!m.code || !m.wk) continue;
+    const sum = `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp}` + (m.dated ? '' : ' (date à confirmer)');
+    L.push('BEGIN:VEVENT', 'UID:' + m.code + '@asa-maisons-alfort-handball', 'DTSTAMP:' + stamp);
+    if (m.dated) { const e = Math.min(m.t + m.dur, 1439); L.push('DTSTART;TZID=Europe/Paris:' + st(m.le) + 'T' + hm(m.t).replace(':', '') + '00', 'DTEND;TZID=Europe/Paris:' + st(m.le) + 'T' + hm(e).replace(':', '') + '00'); }
+    else { const sat = add(monOf(m.wk), 5); L.push('DTSTART;VALUE=DATE:' + st(sat), 'DTEND;VALUE=DATE:' + st(add(sat, 2)), 'TRANSP:TRANSPARENT'); }
+    L.push('SUMMARY:' + ie(sum), 'LOCATION:' + ie([m.salle, m.adr, m.cp, m.ville].filter(Boolean).join(', ')),
+      'DESCRIPTION:' + ie(`${m.home ? 'Domicile' : 'Extérieur'} · ${m.kind} · ${m.comp} · ${m.poule}\nCode rencontre : ${m.code}`), 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}

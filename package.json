@@ -1,0 +1,6 @@
+{
+  "name": "planning-asa-maisons-alfort-handball",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node scripts/build.mjs" }
+}
