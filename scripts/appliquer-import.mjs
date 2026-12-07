@@ -3,7 +3,7 @@
 // Met à jour data/planning.json et data/changes.json, puis affiche le message WhatsApp.
 // Sort avec le code 3 s'il n'y a aucune différence (rien à publier).
 import { readFileSync, writeFileSync } from 'node:fs';
-import { diff, waText } from '../assets/model.js';
+import { diff, waText, keepPlaces } from '../assets/model.js';
 
 const patch = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const cur = JSON.parse(readFileSync('data/planning.json', 'utf8'));
@@ -13,7 +13,7 @@ const apply = (list, p) => {
 };
 const n = (p) => p.ajout.length + p.retrait.length + p.modif.length;
 if (!n(patch.up) && !n(patch.past)) { console.log('Aucun changement dans Gesthand depuis le dernier import.'); process.exit(3); }
-const up = apply(cur.up, patch.up), past = apply(cur.past, patch.past);
+const up = apply(cur.up, patch.up), past = keepPlaces(cur.up, cur.past, apply(cur.past, patch.past));
 if (patch.total && (up.length !== patch.total.up || past.length !== patch.total.past)) { console.error('Nombre de rencontres incohérent, import annulé.'); process.exit(1); }
 const at = new Date().toISOString(), d = diff(cur.up, up, cur.past, past);
 const changes = { at, items: d.items, results: d.results };

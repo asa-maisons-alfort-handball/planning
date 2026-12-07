@@ -1,4 +1,4 @@
-import { PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
+import { keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
 import { chip, ha } from './ui.js';
 
 const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
@@ -83,7 +83,7 @@ async function onFiles(files) {
   try {
     let nu = null, np = null; for (const f of files) { const r = await readFile(f); if (r.past) np = r.out; else nu = r.out; }
     const d = diff(ST.up, nu || ST.up, ST.past, np), at = new Date().toISOString();
-    PENDING = { planning: { up: nu || ST.up, past: np || ST.past, importedAt: at }, changes: { at, items: nu ? d.items : [], results: d.results }, names: files.map(f => f.name) };
+    PENDING = { planning: { up: nu || ST.up, past: keepPlaces(ST.up, ST.past, np || ST.past), importedAt: at }, changes: { at, items: nu ? d.items : [], results: d.results }, names: files.map(f => f.name) };
     const g = ty => PENDING.changes.items.filter(x => x.ty === ty).length;
     $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Prêt à publier</h3>
      <p>${nu ? `<b>${nu.length}</b> rencontres à venir` : 'Rencontres à venir : inchangées'} · ${np ? `<b>${np.length}</b> rencontres passées` : 'rencontres passées : inchangées'}</p>

@@ -208,7 +208,26 @@ export function waText(CH, url) {
   return t + '\n\nPlanning complet et agendas : ' + (url || '');
 }
 
-/* ---------- Agendas (.ics) ---------- */
+/* ---------- Agendas (.ics et Google) ---------- */
+// Score du point de vue du club : « Victoire 38–34 »
+export function resultat(m) {
+  if (String(m.scr ?? '').trim() === '' || String(m.scv ?? '').trim() === '') return '';
+  const a = +(m.home ? m.scr : m.scv), b = +(m.home ? m.scv : m.scr);
+  return `${a > b ? 'Victoire' : a < b ? 'Défaite' : 'Nul'} ${a}–${b}`;
+}
+export const evTitle = m => `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp}` + (resultat(m) ? ' · ' + resultat(m) : m.dated ? '' : ' (date à confirmer)');
+export const evDesc = (m, site) => `${resultat(m) ? resultat(m) + '\n' : ''}${m.home ? 'Domicile' : 'Extérieur'} · ${m.kind} · ${m.comp} · ${m.poule}\nCode rencontre : ${m.code}${site ? '\n\nPlanning complet : ' + site : ''}`;
+// L'export des rencontres passées n'a pas la salle : on la garde depuis l'ancienne liste des rencontres à venir
+export function keepPlaces(oldUp, oldPast, newPast) {
+  const src = new Map([...oldPast, ...oldUp].filter(m => m.code && m.salle).map(m => [m.code, m]));
+  return newPast.map(m => m.salle || !src.has(m.code) ? m : { ...m, salle: src.get(m.code).salle, adr: src.get(m.code).adr, cp: src.get(m.code).cp, ville: src.get(m.code).ville });
+}
+// Rencontres à mettre dans les agendas : à venir et passées (les passées gardent leur score)
+export function agendaList(up, past) {
+  const P = new Map(past.filter(m => m.code).map(m => [m.code, m]));
+  const U = up.filter(m => m.code).map(m => P.has(m.code) ? { ...m, ...P.get(m.code), salle: m.salle, adr: m.adr, cp: m.cp, ville: m.ville } : m);
+  return [...U, ...[...P.values()].filter(m => !U.some(u => u.code === m.code))];
+}
 const ie = s => String(s || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
 const enc = new TextEncoder();
 const fold = l => { // lignes de 75 octets au plus (norme iCalendar)
@@ -224,12 +243,12 @@ export function ics(list, name, stamp) {
     'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
   for (const m of list) {
     if (!m.code || !m.wk) continue;
-    const sum = `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp}` + (m.dated ? '' : ' (date à confirmer)');
+    const sum = evTitle(m);
     L.push('BEGIN:VEVENT', 'UID:' + m.code + '@asa-maisons-alfort-handball', 'DTSTAMP:' + stamp);
     if (m.dated) { const e = Math.min(m.t + m.dur, 1439); L.push('DTSTART;TZID=Europe/Paris:' + st(m.le) + 'T' + hm(m.t).replace(':', '') + '00', 'DTEND;TZID=Europe/Paris:' + st(m.le) + 'T' + hm(e).replace(':', '') + '00'); }
     else { const sat = add(monOf(m.wk), 5); L.push('DTSTART;VALUE=DATE:' + st(sat), 'DTEND;VALUE=DATE:' + st(add(sat, 2)), 'TRANSP:TRANSPARENT'); }
     L.push('SUMMARY:' + ie(sum), 'LOCATION:' + ie([m.salle, m.adr, m.cp, m.ville].filter(Boolean).join(', ')),
-      'DESCRIPTION:' + ie(`${m.home ? 'Domicile' : 'Extérieur'} · ${m.kind} · ${m.comp} · ${m.poule}\nCode rencontre : ${m.code}`), 'END:VEVENT');
+      'DESCRIPTION:' + ie(evDesc(m)), 'END:VEVENT');
   }
   L.push('END:VCALENDAR');
   return L.map(fold).join('\r\n') + '\r\n';
