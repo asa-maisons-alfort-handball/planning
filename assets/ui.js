@@ -119,7 +119,7 @@ export function teamHtml(team, up, past, TODAY, links) {
 
 export function legendHtml(up) {
   const cs = Object.keys(CATS).filter(k => k !== 'AUT' && up.some(m => m.k === k));
-  return `<div class="lgrow"><span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i>à fixer (domicile)</span><span><i class="sw w"></i>attente adversaire</span></div>`
-    + `<div class="lgrow">` + cs.map(k => { const tn = [...new Set(up.filter(m => m.k === k).map(m => m.team))].sort();
+  return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i>à fixer (domicile)</span><span><i class="sw w"></i>attente adversaire</span></div></div>`
+    + `<div class="lgrow lgteams"><b class="lgt">Équipes</b>` + cs.map(k => { const tn = [...new Set(up.filter(m => m.k === k).map(m => m.team))].sort();
       return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${shade(k, t)[0]}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('') + `</div>`;
 }
