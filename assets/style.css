@@ -582,3 +582,4 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 @media(max-width:699px){.upbox .ud{width:50px}}
 .ud.uw span{white-space:nowrap;font-size:9.5px;letter-spacing:-.1px}
 .ud.uw{padding:4px 1px}
+@media(max-width:699px){.upbox .ud{width:60px}.ud.uw span{font-size:9px;letter-spacing:-.2px}}
