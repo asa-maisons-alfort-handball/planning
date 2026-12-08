@@ -98,7 +98,7 @@ export function teamHtml(team, up, past, TODAY, links) {
   const cpt = jn === null ? '' : `<span class="jcount">${jn <= 0 ? "C'est aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn}</span>`;
   const hero = nx ? (() => { const d = D(nx.le); return `<span class="lbl">Prochain match · ${nx.home ? 'domicile' : 'extérieur'}</span>
     <h2 class="hday">${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</h2><span class="htime">${hm(nx.t)}</span>
-    <span class="hvs">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(addr || place(nx))}</span>`; })()
+    <span class="hvs">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(nx.home ? (nx.pds ? 'Palais des Sports' : nx.salleN || 'Palais des Sports') + ', Maisons-Alfort' : addr || place(nx))}</span>`; })()
     : `<span class="lbl">Prochain match</span><h2 class="hday">Date à venir</h2><span class="hplace">Aucun match à venir n'a encore de date.</span>`;
   const v = done.slice(0, 4);
   const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span>` : m.home ? '<span class="tag t-todo">À fixer</span>' : '<span class="tag t-wait">Attente adv.</span>';

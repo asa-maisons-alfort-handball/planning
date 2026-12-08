@@ -429,3 +429,4 @@ main{padding:24px max(5vw,16px) 64px}
 /* ordinateur : bandeau noir du site public (avec la ligne de mise à jour) à la même hauteur que celui de l'administration */
 @media(min-width:700px){.pub .top{padding-top:calc(clamp(20px,3.5vw,44px) - 14px)}.pub .top h1{margin-top:3px}.pub .figs{margin:16px 0}}
 @media(min-width:700px){.top{display:flex;flex-direction:column;min-height:329px}.pub .top{min-height:308px}.top>.wrap{display:flex;flex-direction:column;flex:1;width:100%}.top .tabs{margin-top:auto}}
+.hplace{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
