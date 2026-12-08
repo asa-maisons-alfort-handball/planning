@@ -1,4 +1,4 @@
-import { CATS, esc, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, shade } from './model.js';
+import { CATS, esc, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
 import { chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -58,9 +58,9 @@ function planning() {
   const nx = UP.filter(m => okf(m, 0) && m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
   $('#nextc').innerHTML = nextCard(nx, F.team !== 'ALL' ? 'Prochain match de l\'équipe' : F.cat !== 'ALL' ? 'Prochain match ' + CATS[F.cat][0] : 'Prochain match du club');
   $('#weeks').innerHTML = weeksHtml(UP.filter(m => okf(m, 0)), PAST.filter(m => okf(m, 1)), { TODAY, showPast: F.past, ind: IND });
-  // Téléphone : seul le premier jour à venir est ouvert ; ordinateur : tout reste ouvert
-  const gs = [...document.querySelectorAll('#weeks .dgrp')], first = gs.find(g => g.dataset.d !== 'z' && g.dataset.d >= TODAY) || gs[0];
-  for (const g of gs) g.open = !MOB.matches || g === first;
+  // Téléphone : les trois premiers tiroirs à venir (jours ou « date à fixer ») sont ouverts ; ordinateur : tout reste ouvert
+  const gs = [...document.querySelectorAll('#weeks .dgrp')], ouv = gs.filter(g => g.dataset.d === 'z' || g.dataset.d >= TODAY).slice(0, 3);
+  for (const g of gs) g.open = !MOB.matches || ouv.includes(g) || (!ouv.length && g === gs[0]);
   const nf = (F.cat !== 'ALL') + (F.team !== 'ALL') + (F.loc !== 'ALL') + (F.st !== 'ALL') + F.past;
   $('#fn').textContent = nf || ''; $('#fn').hidden = !nf;
   const nm = UP.filter(m => okf(m, 0) && (!m.dated || m.le >= TODAY)).length;
@@ -78,7 +78,7 @@ function weekend() {
   $('#wTitle').textContent = L.big; $('#wSub').textContent = L.small + (W.wk === CUR ? ' · cette semaine' : '');
   $('#wPrev').innerHTML = ICO.l; $('#wNext').innerHTML = ICO.r;
   $('#wPrev').disabled = i <= 0; $('#wNext').disabled = i >= ws.length - 1;
-  const lab = d => { const x = D(d), j = JOURS_L[x.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + x.getUTCDate(); };
+  const lab = d => { const x = D(d), j = JOURS_L[x.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + x.getUTCDate() + ' ' + MOIS[x.getUTCMonth()]; };
   $('#wDays').dataset.sel = W.day === L.sat ? 0 : 1;
   $('#wDays').innerHTML = [L.sat, L.sun].map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${lab(d)}<span class="n2">(${dayList(d).length ? dayList(d).length + ' match' + (dayList(d).length > 1 ? 's' : '') : 'aucun match'})</span></button>`).join('');
   // Sur ordinateur, samedi et dimanche côte à côte ; sur téléphone, le jour choisi

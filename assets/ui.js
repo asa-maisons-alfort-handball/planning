@@ -8,7 +8,7 @@ export const chip = (k, team) => { const s = shade(k, team); return `<span class
 export const ha = m => m.home ? `<span class="ha h">${ICO.h}Domicile</span>` : `<span class="ha a">${ICO.a}Extérieur</span>`;
 const short = team => team.replace(' · équipe ', ' éq. ');
 export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : m.salleN + (m.villeN ? ', ' + m.villeN : '')) : (m.home ? 'Palais des Sports' : 'salle à venir');
-const jourL = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate(); };
+const jourL = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export function statusTag(m, past, clash) {
   if (past) return '';
   if (clash && clash.has(m.code)) return '<span class="tag t-bad">Chevauchement</span>';
