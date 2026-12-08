@@ -53,6 +53,23 @@ export function wkLabel(k) {
 // « HBC CHOISY-LE-ROI » -> « HBC Choisy-le-Roi »
 const SIGLES = new Set(['HB', 'HBC', 'US', 'AS', 'CA', 'ES', 'EC', 'JS', 'SCO', 'CSA', 'ASM', 'CHB', 'RSC', 'AC', 'ASA', 'SC', 'CS', 'N2', 'PSG', 'USM', 'CSM', 'AAS', 'ACBB', 'UMS', 'MJC']);
 const PETITS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'sur', 'en', 'et', 'aux', 'au', 'sous']);
+// adresses : « 56  avenue francois vincent raspail » -> « 56 Avenue François Vincent Raspail », « LE KREMLIN BICETRE » -> « Le Kremlin-Bicêtre »
+const ACCENTS = { edouard: 'Édouard', francois: 'François', jaures: 'Jaurès', gery: 'Géry', allee: 'Allée', general: 'Général', marechal: 'Maréchal', republique: 'République', leon: 'Léon', emile: 'Émile', frederic: 'Frédéric', etienne: 'Étienne', gerard: 'Gérard', andre: 'André', rene: 'René', helene: 'Hélène', genevieve: 'Geneviève', eglise: 'Église', ecole: 'École', ecoles: 'Écoles', bicetre: 'Bicêtre', chennevieres: 'Chennevières', creteil: 'Créteil', ivry: 'Ivry', hay: 'Haÿ', valerie: 'Valérie', celestin: 'Célestin', aime: 'Aimé', cesaire: 'Césaire', theodore: 'Théodore', clement: 'Clément', pere: 'Père', fontenay: 'Fontenay', champigny: 'Champigny', orly: 'Orly', mande: 'Mandé', thiais: 'Thiais', cachan: 'Cachan', jeanjacques: 'Jean-Jacques', fosses: 'Fossés' };
+const ABREV = { av: 'avenue', ave: 'avenue', bd: 'boulevard', bld: 'boulevard', bvd: 'boulevard', rte: 'route', pl: 'place', imp: 'impasse', ch: 'chemin', st: 'saint', ste: 'sainte' };
+const mot = w => ACCENTS[w] || (w.charAt(0).toUpperCase() + w.slice(1));
+export function rue(s) {
+  const ws = String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().split(' ').filter(Boolean).map(w => ABREV[w] || w);
+  for (let i = ws.length - 2; i >= 0; i--) if (/^sainte?$/.test(ws[i])) ws.splice(i, 2, ws[i] + '-' + ws[i + 1]);
+  return ws.map((w, i) => /^\d/.test(w) ? w : (i > 0 && !/^\d/.test(ws[i - 1]) && PETITS.has(w)) ? w
+    : w.split('-').map(p => p.replace(/^(l'|d')?(.+)$/, (m0, ap, r) => (ap ? (ap === "l'" ? "l'" : "d'") : '') + mot(r))).join('-')).join(' ');
+}
+export function ville(s) {
+  const ws = String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().split(/[ -]/).filter(Boolean);
+  if (!ws.length) return '';
+  if ((ws[0] === 'l' || ws[0] === 'd') && ws.length > 1) ws.splice(0, 2, ws[0] + "'" + ws[1]);
+  const art = /^(le|la|les)$/.test(ws[0]) && ws.length > 1 ? mot(ws.shift()) + ' ' : '';
+  return art + ws.map((w, i) => i > 0 && PETITS.has(w) ? w : w.replace(/^(l'|d')?(.+)$/, (m0, ap, r) => (ap ? ap.toUpperCase().replace("'", "'").charAt(0) + "'" : '') + mot(r))).join('-');
+}
 export function nice(s) {
   s = String(s || '').replace(/\s+/g, ' ').trim();
   if (!s || s !== s.toUpperCase()) return s;

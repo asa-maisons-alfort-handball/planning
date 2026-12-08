@@ -1,5 +1,5 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { CATS, esc, shade, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS } from './model.js';
+import { CATS, esc, shade, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
@@ -89,7 +89,9 @@ export function teamHtml(team, up, past, TODAY, links) {
   const k = (mine[0] || done[0]).k, s = shade(k, team);
   const fut = mine.filter(m => !m.dated || m.le >= TODAY).sort((a, b) => (a.dated ? a.le + hm(a.t) : add(monOf(a.wk), 5) + '~').localeCompare(b.dated ? b.le + hm(b.t) : add(monOf(b.wk), 5) + '~'));
   const nx = fut.find(m => m.dated);
-  const addr = nx ? [nx.salleN, nx.adr, nx.cp, nx.villeN].filter(Boolean).join(', ') : '';
+  const addr = nx ? [nx.salleN, rue(nx.adr), [nx.cp, ville(nx.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
+  const jn = nx ? Math.round((D(nx.le) - D(TODAY)) / 864e5) : null;
+  const cpt = jn === null ? '' : `<span class="jcount">${jn <= 0 ? "C'est aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn}</span>`;
   const hero = nx ? (() => { const d = D(nx.le); return `<span class="lbl">Prochain match · ${nx.home ? 'domicile' : 'extérieur'}</span>
     <h2 class="hday">${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</h2><span class="htime">${hm(nx.t)}</span>
     <span class="hvs">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(addr || place(nx))}</span>`; })()
@@ -97,8 +99,7 @@ export function teamHtml(team, up, past, TODAY, links) {
   const v = done.slice(0, 4), wins = v.filter(m => score(m).r === 'v').length;
   const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span>` : m.home ? '<span class="tag t-todo">À fixer</span>' : '<span class="tag t-wait">Attente adv.</span>';
   return `<div class="hero" style="background:${s[0]};color:${s[1]}">${hero}
-   <div class="hacts"><details class="addcal"><summary class="btn hb1" style="color:${s[0]}">Ajouter à mon agenda</summary><div class="addm">
-    <a class="btn pri b-ios" href="${esc(links.webcal)}">S'abonner sur iPhone</a><a class="btn b-desk" href="${esc(links.google)}" target="_blank" rel="noopener">Google Agenda</a><button class="btn b-desk" data-copy="${esc(links.https)}">Copier l'adresse</button><p class="atip">Sur Android, l'abonnement se fait depuis un ordinateur&nbsp;: ouvre cette page sur un ordinateur connecté au même compte Google et clique sur «&nbsp;Google Agenda&nbsp;». L'agenda apparaîtra ensuite sur ton téléphone.</p></div></details>
+   <div class="hacts">${cpt}
    ${addr && !nx.home ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
   ${v.length ? `<div class="sec"><h3>Derniers résultats</h3><span class="note">${wins} victoire${wins > 1 ? 's' : ''} sur ${v.length}</span></div><div class="resg">${v.map(m => { const r = score(m); return `<div class="rc">${resHtml(r)}<span>${esc(m.opp)}</span></div>`; }).join('')}</div>` : ''}
   <div class="sec"><h3>À venir</h3><span class="note">${fut.length} match${fut.length > 1 ? 's' : ''}</span></div>
