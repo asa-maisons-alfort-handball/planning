@@ -44,11 +44,11 @@
   <div class="filters">
    <div class="bar"><span class="fl">Catégorie</span><span class="opts" id="catBar"></span></div>
    <div class="bar"><span class="fl">Équipe</span><span class="opts"><select id="team" aria-label="Équipe"></select></span></div>
-   <div class="bar"><span class="fl">Lieu</span><span class="opts" id="locBar"></span></div>
-   <div class="bar"><span class="fl">Date</span><span class="opts" id="dateBar"></span></div>
-   <div class="bar"><span class="fl"></span><span class="opts"><label><input type="checkbox" id="fPast"> Afficher aussi les semaines passées et les scores</label></span></div>
+   <div class="bar"><span class="fl">Lieu</span><span class="opts" id="locBar"></span><span class="opts dsel"><select id="locSel" aria-label="Lieu"></select></span></div>
+   <div class="bar"><span class="fl">Date</span><span class="opts" id="dateBar"></span><span class="opts dsel"><select id="stSel" aria-label="Date"></select></span></div>
+   <div class="bar bpast"><span class="fl"><span class="lg">Afficher</span></span><span class="opts"><label><input type="checkbox" id="fPast"><i class="tgl" aria-hidden="true"></i> <span class="lg">Semaines passées</span><span class="sh">Afficher aussi les semaines passées et les scores</span></label></span></div>
   </div>
-  <details class="lgdbox"><summary>Légende des couleurs <span class="lgdhint">· cliquer pour afficher</span></summary><div class="legend" id="lgd"></div></details>
+  <details class="lgdbox"><summary><span class="lg"><i class="lgic" aria-hidden="true"><i></i><i></i><i></i><i></i></i>Légende</span><span class="sh">Légende des couleurs <span class="lgdhint">· cliquer pour afficher</span></span></summary><div class="legend" id="lgd"></div></details>
    <button class="btn fgo" id="fgo" type="button">Voir les matchs</button>
   </div>
   <div id="weeks"><p class="empty">Chargement du planning…</p></div>

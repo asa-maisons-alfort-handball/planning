@@ -1,5 +1,5 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { CATS, esc, shade, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville } from './model.js';
+import { CATS, esc, shade, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
@@ -60,9 +60,15 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
 }
 export function nextCard(m, label) {
   if (!m) return '';
-  const s = shade(m.k, m.team), d = D(m.le);
-  return `<div class="next" style="border-top-color:${s[0]}"><div class="nwhen"><span>${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><b>${hm(m.t)}</b></div>
-  <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(place(m))}</span></span></div></div>`;
+  const s = shade(m.k, m.team), d = D(m.le), jour = `${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`;
+  const jn = Math.round((d - D(today())) / 864e5), cpt = jn <= 0 ? "Aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn;
+  const lieu = m.home ? (m.pds ? 'Palais des Sports' : m.salleN || 'Palais des Sports') + ', Maisons-Alfort' : [m.salleN, ville(m.ville)].filter(Boolean).join(', ') || place(m);
+  // Téléphone : carte blanche existante ; ordinateur : tuile aux couleurs de l'équipe, comme « Mon équipe »
+  return `<div class="next" style="border-top-color:${s[0]}"><div class="nwhen"><span>${jour}</span><b>${hm(m.t)}</b></div>
+  <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(place(m))}</span></span></div></div>
+  <div class="nhero" style="background:${s[0]};color:${s[1]}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${m.home ? 'domicile' : 'extérieur'}</span><span class="nhd"><b>${jour}</b><span>${hm(m.t)}</span></span></div>
+  <div class="nh2"><span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieu)}</span></div><span class="jcount">${cpt}</span></div>
+`;
 }
 
 /* ---------- Week-end : agenda par colonnes ---------- */

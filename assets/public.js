@@ -51,6 +51,9 @@ function bars() {
   $('#locBar').innerHTML = b('loc', 'ALL', 'Tous') + b('loc', 'H', 'Domicile') + b('loc', 'A', 'Extérieur');
   const lb = (l, c) => `<span class="lg">${l}</span><span class="sh">${c}</span>`;
   $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', lb('À fixer, domicile (' + n.todo + ')', 'À fixer (' + n.todo + ')')) + b('st', 'wait', lb('Attente adversaire (' + n.wait + ')', 'Attente adv. (' + n.wait + ')'));
+  const o = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
+  $('#locSel').innerHTML = o('ALL', 'Tous', F.loc) + o('H', 'Domicile', F.loc) + o('A', 'Extérieur', F.loc);
+  $('#stSel').innerHTML = o('ALL', 'Toutes', F.st) + o('done', 'Fixée (' + n.done + ')', F.st) + o('todo', 'À fixer, domicile (' + n.todo + ')', F.st) + o('wait', 'Attente adversaire (' + n.wait + ')', F.st);
   $('#fPast').checked = F.past;
   $('#lgd').innerHTML = legendHtml(UP);
 }
@@ -154,6 +157,11 @@ document.addEventListener('click', async e => {
   save(); bars(); planning();
 });
 $('#team').addEventListener('change', e => { F.team = e.target.value; save(); bars(); planning(); });
+$('#locSel').addEventListener('change', e => { F.loc = e.target.value; save(); bars(); planning(); });
+$('#stSel').addEventListener('change', e => { F.st = e.target.value; save(); bars(); planning(); });
+// Légende (ordinateur) : se referme au clic ailleurs ou sur Échap
+document.addEventListener('click', e => { const l = $('.lgdbox'); if (l && l.open && !MOB.matches && !l.contains(e.target)) l.open = false; });
+document.addEventListener('keydown', e => { const l = $('.lgdbox'); if (e.key === 'Escape' && l && l.open && !MOB.matches) l.open = false; });
 $('#fPast').addEventListener('change', e => { F.past = e.target.checked; save(); planning(); });
 $('#wPrev').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i > 0) { W.wk = ws[i - 1]; W.day = null; weekend(); } });
 $('#wNext').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i < ws.length - 1) { W.wk = ws[i + 1]; W.day = null; weekend(); } });
