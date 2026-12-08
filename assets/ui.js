@@ -93,29 +93,49 @@ export function weekendHtml(list, day, ind, PX = 64) {
 
 /* ---------- Mon équipe ---------- */
 const FRISE = ['#b9b9b3', '#f2a7ab', '#e5585e', '#c4161c'];
-export function teamHtml(team, up, past, TODAY, links) {
-  const mine = up.filter(m => m.team === team), done = past.filter(m => m.team === team && score(m).r).sort((a, b) => (b.le + hm(b.t)).localeCompare(a.le + hm(a.t)));
-  if (!mine.length && !done.length) return '<p class="empty">Aucun match pour cette équipe.</p>';
-  const k = (mine[0] || done[0]).k, s = shade(k, team);
+// Deux matchs du même jour trop rapprochés : moins de 3 h entre les débuts à domicile, 4 h 30 si l'un est à l'extérieur
+export function clashes(list) {
+  const d = list.filter(m => m.dated && m.t != null), out = [];
+  for (let a = 0; a < d.length; a++) for (let b = a + 1; b < d.length; b++) {
+    const x = d[a], y = d[b];
+    if (x.team === y.team || x.le !== y.le) continue;
+    if (Math.abs(x.t - y.t) < (x.home && y.home ? 180 : 270)) out.push([x, y].sort((p, q) => p.t - q.t));
+  }
+  return out;
+}
+export function teamHtml(teams, up, past, TODAY, links) {
+  if (typeof teams === 'string') teams = [teams];
+  const multi = teams.length > 1, inT = m => teams.includes(m.team);
+  const mine = up.filter(inT), done = past.filter(m => inT(m) && score(m).r).sort((a, b) => (b.le + hm(b.t)).localeCompare(a.le + hm(a.t)));
+  if (!mine.length && !done.length) return `<p class="empty">Aucun match pour ${multi ? 'ces équipes' : 'cette équipe'}.</p>`;
+  const tc = m => multi ? chipS(m) + ' ' : '';
   const fut = mine.filter(m => !m.dated || m.le >= TODAY).sort((a, b) => (a.dated ? a.le + hm(a.t) : add(monOf(a.wk), 5) + '~').localeCompare(b.dated ? b.le + hm(b.t) : add(monOf(b.wk), 5) + '~'));
   const nx = fut.find(m => m.dated), suite = fut.filter(m => m !== nx); // le prochain match est dans la grande tuile, pas répété dans la liste
+  const nx2 = multi && nx ? fut.find(m => m.dated && m.team !== nx.team) : null; // prochain match de l'autre équipe
+  const s = nx ? shade(nx.k, nx.team) : shade((mine[0] || done[0]).k, teams[0]);
   const addr = nx ? [nx.salleN, rue(nx.adr), [nx.cp, ville(nx.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
-  const jn = nx ? Math.round((D(nx.le) - D(TODAY)) / 864e5) : null;
-  const cpt = jn === null ? '' : `<span class="jcount">${jn <= 0 ? "C'est aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn}</span>`;
+  const jj = m => Math.round((D(m.le) - D(TODAY)) / 864e5), jtxt = n => n <= 0 ? "C'est aujourd'hui" : n === 1 ? 'Demain' : 'J-' + n;
+  const cpt = nx ? `<span class="jcount">${jtxt(jj(nx))}</span>` : '';
   const hero = nx ? (() => { const d = D(nx.le); return `<span class="lbl">Prochain match · ${nx.home ? 'domicile' : 'extérieur'}</span>
     <h2 class="hday">${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</h2><span class="htime">${hm(nx.t)}</span>
-    <span class="hvs">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(nx.home ? (nx.pds ? 'Palais des Sports' : nx.salleN || 'Palais des Sports') + ', Maisons-Alfort' : addr || place(nx))}</span>`; })()
+    <span class="hvs">${multi ? `<span class="htm">${esc(nx.team)}</span>` : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(nx.home ? (nx.pds ? 'Palais des Sports' : nx.salleN || 'Palais des Sports') + ', Maisons-Alfort' : addr || place(nx))}</span>`; })()
     : `<span class="lbl">Prochain match</span><h2 class="hday">Date à venir</h2><span class="hplace">Aucun match à venir n'a encore de date.</span>`;
+  const puis = nx2 ? (() => { const d = D(nx2.le); return `<div class="puis"><span class="pl">Puis</span>${chipS(nx2)}<b>${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} ${hm(nx2.t)}</b><span class="pv">${nx2.home ? 'contre' : 'à'} ${esc(nx2.opp)}</span><span class="pj">${jtxt(jj(nx2)).replace("C'est aujourd'hui", "Aujourd'hui")}</span></div>`; })() : '';
+  const cl = multi ? clashes(fut) : [], hot = new Set(cl.flat());
+  const alerts = cl.map(([a, b]) => { const d = D(a.le); return `<div class="clash"><span class="ci">!</span><span><b>Deux matchs très rapprochés, à surveiller</b> · ${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : ${esc(short2(a.team))} à ${hm(a.t)} et ${esc(short2(b.team))} à ${hm(b.t)}</span></div>`; }).join('');
   const v = done.slice(0, 4);
   const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span>` : m.home ? '<span class="tag t-todo">À fixer</span>' : '<span class="tag t-wait">Attente adv.</span>';
   return `<div class="hero" style="background:${s[0]};color:${s[1]}">${hero}
    <div class="hacts">${cpt}
    ${addr && !nx.home ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
-  ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
-  <div class="upbox"><div class="sec"><h3>À venir</h3><span class="note">${suite.length} match${suite.length > 1 ? 's' : ''}</span></div>
-  ${suite.map(m => { const d = m.dated ? D(m.le) : null; return `<div class="up"><div class="ud">${d ? `<span>${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]}</span><b>${String(d.getUTCDate()).padStart(2, '0')}</b><span>${MOIS[d.getUTCMonth()]}</span>` : (() => { const L = wkLabel(m.wk), sp = L.big.indexOf(' '); return `<span>${esc(L.small)}</span><b>${esc(L.big.slice(0, sp))}</b><span>${esc(L.big.slice(sp + 1))}</span>`; })()}</div>
-   <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${m.dated ? hm(m.t) + ' · ' + esc(place(m)) : 'week-end du ' + esc(wkLabel(m.wk).big)}</span></div>${tagOf(m)}</div>`; }).join('') || `<p class="empty">${nx ? 'Pas d\'autre match à venir pour l\'instant.' : 'Aucun match à venir.'}</p>`}</div>`;
+  ${puis}${alerts}
+  ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${multi ? (sh => `<span class="tm rtm" style="background:${sh[0]};color:${sh[1]}">${esc(short2(m.team))}</span>`)(shade(m.k, m.team)) : ''}${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
+  <div class="upbox"><div class="sec"><h3>À venir</h3><span class="note">${suite.length} match${suite.length > 1 ? 's' : ''}${multi ? ' · 2 équipes' : ''}</span></div>
+  ${suite.map(m => { const d = m.dated ? D(m.le) : null; return `<div class="up${hot.has(m) ? ' hot' : ''}${multi ? ' mt' : ''}"><div class="ud">${d ? `<span>${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]}</span><b>${String(d.getUTCDate()).padStart(2, '0')}</b><span>${MOIS[d.getUTCMonth()]}</span>` : (() => { const L = wkLabel(m.wk), sp = L.big.indexOf(' '); return `<span>${esc(L.small)}</span><b>${esc(L.big.slice(0, sp))}</b><span>${esc(L.big.slice(sp + 1))}</span>`; })()}</div>
+   <div class="mid"><span class="vs2">${tc(m)}${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${m.dated ? hm(m.t) + ' · ' + esc(place(m)) : 'week-end du ' + esc(wkLabel(m.wk).big)}</span></div>${tagOf(m)}</div>`; }).join('') || `<p class="empty">${nx ? 'Pas d\'autre match à venir pour l\'instant.' : 'Aucun match à venir.'}</p>`}</div>`;
 }
+const short2 = t => t.replace(' · équipe ', ' · ').replace(' (Entente)', '');
+const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" style="background:${sh[0]};color:${sh[1]}">${esc(short2(m.team))}</span>`; };
 
 export function legendHtml(up) {
   const cs = Object.keys(CATS).filter(k => k !== 'AUT' && up.some(m => m.k === k));

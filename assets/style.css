@@ -281,7 +281,7 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 
 /* ===== blocs repliables, feuille de filtres, pastilles : invisibles sur ordinateur ===== */
 .fsheet{display:contents}
-.fgrab,.fhead,.fgo,.fab,.fscrim,.tpills{display:none}
+.fgrab,.fhead,.fgo,.fab,.fscrim{display:none}
 .lg{display:inline}.sh{display:none}
 .fresh .sh{display:none}
 .dgrp>summary{list-style:none;display:block;cursor:default;pointer-events:none}
@@ -524,3 +524,46 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
  .hero .jcount{position:absolute;top:16px;right:22px;min-height:36px;font-size:20px;padding:0 13px}
  .hacts:not(:has(:not(.jcount))){margin:0}
 }
+
+/* ---------- Mes équipes : pastilles (2 au plus), flèches, « Puis », alertes ---------- */
+.tpick{display:none}
+.thead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px}
+.tl2{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.tcount{font-size:12px;color:var(--mut)}
+.twrap{position:relative;margin-bottom:12px}
+.tpills{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 6px}
+.tp{flex:none;height:32px;padding:0 14px;border:0;border-radius:16px;font:700 13px Saira,sans-serif;white-space:nowrap;cursor:pointer;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--b)}
+.tp[aria-pressed=true]{background:var(--b);color:var(--f);box-shadow:0 0 0 2px var(--ld15),0 0 0 4px var(--b)}
+.tp.off{opacity:.4;cursor:default}
+.tpa{display:none}
+.htm{display:inline-block;background:rgba(255,255,255,.8);color:#10223a;font-size:12px;font-weight:800;padding:2px 8px;border-radius:7px;margin-right:9px;vertical-align:2px}
+.puis{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:8px 12px;margin:8px 0 0;font-size:13px;white-space:nowrap;min-width:0}
+.puis .pl{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.puis .pv{color:var(--mut);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.puis .pj{margin-left:auto;font-size:12px;font-weight:700;color:var(--mut);padding-left:6px}
+.clash{display:flex;align-items:center;gap:10px;background:#fff4e8;border:1.5px solid #ff9a3d;border-radius:12px;padding:9px 14px;margin:8px 0 0;font-size:13.5px;line-height:1.35;color:#5a2e00}
+.clash .ci{flex:none;width:20px;height:20px;border-radius:50%;background:#ff7a1a;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.up.hot{box-shadow:inset 0 0 0 2px #ff9a3d}
+.vs2 .tm{font-size:11.5px;padding:2px 7px;margin-right:4px;vertical-align:1px}
+.rc .rtm{font-size:10.5px;padding:1px 6px;margin-bottom:2px}
+@media(min-width:700px){#teamv .puis+.clash,#teamv .hero+.clash{margin-top:8px}#teamv .resbox,#teamv .upbox{margin-top:4px}}
+@media(max-width:699px){
+ .thead{margin:0 0 2px}
+ .twrap{margin:0 -12px 8px}
+ .tpills{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:4px 12px 6px;scrollbar-width:none;scroll-behavior:smooth}
+ .tpills::-webkit-scrollbar{display:none}
+ .tpa{display:flex;position:absolute;top:0;bottom:0;width:58px;align-items:center;border:0;padding:0;font:800 18px/1 Saira,sans-serif;color:var(--ink);cursor:pointer;z-index:2}
+ .tpa[hidden]{display:none}
+ .tpa.r{right:0;justify-content:flex-end;padding-right:8px;background:linear-gradient(90deg,rgba(244,244,242,0),var(--ld15) 55%)}
+ .tpa.l{left:0;justify-content:flex-start;padding-left:8px;background:linear-gradient(270deg,rgba(244,244,242,0),var(--ld15) 55%)}
+ .tpa::before{content:"";position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(16,34,58,.25)}
+ .tpa.r::before{right:8px}.tpa.l::before{left:8px}
+ .tpa span{position:relative;z-index:1;width:28px;text-align:center;margin-top:-2px}.tpa.r{padding-right:8px}.tpa.l{padding-left:8px}
+ .puis{font-size:12.5px;padding:7px 10px;gap:6px}
+ .clash{font-size:12.5px;padding:8px 11px}
+}
+
+.puis .tm{flex:none;max-width:none}.puis b{flex:none}
+.up.mt .vs2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up.mt .mid{min-width:0;flex:1}
+.up.mt .vs2 .tm{vertical-align:middle;position:relative;top:-1px;line-height:1.35}

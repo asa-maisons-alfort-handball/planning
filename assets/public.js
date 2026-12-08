@@ -8,7 +8,9 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k
 const F = Object.assign({ cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }, store.get('filtres') || {});
 const W = { wk: null, day: null };
 const MOB = window.matchMedia('(max-width:699px)');
-let MY = store.get('equipe') || '';
+// Mes équipes : deux au plus, retenues sur l'appareil (ancien réglage à une équipe repris)
+let MY = (() => { const v = store.get('equipes'); if (Array.isArray(v)) return v.slice(0, 2); const o = store.get('equipe'); return o ? [o] : []; })();
+const saveMy = () => store.set('equipes', MY);
 
 /* ---------- liens d'agenda ---------- */
 function links(s) {
@@ -96,11 +98,20 @@ function weekend() {
 /* ---------- Mon équipe ---------- */
 function equipe() {
   const ts = sortTeams([...UP, ...PAST]);
-  if (MY && !ts.some(t => t.team === MY)) MY = '';
-  $('#myTeam').innerHTML = (MY ? '' : '<option value="">Choisis ton équipe…</option>') + ts.map(t => `<option ${t.team === MY ? 'selected' : ''}>${esc(t.team)}</option>`).join('');
-  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team); return `<button type="button" class="tp" data-team="${esc(t.team)}" aria-pressed="${t.team === MY}" style="--b:${sh[0]};--f:${sh[1]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
-  const sel = $('#tpills .tp[aria-pressed=true]'); if (sel) $('#tpills').scrollLeft = sel.offsetLeft - ($('#tpills').clientWidth - sel.offsetWidth) / 2;
-  $('#teamv').innerHTML = MY ? teamHtml(MY, UP, PAST, TODAY, links(slug(MY))) : '<p class="empty">Choisis ton équipe : ce téléphone s\'en souviendra pour tes prochaines visites.</p>';
+  MY = MY.filter(x => ts.some(t => t.team === x));
+  const full = MY.length >= 2;
+  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${sh[0]};--f:${sh[1]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
+  $('#tcount').textContent = MY.length ? `${MY.length} sur 2 choisie${MY.length > 1 ? 's' : ''}` : 'touche une équipe';
+  const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 12;
+  pillArrows();
+  $('#teamv').innerHTML = MY.length ? teamHtml(MY, UP, PAST, TODAY, links(slug(MY[0]))) : '<p class="empty">Choisis ton équipe, ou deux si tu joues et coaches : cet appareil s\'en souviendra pour tes prochaines visites.</p>';
+}
+// Flèches de défilement de la rangée d'équipes (téléphone)
+function pillArrows() {
+  const r = $('#tpills'); if (!r) return;
+  const max = r.scrollWidth - r.clientWidth - 2;
+  $('#tpR').hidden = !(max > 0 && r.scrollLeft < max);
+  $('#tpL').hidden = !(r.scrollLeft > 2);
 }
 
 /* ---------- Agendas ---------- */
@@ -144,7 +155,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet
 const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open = !MOB.matches; });
 (MOB.addEventListener ? MOB.addEventListener.bind(MOB) : MOB.addListener.bind(MOB))('change', () => { closeSheet(); folds(); planning(); weekend(); });
 folds();
-document.addEventListener('click', e => { const t = e.target.closest('.tp'); if (!t) return; MY = t.dataset.team; store.set('equipe', MY); equipe(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tp'); if (!t) return;
+  const x = t.dataset.team;
+  if (MY.includes(x)) MY = MY.filter(y => y !== x); else if (MY.length < 2) MY = [...MY, x]; else return;
+  saveMy(); const keep = $('#tpills').scrollLeft; equipe(); $('#tpills').scrollLeft = keep; pillArrows();
+});
+$('#tpills').addEventListener('scroll', pillArrows, { passive: true });
+$('#tpR').addEventListener('click', () => $('#tpills').scrollBy({ left: $('#tpills').clientWidth * .7, behavior: 'smooth' }));
+$('#tpL').addEventListener('click', () => $('#tpills').scrollBy({ left: -$('#tpills').clientWidth * .7, behavior: 'smooth' }));
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy],[data-day]'); if (!t) return;
   if (t.dataset.copy) {
@@ -165,7 +184,6 @@ document.addEventListener('keydown', e => { const l = $('.lgdbox'); if (e.key ==
 $('#fPast').addEventListener('change', e => { F.past = e.target.checked; save(); planning(); });
 $('#wPrev').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i > 0) { W.wk = ws[i - 1]; W.day = null; weekend(); } });
 $('#wNext').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i < ws.length - 1) { W.wk = ws[i + 1]; W.day = null; weekend(); } });
-$('#myTeam').addEventListener('change', e => { MY = e.target.value; store.set('equipe', MY); equipe(); });
 window.addEventListener('hashchange', route);
 route();
 // Appareil : chacun ne voit que les boutons d'agenda qui fonctionnent chez lui
