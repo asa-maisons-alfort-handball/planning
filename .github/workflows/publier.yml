@@ -23,6 +23,11 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/build.mjs
+      - name: PDF du planning
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=10000 \
+            --print-to-pdf="$PWD/_site/planning.pdf" "file://$PWD/_site/planning-imprimable.html"
+          test -s _site/planning.pdf
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

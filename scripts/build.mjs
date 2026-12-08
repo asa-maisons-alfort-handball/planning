@@ -1,5 +1,6 @@
 // Construit le site dans _site/ : copie les pages et les données, et génère un agenda .ics par équipe.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
+import { imprimable } from './imprimable.mjs';
 import { enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc } from '../assets/model.js';
 
 const out = '_site';
@@ -42,4 +43,9 @@ writeFileSync(`${out}/data/events.json`, JSON.stringify({
   updated: p.importedAt || '', from: add(days[0], -60), to: add(days[days.length - 1], 60),
   calendars: [...teams.map(t => ({ slug: slug(t.team), name: t.team })), { slug: 'club', name: 'Tous les matchs' }], events
 }));
+// Version imprimable (le PDF en est tiré par la publication)
+const paris = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+const fmt = d => { const o = Object.fromEntries(paris.formatToParts(d).map(x => [x.type, x.value])); return { iso: `${o.year}-${o.month}-${o.day}`, txt: `${o.day}/${o.month}/${o.year} à ${o.hour}:${o.minute}` }; };
+const settings = existsSync('data/settings.json') ? JSON.parse(readFileSync('data/settings.json', 'utf8')) : {};
+writeFileSync(`${out}/planning-imprimable.html`, imprimable(all, settings, fmt(new Date(p.importedAt || Date.now())).txt, fmt(new Date()).iso));
 console.log(`${up.length} rencontres à venir, ${all.length} dans les agendas, ${teams.length} agendas d'équipe + agenda du club`);
