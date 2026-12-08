@@ -47,7 +47,7 @@ function bars() {
   const n = { done: 0, todo: 0, wait: 0 }; for (const m of base) n[stOf(m, 0)]++;
   const b = (a, v, l) => `<button class="chip" data-${a}="${v}" aria-pressed="${F[a] === v}">${l}</button>`;
   $('#locBar').innerHTML = b('loc', 'ALL', 'Tous') + b('loc', 'H', 'Domicile') + b('loc', 'A', 'Extérieur');
-  $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', 'À fixer, domicile (' + n.todo + ')') + b('st', 'wait', 'À fixer, extérieur (' + n.wait + ')');
+  $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', 'À fixer, domicile (' + n.todo + ')') + b('st', 'wait', 'Attente adversaire (' + n.wait + ')');
   $('#fPast').checked = F.past;
   $('#lgd').innerHTML = legendHtml(UP);
 }
