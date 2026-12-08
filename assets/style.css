@@ -144,10 +144,10 @@ main{padding:24px max(5vw,16px) 64px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--ld18);padding:4px;border-radius:12px;margin-bottom:16px}
 .seg button{min-height:42px;border:0;border-radius:9px;background:transparent;font-weight:600;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg .n2{font-size:12px;opacity:.7;margin-left:4px}
+.seg .n2{display:block;font-size:12px;font-weight:500;opacity:.7;margin-top:1px}
 .cal2{background:var(--bg);border-radius:16px;padding:12px 12px 4px}
 .lanes{display:grid;grid-template-columns:44px repeat(2,minmax(0,1fr));gap:8px;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:10px}
-.ln{display:flex;align-items:center;gap:6px}
+.ln{display:flex;align-items:center;justify-content:center;gap:6px}
 .tl{position:relative;margin-left:52px}
 .hr{position:absolute;left:-52px;right:0;border-top:1px dashed var(--line)}
 .hr span{position:absolute;top:-9px;left:0;font-size:12px;color:var(--mut);background:var(--bg);padding-right:6px}
@@ -371,12 +371,12 @@ main{padding:24px max(5vw,16px) 64px}
  .fsheet .filters .bar{margin-bottom:4px}
 
  /* week-end : date encadrée et grille plus serrée */
- .wkn{padding:6px;border-radius:16px;margin:0 0 8px}
- .wkt h2{font-size:26px}
- .wkn .ibtn{width:40px;height:40px}
- .seg{margin-bottom:8px;gap:2px;padding:3px}.seg button{min-height:34px;font-size:14px}
+ .wkn{padding:4px;border-radius:14px;margin:0 0 8px}
+ .wkt h2{font-size:23px}.wkt .note{font-size:12px;line-height:1.2}
+ .wkn .ibtn{width:36px;height:36px;border-radius:10px}
+ .seg{margin-bottom:8px;gap:2px;padding:3px}.seg button{min-height:46px;font-size:14px;line-height:1.15}
  .cal2{padding:8px 8px 2px;border-radius:14px}
- .lanes{margin-bottom:8px;font-size:12px;grid-template-columns:30px repeat(2,minmax(0,1fr));gap:6px}
+ .lanes{margin-bottom:8px;font-size:12px;grid-template-columns:28px repeat(2,minmax(0,1fr));gap:8px}
  .tl{margin-left:36px}.hr{left:-36px}
  .blk2{padding:4px 6px;font-size:11px;line-height:1.2}.blk2 b{font-size:12px;line-height:1.2}
  .wsum{margin-top:8px;padding:8px 12px;font-size:13px;border-radius:12px}
