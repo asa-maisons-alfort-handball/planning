@@ -38,6 +38,9 @@
 <main class="wrap">
  <section id="v-planning" hidden>
   <div id="nextc"></div>
+  <div class="fsheet" id="fsheet">
+   <div class="fgrab"></div>
+   <div class="fhead"><h2>Filtres</h2><button class="freset" id="freset" type="button">Réinitialiser</button></div>
   <div class="filters">
    <div class="bar"><span class="fl">Catégorie</span><span class="opts" id="catBar"></span></div>
    <div class="bar"><span class="fl">Équipe</span><span class="opts"><select id="team" aria-label="Équipe"></select></span></div>
@@ -46,7 +49,11 @@
    <div class="bar"><span class="fl"></span><span class="opts"><label><input type="checkbox" id="fPast"> Afficher aussi les semaines passées et les scores</label></span></div>
   </div>
   <details class="lgdbox"><summary>Légende des couleurs <span class="lgdhint">· cliquer pour afficher</span></summary><div class="legend" id="lgd"></div></details>
+   <button class="btn fgo" id="fgo" type="button">Voir les matchs</button>
+  </div>
   <div id="weeks"><p class="empty">Chargement du planning…</p></div>
+  <div class="fscrim" id="fscrim" hidden></div>
+  <button class="fab" id="fab" type="button" aria-expanded="false" aria-label="Ouvrir les filtres"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12l-4.6 5.6V13l-2.8-1.6V8.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Filtres<span class="fn" id="fn" hidden></span></button>
  </section>
 
  <section id="v-week-end" hidden>
@@ -63,22 +70,23 @@
 
  <section id="v-mon-equipe" hidden>
   <div class="tpick"><label for="myTeam" class="fl">Mon équipe</label><select id="myTeam"></select></div>
+  <div class="tpills" id="tpills"></div>
   <div id="teamv"></div>
   <p style="text-align:center;margin-top:18px"><a href="#planning">Voir le planning de tout le club</a></p>
  </section>
 
  <section id="v-agendas" hidden>
   <h2 class="ptitle">Ajouter les matchs à son téléphone</h2>
-  <p class="how">Chaque agenda contient les matchs d'une équipe, avec l'heure, la salle et l'adresse. Il se met à jour tout seul quand le planning change. Les matchs dont la date n'est pas encore fixée apparaissent sur toute la journée du samedi de leur semaine, avec la mention «&nbsp;date à confirmer&nbsp;».</p>
+  <details class="foldbox fb1" open><summary>Comment ça marche ?</summary><p class="how">Chaque agenda contient les matchs d'une équipe, avec l'heure, la salle et l'adresse. Il se met à jour tout seul quand le planning change. Les matchs dont la date n'est pas encore fixée apparaissent sur toute la journée du samedi de leur semaine, avec la mention «&nbsp;date à confirmer&nbsp;».</p></details>
   <p class="tip" id="androidTip" hidden><b>Sur téléphone Android</b>, l'abonnement à un agenda se fait depuis un ordinateur&nbsp;: ouvre cette page sur un ordinateur connecté au même compte Google que ton téléphone, puis clique sur «&nbsp;Ajouter à Google Agenda&nbsp;» pour ton équipe. L'agenda apparaîtra ensuite sur ton téléphone et se mettra à jour tout seul. En attendant, la page «&nbsp;Mon équipe&nbsp;» te donne toujours ton prochain match.</p>
   <div id="cals"></div>
   <div class="pdfbox"><div><b>Version PDF</b><span>Tout le planning, un mois par page, à imprimer ou à partager. Toujours à jour.</span></div><a class="btn" href="planning.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></div>
-  <h3 style="font-size:20px;margin-top:32px">Comment faire</h3>
+  <details class="foldbox fb2" open><summary>Comment faire</summary>
   <ol class="how">
    <li><b>iPhone</b>&nbsp;: touche «&nbsp;S'abonner sur iPhone&nbsp;», puis «&nbsp;S'abonner&nbsp;». Dans Réglages, Calendrier, Comptes, Calendriers avec abonnement, tu peux choisir «&nbsp;Toutes les heures&nbsp;» pour recevoir les changements plus vite.</li>
    <li><b>Android</b>&nbsp;: l'ajout se fait une seule fois, depuis un ordinateur. Ouvre cette page sur un ordinateur, connecté au même compte Google que ton téléphone, clique sur «&nbsp;Ajouter à Google Agenda&nbsp;» puis confirme «&nbsp;Ajouter&nbsp;». L'agenda apparaît ensuite dans l'application d'agenda du téléphone (Google Agenda, aCalendar…), et les changements arrivent dans l'heure. S'il n'apparaît pas, active-le dans la liste des agendas de l'application (dans Google Agenda&nbsp;: menu ☰, Paramètres, nom de l'agenda, «&nbsp;Synchroniser&nbsp;»).</li>
    <li><b>Autre application</b> (Outlook, Thunderbird…)&nbsp;: sur ordinateur, clique sur l'icône <span class="inl"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span> à côté du bouton Google pour copier l'adresse de l'agenda, puis colle-la dans l'option «&nbsp;S'abonner à un agenda&nbsp;» ou «&nbsp;Ajouter par URL&nbsp;» de l'application.</li>
-  </ol>
+  </ol></details>
  </section>
 </main>
 <footer class="foot wrap">

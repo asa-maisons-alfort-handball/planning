@@ -1,4 +1,4 @@
-import { CATS, esc, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L } from './model.js';
+import { CATS, esc, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, shade } from './model.js';
 import { chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -7,6 +7,7 @@ let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {};
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('asa-' + k, JSON.stringify(v)); } catch { } } };
 const F = Object.assign({ cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }, store.get('filtres') || {});
 const W = { wk: null, day: null };
+const MOB = window.matchMedia('(max-width:699px)');
 let MY = store.get('equipe') || '';
 
 /* ---------- liens d'agenda ---------- */
@@ -29,7 +30,8 @@ function head() {
     const d = new Date(META.importedAt), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
     const n = Math.round((day(now) - day(d)) / 864e5), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     const quand = n <= 0 ? `aujourd'hui à ${h}` : n === 1 ? `hier à ${h}` : `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) })} à ${h}`;
-    $('#freshTxt').textContent = 'Mis à jour ' + quand;
+    const court = n <= 0 ? `maj ${h}` : n === 1 ? `maj hier ${h}` : 'maj ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    $('#freshTxt').innerHTML = `<span class="lg">Mis à jour ${quand}</span><span class="sh">${court}</span>`;
     $('#fresh').classList.toggle('old', n > 1); $('#fresh').hidden = false;
   }
 }
@@ -55,6 +57,13 @@ function planning() {
   const nx = UP.filter(m => okf(m, 0) && m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
   $('#nextc').innerHTML = nextCard(nx, F.team !== 'ALL' ? 'Prochain match de l\'équipe' : F.cat !== 'ALL' ? 'Prochain match ' + CATS[F.cat][0] : 'Prochain match du club');
   $('#weeks').innerHTML = weeksHtml(UP.filter(m => okf(m, 0)), PAST.filter(m => okf(m, 1)), { TODAY, showPast: F.past, ind: IND });
+  // Téléphone : seul le premier jour à venir est ouvert ; ordinateur : tout reste ouvert
+  const gs = [...document.querySelectorAll('#weeks .dgrp')], first = gs.find(g => g.dataset.d !== 'z' && g.dataset.d >= TODAY) || gs[0];
+  for (const g of gs) g.open = !MOB.matches || g === first;
+  const nf = (F.cat !== 'ALL') + (F.team !== 'ALL') + (F.loc !== 'ALL') + (F.st !== 'ALL') + F.past;
+  $('#fn').textContent = nf || ''; $('#fn').hidden = !nf;
+  const nm = UP.filter(m => okf(m, 0) && (!m.dated || m.le >= TODAY)).length;
+  $('#fgo').textContent = `Voir ${nm} match${nm > 1 ? 's' : ''}`;
 }
 
 /* ---------- Week-end ---------- */
@@ -71,7 +80,7 @@ function weekend() {
   const lab = d => { const x = D(d), j = JOURS_L[x.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + x.getUTCDate(); };
   $('#wDays').innerHTML = [L.sat, L.sun].map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${lab(d)} <span class="n2">${dayList(d).length}</span></button>`).join('');
   // Sur ordinateur, samedi et dimanche côte à côte ; sur téléphone, le jour choisi
-  $('#wCal').innerHTML = `<div class="wd2">${[L.sat, L.sun].map(d => `<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${weekendHtml(dayList(d), d, IND)}</div>`).join('')}</div>`;
+  $('#wCal').innerHTML = `<div class="wd2">${[L.sat, L.sun].map(d => `<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${weekendHtml(dayList(d), d, IND, MOB.matches ? 47 : 64)}</div>`).join('')}</div>`;
   const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated);
   $('#wSum').innerHTML = `<span><b>${all.filter(m => m.dated && m.home).length}</b> au Palais des Sports</span><span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? `<span class="o"><b>${todo.length}</b> à fixer</span>` : '<span class="g">Tout est fixé</span>'}`;
   $('#wTodo').innerHTML = todo.length ? `<h3 class="day">Date à fixer ce week-end</h3>` + todo.map(m => `<div class="up"><div class="mid"><span class="vs2">${chip(m.k, m.team)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span></div>${statusTag(m, 0)}</div>`).join('') : '';
@@ -82,6 +91,8 @@ function equipe() {
   const ts = sortTeams([...UP, ...PAST]);
   if (MY && !ts.some(t => t.team === MY)) MY = '';
   $('#myTeam').innerHTML = (MY ? '' : '<option value="">Choisis ton équipe…</option>') + ts.map(t => `<option ${t.team === MY ? 'selected' : ''}>${esc(t.team)}</option>`).join('');
+  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team); return `<button type="button" class="tp" data-team="${esc(t.team)}" aria-pressed="${t.team === MY}" style="--b:${sh[0]};--f:${sh[1]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
+  const sel = $('#tpills .tp[aria-pressed=true]'); if (sel) $('#tpills').scrollLeft = sel.offsetLeft - ($('#tpills').clientWidth - sel.offsetWidth) / 2;
   $('#teamv').innerHTML = MY ? teamHtml(MY, UP, PAST, TODAY, links(slug(MY))) : '<p class="empty">Choisis ton équipe : ce téléphone s\'en souviendra pour tes prochaines visites.</p>';
 }
 
@@ -91,7 +102,7 @@ function agendas() {
   const card = (team, k, list, s) => {
     const nx = list.filter(m => m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0], L = links(s);
     return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${fds(nx.le)} à ${hm(nx.t)} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
-    <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}">S'abonner sur iPhone</a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener">Ajouter à Google Agenda</a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
+    <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}"><span class="lg">S'abonner sur iPhone</span><span class="sh">＋ Agenda</span></a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener"><span class="lg">Ajouter à Google Agenda</span><span class="sh">＋ Agenda</span></a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
   };
   // L'agenda de tout le club en premier, puis une catégorie par ligne, de la N2 aux U11
   const ts = sortTeams(UP), ordre = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
@@ -104,9 +115,22 @@ const VIEWS = ['planning', 'week-end', 'mon-equipe', 'agendas'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'planning';
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
+  document.body.dataset.view = v; closeSheet();
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false'));
 }
 const save = () => store.set('filtres', F);
+/* ---------- téléphone : feuille de filtres, blocs repliables ---------- */
+function openSheet() { $('#fsheet').classList.add('open'); $('#fscrim').hidden = false; $('#fab').setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; $('#fgo').focus({ preventScroll: true }); }
+function closeSheet() { if (!$('#fsheet').classList.contains('open')) return; $('#fsheet').classList.remove('open'); $('#fscrim').hidden = true; $('#fab').setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }
+$('#fab').addEventListener('click', openSheet);
+$('#fscrim').addEventListener('click', closeSheet);
+$('#fgo').addEventListener('click', () => { closeSheet(); window.scrollTo({ top: 0 }); });
+$('#freset').addEventListener('click', () => { Object.assign(F, { cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }); save(); bars(); planning(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); $('#fab').focus({ preventScroll: true }); } });
+const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open = !MOB.matches; });
+(MOB.addEventListener ? MOB.addEventListener.bind(MOB) : MOB.addListener.bind(MOB))('change', () => { closeSheet(); folds(); planning(); weekend(); });
+folds();
+document.addEventListener('click', e => { const t = e.target.closest('.tp'); if (!t) return; MY = t.dataset.team; store.set('equipe', MY); equipe(); });
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy],[data-day]'); if (!t) return;
   if (t.dataset.copy) {

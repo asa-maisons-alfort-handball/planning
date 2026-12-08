@@ -269,3 +269,147 @@ main{padding:24px max(5vw,16px) 64px}
 .pdfbox{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:18px}
 .pdfbox b{display:block;font-size:16px}.pdfbox span{font-size:14px;color:var(--mut)}
 .pdflink{font-size:13px;margin:0 0 6px}
+
+/* ===== blocs repliables, feuille de filtres, pastilles : invisibles sur ordinateur ===== */
+.fsheet{display:contents}
+.fgrab,.fhead,.fgo,.fab,.fscrim,.tpills{display:none}
+.lg{display:inline}.sh{display:none}
+.fresh .sh{display:none}
+.dgrp>summary{list-style:none;display:block;cursor:default;pointer-events:none}
+.dgrp>summary::-webkit-details-marker{display:none}
+.dgrp .dd{display:none}
+.foldbox>summary{list-style:none;pointer-events:none}.foldbox>summary::-webkit-details-marker{display:none}
+.foldbox.fb1>summary{display:none}
+.foldbox.fb2>summary{font:700 20px/1.1 Saira,sans-serif;margin-top:32px}
+.mt2,.dxr,.mt3.x{display:none}
+
+/* ===== téléphone : maquette M5 (planning, week-end, mon équipe, agendas) ===== */
+@media(max-width:699px){
+ body.pub{position:relative}
+ /* en-tête fin : pastille + titre + « maj hier 10:36 », puis les onglets */
+ .pub .top{padding:0 12px}
+ .pub .top .head{display:block}
+ .pub .top .head>div{display:flex;align-items:center;gap:8px;height:42px}
+ .pub .club{font-size:0;gap:0}.pub .club .dot{width:8px;height:8px}
+ .pub .top h1{font-size:21px;line-height:1;margin:0;letter-spacing:.3px}
+ .pub .top .sub,.pub .figs{display:none}
+ .pub .fresh{position:absolute;top:0;right:14px;height:42px;z-index:3;padding:0;background:transparent;color:#a8a8a8;font-size:11px;pointer-events:none}
+ .pub .fresh .lg{display:none}.pub .fresh .sh{display:inline}
+ .pub .tabs{margin-top:0;gap:2px;overflow:visible}
+ .pub .tab{flex:1;min-height:38px;padding:0 2px;justify-content:center;font-size:14px;border-radius:12px 12px 0 0}
+ .pub .tab[aria-current=page]{box-shadow:inset 0 3px 0 var(--club)}
+ .pub main{padding:8px 12px 88px}
+ .pub .empty{padding:18px}
+
+ /* planning : liste par jours repliables */
+ #nextc{display:none}
+ .pub .week{margin-bottom:6px}
+ .pub .wkh{border-bottom:0;padding:12px 4px 6px}
+ .pub .wkh .big{font-size:22px}.pub .wkh small{font-size:12px;font-weight:500}
+ .pub .wc{font-size:11.5px;padding:2px 8px;margin-left:auto}.pub .wc+.wc{margin-left:0}
+ .pub .warn{margin:2px 0 8px;font-size:13px}
+ .dgrp{background:var(--bg);border-radius:12px;margin-bottom:6px;overflow:hidden;box-shadow:0 1px 0 rgba(16,34,58,.06)}
+ .dgrp>summary{display:flex;align-items:center;gap:8px;min-height:40px;margin:0;padding:0 14px;cursor:pointer;pointer-events:auto;font:800 15px/1 var(--disp);letter-spacing:1px;text-transform:uppercase}
+ .dgrp>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);margin:0 3px 0 1px;flex:none;transition:transform .15s}
+ .dgrp[open]>summary::before{transform:rotate(45deg);margin-top:-3px}
+ .dgrp .dd{display:flex;align-items:center;gap:3px;margin-left:auto}
+ .dgrp .dd i{width:9px;height:9px;border-radius:3px;display:block;flex:none}
+ .dgrp .dd b{font:700 12px/1 Saira,sans-serif;margin-left:5px;letter-spacing:0}
+ .dgrp .mrow{border-radius:0;margin:0;min-height:40px;padding:6px 10px 6px 0;gap:8px;border-top:1px solid var(--ld19)}
+ .dgrp .mrow .bar{width:4px;margin:-6px 0}
+ .dgrp .tm2{font:800 17px/1 var(--disp);min-width:44px;padding-left:2px}
+ .dgrp .tm2 .fx{font:700 11px/1.1 Saira,sans-serif}
+ .dgrp .vs2{font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+ .dgrp .vs2 b{font-weight:500;color:var(--ink)}.dgrp .vs2 .mt2{display:inline;font-weight:700}
+ .dgrp .meta{font-size:11px;line-height:1.25}
+ .dgrp .meta .dx,.dgrp .meta .mt3,.dgrp .meta .sep{display:none}
+ .dgrp .mrow.pds .meta{display:none}
+ .dgrp .rt{gap:5px}.dgrp .dxr{display:inline-block}
+ .dgrp .rt .t-ok{display:none}
+ .dgrp .rt .tag{font-size:11px;padding:1px 7px}
+ .dgrp .rt .wres{width:4.6em}.dgrp .rt .wres b{font-size:18px}.dgrp .rt .wres span{font-size:10px}
+ .dgrp .mrow:has(.wres){min-height:50px}
+
+ /* filtres : bouton flottant + feuille qui monte du bas */
+ .fab{position:fixed;right:14px;bottom:16px;z-index:30;height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;font:700 14px Saira,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(16,34,58,.35)}
+ body:not([data-view=planning]) .fab,body[data-view=planning] .fab[aria-expanded=true]{display:none}
+ .fab .fn{min-width:20px;height:20px;border-radius:10px;background:var(--club);color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
+ .fab .fn[hidden]{display:none}
+ .fscrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(16,34,58,.45)}
+ .fscrim[hidden]{display:none}
+ .fsheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;background:var(--ld15);border-radius:22px 22px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+ .fsheet.open{transform:none;visibility:visible;transition:transform .25s ease}
+ .fgrab{display:block;width:40px;height:4px;border-radius:2px;background:#cfcfca;margin:0 auto 8px}
+ .fhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+ .fhead h2{font:800 24px/1 var(--disp);text-transform:uppercase}
+ .freset{border:0;background:transparent;font-weight:600;font-size:14px;color:var(--mut);min-height:40px;padding:0 4px;cursor:pointer}
+ .fsheet .filters{margin:0 0 8px}
+ .fsheet .filters .bar{margin-bottom:8px}
+ .fsheet .filters .fl{text-transform:uppercase;letter-spacing:.8px;font-size:11.5px}
+ .fsheet .filters .opts:has(.chip){display:flex;width:100%;flex-wrap:wrap}
+ .fsheet .filters .chip{flex:1 1 auto;justify-content:center;padding:0 12px;font-size:14px}
+ .fsheet .filters select{width:100%}
+ .fsheet .lgdbox{margin:4px 0 12px}
+ .fgo{display:flex;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--club);color:#fff;font-size:16px;font-weight:700;position:sticky;bottom:0;box-shadow:0 0 0 8px var(--ld15)}
+ .fsheet{max-height:92vh}
+ .fsheet .filters .bar{margin-bottom:4px}
+
+ /* week-end : date encadrée et grille plus serrée */
+ .wkn{padding:6px;border-radius:16px;margin:0 0 8px}
+ .wkt h2{font-size:26px}
+ .wkn .ibtn{width:40px;height:40px}
+ .seg{margin-bottom:8px;gap:2px;padding:3px}.seg button{min-height:34px;font-size:14px}
+ .cal2{padding:8px 8px 2px;border-radius:14px}
+ .lanes{margin-bottom:8px;font-size:12px;grid-template-columns:30px repeat(2,minmax(0,1fr));gap:6px}
+ .tl{margin-left:36px}.hr{left:-36px}
+ .blk2{padding:4px 6px;font-size:11px;line-height:1.2}.blk2 b{font-size:12px;line-height:1.2}
+ .wsum{margin-top:8px;padding:8px 12px;font-size:13px;border-radius:12px}
+ #wTodo .day{margin:12px 0 6px;font-size:18px}
+ #wTodo .up{padding:8px 10px;margin-bottom:5px}
+
+ /* mon équipe : pastilles d'équipes et carte compacte */
+ .tpick{display:none}
+ .tpills{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 8px;padding:4px 12px 6px;scrollbar-width:none}
+ .tpills::-webkit-scrollbar{display:none}
+ .tp{flex:none;height:32px;padding:0 14px;border:0;border-radius:16px;font:700 13px Saira,sans-serif;white-space:nowrap;cursor:pointer;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--b)}
+ .tp[aria-pressed=true]{background:var(--b);color:var(--f);box-shadow:0 0 0 2px var(--ld15),0 0 0 4px var(--b)}
+ .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;padding:12px 14px 14px;border-radius:18px}
+ .hero .lbl{grid-column:1/-1;font-size:10.5px;letter-spacing:1.4px;padding-right:84px}
+ .hday{grid-column:1;font-size:33px;margin-top:4px}
+ .htime{grid-column:2;font-size:33px;align-self:end;text-align:right}
+ .hvs{grid-column:1/-1;font-size:17px;margin-top:4px}
+ .hplace{grid-column:1/-1;font-size:12px}
+ .hacts{grid-column:1/-1;margin-top:0}
+ .hacts:has(.hb2){margin-top:8px}
+ .jcount{position:absolute;top:8px;right:12px;min-height:0;height:30px;padding:0 10px;border-radius:9px;font-size:18px}
+ .hb2{min-height:38px}
+ .sec{margin:14px 4px 8px}.sec h3{font-size:18px}
+ .up{padding:6px 10px;margin-bottom:5px;gap:10px;min-height:46px}
+ .ud{min-width:46px}.ud b{font-size:18px}
+ .frise{margin-bottom:2px}
+
+ /* agendas : une ligne par équipe */
+ .ptitle{font-size:24px}
+ .foldbox{margin-top:10px;background:var(--bg);border-radius:12px;overflow:hidden}
+ .foldbox>summary,.foldbox.fb1>summary,.foldbox.fb2>summary{display:flex;align-items:center;justify-content:space-between;min-height:42px;margin:0;padding:0 14px;font:700 13.5px Saira,sans-serif;cursor:pointer;pointer-events:auto}
+ .foldbox>summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin-top:-3px;transition:transform .15s}
+ .foldbox[open]>summary::after{transform:rotate(225deg);margin-top:3px}
+ .foldbox>p,.foldbox>ol{padding:0 14px 12px;margin:0;font-size:13.5px;text-align:left}
+ .foldbox>ol{padding-left:34px}
+ .pub .tip{margin:10px 0 0;padding:10px 12px;font-size:13px}
+ .catrow{margin-top:8px;background:var(--bg);border-radius:14px;overflow:hidden}
+ .catrow>h3,.catrow>.note{display:none}
+ .cards{display:block;margin:0}
+ .card{flex-direction:row;align-items:center;gap:10px;border:0;border-radius:0;border-top:1px solid var(--ld19);padding:8px 10px 8px 12px;min-height:50px}
+ .cards .card:first-child{border-top:0}
+ .card p{display:none}
+ .card h3{flex:1;font-size:15px}
+ .card .acts{margin:0;flex-wrap:nowrap;flex:none}
+ .card .acts .btn{min-height:34px;padding:0 12px;font-size:13px}
+ .card .acts .btn.ico{width:34px;padding:0}
+ .lg{display:none}.sh{display:inline}
+ .pdfbox{margin-top:10px;padding:10px 12px;background:var(--ld13);gap:10px}
+ .pdfbox b{font-size:14px}.pdfbox span{font-size:12.5px}
+ .pdfbox .btn{min-height:38px;padding:0 12px;font-size:13px;flex:none}
+}
+@media(min-width:700px){.foldbox.fb2>summary{display:block}}

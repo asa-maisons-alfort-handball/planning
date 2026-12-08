@@ -29,10 +29,11 @@ export const resHtml = sc => `<span class="wres r-${sc.r}"><span>${RES[sc.r]}</s
 function mrow(m, past, clash) {
   const s = shade(m.k, m.team), sc = past ? score(m) : null;
   const right = past ? (sc.r ? resHtml(sc) : '<span class="note">score à venir</span>') : statusTag(m, past, clash);
-  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}"><span class="bar" style="background:${s[0]}"></span>
+  const dx = `<span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>`;
+  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}${m.home && m.pds ? ' pds' : ''}"><span class="bar" style="background:${s[0]}"></span>
   <span class="tm2">${m.dated ? hm(m.t) : '<span class="fx">À fixer</span>'}</span>
-  <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${esc(short(m.team))}${past && !m.salleN && !m.home ? '' : ' · ' + esc(m.dated || m.home ? place(m) : 'date à venir')}</span></div>
-  <span class="rt">${right}</span></div>`;
+  <div class="mid"><span class="vs2"><b class="mt2">${esc(short(m.team))}</b> ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta">${dx}<span><span class="mt3">${esc(short(m.team))}</span>${past && !m.salleN && !m.home ? '' : '<span class="sep"> · </span>' + esc(m.dated || m.home ? place(m) : 'date à venir')}</span></span></div>
+  <span class="rt">${dx.replace('class="dx', 'class="dxr dx')}${right}</span></div>`;
 }
 export function weekHead(k, cur, counts, tag = 'h2') {
   const L = wkLabel(k), c = counts || {};
@@ -50,9 +51,11 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
     const c = { todo: 0, wait: 0, done: 0 }; for (const [m, p] of all) if (!p) c[stOf(m, 0)]++;
     const days = {}; for (const x of all) { const key = x[0].dated ? x[0].le : 'z'; (days[key] = days[key] || []).push(x); }
     const bad = [L.sat, L.sun].filter(d => ind.has(d));
+    // Chaque jour est un bloc repliable : sur téléphone seul le premier est ouvert, sur ordinateur tout reste ouvert
+    const dots = l => l.map(([m]) => `<i style="background:${shade(m.k, m.team)[0]}"></i>`).join('');
     return `<div class="week">${weekHead(k, cur, c)}
   ${bad.length ? `<p class="warn">Palais des Sports indisponible ${bad.map(fd).join(' et ')} : ${esc(ind.get(bad[0]))}</p>` : ''}
-  ${Object.keys(days).sort().map(d => `<h3 class="day">${d === 'z' ? 'Date à fixer' : jourL(d)}</h3>` + days[d].sort((a, b) => (a[0].t ?? 0) - (b[0].t ?? 0)).map(([m, p]) => mrow(m, p, clash)).join('')).join('')}</div>`;
+  ${Object.keys(days).sort().map(d => `<details class="dgrp" data-d="${d}" open><summary class="day"><span class="dl">${d === 'z' ? 'Date à fixer' : jourL(d)}</span><span class="dd">${dots(days[d])}<b>${days[d].length}</b></span></summary>` + days[d].sort((a, b) => (a[0].t ?? 0) - (b[0].t ?? 0)).map(([m, p]) => mrow(m, p, clash)).join('') + '</details>').join('')}</div>`;
   }).join('');
 }
 export function nextCard(m, label) {
@@ -69,10 +72,10 @@ function pack(list) { // place les matchs simultanés côte à côte dans une co
   for (const m of L) { if (m.t >= end && group.length) flush(); group.push(m); end = Math.max(end, m.t + m.dur); }
   if (group.length) flush(); return out;
 }
-export function weekendHtml(list, day, ind) {
+export function weekendHtml(list, day, ind, PX = 64) {
   const warn = ind.has(day) ? `<p class="warn" style="margin:0 0 12px">Palais des Sports indisponible : ${esc(ind.get(day))}</p>` : '';
   if (!list.length) return warn + '<p class="empty">Aucun match ce jour-là.</p>';
-  const PX = 64, lo = Math.floor(Math.min(...list.map(m => m.t)) / 60) * 60, hi = Math.ceil(Math.max(...list.map(m => m.t + m.dur)) / 60) * 60;
+  const lo = Math.floor(Math.min(...list.map(m => m.t)) / 60) * 60, hi = Math.ceil(Math.max(...list.map(m => m.t + m.dur)) / 60) * 60;
   const y = t => (t - lo) / 60 * PX;
   let grid = ''; for (let h = lo; h <= hi; h += 60) grid += `<div class="hr" style="top:${y(h)}px"><span>${h / 60}h</span></div>`;
   const lane = (ms, side) => pack(ms).map(m => { const s = shade(m.k, m.team), w = 100 / m._n;
