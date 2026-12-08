@@ -211,6 +211,7 @@ main{padding:24px max(5vw,16px) 64px}
 /* bandeau de mise à jour, au-dessus du bandeau noir */
 .fresh{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 16px;background:var(--ld19);color:var(--ld20);font-size:11px;line-height:1.35;text-align:center}
 .fresh[hidden]{display:none}
+.fresh{border-bottom:2px solid var(--club)}
 .fdot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
 .fresh.old .fdot{background:var(--or)}
 @media(max-width:600px){.fresh{font-size:10px;padding:2px 12px}.fdot{width:5px;height:5px}}
@@ -282,13 +283,10 @@ main{padding:24px max(5vw,16px) 64px}
 .foldbox.fb1>summary{display:none}
 .foldbox.fb2>summary{font:700 20px/1.1 Saira,sans-serif;margin-top:32px}
 .mt2,.dxr{display:none}
-.top h1 .ttm{display:none}
 
 /* ===== téléphone : maquette M5 (planning, week-end, mon équipe, agendas) ===== */
 @media(max-width:699px){
  body.pub{position:relative}
- .ttd{display:none}
- .pub .top h1 .ttm{display:inline}
  /* en-tête fin : pastille + titre + « maj hier 10:36 », puis les onglets */
  .pub .top{padding:0 12px}
  .pub .top .head{display:block}
@@ -296,7 +294,7 @@ main{padding:24px max(5vw,16px) 64px}
  .pub .club{font-size:0;gap:0}.pub .club .dot{width:8px;height:8px}
  .pub .top h1{font-size:21px;line-height:1;margin:0;letter-spacing:.3px}
  .pub .top .sub,.pub .figs{display:none}
- .pub .fresh{position:absolute;top:0;right:14px;height:42px;z-index:3;padding:0;background:transparent;color:#a8a8a8;font-size:11px;pointer-events:none}
+ .pub .fresh{border-bottom:0;position:absolute;top:0;right:14px;height:42px;z-index:3;padding:0;background:transparent;color:#a8a8a8;font-size:11px;pointer-events:none}
  .pub .fresh .lg{display:none}.pub .fresh .sh{display:inline}
  .pub .tabs{margin-top:0;gap:2px;overflow:visible}
  .pub .tab{flex:1;min-height:38px;padding:0 2px;justify-content:center;font-size:14px;border-radius:12px 12px 0 0}
