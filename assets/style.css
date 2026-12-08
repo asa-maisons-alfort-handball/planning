@@ -515,5 +515,6 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
  .lgpair{flex-direction:column;gap:8px}
  .lgt{display:inline-block;min-width:64px;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
  .legend .lgrow{align-items:center}
+ .legend .lgpair .lgrow{justify-content:flex-start}
  .lgrow.lgteams{justify-content:flex-start;gap:6px 16px;flex-wrap:nowrap}
 }
