@@ -252,3 +252,4 @@ main{padding:24px max(5vw,16px) 64px}
 .jcount{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.22);font:800 24px/1 var(--disp,'Saira Condensed'),sans-serif;letter-spacing:.5px;text-transform:uppercase}
 .hacts{align-items:center}
 .fig1 b.red{color:var(--club)}
+@media(min-width:600px){.filters select{font-size:15px}}
