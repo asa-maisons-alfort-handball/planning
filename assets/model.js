@@ -12,8 +12,8 @@ export const RULES = {                                                    // heu
 // Une teinte par catégorie, 3 nuances : équipe 1 foncée, 2 moyenne, 3 claire. [fond, texte]
 // Orange, rouge et vert sont réservés à l'état des conclusions.
 export const CATS = {
-  U11: ['U11', [['#a77292', '#1d1018'], ['#f6a8d6', '#3e2a36'], ['#fbd8ed', '#3e2a36']]],
-  U13: ['U13', [['#61939e', '#0d1e22'], ['#8fd8e8', '#24363a'], ['#cdedf5', '#24363a']]],
+  U11: ['U11', [['#a77292', '#fff'], ['#f6a8d6', '#3e2a36'], ['#fbd8ed', '#3e2a36']]],
+  U13: ['U13', [['#61939e', '#fff'], ['#8fd8e8', '#24363a'], ['#cdedf5', '#24363a']]],
   U15: ['U15', [['#9e8932', '#1c1706'], ['#e8c94a', '#3a3212'], ['#f5e7ae', '#3a3212']]],
   U18: ['U18', [['#5e438f', '#fff'], ['#8a63d2', '#fff'], ['#cab9eb', '#221934']]],
   SEN: ['Seniors', [['#152b61', '#fff'], ['#1f3f8f', '#fff'], ['#9aa9cd', '#081024']]],
