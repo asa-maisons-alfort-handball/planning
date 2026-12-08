@@ -92,7 +92,7 @@ export function teamHtml(team, up, past, TODAY, links) {
   if (!mine.length && !done.length) return '<p class="empty">Aucun match pour cette équipe.</p>';
   const k = (mine[0] || done[0]).k, s = shade(k, team);
   const fut = mine.filter(m => !m.dated || m.le >= TODAY).sort((a, b) => (a.dated ? a.le + hm(a.t) : add(monOf(a.wk), 5) + '~').localeCompare(b.dated ? b.le + hm(b.t) : add(monOf(b.wk), 5) + '~'));
-  const nx = fut.find(m => m.dated);
+  const nx = fut.find(m => m.dated), suite = fut.filter(m => m !== nx); // le prochain match est dans la grande tuile, pas répété dans la liste
   const addr = nx ? [nx.salleN, rue(nx.adr), [nx.cp, ville(nx.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
   const jn = nx ? Math.round((D(nx.le) - D(TODAY)) / 864e5) : null;
   const cpt = jn === null ? '' : `<span class="jcount">${jn <= 0 ? "C'est aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn}</span>`;
@@ -106,9 +106,9 @@ export function teamHtml(team, up, past, TODAY, links) {
    <div class="hacts">${cpt}
    ${addr && !nx.home ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
   ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
-  <div class="upbox"><div class="sec"><h3>À venir</h3><span class="note">${fut.length} match${fut.length > 1 ? 's' : ''}</span></div>
-  ${fut.map(m => { const d = m.dated ? D(m.le) : null; return `<div class="up"><div class="ud">${d ? `<span>${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]}</span><b>${String(d.getUTCDate()).padStart(2, '0')}</b><span>${MOIS[d.getUTCMonth()]}</span>` : (() => { const L = wkLabel(m.wk), sp = L.big.indexOf(' '); return `<span>${esc(L.small)}</span><b>${esc(L.big.slice(0, sp))}</b><span>${esc(L.big.slice(sp + 1))}</span>`; })()}</div>
-   <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${m.dated ? hm(m.t) + ' · ' + esc(place(m)) : 'week-end du ' + esc(wkLabel(m.wk).big)}</span></div>${tagOf(m)}</div>`; }).join('') || '<p class="empty">Aucun match à venir.</p>'}</div>`;
+  <div class="upbox"><div class="sec"><h3>À venir</h3><span class="note">${suite.length} match${suite.length > 1 ? 's' : ''}</span></div>
+  ${suite.map(m => { const d = m.dated ? D(m.le) : null; return `<div class="up"><div class="ud">${d ? `<span>${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]}</span><b>${String(d.getUTCDate()).padStart(2, '0')}</b><span>${MOIS[d.getUTCMonth()]}</span>` : (() => { const L = wkLabel(m.wk), sp = L.big.indexOf(' '); return `<span>${esc(L.small)}</span><b>${esc(L.big.slice(0, sp))}</b><span>${esc(L.big.slice(sp + 1))}</span>`; })()}</div>
+   <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${m.dated ? hm(m.t) + ' · ' + esc(place(m)) : 'week-end du ' + esc(wkLabel(m.wk).big)}</span></div>${tagOf(m)}</div>`; }).join('') || `<p class="empty">${nx ? 'Pas d\'autre match à venir pour l\'instant.' : 'Aucun match à venir.'}</p>`}</div>`;
 }
 
 export function legendHtml(up) {

@@ -272,6 +272,9 @@ main{padding:24px max(5vw,16px) 64px}
 #teamv>.upbox{order:1}#teamv>.resbox{order:2;margin-top:6px}
 .frise .fc{align-self:stretch}
 .frise .fc .rc{flex:1;justify-content:flex-start}
+@media(max-width:699px){.frise .fc .rc>span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+/* ordinateur : carte « Prochain match » plus discrète */
+@media(min-width:700px){.hero{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:baseline;padding:16px 22px 18px}.hero .lbl,.hvs,.hplace,.hacts{grid-column:1/-1}.hday,.htime{font-size:38px;margin-top:2px}.hvs{font-size:17px;margin-top:8px}.hacts{margin-top:12px}}
 .pdfbox{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:18px}
 .pdfbox b{display:block;font-size:16px}.pdfbox span{font-size:14px;color:var(--mut)}
 .pdflink{font-size:13px;margin:0 0 6px}
