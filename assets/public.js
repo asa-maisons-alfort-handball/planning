@@ -58,9 +58,11 @@ function planning() {
   const nx = UP.filter(m => okf(m, 0) && m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
   $('#nextc').innerHTML = nextCard(nx, F.team !== 'ALL' ? 'Prochain match de l\'équipe' : F.cat !== 'ALL' ? 'Prochain match ' + CATS[F.cat][0] : 'Prochain match du club');
   $('#weeks').innerHTML = weeksHtml(UP.filter(m => okf(m, 0)), PAST.filter(m => okf(m, 1)), { TODAY, showPast: F.past, ind: IND });
-  // Téléphone : les trois premiers tiroirs à venir (jours ou « date à fixer ») sont ouverts ; ordinateur : tout reste ouvert
-  const gs = [...document.querySelectorAll('#weeks .dgrp')], ouv = gs.filter(g => g.dataset.d === 'z' || g.dataset.d >= TODAY).slice(0, 3);
-  for (const g of gs) g.open = !MOB.matches || ouv.includes(g) || (!ouv.length && g === gs[0]);
+  // Téléphone : seuls les tiroirs du prochain week-end (ou de celui en cours) sont ouverts, « date à fixer » de cette semaine compris ; ordinateur : tout reste ouvert
+  const gs = [...document.querySelectorAll('#weeks .dgrp')], we = d => d !== 'z' && d >= TODAY && [0, 6].includes(D(d).getUTCDay());
+  const wkd = gs.find(g => we(g.dataset.d))?.closest('.week');
+  const ouv = wkd ? [...wkd.querySelectorAll('.dgrp')].filter(g => g.dataset.d === 'z' || we(g.dataset.d)) : gs.filter(g => g.dataset.d === 'z' || g.dataset.d >= TODAY).slice(0, 1);
+  for (const g of gs) g.open = !MOB.matches || ouv.includes(g);
   const nf = (F.cat !== 'ALL') + (F.team !== 'ALL') + (F.loc !== 'ALL') + (F.st !== 'ALL') + F.past;
   $('#fn').textContent = nf || ''; $('#fn').hidden = !nf;
   const nm = UP.filter(m => okf(m, 0) && (!m.dated || m.le >= TODAY)).length;
