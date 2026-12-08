@@ -53,7 +53,7 @@ function bars() {
   $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', lb('À fixer, domicile (' + n.todo + ')', 'À fixer (' + n.todo + ')')) + b('st', 'wait', lb('Attente adversaire (' + n.wait + ')', 'Attente adv. (' + n.wait + ')'));
   const o = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
   $('#locSel').innerHTML = o('ALL', 'Tous', F.loc) + o('H', 'Domicile', F.loc) + o('A', 'Extérieur', F.loc);
-  $('#stSel').innerHTML = o('ALL', 'Toutes', F.st) + o('done', 'Fixée (' + n.done + ')', F.st) + o('todo', 'À fixer, domicile (' + n.todo + ')', F.st) + o('wait', 'Attente adversaire (' + n.wait + ')', F.st);
+  $('#stSel').innerHTML = o('ALL', 'Toutes', F.st) + o('done', 'Fixée (' + n.done + ')', F.st) + o('todo', 'À fixer (' + n.todo + ')', F.st) + o('wait', 'En attente (' + n.wait + ')', F.st);
   $('#fPast').checked = F.past;
   $('#lgd').innerHTML = legendHtml(UP);
 }
