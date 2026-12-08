@@ -267,6 +267,11 @@ main{padding:24px max(5vw,16px) 64px}
 .fc .rc{width:100%;box-sizing:border-box;box-shadow:inset 0 0 0 1.5px var(--c)}
 .fc:first-child .rc{box-shadow:none}.fc:last-child .rc{box-shadow:inset 0 0 0 2px var(--c)}
 @media(max-width:600px){.frise{gap:6px}.fd{font-size:10.5px}}
+/* mon équipe : « À venir » d'abord, résultats en bas ; tuiles de résultats toutes à la hauteur de la plus grande */
+#teamv{display:flex;flex-direction:column}
+#teamv>.upbox{order:1}#teamv>.resbox{order:2;margin-top:6px}
+.frise .fc{align-self:stretch}
+.frise .fc .rc{flex:1;justify-content:flex-start}
 .pdfbox{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:18px}
 .pdfbox b{display:block;font-size:16px}.pdfbox span{font-size:14px;color:var(--mut)}
 .pdflink{font-size:13px;margin:0 0 6px}
@@ -393,12 +398,6 @@ main{padding:24px max(5vw,16px) 64px}
  .sec{margin:14px 4px 8px}.sec h3{font-size:18px}
  .up{padding:6px 10px;margin-bottom:5px;gap:10px;min-height:46px}
  .ud{min-width:46px}.ud b{font-size:18px}
- #teamv{display:flex;flex-direction:column}
- #teamv>.upbox{order:1}#teamv>.resbox{order:2;margin-top:6px}
- .frise .fc{align-self:stretch}
- .frise .fc .rc{flex:1;justify-content:flex-start;padding:8px 2px 9px}
- .frise .fc .rc>span:last-child{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-
  /* agendas : une ligne par équipe */
  .ptitle{font-size:24px}
  .foldbox{margin-top:10px;background:var(--bg);border-radius:12px;overflow:hidden}

@@ -82,17 +82,6 @@ export function nice(s) {
   }).join(' ');
 }
 
-// adversaire réduit à sa ville pour les petites tuiles : « US Creteil HB 3 » -> « Créteil »
-const VILLES = { 'as saint-mande hb': 'Saint-Mandé', 'as st-mande': 'Saint-Mandé', 'asm du perreux': 'Le Perreux', 'angers sco handball': 'Angers', 'ca boissy hb': 'Boissy', "ca l'hay-les-roses hb": "L'Haÿ-les-Roses", 'chb bry': 'Bry', 'cs valenton': 'Valenton', 'csa kremlin-bicetre': 'Kremlin-Bicêtre', 'chennevieres hbc': 'Chennevières', 'club de loisirs tourlaville': 'Tourlaville', 'es vitry': 'Vitry', 'elan chevilly-larue': 'Chevilly-Larue', 'ent. avenir du ponant / st-renan-guilers': 'St-Renan-Guilers', 'ent. nogent / le perreux': 'Nogent / Le Perreux', 'entente plesseenne hb': 'Plesseenne', 'guingamp hb': 'Guingamp', 'hbc arcueil': 'Arcueil', 'hbc cachan': 'Cachan', 'hbc choisy-le-roi': 'Choisy-le-Roi', 'handball agglomeration roissy pays-de-france': 'Roissy', 'js cherbourgeoise manche hb': 'Cherbourg', 'joinville hb as': 'Joinville', 'la caudacienne hb': 'La Caudacienne', 'mainvilliers-chartres handball': 'Mainvilliers-Chartres', 'marolles hb': 'Marolles', 'patronage laique granville handball': 'Granville', 'rsc champigny': 'Champigny', 'reveil de nogent hb': 'Nogent', 'rueil ac': 'Rueil', 'st nazaire handball': 'Saint-Nazaire', 'st pryve olivet handball': 'St Pryvé-Olivet', 'stella saint-maur hb': 'Saint-Maur', 'thiais hbc': 'Thiais', 'us alfortville hb': 'Alfortville', 'us creteil hb': 'Créteil', 'us fontenay hb': 'Fontenay', 'us ivry hb': 'Ivry', 'us ormesson': 'Ormesson', 'us villejuif hb': 'Villejuif', 'villeneuve ablon hb': 'Villeneuve-Ablon', 'villiers ec hb': 'Villiers', 'villiers etudiants club handball': 'Villiers' };
-const BRUIT = new Set(['as', 'ca', 'cs', 'csa', 'es', 'us', 'js', 'rsc', 'asm', 'chb', 'hb', 'hbc', 'handball', 'club', 'sco', 'ac', 'ec', 'ent.', 'entente', 'elan']);
-export function cityOf(opp) {
-  const base = String(opp || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/\s+\d$/, '').replace(/\s+95$/, '');
-  if (VILLES[base]) return VILLES[base];
-  const ws = base.split(' ');
-  while (ws.length > 1 && BRUIT.has(ws[0])) ws.shift();
-  while (ws.length > 1 && BRUIT.has(ws[ws.length - 1])) ws.pop();
-  return nice(ws.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')) || String(opp || '');
-}
 export const fh = t => Math.floor(t / 60) + 'h' + (t % 60 ? pad(t % 60) : '');
 
 /* ---------- Rencontres ---------- */
