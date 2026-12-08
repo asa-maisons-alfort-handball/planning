@@ -83,6 +83,7 @@ export function weekendHtml(list, day, ind) {
 }
 
 /* ---------- Mon équipe ---------- */
+const FRISE = ['#b9b9b3', '#f2a7ab', '#e5585e', '#c4161c'];
 export function teamHtml(team, up, past, TODAY, links) {
   const mine = up.filter(m => m.team === team), done = past.filter(m => m.team === team && score(m).r).sort((a, b) => (b.le + hm(b.t)).localeCompare(a.le + hm(a.t)));
   if (!mine.length && !done.length) return '<p class="empty">Aucun match pour cette équipe.</p>';
@@ -96,12 +97,12 @@ export function teamHtml(team, up, past, TODAY, links) {
     <h2 class="hday">${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</h2><span class="htime">${hm(nx.t)}</span>
     <span class="hvs">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(addr || place(nx))}</span>`; })()
     : `<span class="lbl">Prochain match</span><h2 class="hday">Date à venir</h2><span class="hplace">Aucun match à venir n'a encore de date.</span>`;
-  const v = done.slice(0, 4), wins = v.filter(m => score(m).r === 'v').length;
+  const v = done.slice(0, 4);
   const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span>` : m.home ? '<span class="tag t-todo">À fixer</span>' : '<span class="tag t-wait">Attente adv.</span>';
   return `<div class="hero" style="background:${s[0]};color:${s[1]}">${hero}
    <div class="hacts">${cpt}
    ${addr && !nx.home ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
-  ${v.length ? `<div class="sec"><h3>Derniers résultats</h3><span class="note">${wins} victoire${wins > 1 ? 's' : ''} sur ${v.length}</span></div><div class="resg">${v.map(m => { const r = score(m); return `<div class="rc">${resHtml(r)}<span>${esc(m.opp)}</span></div>`; }).join('')}</div>` : ''}
+  ${v.length ? `<div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div>` : ''}
   <div class="sec"><h3>À venir</h3><span class="note">${fut.length} match${fut.length > 1 ? 's' : ''}</span></div>
   ${fut.map(m => { const d = m.dated ? D(m.le) : null; return `<div class="up"><div class="ud">${d ? `<span>${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]}</span><b>${String(d.getUTCDate()).padStart(2, '0')}</b><span>${MOIS[d.getUTCMonth()]}</span>` : (() => { const L = wkLabel(m.wk), sp = L.big.indexOf(' '); return `<span>${esc(L.small)}</span><b>${esc(L.big.slice(0, sp))}</b><span>${esc(L.big.slice(sp + 1))}</span>`; })()}</div>
    <div class="mid"><span class="vs2">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>${m.dated ? hm(m.t) + ' · ' + esc(place(m)) : 'week-end du ' + esc(wkLabel(m.wk).big)}</span></div>${tagOf(m)}</div>`; }).join('') || '<p class="empty">Aucun match à venir.</p>'}`;
