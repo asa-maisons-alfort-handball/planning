@@ -49,7 +49,8 @@ function bars() {
   const n = { done: 0, todo: 0, wait: 0 }; for (const m of base) n[stOf(m, 0)]++;
   const b = (a, v, l) => `<button class="chip" data-${a}="${v}" aria-pressed="${F[a] === v}">${l}</button>`;
   $('#locBar').innerHTML = b('loc', 'ALL', 'Tous') + b('loc', 'H', 'Domicile') + b('loc', 'A', 'Extérieur');
-  $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', 'À fixer, domicile (' + n.todo + ')') + b('st', 'wait', 'Attente adversaire (' + n.wait + ')');
+  const lb = (l, c) => `<span class="lg">${l}</span><span class="sh">${c}</span>`;
+  $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', lb('À fixer, domicile (' + n.todo + ')', 'À fixer (' + n.todo + ')')) + b('st', 'wait', lb('Attente adversaire (' + n.wait + ')', 'Attente adv. (' + n.wait + ')'));
   $('#fPast').checked = F.past;
   $('#lgd').innerHTML = legendHtml(UP);
 }
@@ -124,6 +125,13 @@ function openSheet() { $('#fsheet').classList.add('open'); $('#fscrim').hidden =
 function closeSheet() { if (!$('#fsheet').classList.contains('open')) return; $('#fsheet').classList.remove('open'); $('#fscrim').hidden = true; $('#fab').setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }
 $('#fab').addEventListener('click', openSheet);
 $('#fscrim').addEventListener('click', closeSheet);
+{
+  const sh = $('#fsheet'), g = $('#fsheet .fgrab'); let y0 = null, dy = 0;
+  g.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; sh.style.transition = 'none'; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 === null) return; y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (dy > 70 || dy < 6) closeSheet(); };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
 $('#fgo').addEventListener('click', () => { closeSheet(); window.scrollTo({ top: 0 }); });
 $('#freset').addEventListener('click', () => { Object.assign(F, { cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }); save(); bars(); planning(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); $('#fab').focus({ preventScroll: true }); } });

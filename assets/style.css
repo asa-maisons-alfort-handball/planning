@@ -281,11 +281,14 @@ main{padding:24px max(5vw,16px) 64px}
 .foldbox>summary{list-style:none;pointer-events:none}.foldbox>summary::-webkit-details-marker{display:none}
 .foldbox.fb1>summary{display:none}
 .foldbox.fb2>summary{font:700 20px/1.1 Saira,sans-serif;margin-top:32px}
-.mt2,.dxr,.mt3.x{display:none}
+.mt2,.dxr{display:none}
+.top h1 .ttm{display:none}
 
 /* ===== téléphone : maquette M5 (planning, week-end, mon équipe, agendas) ===== */
 @media(max-width:699px){
  body.pub{position:relative}
+ .ttd{display:none}
+ .pub .top h1 .ttm{display:inline}
  /* en-tête fin : pastille + titre + « maj hier 10:36 », puis les onglets */
  .pub .top{padding:0 12px}
  .pub .top .head{display:block}
@@ -339,7 +342,9 @@ main{padding:24px max(5vw,16px) 64px}
  .fscrim[hidden]{display:none}
  .fsheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;background:var(--ld15);border-radius:22px 22px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
  .fsheet.open{transform:none;visibility:visible;transition:transform .25s ease}
- .fgrab{display:block;width:40px;height:4px;border-radius:2px;background:#cfcfca;margin:0 auto 8px}
+ .fsheet{padding-top:0}
+ .fgrab{display:block;position:sticky;top:0;z-index:2;height:28px;margin:0;background:var(--ld15);touch-action:none;cursor:pointer}
+ .fgrab::before{content:"";position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#cfcfca}
  .fhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
  .fhead h2{font:800 24px/1 var(--disp);text-transform:uppercase}
  .freset{border:0;background:transparent;font-weight:600;font-size:14px;color:var(--mut);min-height:40px;padding:0 4px;cursor:pointer}
@@ -349,6 +354,11 @@ main{padding:24px max(5vw,16px) 64px}
  .fsheet .filters .opts:has(.chip){display:flex;width:100%;flex-wrap:wrap}
  .fsheet .filters .chip{flex:1 1 auto;justify-content:center;padding:0 12px;font-size:14px}
  .fsheet .filters select{width:100%}
+ .fsheet .filters #catBar:has(.chip){background:transparent;padding:0;gap:6px;border-radius:0}
+ .fsheet .filters #catBar .chip{flex:none;min-height:34px;padding:0 13px;border-radius:17px;background:#fff;box-shadow:inset 0 0 0 2px #e3e3de;color:var(--ink);font-weight:600}
+ .fsheet .filters #catBar .chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+ .fsheet .filters #dateBar:has(.chip){flex-wrap:nowrap;gap:0}
+ .fsheet .filters #dateBar .chip{flex:1 1 auto;padding:0 3px;font-size:12.5px;white-space:nowrap}
  .fsheet .lgdbox{margin:4px 0 12px}
  .fgo{display:flex;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--club);color:#fff;font-size:16px;font-weight:700;position:sticky;bottom:0;box-shadow:0 0 0 8px var(--ld15)}
  .fsheet{max-height:92vh}
