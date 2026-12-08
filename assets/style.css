@@ -382,19 +382,22 @@ main{padding:24px max(5vw,16px) 64px}
  .tp{flex:none;height:32px;padding:0 14px;border:0;border-radius:16px;font:700 13px Saira,sans-serif;white-space:nowrap;cursor:pointer;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--b)}
  .tp[aria-pressed=true]{background:var(--b);color:var(--f);box-shadow:0 0 0 2px var(--ld15),0 0 0 4px var(--b)}
  .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;padding:12px 14px 14px;border-radius:18px}
- .hero .lbl{grid-column:1/-1;font-size:10.5px;letter-spacing:1.4px;padding-right:84px}
+ .hero .lbl{grid-column:1/-1;font-size:10.5px;letter-spacing:1.4px}
  .hday{grid-column:1;font-size:33px;margin-top:4px}
  .htime{grid-column:2;font-size:33px;align-self:end;text-align:right}
  .hvs{grid-column:1/-1;font-size:17px;margin-top:4px}
  .hplace{grid-column:1/-1;font-size:12px}
- .hacts{grid-column:1/-1;margin-top:0}
- .hacts:has(.hb2){margin-top:8px}
- .jcount{position:absolute;top:8px;right:12px;min-height:0;height:30px;padding:0 10px;border-radius:9px;font-size:18px}
+ .hacts{grid-column:1/-1;margin-top:8px}
+ .jcount{min-height:36px;padding:0 12px;border-radius:10px;font-size:20px}
  .hb2{min-height:38px}
  .sec{margin:14px 4px 8px}.sec h3{font-size:18px}
  .up{padding:6px 10px;margin-bottom:5px;gap:10px;min-height:46px}
  .ud{min-width:46px}.ud b{font-size:18px}
- .frise{margin-bottom:2px}
+ #teamv{display:flex;flex-direction:column}
+ #teamv>.upbox{order:1}#teamv>.resbox{order:2;margin-top:6px}
+ .frise .fc{align-self:stretch}
+ .frise .fc .rc{flex:1;justify-content:flex-start;padding:8px 2px 9px}
+ .frise .fc .rc>span:last-child{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 
  /* agendas : une ligne par équipe */
  .ptitle{font-size:24px}
