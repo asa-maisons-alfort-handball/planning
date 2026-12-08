@@ -567,3 +567,16 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 .up.mt .vs2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .up.mt .mid{min-width:0;flex:1}
 .up.mt .vs2 .tm{vertical-align:middle;position:relative;top:-1px;line-height:1.35}
+
+/* Calendrier de Mon équipe : intertitres de mois ; week-end sans date dans un cadre en pointillés */
+.upbox .mois{display:flex;align-items:center;gap:10px;margin:16px 2px 8px}
+.upbox .sec+.mois{margin-top:4px}
+.mois .mn{font:800 16px/1 var(--disp);letter-spacing:.8px;text-transform:uppercase}
+.mois .mc{font-size:12px;color:var(--mut)}
+.mois i{flex:1;height:1.5px;background:#d9dde3}
+.ud.uw{border:1.5px dashed #c3c9d1;border-radius:9px;padding:4px 3px;box-sizing:border-box}
+.ud.uw b{font-size:19px;color:var(--mut)}
+.ud.uw span{font-size:10px;font-weight:500;font-style:italic;text-transform:none;color:var(--mut)}
+@media(max-width:699px){.mois .mn{font-size:15px}.upbox .mois{margin:14px 2px 6px}.ud.uw b{font-size:16px}}
+.upbox .ud{width:56px;min-width:0}
+@media(max-width:699px){.upbox .ud{width:50px}}
