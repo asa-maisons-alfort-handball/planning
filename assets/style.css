@@ -518,3 +518,9 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
  .legend .lgpair .lgrow{justify-content:flex-start}
  .lgrow.lgteams{justify-content:flex-start;gap:6px 16px;flex-wrap:nowrap}
 }
+/* Mon équipe (ordinateur) : J-n en haut à droite de la tuile */
+@media(min-width:700px){
+ .hero{position:relative;padding-right:120px}
+ .hero .jcount{position:absolute;top:16px;right:22px;min-height:36px;font-size:20px;padding:0 13px}
+ .hacts:not(:has(:not(.jcount))){margin:0}
+}
