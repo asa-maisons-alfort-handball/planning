@@ -499,3 +499,11 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
  .fsheet #catBar .chip[data-c=ALL][aria-pressed=false]{box-shadow:inset 0 0 0 1px #d2d5da;background:rgba(255,255,255,.3)}
 }
 @media(max-width:699px){.filters .bpast .fl{display:none}}
+
+/* Téléphone : case « semaines passées » sur une ligne, croix de fermeture de la légende */
+.lgx{display:none}
+@media(max-width:699px){
+ .fsheet .bpast label{white-space:nowrap;font-size:15px;display:flex;align-items:center;gap:10px}
+ .lgdbox summary{position:relative}
+ .lgdbox[open] .lgx{display:flex;align-items:center;justify-content:center;position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--ld18);color:var(--ink);font-size:15px;font-weight:700}
+}
