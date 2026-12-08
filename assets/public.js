@@ -102,7 +102,7 @@ function equipe() {
   const full = MY.length >= 2;
   $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${sh[0]};--f:${sh[1]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
   $('#tcount').textContent = MY.length ? `${MY.length} sur 2 choisie${MY.length > 1 ? 's' : ''}` : 'touche une équipe';
-  const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 12;
+  const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 64;
   pillArrows();
   $('#teamv').innerHTML = MY.length ? teamHtml(MY, UP, PAST, TODAY, links(slug(MY[0]))) : '<p class="empty">Choisis ton équipe, ou deux si tu joues et coaches : cet appareil s\'en souviendra pour tes prochaines visites.</p>';
 }
