@@ -12,12 +12,12 @@ export const RULES = {                                                    // heu
 // Une teinte par catégorie, 3 nuances : équipe 1 foncée, 2 moyenne, 3 claire. [fond, texte]
 // Orange, rouge et vert sont réservés à l'état des conclusions.
 export const CATS = {
-  U11: ['U11', [['#86198f', '#fff'], ['#c026d3', '#fff'], ['#f0abfc', '#3b0740']]],
-  U13: ['U13', [['#0e5a73', '#fff'], ['#1593b8', '#fff'], ['#9fdcef', '#062b38']]],
-  U15: ['U15', [['#334155', '#fff'], ['#64748b', '#fff'], ['#cbd5e1', '#1e293b']]],
-  U18: ['U18', [['#4c1d95', '#fff'], ['#7c4ddb', '#fff'], ['#c9b6f7', '#250f52']]],
-  SEN: ['Seniors', [['#1e3a8a', '#fff'], ['#3b6ff0', '#fff'], ['#b4c8fb', '#0f1f4d']]],
-  N2: ['N2 (Entente)', [['#111827', '#fff'], ['#111827', '#fff'], ['#111827', '#fff']]],
+  U11: ['U11', [['#a77292', '#1d1018'], ['#f6a8d6', '#3e2a36'], ['#fbd8ed', '#3e2a36']]],
+  U13: ['U13', [['#61939e', '#0d1e22'], ['#8fd8e8', '#24363a'], ['#cdedf5', '#24363a']]],
+  U15: ['U15', [['#9e8932', '#1c1706'], ['#e8c94a', '#3a3212'], ['#f5e7ae', '#3a3212']]],
+  U18: ['U18', [['#5e438f', '#fff'], ['#8a63d2', '#fff'], ['#cab9eb', '#221934']]],
+  SEN: ['Seniors', [['#152b61', '#fff'], ['#1f3f8f', '#fff'], ['#9aa9cd', '#081024']]],
+  N2: ['N2 (Entente)', [['#0b0b0b', '#fff'], ['#0b0b0b', '#fff'], ['#0b0b0b', '#fff']]],
   AUT: ['Autre', [['#5b6776', '#fff'], ['#8794a3', '#fff'], ['#c4ccd6', '#1c2530']]]
 };
 export const CAT_ORDER = Object.keys(CATS);
