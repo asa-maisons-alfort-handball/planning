@@ -251,3 +251,4 @@ main{padding:24px max(5vw,16px) 64px}
 @media(min-width:700px){.legend:has(.lgrow){width:fit-content;max-width:100%}.lgrow+.lgrow{justify-content:space-between}}
 .jcount{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.22);font:800 24px/1 var(--disp,'Saira Condensed'),sans-serif;letter-spacing:.5px;text-transform:uppercase}
 .hacts{align-items:center}
+.fig1 b.red{color:var(--club)}
