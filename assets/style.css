@@ -374,7 +374,13 @@ main{padding:24px max(5vw,16px) 64px}
  .wkn{padding:4px;border-radius:14px;margin:0 0 8px}
  .wkt h2{font-size:23px}.wkt .note{font-size:12px;line-height:1.2}
  .wkn .ibtn{width:36px;height:36px;border-radius:10px}
- .seg{margin:0 auto 10px;gap:2px;padding:3px;width:max-content;max-width:100%;grid-template-columns:repeat(2,auto)}.seg button{padding:0 18px}.seg button{min-height:46px;font-size:14px;line-height:1.15}
+ .seg{display:flex;gap:4px;padding:0 0 0 6px;margin:0;background:none;border-radius:0;align-items:flex-end}
+ .seg button{min-height:46px;font-size:14px;line-height:1.15;padding:0 16px;border-radius:12px 12px 0 0;background:var(--ld18);color:var(--mut);position:relative}
+ .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);min-height:50px;box-shadow:none}
+ .seg button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--bg)}
+ .seg[data-sel="0"] + #wCal .cal2{border-top-left-radius:0}
+ .seg .n2{margin-top:0}
+ #wCal .cal2{margin-top:0}
  .cal2{padding:8px 8px 2px;border-radius:14px}
  .lanes{margin-bottom:8px;font-size:12px;grid-template-columns:28px repeat(2,minmax(0,1fr));gap:8px}
  .tl{margin-left:36px}.hr{left:-36px}

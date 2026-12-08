@@ -79,6 +79,7 @@ function weekend() {
   $('#wPrev').innerHTML = ICO.l; $('#wNext').innerHTML = ICO.r;
   $('#wPrev').disabled = i <= 0; $('#wNext').disabled = i >= ws.length - 1;
   const lab = d => { const x = D(d), j = JOURS_L[x.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + x.getUTCDate(); };
+  $('#wDays').dataset.sel = W.day === L.sat ? 0 : 1;
   $('#wDays').innerHTML = [L.sat, L.sun].map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${lab(d)}<span class="n2">(${dayList(d).length ? dayList(d).length + ' match' + (dayList(d).length > 1 ? 's' : '') : 'aucun match'})</span></button>`).join('');
   // Sur ordinateur, samedi et dimanche côte à côte ; sur téléphone, le jour choisi
   $('#wCal').innerHTML = `<div class="wd2">${[L.sat, L.sun].map(d => `<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${weekendHtml(dayList(d), d, IND, MOB.matches ? 47 : 64)}</div>`).join('')}</div>`;
