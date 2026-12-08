@@ -390,14 +390,14 @@ main{padding:24px max(5vw,16px) 64px}
  .tp{flex:none;height:32px;padding:0 14px;border:0;border-radius:16px;font:700 13px Saira,sans-serif;white-space:nowrap;cursor:pointer;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--b)}
  .tp[aria-pressed=true]{background:var(--b);color:var(--f);box-shadow:0 0 0 2px var(--ld15),0 0 0 4px var(--b)}
  .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;padding:12px 14px 14px;border-radius:18px}
- .hero .lbl{grid-column:1/-1;font-size:10.5px;letter-spacing:1.4px}
+ .hero .lbl{grid-column:1;grid-row:1;align-self:center;font-size:10.5px;letter-spacing:1.4px}
  .hday{grid-column:1;font-size:33px;margin-top:4px}
  .htime{grid-column:2;font-size:33px;align-self:end;text-align:right}
  .hvs{grid-column:1/-1;font-size:17px;margin-top:4px}
  .hplace{grid-column:1/-1;font-size:12px}
- .hacts{grid-column:1/-1;margin-top:8px}
- .jcount{min-height:36px;padding:0 12px;border-radius:10px;font-size:20px}
- .hb2{min-height:38px}
+ .hacts{display:contents}
+ .jcount{grid-row:1;grid-column:2;justify-self:end;align-self:center;min-height:0;height:22px;padding:0 8px;border-radius:7px;font-size:15px;letter-spacing:.3px}
+ .hb2{grid-column:1/-1;min-height:38px;margin-top:8px}
  .sec{margin:14px 4px 8px}.sec h3{font-size:18px}
  .up{padding:6px 10px;margin-bottom:5px;gap:10px;min-height:46px}
  .ud{min-width:46px}.ud b{font-size:18px}
