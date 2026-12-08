@@ -583,3 +583,5 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 .ud.uw span{white-space:nowrap;font-size:9.5px;letter-spacing:-.1px}
 .ud.uw{padding:4px 1px}
 @media(max-width:699px){.upbox .ud{width:60px}.ud.uw span{font-size:9px;letter-spacing:-.2px}}
+/* Ordinateur : le contenu s'aligne sur l'en-tête (même largeur utile de 1240 px, marges en dehors) */
+@media(min-width:700px){main.wrap{box-sizing:content-box}}
