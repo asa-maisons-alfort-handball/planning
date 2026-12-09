@@ -585,3 +585,14 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 @media(max-width:699px){.upbox .ud{width:60px}.ud.uw span{font-size:9px;letter-spacing:-.2px}}
 /* Ordinateur : le contenu s'aligne sur l'en-tête (même largeur utile de 1240 px, marges en dehors) */
 @media(min-width:700px){main.wrap{box-sizing:content-box}}
+/* Mon équipe : « Puis » jamais recouvert ; alerte sur deux lignes ; ligne DOM/EXT + horaire + lieu sur une seule ligne */
+.puis .pl,.puis .pj{flex:none}
+.clash .ct{min-width:0;flex:1}
+.clash .ct b{display:block}
+.clash .cd{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upbox .up .mid{min-width:0;flex:1}
+.upbox .up .meta{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;min-width:0}
+.upbox .up .meta .dx{flex:none}
+.upbox .up .mt2t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.upbox .up .mt2t i{font-style:italic;color:var(--mut)}
+.upbox .up .mt2t{padding-right:3px}
