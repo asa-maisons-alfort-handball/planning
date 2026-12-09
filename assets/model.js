@@ -143,7 +143,11 @@ const prefOk = (c, d, t) => dow(d) === c.jour && t >= c.de && t <= c.a;
 // Repère conflits, horaires hors règles, matchs sur indisponibilités et contraintes d'entraîneurs,
 // et propose un créneau au Palais des Sports pour chaque match à domicile sans date.
 export function analyse(UP, IND, TODAY) {
-  const ind = new Set(IND.map(i => i.d)), booked = {}, clash = new Set(), A = { todo: [], wait: [], clash: [], rule: [], plage: [], ind: [], coach: [] };
+  // indisponibilité sur toute la journée (sans heures) ou sur un créneau (de / à, « à » facultatif = jusqu'au soir)
+  const hm2 = s => { const [h, mi] = String(s).split(':').map(Number); return h * 60 + (mi || 0); };
+  const ind = new Set(IND.filter(i => !i.de).map(i => i.d)), part = IND.filter(i => i.de).map(i => [i.d, hm2(i.de), i.a ? hm2(i.a) : 24 * 60]);
+  const horsPart = (d, t, dur) => !part.some(([pd, a, b]) => pd === d && t < b && t + dur > a);
+  const booked = {}, clash = new Set(), A = { todo: [], wait: [], clash: [], rule: [], plage: [], ind: [], coach: [] };
   const C = team => CONTRAINTES.filter(c => c.team === team);
   for (const m of UP.filter(m => m.pds && m.dated && m.le >= TODAY)) (booked[m.le] = booked[m.le] || []).push([m.t, m.t + m.dur, m]);
   for (const d in booked) {
@@ -155,7 +159,7 @@ export function analyse(UP, IND, TODAY) {
     if (m.le < TODAY) continue;
     if (m.home && !ruleOk(m)) A.rule.push(m);
     if (m.pds && !plageOk(m)) A.plage.push(m);
-    if (m.pds && ind.has(m.le)) A.ind.push(m);
+    if (m.pds && (ind.has(m.le) || !horsPart(m.le, m.t, m.dur))) A.ind.push(m);
     if (m.home) for (const c of C(m.team)) {
       if (c.type === 'eviter' && evite(c, UP, m.le, m.t, m.dur)) A.coach.push([m, 'en même temps qu\'un match ' + c.avec + ' : ' + c.raison]);
       if (c.type === 'prefere' && !prefOk(c, m.le, m.t)) A.coach.push([m, 'pas le ' + c.libelle + ' : ' + c.raison]);
@@ -176,6 +180,7 @@ export function analyse(UP, IND, TODAY) {
         const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - m.dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
         for (let t = lo; t <= hi; t += 15) {
           if ((booked[d] || []).some(b => t < b[1] && t + m.dur > b[0])) continue;
+          if (!horsPart(d, t, m.dur)) continue;
           if (ev.some(c => evite(c, UP, d, t, m.dur))) continue;
           if (strict && pref && !prefOk(pref, d, t)) continue;
           return { d, t };

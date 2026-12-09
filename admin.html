@@ -110,8 +110,8 @@
   <form class="indf" id="indForm">
    <label class="fld">Salle<select id="indS"><option value="pds">Palais des Sports : indisponible</option><option value="jui">Gymnase des Juilliottes : créneau prêté</option></select></label>
    <label class="fld">Date<input type="date" id="indD" required></label>
-   <label class="fld jo" hidden>De<input type="time" id="indDe" value="13:00" step="900"></label>
-   <label class="fld jo" hidden>À (facultatif)<input type="time" id="indA" step="900"></label>
+   <label class="fld jo"><span id="lDe">De (facultatif)</span><input type="time" id="indDe" step="900"></label>
+   <label class="fld jo">À (facultatif)<input type="time" id="indA" step="900"></label>
    <label class="fld" style="flex:1 1 240px">Motif<input id="indM" placeholder="Tournoi de badminton, mail de M. Deniel du 07/12…"></label>
    <button class="btn pri" type="submit">Ajouter et publier</button>
   </form>
