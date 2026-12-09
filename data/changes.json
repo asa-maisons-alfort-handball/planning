@@ -1,45 +1,13 @@
 {
- "at": "2026-12-08T08:11:33.041Z",
+ "at": "2026-12-09T11:30:12.615Z",
  "items": [
-  {
-   "ty": "modif",
-   "k": "SEN",
-   "team": "Seniors D3",
-   "opp": "HBC Cachan 2",
-   "home": true,
-   "txt": "sam. 16/01 à 19:30 · LES JUILLIOTTES (avant : dim. 17/01 à 16:00)"
-  },
   {
    "ty": "conclu",
    "k": "U11",
    "team": "U11 · équipe 1",
-   "opp": "US Fontenay HB",
-   "home": true,
-   "txt": "sam. 16/01 à 15:00 · LES JUILLIOTTES"
-  },
-  {
-   "ty": "conclu",
-   "k": "U11",
-   "team": "U11 · équipe 3",
-   "opp": "US Fontenay HB 2",
-   "home": true,
-   "txt": "sam. 16/01 à 14:00 · LES JUILLIOTTES"
-  },
-  {
-   "ty": "conclu",
-   "k": "U13",
-   "team": "U13 · équipe 2",
-   "opp": "Chennevieres HBC",
-   "home": true,
-   "txt": "sam. 16/01 à 16:00 · LES JUILLIOTTES"
-  },
-  {
-   "ty": "conclu",
-   "k": "U18",
-   "team": "U18 · équipe 1",
-   "opp": "Entente Plesseenne HB 2",
-   "home": true,
-   "txt": "sam. 16/01 à 17:30 · LES JUILLIOTTES"
+   "opp": "US Creteil HB",
+   "home": false,
+   "txt": "sam. 09/01 à 14:00"
   }
  ],
  "results": []

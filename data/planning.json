@@ -216,14 +216,14 @@
    "comp": "championnat -11 ans masculins",
    "poule": "DEPARTEMENTALE 1 POULE B",
    "j": "3",
-   "le": "",
-   "h": "",
+   "le": "2027-01-09",
+   "h": "14:00",
    "rec": "US CRETEIL HB",
    "vis": "ASA MAISONS ALFORT HB",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "NELSON PAILLOU",
+   "adr": "14 rue des sarrazins",
+   "cp": "94000",
+   "ville": "CRETEIL"
   },
   {
    "code": "WAHBPTL",
@@ -2387,5 +2387,5 @@
    "scv": "28"
   }
  ],
- "importedAt": "2026-12-08T08:11:33.041Z"
+ "importedAt": "2026-12-09T11:30:12.615Z"
 }
