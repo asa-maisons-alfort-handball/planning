@@ -1,10 +1,10 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { CATS, esc, shade, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today } from './model.js';
+import { CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
 
-export const chip = (k, team) => { const s = shade(k, team); return `<span class="tm" style="background:${s[0]};color:${s[1]}">${esc(team)}</span>`; };
+export const chip = (k, team) => { const s = shade(k, team); return `<span class="tm" style="${sty(s)}">${esc(team)}</span>`; };
 export const ha = m => m.home ? `<span class="ha h">${ICO.h}Domicile</span>` : `<span class="ha a">${ICO.a}Extérieur</span>`;
 const short = team => team.replace(' · équipe ', ' éq. ');
 export const salleN2 = m => m.pds ? 'Palais des Sports' : /juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN || 'Palais des Sports';
@@ -31,7 +31,7 @@ function mrow(m, past, clash) {
   const s = shade(m.k, m.team), sc = past ? score(m) : null;
   const right = past ? (sc.r ? resHtml(sc) : '<span class="note">score à venir</span>') : statusTag(m, past, clash);
   const dx = `<span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>`;
-  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}${m.home && m.pds ? ' pds' : ''}"><span class="bar" style="background:${s[0]}"></span>
+  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}${m.home && m.pds ? ' pds' : ''}"><span class="bar" style="background:${acc(s)}"></span>
   <span class="tm2">${m.dated ? hm(m.t) : '<span class="fx">À fixer</span>'}</span>
   <div class="mid"><span class="vs2"><b class="mt2">${esc(short(m.team))}</b> ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta">${dx}<span><span class="mt3">${esc(short(m.team))}</span>${past && !m.salleN && !m.home ? '' : '<span class="sep"> · </span>' + esc(m.dated || m.home ? place(m) : 'date à venir')}</span></span></div>
   <span class="rt">${dx.replace('class="dx', 'class="dxr dx')}${right}</span></div>`;
@@ -53,7 +53,7 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
     const days = {}; for (const x of all) { const key = x[0].dated ? x[0].le : 'z'; (days[key] = days[key] || []).push(x); }
     const bad = [L.sat, L.sun].filter(d => ind.has(d));
     // Chaque jour est un bloc repliable : sur téléphone seul le premier est ouvert, sur ordinateur tout reste ouvert
-    const dots = l => l.map(([m]) => `<i style="background:${shade(m.k, m.team)[0]}"></i>`).join('');
+    const dots = l => l.map(([m]) => `<i style="background:${acc(shade(m.k, m.team))}"></i>`).join('');
     return `<div class="week">${weekHead(k, cur, c)}
   ${bad.length ? (() => { const hm2 = all.filter(([m, p]) => !p && m.home && bad.includes(m.le)), stay = hm2.some(([m]) => m.pds), ail = [...new Set(hm2.filter(([m]) => !m.pds).map(([m]) => salleN2(m)))];
     return !stay && ail.length ? `<p class="info">Palais des Sports indisponible ${bad.map(fd).join(' et ')} (${esc(ind.get(bad[0]))}) : matchs au <b>${esc(ail.join(', ').replace('Gymnase', 'gymnase'))}</b>.</p>` : `<p class="warn">Palais des Sports indisponible ${bad.map(fd).join(' et ')} : ${esc(ind.get(bad[0]))}</p>`; })() : ''}
@@ -66,9 +66,9 @@ export function nextCard(m, label, extra = '') {
   const jn = Math.round((d - D(today())) / 864e5), cpt = jn <= 0 ? "Aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn;
   const lieu = m.home && (m.pds || !m.ext) ? (m.pds ? 'Palais des Sports' : m.salleN || 'Palais des Sports') + ', Maisons-Alfort' : [m.salleN, ville(m.ville)].filter(Boolean).join(', ') || place(m);
   // Téléphone : carte blanche existante ; ordinateur : tuile aux couleurs de l'équipe, comme « Mon équipe »
-  return `<div class="next" style="border-top-color:${s[0]}"><div class="nwhen"><span>${jour}</span><b>${hm(m.t)}</b></div>
+  return `<div class="next" style="border-top-color:${acc(s)}"><div class="nwhen"><span>${jour}</span><b>${hm(m.t)}</b></div>
   <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(place(m))}</span></span></div></div>
-  <div class="nhero" style="background:${s[0]};color:${s[1]}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${m.home ? 'domicile' : 'extérieur'}</span><span class="nhd"><b>${jour}</b><span>${hm(m.t)}</span></span></div>
+  <div class="nhero" style="${sty(s)}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${m.home ? 'domicile' : 'extérieur'}</span><span class="nhd"><b>${jour}</b><span>${hm(m.t)}</span></span></div>
   <div class="nh2"><span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieu)}${extra}</span></div><span class="jcount">${cpt}</span></div>
 `;
 }
@@ -89,7 +89,7 @@ export function weekendHtml(list, day, ind, PX = 64) {
   const y = t => (t - lo) / 60 * PX;
   let grid = ''; for (let h = lo; h <= hi; h += 60) grid += `<div class="hr" style="top:${y(h)}px"><span>${h / 60}h</span></div>`;
   const lane = (ms, side) => pack(ms).map(m => { const s = shade(m.k, m.team), w = 100 / m._n;
-    return `<div class="blk2${m.home ? '' : ' away'}${m.k === 'N2' ? ' n2' : ''}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;--bc:${s[0]};${m.home ? `background-color:${s[0]};color:${s[1]}` : ''}" title="${esc(hm(m.t) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}">${m.home ? '' : '<span class="xb xd">EXT</span>'}<b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : '<i class="xb xm">EXT</i>à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span></div>`; }).join('');
+    return `<div class="blk2${m.home ? '' : ' away'}${m.k === 'N2' ? ' n2' : ''}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;--bc:${acc(s)};${m.home ? `background-color:${s[0]};color:${s[1]}${s[2] ? ';box-shadow:inset 0 0 0 2px ' + s[2] : ''}` : ''}" title="${esc(hm(m.t) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}">${m.home ? '' : '<span class="xb xd">EXT</span>'}<b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : '<i class="xb xm">EXT</i>à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span></div>`; }).join('');
   const H = list.filter(m => m.home), A = list.filter(m => !m.home);
   return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0] : 'À domicile')}</span><span class="ln"><span class="xb xl">EXT</span>En déplacement</span></div>
   <div class="tl" style="height:${y(hi) + 8}px">${grid}<div class="lane l1">${lane(H)}</div><div class="lane l2">${lane(A)}</div></div></div>`;
@@ -135,11 +135,11 @@ export function teamHtml(teams, up, past, TODAY, links) {
   const CK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   // ordinateur : étiquette en toutes lettres ; téléphone : petit carré à symbole
   const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span><span class="sq q-ok" title="Fixé" aria-label="Fixé">${CK}</span>` : m.home && !m.ext ? `<span class="tag t-todo">À fixer</span><span class="sq q-todo" title="À fixer" aria-label="À fixer">${QM}</span>` : (w => `<span class="tag t-wait">${w ? 'Attente St-Maur' : 'Attente adv.'}</span><span class="sq q-wait" title="${w ? 'Programmé par Saint-Maur' : "En attente de l'adversaire"}" aria-label="${w ? 'Programmé par Saint-Maur' : "En attente de l'adversaire"}">${QM}</span>`)(m.home && m.ext);
-  return `<div class="hero" style="background:${s[0]};color:${s[1]}">${hero}
+  return `<div class="hero" style="${sty(s)}">${hero}
    <div class="hacts">${cpt}
    ${addr && (!nx.home || (nx.ext && !nx.pds)) ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
   ${puis}<div class="dsk">${nx ? nextCard(nx, 'Prochain match', itin(nx)) : ''}${nx2 ? nextCard(nx2, 'Puis', itin(nx2)) : ''}</div>${alerts}
-  ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${multi ? (sh => `<span class="tm rtm" style="background:${sh[0]};color:${sh[1]}">${esc(short2(m.team))}</span>`)(shade(m.k, m.team)) : ''}${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
+  ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${multi ? (sh => `<span class="tm rtm" style="${sty(sh)}">${esc(short2(m.team))}</span>`)(shade(m.k, m.team)) : ''}${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
   <div class="upbox"><div class="sec"><h3>Calendrier</h3><span class="note">${suite.length} match${suite.length > 1 ? 's' : ''} à venir${multi ? ' · 2 équipes' : ''}</span></div>
   ${(() => { // regroupé par mois puis par week-end (numéro de semaine + filet) ; les week-ends sans match restent visibles
     const MOISL = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
@@ -156,11 +156,11 @@ export function teamHtml(teams, up, past, TODAY, links) {
   })() || '<p class="empty">Aucun match à venir.</p>'}</div>`;
 }
 const short2 = t => t.replace(' · équipe ', ' · ').replace(' (Entente)', '');
-const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" style="background:${sh[0]};color:${sh[1]}">${esc(short2(m.team))}</span>`; };
+const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" style="${sty(sh)}">${esc(short2(m.team))}</span>`; };
 
 export function legendHtml(up) {
   const cs = Object.keys(CATS).filter(k => k !== 'AUT' && up.some(m => m.k === k));
   return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i>à fixer (domicile)</span><span><i class="sw w"></i>attente adversaire</span></div></div>`
     + `<div class="lgrow lgteams"><b class="lgt">Équipes</b>` + cs.map(k => { const tn = [...new Set(up.filter(m => m.k === k).map(m => m.team))].sort();
-      return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${shade(k, t)[0]}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('') + `</div>`;
+      return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${acc(shade(k, t))}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('') + `</div>`;
 }

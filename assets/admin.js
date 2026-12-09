@@ -1,4 +1,4 @@
-import { CONTRAINTES, nice, withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
+import { sty, CONTRAINTES, nice, withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
 import { chip, ha } from './ui.js';
 
 const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
@@ -164,7 +164,7 @@ function palais() {
   const wks = [...new Set([...UP.filter(m => m.pds && (m.dated ? m.le >= TODAY : true)).map(m => m.wk), ...IND.filter(i => i.d >= TODAY).map(i => wkOf(i.d)), ...PRETS.filter(i => i.d >= TODAY).map(i => wkOf(i.d)), ...J.map(m => m.wk)])].filter(k => k >= cur).sort();
   const blk = (s, e, m, p, span, extra = '') => { const l = Math.max(0, (s - p[0]) / span * 100), w = Math.max(2, (Math.min(e, p[1]) - Math.max(s, p[0])) / span * 100), sh = shade(m.k, m.team);
     const tn = m.team.replace(' · équipe ', ' éq.').replace(' ans', '').replace(' (Entente)', ''), who = (m.home ? '' : 'à ') + m.opp;
-    return `<span class="blk ${extra}${m.home ? '' : ' ext'}" style="left:${l}%;width:${w}%;background:${sh[0]};color:${sh[1]}" title="${esc(hm(s) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}"><b>${esc(tn)}</b> <span class="bt">${esc(hm(s))}</span><span class="bo">${m.sug ? 'proposé · ' : ''}${esc(who)}</span>${m.home ? '' : '<i class="xb">EXT</i>'}</span>`; };
+    return `<span class="blk ${extra}${m.home ? '' : ' ext'}" style="left:${l}%;width:${w}%;${sty(sh)}" title="${esc(hm(s) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}"><b>${esc(tn)}</b> <span class="bt">${esc(hm(s))}</span><span class="bo">${m.sug ? 'proposé · ' : ''}${esc(who)}</span>${m.home ? '' : '<i class="xb">EXT</i>'}</span>`; };
   const frame = d => { const p0 = PLAGES[dow(d)], p = [p0[0], dow(d) === 6 ? 23 * 60 : p0[1]]; let ticks = ''; for (let h = Math.ceil(p[0] / 60) * 60; h < p[1]; h += 60) ticks += `<span class="tick" style="left:${(h - p[0]) / (p[1] - p[0]) * 100}%"><i>${h / 60}h</i></span>`; return { p0, p, span: p[1] - p[0], ticks }; };
   // une journée = un bloc : axe des heures commun en haut, puis les frises (Palais, Juilliottes, matchs des coachs) collées
   const lane = d => { const { p, span } = frame(d), ax = []; for (let h = Math.ceil(p[0] / 60) * 60; h < p[1]; h += 60) ax.push(`<i style="left:${(h - p[0]) / span * 100}%">${h / 60}h</i>`);

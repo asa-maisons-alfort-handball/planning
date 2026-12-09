@@ -1,4 +1,4 @@
-import { CATS, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
+import { CATS, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
 import { chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -43,7 +43,7 @@ const okf = (m, past) => (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL'
   && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (F.st === 'ALL' || stOf(m, past) === F.st);
 function bars() {
   const ks = ['ALL', ...Object.keys(CATS).filter(k => UP.some(m => m.k === k))];
-  $('#catBar').innerHTML = ks.map(k => `<button class="chip" data-c="${k}" aria-pressed="${F.cat === k}">${k === 'ALL' ? 'Toutes' : `<i class="sw" style="background:${CATS[k][1][1][0]}"></i>${CATS[k][0]}`}</button>`).join('');
+  $('#catBar').innerHTML = ks.map(k => `<button class="chip" data-c="${k}" aria-pressed="${F.cat === k}">${k === 'ALL' ? 'Toutes' : `<i class="sw" style="background:${acc(CATS[k][1][0])}"></i>${CATS[k][0]}`}</button>`).join('');
   const teams = sortTeams(UP.filter(m => F.cat === 'ALL' || m.k === F.cat));
   if (F.team !== 'ALL' && !teams.some(t => t.team === F.team)) F.team = 'ALL';
   $('#team').innerHTML = `<option value="ALL">Toutes</option>` + teams.map(t => `<option ${t.team === F.team ? 'selected' : ''}>${esc(t.team)}</option>`).join('');
@@ -100,7 +100,7 @@ function equipe() {
   const ts = sortTeams([...UP, ...PAST]);
   MY = MY.filter(x => ts.some(t => t.team === x));
   const full = MY.length >= 2;
-  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${sh[0]};--f:${sh[1]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
+  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${acc(sh)};--f:${sh[1]};--fill:${sh[0]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
   $('#tcount').textContent = MY.length ? `${MY.length} sur 2 choisie${MY.length > 1 ? 's' : ''}` : 'touche une équipe';
   const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 64;
   pillArrows();

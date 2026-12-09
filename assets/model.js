@@ -12,12 +12,13 @@ export const RULES = {                                                    // heu
 // Une teinte par catégorie, 3 nuances : équipe 1 foncée, 2 moyenne, 3 claire. [fond, texte]
 // Orange, rouge et vert sont réservés à l'état des conclusions.
 export const CATS = {
-  U11: ['U11', [['#a77292', '#fff'], ['#f6a8d6', '#3e2a36'], ['#fbd8ed', '#3e2a36']]],
-  U13: ['U13', [['#61939e', '#fff'], ['#8fd8e8', '#24363a'], ['#cdedf5', '#24363a']]],
-  U15: ['U15', [['#9e8932', '#1c1706'], ['#e8c94a', '#3a3212'], ['#f5e7ae', '#3a3212']]],
-  U18: ['U18', [['#5e438f', '#fff'], ['#8a63d2', '#fff'], ['#cab9eb', '#221934']]],
-  SEN: ['Seniors', [['#152b61', '#fff'], ['#1f3f8f', '#fff'], ['#9aa9cd', '#081024']]],
-  N2: ['N2 (Entente)', [['#0b0b0b', '#fff'], ['#0b0b0b', '#fff'], ['#0b0b0b', '#fff']]],
+  // Couleurs du club (maillot 2026-2027), du blanc liseré (U11) au noir (N2) : [fond, texte, liseré, épaisseur]
+  U11: ['U11', [['#fff', '#a3121b', '#b5161e', 2.5], ['#fff', '#c81f17', '#e3241b', 2], ['#fff', '#d8433a', '#f08c84', 1.5]]],
+  U13: ['U13', [['#f2877e', '#2a0906'], ['#f8b9b3', '#5a0c08'], ['#fde3e0', '#8a1510']]],
+  U15: ['U15', [['#ea4c41', '#fff'], ['#f2877e', '#2a0906'], ['#f8b9b3', '#5a0c08']]],
+  U18: ['U18', [['#d01e17', '#fff'], ['#ea4c41', '#fff'], ['#f2877e', '#2a0906']]],
+  SEN: ['Seniors', [['#7e0f16', '#fff'], ['#a8141c', '#fff'], ['#520a10', '#fff']]], // D1, D3, R1
+  N2: ['N2 (Entente)', [['#161616', '#fff'], ['#161616', '#fff'], ['#161616', '#fff']]],
   AUT: ['Autre', [['#5b6776', '#fff'], ['#8794a3', '#fff'], ['#c4ccd6', '#1c2530']]]
 };
 export const CAT_ORDER = Object.keys(CATS);
@@ -115,6 +116,9 @@ export const withExt = (p, x) => { const have = new Set([...(p.up || []), ...(p.
   return { ...p, up: [...(p.up || []), ...add2(x && x.up)], past: [...(p.past || []), ...add2(x && x.past)] }; };
 export const tnOf = team => { const n = String(team).match(/équipe (\d)/); return n ? +n[1] : (/D3/.test(team) ? 2 : /R1/.test(team) ? 3 : 1); };
 export const shade = (k, team) => CATS[k][1][Math.min(tnOf(team), 3) - 1];
+// style d'une pastille ou d'un bloc d'équipe (fond, texte, liseré éventuel) ; acc : couleur d'accent (barres, points)
+export const sty = s => `background:${s[0]};color:${s[1]}${s[2] ? `;box-shadow:inset 0 0 0 ${s[3] || 2}px ${s[2]}` : ''}`;
+export const acc = s => s[2] || s[0];
 // Adresse stable des agendas : « U11 · équipe 1 » donne toujours moins-11-ans-equipe-1
 export const slug = team => team.replace(/^U(\d+)\b/, '-$1 ans').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home && !m.ext ? 'todo' : 'wait') : 'done';

@@ -683,3 +683,6 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .upbox .we b{font-weight:600;color:#3d4d63}
 @media(max-width:699px){.upbox .wkg{margin-left:-6px}.upbox .wn b{font-size:13px}.upbox .we{min-height:44px}}
 .upbox .we .sep{margin:0 6px}
+
+/* pastilles d'équipe : fond réel (blanc liseré pour les U11) */
+.tp[aria-pressed=true]{background:var(--fill,var(--b));box-shadow:inset 0 0 0 2px var(--b),0 0 0 2px var(--ld15),0 0 0 4px var(--b)}
