@@ -651,3 +651,8 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 .dx{border-radius:4px;letter-spacing:.3px}
 .dx.h{background:#e3e8ef;color:#2b3d55;border-color:#e3e8ef}
 .dx.a{border-color:#9aa6b6;color:#2b3d55}
+/* Mon équipe, ordinateur : les deux tuiles partagent leurs colonnes (la plus longue date fixe la largeur) */
+@media(min-width:700px){
+ #teamv .dsk{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+ #teamv .dsk .nhero{grid-column:1/-1;grid-template-columns:subgrid}
+}
