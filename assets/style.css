@@ -191,7 +191,9 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
  .nwhen{flex-direction:row;align-items:baseline;gap:10px;min-width:0}
 }
 /* week-end : déplacements rainurés, deux jours côte à côte sur ordinateur */
-.blk2.away{background-image:repeating-linear-gradient(135deg,var(--st) 0 4px,transparent 4px 10px)}
+.blk2.away{background:color-mix(in srgb,var(--bc) 26%,#fff);color:#10223a;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bc) 55%,#fff);padding-right:40px}
+.blk2 .xb{position:absolute;top:5px;right:5px;font-size:10.5px;font-weight:800;line-height:1.35;border:1.3px solid currentColor;border-radius:4px;padding:0 4px;letter-spacing:.3px}
+.xb.xl{position:static;display:inline-block;margin-right:6px;font-size:10.5px;font-weight:800;border:1.3px solid currentColor;border-radius:4px;padding:0 4px}
 .sw.stripe{background:repeating-linear-gradient(135deg,var(--mut) 0 3px,transparent 3px 6px);border:1px solid var(--mut)}
 .wdc:not(.sel){display:none}.wdc .day{display:none}
 @media(min-width:900px){
@@ -659,3 +661,4 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 /* Matchs déplacés hors du Palais : information (bleu) plutôt qu'alerte */
 .info{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#e8f1fb;color:#123a63;font-size:14px}
 @media(max-width:699px){.pub .info{margin:2px 0 8px;font-size:13px}}
+@media(max-width:699px){.blk2.away{padding-right:6px}.blk2 .xb{position:static;align-self:flex-start;font-size:9.5px;padding:0 3px;margin-bottom:1px;order:-1}}

@@ -89,9 +89,9 @@ export function weekendHtml(list, day, ind, PX = 64) {
   const y = t => (t - lo) / 60 * PX;
   let grid = ''; for (let h = lo; h <= hi; h += 60) grid += `<div class="hr" style="top:${y(h)}px"><span>${h / 60}h</span></div>`;
   const lane = (ms, side) => pack(ms).map(m => { const s = shade(m.k, m.team), w = 100 / m._n;
-    return `<div class="blk2${m.home ? '' : ' away'}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;background-color:${s[0]};color:${s[1]};--st:${s[1] === '#fff' ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.07)'}" title="${esc(hm(m.t) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}"><b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : 'à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span></div>`; }).join('');
+    return `<div class="blk2${m.home ? '' : ' away'}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;--bc:${s[0]};${m.home ? `background-color:${s[0]};color:${s[1]}` : ''}" title="${esc(hm(m.t) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}">${m.home ? '' : '<span class="xb">EXT</span>'}<b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : 'à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span></div>`; }).join('');
   const H = list.filter(m => m.home), A = list.filter(m => !m.home);
-  return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0] : 'À domicile')}</span><span class="ln"><i class="sw stripe"></i>En déplacement</span></div>
+  return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0] : 'À domicile')}</span><span class="ln"><span class="xb xl">EXT</span>En déplacement</span></div>
   <div class="tl" style="height:${y(hi) + 8}px">${grid}<div class="lane l1">${lane(H)}</div><div class="lane l2">${lane(A)}</div></div></div>`;
 }
 
