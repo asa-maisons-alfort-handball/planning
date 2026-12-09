@@ -662,3 +662,10 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 .info{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#e8f1fb;color:#123a63;font-size:14px}
 @media(max-width:699px){.pub .info{margin:2px 0 8px;font-size:13px}}
 @media(max-width:699px){.blk2.away{padding-right:6px}.blk2 .xb{position:static;align-self:flex-start;font-size:9.5px;padding:0 3px;margin-bottom:1px;order:-1}}
+/* EXT : en coin sur ordinateur ; sur téléphone, devant l'adversaire (pas de ligne en plus) */
+.blk2 .xm{display:none}
+.blk2.away.n2{background:color-mix(in srgb,var(--bc) 42%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bc) 75%,#fff)}
+@media(max-width:699px){
+ .blk2 .xd{display:none}
+ .blk2 .xm{display:inline-block;position:static;font-style:normal;font-size:9px;font-weight:800;line-height:1.3;border:1.2px solid currentColor;border-radius:3px;padding:0 3px;margin-right:4px;vertical-align:1px}
+}
