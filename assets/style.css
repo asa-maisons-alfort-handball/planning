@@ -671,3 +671,15 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 }
 /* Réserve toujours la place de la barre de défilement : la page ne bouge plus d'un onglet à l'autre */
 html{scrollbar-gutter:stable;overflow-y:scroll}
+
+/* Calendrier Mon équipe : regroupé par week-end, n° de semaine + filet dans la marge */
+.upbox .wkg{display:flex;gap:6px;margin:0 0 10px -22px}
+.upbox .wn{flex:none;width:16px;display:flex;flex-direction:column;align-items:center;padding:4px 0}
+.upbox .wn b{font:800 14px/1 var(--disp);color:#8a96a6}
+.upbox .wn i{flex:1;width:2px;border-radius:2px;background:#d6dbe1;margin-top:5px}
+.upbox .wl{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.upbox .wl .up{margin-bottom:0}
+.upbox .we{min-height:46px;box-sizing:border-box;border:1.5px dashed #d0d5dc;border-radius:12px;display:flex;align-items:center;padding:0 14px;color:var(--mut);font-size:12.5px}
+.upbox .we b{font-weight:600;color:#3d4d63}
+@media(max-width:699px){.upbox .wkg{margin-left:-6px}.upbox .wn b{font-size:13px}.upbox .we{min-height:44px}}
+.upbox .we .sep{margin:0 6px}
