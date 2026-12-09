@@ -669,3 +669,5 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
  .blk2 .xd{display:none}
  .blk2 .xm{display:inline-block;position:static;font-style:normal;font-size:9px;font-weight:800;line-height:1.3;border:1.2px solid currentColor;border-radius:3px;padding:0 3px;margin-right:4px;vertical-align:1px}
 }
+/* Réserve toujours la place de la barre de défilement : la page ne bouge plus d'un onglet à l'autre */
+html{scrollbar-gutter:stable;overflow-y:scroll}
