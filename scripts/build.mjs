@@ -13,7 +13,7 @@ writeFileSync(out + '/.nojekyll', '');
 const v = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 8);
 for (const f of ['index.html', 'admin.html']) {
   const p = out + '/' + f;
-  writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`));
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`).replace(/href="planning\.pdf"/g, `href="planning.pdf?v=${Date.now().toString(36)}"`));
 }
 for (const f of ['public.js', 'admin.js', 'ui.js']) {
   const p = out + '/assets/' + f;
