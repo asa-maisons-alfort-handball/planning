@@ -1,6 +1,6 @@
 // Version imprimable du planning, dans l'esprit du PDF de Gilles : une page A4 par mois,
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
-import { esc, add, monOf, wkOf, hm, D, MOIS, rue, ville, CATS, shade, acc, sty, pad } from '../assets/model.js';
+import { esc, add, monOf, wkOf, hm, D, MOIS, rue, ville, CATS, shade, acc, sty, rankTeam, pad } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 
 // Vacances scolaires (zone C) et jours fériés de la saison, repris du PDF de Gilles.
@@ -36,7 +36,7 @@ function cellule(m) {
 
 export function imprimable(all, settings, importedAt, today) {
   const teams = [...new Map(all.map(m => [m.team, m.k])).entries()]
-    .sort((a, b) => ORDRE.indexOf(a[1]) - ORDRE.indexOf(b[1]) || a[0].localeCompare(b[0], 'fr', { numeric: true }));
+    .sort((a, b) => ORDRE.indexOf(a[1]) - ORDRE.indexOf(b[1]) || rankTeam(a[0]) - rankTeam(b[0]) || a[0].localeCompare(b[0], 'fr', { numeric: true }));
   const [y0, m0] = today.split('-').map(Number);
   const fin = (m0 >= 7 ? y0 + 1 : y0) + '-06-30';
   const comp = t => { const m = all.find(x => x.team === t); return m ? m.comp : ''; };

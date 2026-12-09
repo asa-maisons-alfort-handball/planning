@@ -122,8 +122,10 @@ export const acc = s => s[2] || s[0];
 // Adresse stable des agendas : « U11 · équipe 1 » donne toujours moins-11-ans-equipe-1
 export const slug = team => team.replace(/^U(\d+)\b/, '-$1 ans').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home && !m.ext ? 'todo' : 'wait') : 'done';
+// hiérarchie des seniors : R1, puis D1, puis D3 (les autres catégories restent par numéro d'équipe)
+export const rankTeam = team => /R1/.test(team) ? 0 : /D1/.test(team) ? 1 : /D3/.test(team) ? 2 : 0;
 export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team => ({ team, k: list.find(m => m.team === team).k }))
-  .sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || a.team.localeCompare(b.team));
+  .sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || rankTeam(a.team) - rankTeam(b.team) || a.team.localeCompare(b.team));
 
 /* ---------- Contrôles ---------- */
 export function ruleOk(m) { if (!m.dated) return true; const r = (RULES[dow(m.le)] || {})[m.k]; return !!r && m.t >= r[0] && m.t <= r[1]; }
