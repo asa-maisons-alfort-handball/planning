@@ -1,11 +1,11 @@
-import { keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
+import { withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
 import { chip, ha } from './ui.js';
 
 const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
 const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const $ = s => document.querySelector(s);
 const TODAY = today();
-let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], UP = [], AN = null, PENDING = null;
+let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], UP = [], AN = null, PENDING = null, EXT = {};
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
@@ -47,6 +47,8 @@ async function load() {
   say('Chargement des données…');
   const [p, c, s, h] = await Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] }), readJson('data/imports.json', { imports: [] })]);
   ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; HIST = h.imports || [];
+  // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
+  try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); EXT = r.ok ? await r.json() : {}; } catch { EXT = {}; }
   say(''); render();
 }
 
@@ -191,7 +193,7 @@ function historique() {
   $('#histNow').textContent = HIST.length ? 'Dernier import ' + ago(HIST[0].at) + '.' : 'Aucun import enregistré.';
   $('#histList').innerHTML = HIST.map(i => `<tr><td>${esc(new Date(i.at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(i.source)}</td><td class="num">${i.up}</td><td class="num">${i.past}</td><td class="num">${i.changes}</td><td class="num">${i.results}</td></tr>`).join('');
 }
-function render() { UP = (ST.up || []).map(enrich); AN = analyse(UP, IND, TODAY); figs(); alertes(); palais(); indispos(); message(); historique(); }
+function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY); figs(); alertes(); palais(); indispos(); message(); historique(); }
 
 document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }

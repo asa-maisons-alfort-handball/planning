@@ -8,12 +8,12 @@ export const chip = (k, team) => { const s = shade(k, team); return `<span class
 export const ha = m => m.home ? `<span class="ha h">${ICO.h}Domicile</span>` : `<span class="ha a">${ICO.a}Extérieur</span>`;
 const short = team => team.replace(' · équipe ', ' éq. ');
 export const salleN2 = m => m.pds ? 'Palais des Sports' : /juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN || 'Palais des Sports';
-export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : (/juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN) + (m.villeN ? ', ' + m.villeN : '')) : (m.home ? 'Palais des Sports' : 'salle à venir');
+export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : (/juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN) + (m.villeN ? ', ' + m.villeN : '')) : (m.home && !m.ext ? 'Palais des Sports' : 'salle à venir');
 const jourL = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export function statusTag(m, past, clash) {
   if (past) return '';
   if (clash && clash.has(m.code)) return '<span class="tag t-bad">Chevauchement</span>';
-  if (!m.dated) return m.home ? '<span class="tag t-todo">À fixer</span>' : '<span class="tag t-wait">Attente adv.</span>';
+  if (!m.dated) return m.home && !m.ext ? '<span class="tag t-todo">À fixer</span>' : `<span class="tag t-wait">${m.home ? 'Attente St-Maur' : 'Attente adv.'}</span>`;
   return `<span class="tag t-ok">${ICO.ok}Fixé</span>`;
 }
 export function score(m) {
@@ -64,7 +64,7 @@ export function nextCard(m, label, extra = '') {
   if (!m) return '';
   const s = shade(m.k, m.team), d = D(m.le), jour = `${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`;
   const jn = Math.round((d - D(today())) / 864e5), cpt = jn <= 0 ? "Aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn;
-  const lieu = m.home ? (m.pds ? 'Palais des Sports' : m.salleN || 'Palais des Sports') + ', Maisons-Alfort' : [m.salleN, ville(m.ville)].filter(Boolean).join(', ') || place(m);
+  const lieu = m.home && (m.pds || !m.ext) ? (m.pds ? 'Palais des Sports' : m.salleN || 'Palais des Sports') + ', Maisons-Alfort' : [m.salleN, ville(m.ville)].filter(Boolean).join(', ') || place(m);
   // Téléphone : carte blanche existante ; ordinateur : tuile aux couleurs de l'équipe, comme « Mon équipe »
   return `<div class="next" style="border-top-color:${s[0]}"><div class="nwhen"><span>${jour}</span><b>${hm(m.t)}</b></div>
   <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(place(m))}</span></span></div></div>
@@ -123,21 +123,21 @@ export function teamHtml(teams, up, past, TODAY, links) {
   const cpt = nx ? `<span class="jcount">${jtxt(jj(nx))}</span>` : '';
   const hero = nx ? (() => { const d = D(nx.le); return `<span class="lbl">Prochain match · ${nx.home ? 'domicile' : 'extérieur'}</span>
     <h2 class="hday">${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</h2><span class="htime">${hm(nx.t)}</span>
-    <span class="hvs">${multi ? `<span class="htm">${esc(nx.team)}</span>` : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(nx.home ? (nx.pds ? 'Palais des Sports' : nx.salleN || 'Palais des Sports') + ', Maisons-Alfort' : addr || place(nx))}</span>`; })()
+    <span class="hvs">${multi ? `<span class="htm">${esc(nx.team)}</span>` : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(nx.home && (nx.pds || !nx.ext) ? (nx.pds ? 'Palais des Sports' : nx.salleN || 'Palais des Sports') + ', Maisons-Alfort' : addr || place(nx))}</span>`; })()
     : `<span class="lbl">Prochain match</span><h2 class="hday">Date à venir</h2><span class="hplace">Aucun match à venir n'a encore de date.</span>`;
   const puis = nx2 ? (() => { const d = D(nx2.le); return `<div class="puis"><span class="pl">Puis</span>${chipS(nx2)}<span class="pd"><b>${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} ${hm(nx2.t)}</b> <span class="pv">${nx2.home ? 'contre' : 'à'} ${esc(nx2.opp)}</span></span><span class="pj">${jtxt(jj(nx2)).replace("C'est aujourd'hui", "Aujourd'hui")}</span></div>`; })() : '';
   // lien Itinéraire pour un match à l'extérieur
-  const itin = m => { const a = m.home ? '' : [m.salleN, rue(m.adr), [m.cp, ville(m.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', '); return a ? ` · <a href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a))}" target="_blank" rel="noopener">Itinéraire</a>` : ''; };
+  const itin = m => { const a = m.home && (m.pds || !m.ext) ? '' : [m.salleN, rue(m.adr), [m.cp, ville(m.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', '); return a ? ` · <a href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a))}" target="_blank" rel="noopener">Itinéraire</a>` : ''; };
   const cl = multi ? clashes(fut) : [], hot = new Set(cl.flat());
   const alerts = cl.map(([a, b]) => { const d = D(a.le); return `<div class="clash"><span class="ci">!</span><span class="ct"><b>Deux matchs très rapprochés, à surveiller</b><span class="cd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : ${esc(short2(a.team))} à ${hm(a.t)} et ${esc(short2(b.team))} à ${hm(b.t)}</span></span></div>`; }).join('');
   const v = done.slice(0, 4);
   const QM = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 1 1 5.5 3.7c-1 .4-1.5 1.3-1.5 2.3v.5"/><path d="M12 19v.01"/></svg>';
   const CK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   // ordinateur : étiquette en toutes lettres ; téléphone : petit carré à symbole
-  const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span><span class="sq q-ok" title="Fixé" aria-label="Fixé">${CK}</span>` : m.home ? `<span class="tag t-todo">À fixer</span><span class="sq q-todo" title="À fixer" aria-label="À fixer">${QM}</span>` : `<span class="tag t-wait">Attente adv.</span><span class="sq q-wait" title="En attente de l'adversaire" aria-label="En attente de l'adversaire">${QM}</span>`;
+  const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span><span class="sq q-ok" title="Fixé" aria-label="Fixé">${CK}</span>` : m.home && !m.ext ? `<span class="tag t-todo">À fixer</span><span class="sq q-todo" title="À fixer" aria-label="À fixer">${QM}</span>` : (w => `<span class="tag t-wait">${w ? 'Attente St-Maur' : 'Attente adv.'}</span><span class="sq q-wait" title="${w ? 'Programmé par Saint-Maur' : "En attente de l'adversaire"}" aria-label="${w ? 'Programmé par Saint-Maur' : "En attente de l'adversaire"}">${QM}</span>`)(m.home && m.ext);
   return `<div class="hero" style="background:${s[0]};color:${s[1]}">${hero}
    <div class="hacts">${cpt}
-   ${addr && !nx.home ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
+   ${addr && (!nx.home || (nx.ext && !nx.pds)) ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
   ${puis}<div class="dsk">${nx ? nextCard(nx, 'Prochain match', itin(nx)) : ''}${nx2 ? nextCard(nx2, 'Puis', itin(nx2)) : ''}</div>${alerts}
   ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${multi ? (sh => `<span class="tm rtm" style="background:${sh[0]};color:${sh[1]}">${esc(short2(m.team))}</span>`)(shade(m.k, m.team)) : ''}${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
   <div class="upbox"><div class="sec"><h3>Calendrier</h3><span class="note">${suite.length} match${suite.length > 1 ? 's' : ''} à venir${multi ? ' · 2 équipes' : ''}</span></div>

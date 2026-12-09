@@ -1,7 +1,7 @@
 // Construit le site dans _site/ : copie les pages et les données, et génère un agenda .ics par équipe.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { imprimable } from './imprimable.mjs';
-import { enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc } from '../assets/model.js';
+import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc } from '../assets/model.js';
 
 const out = '_site';
 rmSync(out, { recursive: true, force: true });
@@ -20,7 +20,7 @@ for (const f of ['public.js', 'admin.js', 'ui.js']) {
   writeFileSync(p, readFileSync(p, 'utf8').replace(/from '\.\/(model|ui)\.js'/g, `from './$1.js?v=${v}'`));
 }
 
-const p = JSON.parse(readFileSync('data/planning.json', 'utf8'));
+const p = withExt(JSON.parse(readFileSync('data/planning.json', 'utf8')), existsSync('data/ffhb.json') ? JSON.parse(readFileSync('data/ffhb.json', 'utf8')) : {});
 const up = (p.up || []).map(enrich);
 const all = agendaList(p.up || [], p.past || []).map(enrich); // à venir + passées, pour les agendas
 const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';

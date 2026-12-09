@@ -1,4 +1,4 @@
-import { CATS, esc, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
+import { CATS, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
 import { chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -196,7 +196,8 @@ route();
 (async () => {
   try {
     const j = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-    const [p, s, gc] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), j('data/settings.json'), j('data/google.json')]);
+    const [p0, s, gc, x] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), j('data/settings.json'), j('data/google.json'), j('data/ffhb.json')]);
+    const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
     head(); bars(); planning(); weekend(); equipe(); agendas();

@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *' # chaque nuit : relit le calendrier de la R1 sur ffhandball.fr
 
 permissions:
   contents: read
@@ -22,6 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Calendrier FFHB (équipes programmées par un autre club)
+        run: node scripts/ffhb.mjs
+        continue-on-error: true
       - run: node scripts/build.mjs
       - name: PDF du planning
         run: |

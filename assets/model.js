@@ -51,7 +51,7 @@ export function wkLabel(k) {
   return { big, small: 'sem. ' + +k.slice(5), sat, sun: add(sat, 1) };
 }
 // « HBC CHOISY-LE-ROI » -> « HBC Choisy-le-Roi »
-const SIGLES = new Set(['HB', 'HBC', 'US', 'AS', 'CA', 'ES', 'EC', 'JS', 'SCO', 'CSA', 'ASM', 'CHB', 'RSC', 'AC', 'ASA', 'SC', 'CS', 'N2', 'PSG', 'USM', 'CSM', 'AAS', 'ACBB', 'UMS', 'MJC']);
+const SIGLES = new Set(['HB', 'HBC', 'US', 'AS', 'CA', 'ES', 'EC', 'JS', 'SCO', 'ASV', 'CSA', 'ASM', 'CHB', 'RSC', 'AC', 'ASA', 'SC', 'CS', 'N2', 'PSG', 'USM', 'CSM', 'AAS', 'ACBB', 'UMS', 'MJC']);
 const PETITS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'sur', 'en', 'et', 'aux', 'au', 'sous']);
 // adresses : « 56  avenue francois vincent raspail » -> « 56 Avenue François Vincent Raspail », « LE KREMLIN BICETRE » -> « Le Kremlin-Bicêtre »
 const ACCENTS = { edouard: 'Édouard', francois: 'François', jaures: 'Jaurès', gery: 'Géry', allee: 'Allée', general: 'Général', marechal: 'Maréchal', republique: 'République', leon: 'Léon', emile: 'Émile', frederic: 'Frédéric', etienne: 'Étienne', gerard: 'Gérard', andre: 'André', rene: 'René', helene: 'Hélène', genevieve: 'Geneviève', eglise: 'Église', ecole: 'École', ecoles: 'Écoles', bicetre: 'Bicêtre', chennevieres: 'Chennevières', creteil: 'Créteil', ivry: 'Ivry', hay: 'Haÿ', valerie: 'Valérie', celestin: 'Célestin', aime: 'Aimé', cesaire: 'Césaire', theodore: 'Théodore', clement: 'Clément', pere: 'Père', fontenay: 'Fontenay', champigny: 'Champigny', orly: 'Orly', mande: 'Mandé', thiais: 'Thiais', cachan: 'Cachan', jeanjacques: 'Jean-Jacques', fosses: 'Fossés' };
@@ -101,19 +101,23 @@ export function enrich(m) {
   let team;
   if (k === 'N2') team = 'N2 (Entente)';
   // Coupes : c'est toujours l'équipe 1 de la catégorie qui joue (Gilles, 09/12/2026) ; chez les seniors, c'est la D1
-  else if (k === 'SEN') team = /departemental 3/i.test(m.comp) ? 'Seniors D3' : 'Seniors D1';
+  // R1 (ex-Pré-Nat) : équipe de l'Entente programmée par Saint-Maur, lue sur ffhandball.fr (m.ext)
+  else if (k === 'SEN') team = /regionale 1/i.test(m.comp) ? 'Seniors R1' : /departemental 3/i.test(m.comp) ? 'Seniors D3' : 'Seniors D1';
   else team = CATS[k][0] + ' · équipe ' + ((String(mine).match(/HB\s*(\d)\s*$/) || [0, '1'])[1]);
   const t = mn(m.h), dated = !!(m.le && t != null);
   const wk = m.le ? wkOf(m.le) : normWk(m.sem);
-  const pds = home && (/palais des sports/i.test(m.salle || '') || !m.salle);
+  const pds = home && (/palais des sports/i.test(m.salle || '') || (!m.salle && !m.ext));
   const kind = /coupe/i.test(m.comp) ? 'Coupe' : /delayage/i.test(m.comp) ? 'Brassage' : 'Championnat';
   return { ...m, k, home, opp: nice(opp) || '?', salleN: nice(m.salle), villeN: nice(m.ville), team, t, dated, wk, pds, kind, dur: DUR[k] || 90 };
 }
-export const tnOf = team => { const n = String(team).match(/équipe (\d)/); return n ? +n[1] : (/D3/.test(team) ? 2 : 1); };
+// Ajoute les matchs lus sur ffhandball.fr (data/ffhb.json) à ceux de Gesthand, sans doublon
+export const withExt = (p, x) => { const have = new Set([...(p.up || []), ...(p.past || [])].map(m => m.code)), add2 = l => (l || []).filter(m => !have.has(m.code));
+  return { ...p, up: [...(p.up || []), ...add2(x && x.up)], past: [...(p.past || []), ...add2(x && x.past)] }; };
+export const tnOf = team => { const n = String(team).match(/équipe (\d)/); return n ? +n[1] : (/D3/.test(team) ? 2 : /R1/.test(team) ? 3 : 1); };
 export const shade = (k, team) => CATS[k][1][Math.min(tnOf(team), 3) - 1];
 // Adresse stable des agendas : « U11 · équipe 1 » donne toujours moins-11-ans-equipe-1
 export const slug = team => team.replace(/^U(\d+)\b/, '-$1 ans').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home ? 'todo' : 'wait') : 'done';
+export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home && !m.ext ? 'todo' : 'wait') : 'done';
 export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team => ({ team, k: list.find(m => m.team === team).k }))
   .sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || a.team.localeCompare(b.team));
 
@@ -155,12 +159,12 @@ export function analyse(UP, IND, TODAY) {
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (L[j][0] < L[i][1]) { clash.add(L[i][2].code); clash.add(L[j][2].code); A.clash.push([L[i][2], L[j][2]]); }
   }
   for (const m of UP) {
-    if (!m.dated) { (m.home ? A.todo : A.wait).push(m); continue; }
+    if (!m.dated) { if (!m.ext) (m.home ? A.todo : A.wait).push(m); continue; } // m.ext : programmé par un autre club
     if (m.le < TODAY) continue;
-    if (m.home && !ruleOk(m)) A.rule.push(m);
+    if (m.home && !m.ext && !ruleOk(m)) A.rule.push(m);
     if (m.pds && !plageOk(m)) A.plage.push(m);
     if (m.pds && (ind.has(m.le) || !horsPart(m.le, m.t, m.dur))) A.ind.push(m);
-    if (m.home) for (const c of C(m.team)) {
+    if (m.home && !m.ext) for (const c of C(m.team)) {
       if (c.type === 'eviter' && evite(c, UP, m.le, m.t, m.dur)) A.coach.push([m, 'en même temps qu\'un match ' + c.avec + ' : ' + c.raison]);
       if (c.type === 'prefere' && !prefOk(c, m.le, m.t)) A.coach.push([m, 'pas le ' + c.libelle + ' : ' + c.raison]);
     }

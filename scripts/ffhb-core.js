@@ -1,0 +1,31 @@
+// Lit le calendrier d'une équipe sur ffhandball.fr (équipes que nous ne programmons pas, ex. la R1 gérée par Saint-Maur).
+// Les pages de la FFHB contiennent leurs données en JSON dans les attributs de leurs composants : pas besoin d'API.
+// Renvoie des lignes au même format que les extractions Gesthand (code, sem, comp, le, h, rec, vis, salle…).
+export async function ffhbRows(getText, src) {
+  const ent = s => s.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&');
+  const props = html => [...html.matchAll(/attributes="([^"]*)"/g)].map(m => { try { return JSON.parse(ent(m[1])); } catch { return null; } }).filter(Boolean);
+  const pad = n => String(n).padStart(2, '0');
+  const wkOf = s => { const d = new Date(s + 'T00:00:00Z'); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y = d.getUTCFullYear(); return y + '-' + pad(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
+  const H = await getText(src.url), P = props(H);
+  const list = P.find(o => Array.isArray(o.rencontres) && o.rencontres.length);
+  if (!list) throw new Error('aucune rencontre trouvée sur ' + src.url);
+  // dates de chaque journée (pour situer un match pas encore daté dans son week-end)
+  const J = {}; for (const m of ent(H).matchAll(/journee_numero\\*"\s*:\s*(\d+)\s*,\s*\\*"date_debut\\*"\s*:\s*\\*"(\d{4}-\d{2}-\d{2})/g)) J[m[1]] = m[2];
+  const jDeb = n => J[+n] || '';
+  const base = src.url.replace(/equipe-\d+\/?$/, '');
+  const today = new Date().toISOString().slice(0, 10), rows = [];
+  for (const r of list.rencontres) {
+    const le = r.date ? r.date.slice(0, 10) : '', h = r.date ? r.date.slice(11, 16) : '';
+    const deb = le || jDeb(r.journeeNumero);
+    const row = { code: r.fdmCode || 'FFHB' + r.ext_rencontreId, sem: deb ? wkOf(deb) : '', comp: src.comp, poule: src.poule || '', j: String(r.journeeNumero || ''), le, h,
+      rec: r.equipe1Libelle || '', vis: r.equipe2Libelle || '', ext: 'ffhb', lien: base + 'poule-' + r.extPouleId + '/rencontre-' + r.ext_rencontreId + '/' };
+    const played = r.equipe1Score != null && r.equipe2Score != null;
+    if (played) { row.scr = String(r.equipe1Score); row.scv = String(r.equipe2Score); }
+    const past = played || (le && le < today);
+    if (!past && r.equipementId) { // la salle n'est donnée que sur la page du match
+      try { const e = props(await getText(row.lien)).find(o => o.equipement)?.equipement; if (e) Object.assign(row, { salle: e.libelle || '', adr: e.rue || '', cp: e.codePostal || '', ville: e.ville || '' }); } catch { }
+    }
+    rows.push([past, row]);
+  }
+  return { up: rows.filter(x => !x[0]).map(x => x[1]), past: rows.filter(x => x[0]).map(x => x[1]) };
+}
