@@ -133,12 +133,16 @@ export function plageOk(m) { const p = PLAGES[dow(m.le)]; return !!p && m.t >= p
    prefere : jour et plage d'heures de début préférés pour les matchs à domicile de l'équipe */
 export const CONTRAINTES = [
   { team: 'U11 · équipe 1', type: 'eviter', avec: 'N2 (Entente)', avant: 90, apres: 30, raison: "l'entraîneur des U11 éq. 1 joue en N2" },
+  // avantExt / apresExt : marge autour d'un déplacement de l'autre équipe (trajet compris) ; sans elles, le déplacement bloque toute la journée
+  { team: 'U13 · équipe 1', type: 'eviter', avec: 'Seniors R1', avant: 90, apres: 30, avantExt: 120, apresExt: 90, raison: "l'entraîneur des U13 éq. 1 joue en R1" },
   { team: 'U11 · équipe 3', type: 'prefere', jour: 0, de: 600, a: 660, libelle: 'dimanche matin', raison: "l'entraîneur des U11 éq. 3 préfère le dimanche matin" }
 ];
 const evite = (c, UP, d, t, dur) => { // vrai si le créneau gêne l'autre équipe
   for (const o of UP) if (o.team === c.avec && o.dated && o.le === d) {
-    if (!o.home) return true;
-    if (t < o.t + o.dur + c.apres && t + dur > o.t - c.avant) return true;
+    const ext = !o.home || (!o.pds && c.avantExt != null); // match ailleurs qu'au Palais : il faut compter le trajet
+    if (ext && c.avantExt == null) return true;
+    const av = ext ? c.avantExt : c.avant, ap = ext ? c.apresExt : c.apres;
+    if (t < o.t + o.dur + ap && t + dur > o.t - av) return true;
   }
   return false;
 };
@@ -198,7 +202,9 @@ export function analyse(UP, IND, TODAY) {
     if (found) {
       const nf = ev.filter(c => UP.some(o => o.team === c.avec && o.wk === m.wk && !o.dated));
       if (nf.length) found.note = (found.note ? found.note + ' ; ' : '') + 'match ' + nf.map(c => c.avec).join(', ') + ' pas encore fixé cette semaine : à vérifier';
-      else if (ev.length) found.note = (found.note ? found.note + ' ; ' : '') + 'compatible avec les matchs ' + ev.map(c => c.avec).join(', ');
+      else if (ev.length) { const os = UP.filter(o => ev.some(c => c.avec === o.team) && o.wk === m.wk && o.dated);
+        found.note = (found.note ? found.note + ' ; ' : '') + (os.length ? 'compatible avec ' + os.map(o => o.team + ' ' + fds(o.le) + ' ' + hm(o.t) + (o.home && o.pds ? ' au Palais' : ' à ' + nice(o.ville || o.salle || '?'))).join(', ')
+          : ev.map(c => { const last = UP.filter(o => o.team === c.avec).map(o => o.wk).sort().pop() || ''; return m.wk > last ? 'calendrier ' + c.avec + ' pas encore publié pour cette semaine' : 'pas de match ' + c.avec + ' ce week-end'; }).join(' ; ')); }
       (booked[found.d] = booked[found.d] || []).push([found.t, found.t + m.dur, { ...m, sug: 1 }]);
     }
     sug[m.code] = found;

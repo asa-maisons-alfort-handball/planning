@@ -1,4 +1,4 @@
-import { withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
+import { CONTRAINTES, nice, withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
 import { chip, ha } from './ui.js';
 
 const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
@@ -158,6 +158,7 @@ function alertes() {
     + sec('Horaire hors règlement', A.rule.length, 'Heures de début autorisées par les instances (tableau Planification).', A.rule.map(m => line(m)).join(''))
     + sec('Hors des plages du Palais des Sports', A.plage.length, '', A.plage.map(m => line(m, 'fin à ' + hm(m.t + m.dur))).join(''))) || '<p class="empty">Aucun conflit.</p>';
 }
+const AVEC = Object.entries(CONTRAINTES.filter(c => c.type === 'eviter').reduce((o, c) => ((o[c.avec] = o[c.avec] || []).push(c), o), {}));
 function palais() {
   const ind = new Set(IND.filter(i => !i.de).map(i => i.d)), cur = wkOf(TODAY), J = UP.filter(m => atJ(m) && m.dated && m.le >= TODAY);
   const wks = [...new Set([...UP.filter(m => m.pds && (m.dated ? m.le >= TODAY : true)).map(m => m.wk), ...IND.filter(i => i.d >= TODAY).map(i => wkOf(i.d)), ...PRETS.filter(i => i.d >= TODAY).map(i => wkOf(i.d)), ...J.map(m => m.wk)])].filter(k => k >= cur).sort();
@@ -168,12 +169,17 @@ function palais() {
     const { p0, p, span, ticks } = frame(d), lb = fh(p0[0]) + '-' + fh(p0[1]);
     const pds = ind.has(d) ? `<div class="lane"><b><span class="d0">${fds(d)}</span><span class="sl">Palais des Sports</span><small>${lb}</small></b><div class="track off"><span class="off-l">Indisponible : ${esc((IND.find(i => i.d === d) || {}).m)}</span></div></div>`
       : `<div class="lane"><b><span class="d0">${fds(d)}</span><span class="sl">Palais des Sports</span><small>${lb}${IND.some(i => i.d === d && i.de) ? '<br>indispo. ' + IND.filter(i => i.d === d && i.de).map(i => i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : '+')).join(', ') : ''}</small></b><div class="track">${IND.filter(i => i.d === d && i.de).map(i => { const a0 = mins(i.de), a1 = i.a ? mins(i.a) : p[1]; return `<span class="hors" style="left:${Math.max(0, (a0 - p[0]) / span * 100)}%;width:${Math.max(1, (Math.min(a1, p[1]) - Math.max(a0, p[0])) / span * 100)}%" title="Indisponible : ${esc(i.m)}"></span>`; }).join('')}${ticks}${(AN.booked[d] || []).map(([s, e, m]) => blk(s, e, m, p, span, (m.sug ? 'sug' : '') + (AN.clash.has(m.code) && !m.sug ? ' clash' : ''))).join('')}</div></div>`;
+    // matchs des équipes dont un entraîneur joue (ex. R1 pour le coach des U13 éq. 1) : le créneau et la marge de trajet, en hachuré
+    const oth = AVEC.flatMap(([team, cs]) => UP.filter(o => o.team === team && o.dated && o.le === d && !o.pds).map(o => [o, cs])).map(([o, cs]) => {
+      const c = cs[0], whole = c.avantExt == null && !o.home, a0 = whole ? p[0] : o.t - (c.avantExt ?? c.avant), a1 = whole ? p[1] : o.t + o.dur + (c.apresExt ?? c.apres);
+      const z = `<span class="hors" style="left:${Math.max(0, (a0 - p[0]) / span * 100)}%;width:${Math.max(1, (Math.min(a1, p[1]) - Math.max(a0, p[0])) / span * 100)}%" title="${esc('Entraîneur indisponible : ' + c.raison)}"></span>`;
+      return `<div class="lane sub"><b><span class="d0">${fds(d)}</span><span class="sl">${esc(o.team)}</span><small>${o.home ? 'domicile' : 'à ' + esc(nice(o.ville || o.salle || '?'))} · coach ${esc(cs.map(x => x.team.replace(' · équipe ', ' éq.')).join(', '))}</small></b><div class="track">${z}${ticks}${o.t < p[1] ? blk(o.t, o.t + o.dur, o, p, span) : ''}</div></div>`; }).join('');
     const pr = pretOf(d), jm = J.filter(m => m.le === d);
-    if (!pr && !jm.length) return pds;
+    if (!pr && !jm.length) return pds + oth;
     const a0 = pr ? mins(pr.de) : p[1], a1 = pr && pr.a ? mins(pr.a) : p[1];
     const hors = `<span class="hors" style="left:0;width:${Math.max(0, (a0 - p[0]) / span * 100)}%"></span>` + (a1 < p[1] ? `<span class="hors" style="left:${(a1 - p[0]) / span * 100}%;right:0"></span>` : '');
     const sub = pr ? 'prêté ' + (pr.a ? 'de ' + pr.de.replace(':00', 'h') + ' à ' + pr.a.replace(':00', 'h') : 'dès ' + pr.de.replace(':00', 'h')) : 'non prêté';
-    return pds + `<div class="lane sub"><b><span class="d0">${fds(d)}</span><span class="sl">Gymnase des Juilliottes</span><small>${sub}</small></b><div class="track">${hors}${ticks}${jm.map(m => blk(m.t, m.t + m.dur, m, p, span, couvre(m) ? '' : 'clash')).join('')}</div></div>`;
+    return pds + `<div class="lane sub"><b><span class="d0">${fds(d)}</span><span class="sl">Gymnase des Juilliottes</span><small>${sub}</small></b><div class="track">${hors}${ticks}${jm.map(m => blk(m.t, m.t + m.dur, m, p, span, couvre(m) ? '' : 'clash')).join('')}</div></div>` + oth;
   };
   $('#pds').innerHTML = wks.length ? wks.map(k => { const sat = add(monOf(k), 5), todo = AN.A.todo.filter(m => m.wk === k);
     const L = wkLabel(k);
