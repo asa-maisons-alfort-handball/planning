@@ -604,3 +604,12 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 }
 .puis .pd{display:flex;gap:8px;min-width:0;align-items:baseline}.puis .pd b{flex:none}
 @media(max-width:699px){.puis .pd{display:block}}
+/* Statut des matchs du calendrier : symboles en carré sur téléphone */
+.upbox .sq{display:none}
+@media(max-width:699px){
+ .upbox .up .tag{display:none}
+ .upbox .sq{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;box-sizing:border-box}
+ .upbox .q-ok{background:#e3f3ea;color:#0f7a4a}
+ .upbox .q-todo{background:#ff7a1a;color:#fff}
+ .upbox .q-wait{background:var(--bg);border:1.5px solid #ff7a1a;color:#e06a10}
+}
