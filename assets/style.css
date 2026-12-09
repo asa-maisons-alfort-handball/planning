@@ -619,3 +619,13 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 @media(max-width:699px){.upbox .q-todo{background:#f2a66a;color:#fff}.upbox .q-wait{border-color:#f2a66a;color:#d9813f}}
 /* Ordinateur : étiquettes de statut toutes de la même taille */
 @media(min-width:700px){.tag.t-ok,.tag.t-todo,.tag.t-wait{box-sizing:border-box;min-width:112px;height:26px;justify-content:center;padding:0 10px;border:2px solid transparent}.tag.t-wait{border-color:#f2a66a}}
+/* Mon équipe, ordinateur : mêmes tuiles que l'onglet Planning (prochain match et « Puis ») */
+.dsk{display:none}
+@media(min-width:700px){
+ #teamv .dsk{display:block}
+ #teamv .dsk .next{display:none}
+ #teamv>.hero,#teamv>.puis{display:none}
+ #teamv .dsk .nhero{margin-bottom:8px}
+ #teamv .nhp a{color:inherit;font-weight:700;text-decoration:underline}
+}
+@media(min-width:700px){#teamv .dsk .nhero{grid-template-columns:300px minmax(0,1fr) auto}}

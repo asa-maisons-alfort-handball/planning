@@ -58,7 +58,7 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
   ${Object.keys(days).sort().map(d => `<details class="dgrp" data-d="${d}" open><summary class="day"><span class="dl">${d === 'z' ? 'Date à fixer' : jourL(d)}</span><span class="dd">${dots(days[d])}<b>${days[d].length}</b></span></summary>` + days[d].sort((a, b) => (a[0].t ?? 0) - (b[0].t ?? 0)).map(([m, p]) => mrow(m, p, clash)).join('') + '</details>').join('')}</div>`;
   }).join('');
 }
-export function nextCard(m, label) {
+export function nextCard(m, label, extra = '') {
   if (!m) return '';
   const s = shade(m.k, m.team), d = D(m.le), jour = `${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`;
   const jn = Math.round((d - D(today())) / 864e5), cpt = jn <= 0 ? "Aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn;
@@ -67,7 +67,7 @@ export function nextCard(m, label) {
   return `<div class="next" style="border-top-color:${s[0]}"><div class="nwhen"><span>${jour}</span><b>${hm(m.t)}</b></div>
   <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(place(m))}</span></span></div></div>
   <div class="nhero" style="background:${s[0]};color:${s[1]}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${m.home ? 'domicile' : 'extérieur'}</span><span class="nhd"><b>${jour}</b><span>${hm(m.t)}</span></span></div>
-  <div class="nh2"><span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieu)}</span></div><span class="jcount">${cpt}</span></div>
+  <div class="nh2"><span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieu)}${extra}</span></div><span class="jcount">${cpt}</span></div>
 `;
 }
 
@@ -132,7 +132,7 @@ export function teamHtml(teams, up, past, TODAY, links) {
   return `<div class="hero" style="background:${s[0]};color:${s[1]}">${hero}
    <div class="hacts">${cpt}
    ${addr && !nx.home ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
-  ${puis}${alerts}
+  ${puis}<div class="dsk">${nx ? nextCard(nx, 'Prochain match', !nx.home && addr ? ` · <a href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : '') : ''}${nx2 ? nextCard(nx2, 'Puis') : ''}</div>${alerts}
   ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${multi ? (sh => `<span class="tm rtm" style="background:${sh[0]};color:${sh[1]}">${esc(short2(m.team))}</span>`)(shade(m.k, m.team)) : ''}${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
   <div class="upbox"><div class="sec"><h3>Calendrier</h3><span class="note">${suite.length} match${suite.length > 1 ? 's' : ''} à venir${multi ? ' · 2 équipes' : ''}</span></div>
   ${(() => { // regroupé par mois, avec un intertitre ; un match sans date compte dans le mois de son samedi
