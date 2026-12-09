@@ -100,7 +100,8 @@ export function enrich(m) {
   const k = cat(m.comp), home = us(m.rec), mine = home ? m.rec : m.vis, opp = home ? m.vis : m.rec;
   let team;
   if (k === 'N2') team = 'N2 (Entente)';
-  else if (k === 'SEN') team = /departemental 1/i.test(m.comp) ? 'Seniors D1' : /departemental 3/i.test(m.comp) ? 'Seniors D3' : 'Seniors';
+  // Coupes : c'est toujours l'équipe 1 de la catégorie qui joue (Gilles, 09/12/2026) ; chez les seniors, c'est la D1
+  else if (k === 'SEN') team = /departemental 3/i.test(m.comp) ? 'Seniors D3' : 'Seniors D1';
   else team = CATS[k][0] + ' · équipe ' + ((String(mine).match(/HB\s*(\d)\s*$/) || [0, '1'])[1]);
   const t = mn(m.h), dated = !!(m.le && t != null);
   const wk = m.le ? wkOf(m.le) : normWk(m.sem);
