@@ -136,9 +136,9 @@ function say(t) { const m = $('#msg'); m.textContent = t; m.classList.toggle('on
 function figs() {
   const A = AN.A, nX = A.clash.length + A.rule.length + A.plage.length + A.ind.length + A.coach.length + sansPret().length;
   $('#figs').innerHTML = `<div class="fig1 ${A.todo.length ? 'hot' : ''}"><b>${A.todo.length}</b><span>matchs à domicile à conclure</span></div>
-  <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>alertes (conflits, horaires, indisponibilités, entraîneurs)</span></div>
+  <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>conflits (salles, horaires, entraîneurs)</span></div>
   <div class="fig1"><b>${A.wait.length}</b><span>déplacements en attente de l'adversaire</span></div>`;
-  $('#nAl').textContent = A.todo.length + nX || '';
+  $('#nAl').textContent = A.todo.length || ''; $('#nCf').textContent = nX || '';
   $('#who').textContent = ST.importedAt ? 'Dernier import : ' + new Date(ST.importedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : 'Aucun import pour l\'instant';
 }
 const sansPret = () => UP.filter(m => atJ(m) && m.dated && m.le >= TODAY && !couvre(m));
@@ -148,13 +148,13 @@ function alertes() {
   const todo = A.todo.map(m => { const s = AN.sug[m.code]; const txt = s ? `${m.code} ; ${s.d.split('-').reverse().join('/')} ; ${hm(s.t)} ; Palais des Sports` : '';
     return line(m, s && s.note ? esc(s.note) : '', s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
   $('#alerts').innerHTML = (sec('À conclure par nous', A.todo.length, 'Matchs à domicile sans date ni horaire. Le créneau proposé respecte le règlement de la catégorie, les plages du Palais des Sports, les indisponibilités et les matchs déjà fixés. « Copier » donne une ligne code ; date ; heure ; salle à reporter dans Gesthand.', todo)
-    + sec('Contraintes des entraîneurs', A.coach.length, 'Matchs déjà fixés qui ne respectent pas une contrainte d\'entraîneur. Les contraintes sont décrites en tête de assets/model.js.', A.coach.map(([m, why]) => line(m, esc(why))).join(''))
+    + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à conclure.</p>';
+  $('#conflits').innerHTML = (sec('Contraintes des entraîneurs', A.coach.length, 'Matchs déjà fixés qui ne respectent pas une contrainte d\'entraîneur. Les contraintes sont décrites en tête de assets/model.js.', A.coach.map(([m, why]) => line(m, esc(why))).join(''))
     + sec('Chevauchements au Palais des Sports', A.clash.length, '', A.clash.map(([a, b]) => line(a, 'chevauche ' + esc(b.team) + ' à ' + hm(b.t))).join(''))
     + sec('Sur une indisponibilité du Palais des Sports', A.ind.length, 'À moins d\'un mois : en discuter avec la mairie et demander le gymnase des Juilliottes (horaires souhaités). Sinon, inversion ou report à demander au club adverse, COC en copie, avec le courrier de la mairie.', A.ind.map(m => line(m, esc((IND.find(i => i.d === m.le) || {}).m || '') + (m.le < add(TODAY, 30) ? ' · <b style="color:#b4540f">moins d\'un mois : demander les Juilliottes</b>' : ''))).join(''))
     + sec('Aux Juilliottes sans créneau prêté', sansPret().length, 'Match prévu au gymnase des Juilliottes sans créneau prêté par la mairie ce jour-là, ou en dehors du créneau. À noter dans Disponibilités une fois confirmé.', sansPret().map(m => { const p = pretOf(m.le); return line(m, p ? 'prêté de ' + p.de + (p.a ? ' à ' + p.a : '') : 'aucun créneau prêté ce jour-là'); }).join(''))
     + sec('Horaire hors règlement', A.rule.length, 'Heures de début autorisées par les instances (tableau Planification).', A.rule.map(m => line(m)).join(''))
-    + sec('Hors des plages du Palais des Sports', A.plage.length, '', A.plage.map(m => line(m, 'fin à ' + hm(m.t + m.dur))).join(''))
-    + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à traiter.</p>';
+    + sec('Hors des plages du Palais des Sports', A.plage.length, '', A.plage.map(m => line(m, 'fin à ' + hm(m.t + m.dur))).join(''))) || '<p class="empty">Aucun conflit.</p>';
 }
 function palais() {
   const ind = new Set(IND.map(i => i.d)), cur = wkOf(TODAY), J = UP.filter(m => atJ(m) && m.dated && m.le >= TODAY);
@@ -201,8 +201,8 @@ document.addEventListener('click', async e => {
 });
 $('#waCopy').addEventListener('click', async e => { try { await navigator.clipboard.writeText(waText(CH, SITE)); e.target.textContent = 'Message copié'; } catch { e.target.textContent = 'Copie refusée : sélectionne le texte'; } });
 
-const VIEWS = ['importer', 'a-traiter', 'palais', 'indispos', 'message', 'historique'];
-function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
+const VIEWS = ['importer', 'a-conclure', 'conflits', 'palais', 'indispos', 'message', 'historique'];
+function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
 window.addEventListener('hashchange', route); route();
 
 (async () => { const t = store.get(); if (t) { try { await login(t, true); return; } catch { store.set(null); } } $('#login').hidden = false; })();
