@@ -596,3 +596,11 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
 .upbox .up .mt2t{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .upbox .up .mt2t i{font-style:italic;color:var(--mut)}
 .upbox .up .mt2t{padding-right:3px}
+/* Téléphone : « Puis » sur deux lignes (équipe + J-n, puis date et adversaire) */
+@media(max-width:699px){
+ .puis{display:grid;grid-template-columns:auto auto 1fr;grid-template-areas:"pl tm pj" "d d d";gap:3px 8px;white-space:normal}
+ .puis .pl{grid-area:pl}.puis .tm{grid-area:tm;justify-self:start}.puis .pj{grid-area:pj;justify-self:end}
+ .puis .pd{grid-area:d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
+.puis .pd{display:flex;gap:8px;min-width:0;align-items:baseline}.puis .pd b{flex:none}
+@media(max-width:699px){.puis .pd{display:block}}
