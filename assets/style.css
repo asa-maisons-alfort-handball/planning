@@ -686,3 +686,10 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 
 /* pastilles d'équipe : fond réel (blanc liseré pour les U11) */
 .tp[aria-pressed=true]{background:var(--fill,var(--b));box-shadow:inset 0 0 0 2px var(--b),0 0 0 2px var(--ld15),0 0 0 4px var(--b)}
+
+/* Week-end : matchs à l'extérieur en couleurs pleines, colonne « En déplacement » sur fond gris (maquette W01b) */
+.tl>.lane.l2{background:#e9edf2;border-radius:10px}
+.blk2.away,.blk2.away.n2{padding-right:7px}
+.blk2.away>b{padding-right:34px}
+.blk2.away .vl{font-style:normal;font-size:11px;opacity:.85}
+@media(max-width:699px){.blk2.away>b{padding-right:0}.blk2.away .vl{display:none}}
