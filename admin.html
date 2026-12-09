@@ -53,6 +53,28 @@
 .hist{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}.hist th,.hist td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}.hist th{font-size:13px;color:var(--mut);font-weight:600}.hist .num{text-align:right;font-variant-numeric:tabular-nums}.hist tbody tr:first-child{font-weight:600}
 .wa{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;font-size:15px;border:1px solid var(--line);max-width:70ch}
 @media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}.sugl{margin-left:0}}
+
+/* Salles : une journée = un bloc, axe des heures commun (maquette V3) */
+.dayb{margin-top:14px}
+.dayh{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:end;margin-bottom:4px}
+.dayh>b{font:800 17px Saira,sans-serif}
+.axis{position:relative;height:16px}.axis i{position:absolute;bottom:0;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--mut)}
+.dbox{border:1.5px solid #cfd7e1;border-radius:12px;overflow:hidden}
+.dbox .lane{grid-template-columns:200px minmax(0,1fr);gap:0;margin:0;align-items:stretch;border-top:1px solid var(--line)}
+.dbox .lane:first-child{border-top:0}
+.dbox .lane>b{background:#eef2f6;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
+.dbox .lane.co>b{background:#fff7f0}
+.dbox .lane b .d0{display:none}
+.dbox .lane b small{font-size:12px}
+.dbox .track{border:0;border-radius:0;height:72px}
+.dbox .tick i{display:none}
+.dbox .blk{top:6px;bottom:6px;white-space:normal;padding:4px 7px;line-height:1.2}
+.blk>b{font:700 14px/1.15 'Saira Condensed',Saira,sans-serif;white-space:nowrap}
+.blk .bt{font-size:11.5px;font-weight:500;opacity:.9;white-space:nowrap}
+.blk .bo{display:block;font-size:11.5px;font-weight:500;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.ext{padding-right:34px}
+.blk .xb{position:absolute;top:4px;right:4px;font:700 9.5px/1 Saira,sans-serif;font-style:normal;letter-spacing:.3px;padding:2px 4px;border-radius:4px;background:rgba(255,255,255,.92);color:#2b3d55}
+@media(max-width:600px){.dayh,.dbox .lane{grid-template-columns:minmax(0,1fr)}.axis{display:none}}
 </style>
 </head>
 <body>
