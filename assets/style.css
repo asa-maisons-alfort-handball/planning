@@ -656,3 +656,6 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
  #teamv .dsk{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
  #teamv .dsk .nhero{grid-column:1/-1;grid-template-columns:subgrid}
 }
+/* Matchs déplacés hors du Palais : information (bleu) plutôt qu'alerte */
+.info{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#e8f1fb;color:#123a63;font-size:14px}
+@media(max-width:699px){.pub .info{margin:2px 0 8px;font-size:13px}}

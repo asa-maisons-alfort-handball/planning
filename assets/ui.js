@@ -7,7 +7,8 @@ export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l
 export const chip = (k, team) => { const s = shade(k, team); return `<span class="tm" style="background:${s[0]};color:${s[1]}">${esc(team)}</span>`; };
 export const ha = m => m.home ? `<span class="ha h">${ICO.h}Domicile</span>` : `<span class="ha a">${ICO.a}Extérieur</span>`;
 const short = team => team.replace(' · équipe ', ' éq. ');
-export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : m.salleN + (m.villeN ? ', ' + m.villeN : '')) : (m.home ? 'Palais des Sports' : 'salle à venir');
+export const salleN2 = m => m.pds ? 'Palais des Sports' : /juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN || 'Palais des Sports';
+export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : (/juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN) + (m.villeN ? ', ' + m.villeN : '')) : (m.home ? 'Palais des Sports' : 'salle à venir');
 const jourL = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export function statusTag(m, past, clash) {
   if (past) return '';
@@ -54,7 +55,8 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
     // Chaque jour est un bloc repliable : sur téléphone seul le premier est ouvert, sur ordinateur tout reste ouvert
     const dots = l => l.map(([m]) => `<i style="background:${shade(m.k, m.team)[0]}"></i>`).join('');
     return `<div class="week">${weekHead(k, cur, c)}
-  ${bad.length ? `<p class="warn">Palais des Sports indisponible ${bad.map(fd).join(' et ')} : ${esc(ind.get(bad[0]))}</p>` : ''}
+  ${bad.length ? (() => { const hm2 = all.filter(([m, p]) => !p && m.home && bad.includes(m.le)), stay = hm2.some(([m]) => m.pds), ail = [...new Set(hm2.filter(([m]) => !m.pds).map(([m]) => salleN2(m)))];
+    return !stay && ail.length ? `<p class="info">Palais des Sports indisponible ${bad.map(fd).join(' et ')} (${esc(ind.get(bad[0]))}) : matchs au <b>${esc(ail.join(', ').replace('Gymnase', 'gymnase'))}</b>.</p>` : `<p class="warn">Palais des Sports indisponible ${bad.map(fd).join(' et ')} : ${esc(ind.get(bad[0]))}</p>`; })() : ''}
   ${Object.keys(days).sort().map(d => `<details class="dgrp" data-d="${d}" open><summary class="day"><span class="dl">${d === 'z' ? 'Date à fixer' : jourL(d)}</span><span class="dd">${dots(days[d])}<b>${days[d].length}</b></span></summary>` + days[d].sort((a, b) => (a[0].t ?? 0) - (b[0].t ?? 0)).map(([m, p]) => mrow(m, p, clash)).join('') + '</details>').join('')}</div>`;
   }).join('');
 }
@@ -79,15 +81,17 @@ function pack(list) { // place les matchs simultanés côte à côte dans une co
   if (group.length) flush(); return out;
 }
 export function weekendHtml(list, day, ind, PX = 64) {
-  const warn = ind.has(day) ? `<p class="warn" style="margin:0 0 12px">Palais des Sports indisponible : ${esc(ind.get(day))}</p>` : '';
+  const Hh = list.filter(m => m.home), atP = Hh.some(m => m.pds), ail = [...new Set(Hh.filter(m => !m.pds).map(salleN2))];
+  // Palais indisponible : alerte s'il y reste des matchs, simple information si les matchs ont été déplacés
+  const warn = !ind.has(day) ? '' : !atP && ail.length ? `<p class="info" style="margin:0 0 12px"><b>${esc(ail.join(', '))}</b> ce jour-là : le Palais des Sports n'est pas disponible (${esc(ind.get(day))}).</p>` : `<p class="warn" style="margin:0 0 12px">Palais des Sports indisponible : ${esc(ind.get(day))}</p>`;
   if (!list.length) return warn + '<p class="empty">Aucun match ce jour-là.</p>';
   const lo = Math.floor(Math.min(...list.map(m => m.t)) / 60) * 60, hi = Math.ceil(Math.max(...list.map(m => m.t + m.dur)) / 60) * 60;
   const y = t => (t - lo) / 60 * PX;
   let grid = ''; for (let h = lo; h <= hi; h += 60) grid += `<div class="hr" style="top:${y(h)}px"><span>${h / 60}h</span></div>`;
   const lane = (ms, side) => pack(ms).map(m => { const s = shade(m.k, m.team), w = 100 / m._n;
-    return `<div class="blk2${m.home ? '' : ' away'}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;background-color:${s[0]};color:${s[1]};--st:${s[1] === '#fff' ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.07)'}" title="${esc(hm(m.t) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}"><b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : 'à '}${esc(m.opp)}</span></div>`; }).join('');
+    return `<div class="blk2${m.home ? '' : ' away'}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;background-color:${s[0]};color:${s[1]};--st:${s[1] === '#fff' ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.07)'}" title="${esc(hm(m.t) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}"><b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : 'à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span></div>`; }).join('');
   const H = list.filter(m => m.home), A = list.filter(m => !m.home);
-  return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}Palais des Sports</span><span class="ln"><i class="sw stripe"></i>En déplacement</span></div>
+  return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0] : 'À domicile')}</span><span class="ln"><i class="sw stripe"></i>En déplacement</span></div>
   <div class="tl" style="height:${y(hi) + 8}px">${grid}<div class="lane l1">${lane(H)}</div><div class="lane l2">${lane(A)}</div></div></div>`;
 }
 

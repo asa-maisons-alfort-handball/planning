@@ -91,7 +91,7 @@ function weekend() {
   // Sur ordinateur, samedi et dimanche côte à côte ; sur téléphone, le jour choisi
   $('#wCal').innerHTML = `<div class="wd2">${[L.sat, L.sun].map(d => `<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${weekendHtml(dayList(d), d, IND, MOB.matches ? 47 : 64)}</div>`).join('')}</div>`;
   const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated);
-  $('#wSum').innerHTML = `<span><b>${all.filter(m => m.dated && m.home).length}</b> au Palais des Sports</span><span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? `<span class="o"><b>${todo.length}</b> à fixer</span>` : '<span class="g">Tout est fixé</span>'}`;
+  $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? `<span class="o"><b>${todo.length}</b> à fixer</span>` : '<span class="g">Tout est fixé</span>'}`;
   $('#wTodo').innerHTML = todo.length ? `<h3 class="day">Date à fixer ce week-end</h3>` + todo.map(m => `<div class="up"><div class="mid"><span class="vs2">${chip(m.k, m.team)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span></div>${statusTag(m, 0)}</div>`).join('') : '';
 }
 
