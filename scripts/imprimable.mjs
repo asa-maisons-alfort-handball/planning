@@ -1,6 +1,6 @@
 // Version imprimable du planning, dans l'esprit du PDF de Gilles : une page A4 par mois,
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
-import { esc, add, monOf, wkOf, hm, D, MOIS, rue, ville, CATS, shade, acc, pad } from '../assets/model.js';
+import { esc, add, monOf, wkOf, hm, D, MOIS, rue, ville, CATS, shade, acc, sty, pad } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 
 // Vacances scolaires (zone C) et jours fériés de la saison, repris du PDF de Gilles.
@@ -52,7 +52,7 @@ export function imprimable(all, settings, importedAt, today) {
       const i = [...g].map(([msg, ds]) => { ds.sort(); const a = D(ds[0]), z = D(ds[ds.length - 1]); const q = ds.length > 1 ? `${J[a.getUTCDay()]} ${a.getUTCDate()} et ${J[z.getUTCDay()]} ${jm(ds[ds.length - 1])}` : `${J[a.getUTCDay()]} ${jm(ds[0])}`; return `<span class="ban ind">Palais des Sports indisponible<small>${q} · ${esc(msg)}</small></span>`; });
       return `<th class="bans">${[...c, ...i].join('')}</th>`;
     }).join('');
-    const rows = teams.map(([t, k]) => `<tr><th class="team" style="--c:${acc(shade(k, t))}"><b>${esc(t)}</b><small>${esc(comp(t).replace(/^./, c => c.toUpperCase()))}</small></th>${wks.map(w => {
+    const rows = teams.map(([t, k]) => `<tr><th class="team" style="--c:${acc(shade(k, t))};${sty(shade(k, t))}"><b>${esc(t)}</b><small>${esc(comp(t).replace(/^./, c => c.toUpperCase()))}</small></th>${wks.map(w => {
       const ms = all.filter(m => m.team === t && m.wk === w).sort((a, b) => (a.le || '9') .localeCompare(b.le || '9') || (a.t || 0) - (b.t || 0));
       return `<td>${ms.map(cellule).join('')}</td>`; }).join('')}</tr>`).join('');
     pages.push(`<section class="page">
@@ -86,8 +86,8 @@ th:first-child{width:27mm}
 .vac{background:#dfeefb;color:#0f4c81}.ind{background:#fff2b8;color:#6b5200}
 .wk,.h0{font:800 10pt/1.1 'Saira Condensed',sans-serif;text-transform:uppercase;padding:1.2mm 1.5mm;border-bottom:.6mm solid #10223a}
 .wk small{display:block;font:600 6.5pt Saira,sans-serif;text-transform:none;color:#5a6b80}
-.team{padding:1.5mm 1.5mm 1.5mm 2.5mm;border-left:1.6mm solid var(--c);background:#f4f4f2;border-radius:0 1.5mm 1.5mm 0}
-.team b{display:block;font-size:8.5pt;line-height:1.15}.team small{display:block;font-size:5.6pt;color:#5a6b80;line-height:1.2;margin-top:.6mm}
+.team{padding:1.5mm 2mm;border-radius:1.5mm}
+.team b{display:block;font-size:8.5pt;line-height:1.15}.team small{display:block;font-size:5.6pt;color:inherit;opacity:.8;line-height:1.2;margin-top:.6mm}
 td{background:#fafaf8;border-radius:1.5mm;padding:0;height:17mm}
 .m{display:flex;flex-direction:column;gap:.3mm;padding:1.3mm 1.6mm 1.6mm;border-radius:1.5mm;font-size:6.6pt;line-height:1.2;border-bottom:1.1mm solid transparent;height:100%}
 .m+.m{margin-top:1mm}
