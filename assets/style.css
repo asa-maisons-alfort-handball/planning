@@ -647,3 +647,7 @@ main{padding:24px clamp(16px,5vw,64px) 64px}
  #teamv .dsk .nhp b{display:inline-block;background:rgba(255,255,255,.6);color:#10223a;font-weight:700;padding:0 7px;border-radius:6px;margin-right:7px}
  #teamv .dsk .nhp a{color:inherit;font-weight:700;text-decoration:underline}
 }
+/* DOM / EXT : ne se confondent plus avec les pastilles d'équipe sombres (N2, Seniors) : DOM en gris-bleu clair, EXT en contour */
+.dx{border-radius:4px;letter-spacing:.3px}
+.dx.h{background:#e3e8ef;color:#2b3d55;border-color:#e3e8ef}
+.dx.a{border-color:#9aa6b6;color:#2b3d55}
