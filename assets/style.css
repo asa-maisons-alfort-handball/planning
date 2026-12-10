@@ -736,3 +736,4 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 /* Liste « pas encore fixés » : équipe puis DOM/EXT dessous ; adversaire sur deux lignes en face */
 .wtc{flex-direction:column;align-items:center;gap:6px}.wtc .dx{display:inline-block}
 .wto{display:block;align-self:flex-start;line-height:27px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wtc{align-items:flex-start}
