@@ -1,4 +1,4 @@
-import { sty, CONTRAINTES, nice, withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
+import { sty, CONTRAINTES, aContacter, nice, withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
 import { chip, ha } from './ui.js';
 
 const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
@@ -148,8 +148,8 @@ function alertes() {
   const A = AN.A, line = (m, extra, act) => `<div class="it"><div class="what">${chip(m.k, m.team)} ${ha(m)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b><small>${m.dated ? fd(m.le) + ' à ' + hm(m.t) + ' · ' : 'semaine ' + esc(m.wk.slice(5)) + ' · '}${esc(m.kind)} ${esc(m.poule)} · code ${esc(m.code)}${extra ? ' · ' + extra : ''}</small></div><div class="act">${act || ''}</div></div>`;
   const sec = (t, n, note, body) => n ? `<div class="al"><h3>${t}<small>${n}</small></h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>` : '';
   const todo = A.todo.map(m => { const s = AN.sug[m.code]; const txt = s ? `${m.code} ; ${s.d.split('-').reverse().join('/')} ; ${hm(s.t)} ; Palais des Sports` : '';
-    return line(m, s && s.note ? esc(s.note) : '', s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
-  $('#alerts').innerHTML = (sec('À conclure par nous', A.todo.length, 'Matchs à domicile sans date ni horaire. Le créneau proposé respecte le règlement de la catégorie, les plages du Palais des Sports, les indisponibilités et les matchs déjà fixés. « Copier » donne une ligne code ; date ; heure ; salle à reporter dans Gesthand.', todo)
+    const ac = aContacter(m); return line(m, [s && s.note ? esc(s.note) : '', ac ? '<b style="color:#b4540f">' + esc(ac) + '</b>' : ''].filter(Boolean).join(' · '), s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
+  $('#alerts').innerHTML = (sec('À conclure par nous', A.todo.length, 'Matchs à domicile sans date ni horaire. Le créneau proposé respecte le règlement de la catégorie, les plages du Palais des Sports, les indisponibilités et les matchs déjà fixés. C\'est une proposition de départ : la décision revient au coach, au-delà du règlement. « Copier » donne une ligne code ; date ; heure ; salle à reporter dans Gesthand.', todo)
     + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à conclure.</p>';
   $('#conflits').innerHTML = (sec('Contraintes des entraîneurs', A.coach.length, 'Matchs déjà fixés qui ne respectent pas une contrainte d\'entraîneur. Les contraintes sont décrites en tête de assets/model.js.', A.coach.map(([m, why]) => line(m, esc(why))).join(''))
     + sec('Chevauchements au Palais des Sports', A.clash.length, '', A.clash.map(([a, b]) => line(a, 'chevauche ' + esc(b.team) + ' à ' + hm(b.t))).join(''))

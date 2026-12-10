@@ -143,6 +143,9 @@ export const CONTRAINTES = [
   { team: 'U13 · équipe 1', type: 'eviter', avec: 'Seniors R1', avant: 90, apres: 30, avantExt: 120, apresExt: 90, raison: "l'entraîneur des U13 éq. 1 joue en R1" },
   { team: 'U11 · équipe 3', type: 'prefere', jour: 0, de: 600, a: 660, libelle: 'dimanche matin', raison: "l'entraîneur des U11 éq. 3 préfère le dimanche matin" }
 ];
+// Équipes dont le coach est à consulter avant de conclure (conseil de Gilles, 10/12/2026) : les coachs qui peuvent jouer en senior, par WhatsApp, et les U18 (contraintes des joueurs)
+export const aContacter = m => m.k === 'U18' ? 'Coach à solliciter : il connaît les contraintes de ses joueurs (17h30 ou autre ?)'
+  : ({ 'U11 · équipe 1': 'Gaby', 'U11 · équipe 3': 'Vincent', 'U13 · équipe 1': 'Thomas' }[m.team] ? 'Coach pouvant jouer en senior : demander son souhait par WhatsApp' : '');
 const evite = (c, UP, d, t, dur) => { // vrai si le créneau gêne l'autre équipe
   for (const o of UP) if (o.team === c.avec && o.dated && o.le === d) {
     const ext = !o.home || (!o.pds && c.avantExt != null); // match ailleurs qu'au Palais : il faut compter le trajet
