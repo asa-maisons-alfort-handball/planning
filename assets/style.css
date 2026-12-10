@@ -768,3 +768,5 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  .top .fig1,.pub .fig1{white-space:normal;height:auto}
  .top .tabs{margin-top:0}
 }
+body:not(.pub) .top .club{display:none}
+@media(min-width:700px){body:not(.pub) .top .club{display:flex;margin:0 0 2px}}
