@@ -732,3 +732,7 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 #wWarn:empty{display:none}#wWarn .wwarn{margin:0 0 10px}
 
 .wto{display:flex;flex-direction:column;gap:3px;white-space:normal}.wtn{line-height:1.25}.wtx{display:flex}.wtx .dx{display:inline-block}
+
+/* Liste « pas encore fixés » : équipe puis DOM/EXT dessous ; adversaire sur deux lignes en face */
+.wtc{flex-direction:column;align-items:center;gap:6px}.wtc .dx{display:inline-block}
+.wto{display:block;align-self:flex-start;line-height:27px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
