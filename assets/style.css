@@ -728,3 +728,5 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .wto{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .wtr .tag{flex:none}
 .wtc .tm{width:100%;justify-content:center;text-align:center;box-sizing:border-box}.wtc{width:92px}
+
+#wWarn:empty{display:none}#wWarn .wwarn{margin:0 0 10px}

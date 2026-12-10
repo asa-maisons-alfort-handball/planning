@@ -101,10 +101,16 @@ function pack(list) { // place les matchs simultanés côte à côte dans une co
   for (const m of L) { if (m.t >= end && group.length) flush(); group.push(m); end = Math.max(end, m.t + m.dur); }
   if (group.length) flush(); return out;
 }
-export function weekendHtml(list, day, ind, PX = 64) {
+// Bandeau d'un jour où le Palais est indisponible : affiché au-dessus des onglets des jours
+export function weekendWarn(list, day, ind, label) {
+  if (!ind.has(day)) return '';
   const Hh = list.filter(m => m.home), atP = Hh.some(m => m.pds), ail = [...new Set(Hh.filter(m => !m.pds).map(salleN2))];
-  // Palais indisponible : alerte s'il y reste des matchs, simple information si les matchs ont été déplacés
-  const warn = !ind.has(day) ? '' : !atP && ail.length ? `<p class="info" style="margin:0 0 12px"><b>${esc(ail.join(', '))}</b> ce jour-là : le Palais des Sports n'est pas disponible (${esc(ind.get(day))}).</p>` : `<p class="warn" style="margin:0 0 12px">Palais des Sports indisponible : ${esc(ind.get(day))}</p>`;
+  const d = label ? `<b>${esc(label)}</b> · ` : '';
+  return !atP && ail.length ? `<p class="info wwarn">${d}Palais des Sports indisponible : les matchs ont lieu ${ail.length === 1 && /^Gymnase/.test(ail[0]) ? 'au ' + esc(ail[0]) : 'à ' + esc(ail.join(', '))} ce jour-là.</p>`
+    : `<p class="warn wwarn">${d}Palais des Sports indisponible : ${esc(ind.get(day))}.</p>`;
+}
+export function weekendHtml(list, day, ind, PX = 64) {
+  const Hh = list.filter(m => m.home), atP = Hh.some(m => m.pds), ail = [...new Set(Hh.filter(m => !m.pds).map(salleN2))], warn = '';
   if (!list.length) return warn + '<p class="empty">Aucun match ce jour-là.</p>';
   const lo = Math.floor(Math.min(...list.map(m => m.t)) / 60) * 60, hi = Math.ceil(Math.max(...list.map(m => m.t + m.dur)) / 60) * 60;
   const y = t => (t - lo) / 60 * PX;
