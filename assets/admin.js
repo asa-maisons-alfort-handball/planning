@@ -5,7 +5,7 @@ const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
 const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const $ = s => document.querySelector(s);
 const TODAY = today();
-let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], UP = [], AN = null, PENDING = null, EXT = {};
+let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {};
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
@@ -46,7 +46,7 @@ $('#logout').addEventListener('click', () => { store.set(null); TOKEN = null; lo
 async function load() {
   say('Chargement des données…');
   const [p, c, s, h] = await Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] }), readJson('data/imports.json', { imports: [] })]);
-  ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; HIST = h.imports || [];
+  ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; RES = s.resolus || []; HIST = h.imports || [];
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); EXT = r.ok ? await r.json() : {}; } catch { EXT = {}; }
   say(''); render();
@@ -117,7 +117,7 @@ drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('
 // Disponibilités des salles : indisponibilités du Palais (indispos) et créneaux prêtés aux Juilliottes (prets). Les dates passées sont retirées à chaque enregistrement.
 async function saveDisp(ind, prets, what) {
   ind = ind.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d)); prets = prets.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d));
-  try { await commit({ 'data/settings.json': { indispos: ind, prets } }, 'Disponibilités des salles : ' + what); IND = ind; PRETS = prets; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  try { await commit({ 'data/settings.json': { indispos: ind, prets, resolus: RES } }, 'Disponibilités des salles : ' + what); IND = ind; PRETS = prets; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
   catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
 }
 const juiF = () => { const j = $('#indS').value === 'jui'; $('#indDe').value = j ? ($('#indDe').value || '13:00') : ''; document.querySelectorAll('.fld.jo').forEach(x => { x.hidden = false; }); $('#lDe').textContent = j ? 'De' : 'De (facultatif)'; };
@@ -136,7 +136,7 @@ const couvre = m => { const p = pretOf(m.le); return !!p && m.t >= mins(p.de) &&
 /* ---------- affichage ---------- */
 function say(t) { const m = $('#msg'); m.textContent = t; m.classList.toggle('on', !!t); }
 function figs() {
-  const A = AN.A, nX = A.clash.length + A.rule.length + A.plage.length + A.ind.length + A.coach.length + sansPret().length;
+  const A = AN.A, C = conflitsOuverts(), nX = Object.values(C).reduce((n, l) => n + l.length, 0);
   $('#figs').innerHTML = `<div class="fig1 ${A.todo.length ? 'hot' : ''}"><b>${A.todo.length}</b><span>matchs à domicile à conclure</span></div>
   <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>conflits (salles, horaires, entraîneurs)</span></div>
   <div class="fig1"><b>${A.wait.length}</b><span>déplacements en attente de l'adversaire</span></div>`;
@@ -152,13 +152,43 @@ function alertes() {
     return line(m, [s && s.note ? esc(s.note) : '', `<span${urg ? ' style="color:#b4540f;font-weight:700"' : ''}>à conclure avant le ${fds(dl)}${dl < TODAY ? ' (dépassé)' : ''}</span>`].filter(Boolean).join(' · ') + (ac ? '<br><b style="color:#b4540f">' + esc(ac) + '</b>' : ''), s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
   $('#alerts').innerHTML = (sec('À conclure par nous', A.todo.length, 'Matchs à domicile sans date ni horaire. Le créneau proposé respecte le règlement de la catégorie, les plages du Palais des Sports, les indisponibilités et les matchs déjà fixés. C\'est une proposition de départ : la décision revient au coach, au-delà du règlement. La date limite de saisie est estimée à trois semaines avant le match, en attendant de la lire dans Gesthand. « Copier » donne une ligne code ; date ; heure ; salle à reporter dans Gesthand.', todo)
     + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à conclure.</p>';
-  $('#conflits').innerHTML = (sec('Contraintes des entraîneurs', A.coach.length, 'Matchs déjà fixés qui ne respectent pas une contrainte d\'entraîneur. Les contraintes sont décrites en tête de assets/model.js.', A.coach.map(([m, why]) => line(m, esc(why))).join(''))
-    + sec('Chevauchements au Palais des Sports', A.clash.length, '', A.clash.map(([a, b]) => line(a, 'chevauche ' + esc(b.team) + ' à ' + hm(b.t))).join(''))
-    + sec('Sur une indisponibilité du Palais des Sports', A.ind.length, 'À moins d\'un mois : en discuter avec la mairie et demander le gymnase des Juilliottes (horaires souhaités). Sinon, inversion ou report à demander au club adverse, COC en copie, avec le courrier de la mairie.', A.ind.map(m => line(m, esc((IND.find(i => i.d === m.le) || {}).m || '') + (m.le < add(TODAY, 30) ? ' · <b style="color:#b4540f">moins d\'un mois : demander les Juilliottes</b>' : ''))).join(''))
-    + sec('Aux Juilliottes sans créneau prêté', sansPret().length, 'Match prévu au gymnase des Juilliottes sans créneau prêté par la mairie ce jour-là, ou en dehors du créneau. À noter dans Disponibilités une fois confirmé.', sansPret().map(m => { const p = pretOf(m.le); return line(m, p ? 'prêté de ' + p.de + (p.a ? ' à ' + p.a : '') : 'aucun créneau prêté ce jour-là'); }).join(''))
-    + sec('Horaire hors règlement', A.rule.length, 'Heures de début autorisées par les instances (tableau Planification).', A.rule.map(m => line(m)).join(''))
-    + sec('Hors des plages du Palais des Sports', A.plage.length, '', A.plage.map(m => line(m, 'fin à ' + hm(m.t + m.dur))).join(''))) || '<p class="empty">Aucun conflit.</p>';
+  const C = conflitsOuverts(), bt = c => `<button class="cp" data-res="${esc(c.k)}" data-d="${esc(c.desc)}" data-ty="${c.ty}">Résolu</button>`, rows = l => l.map(c => line(c.m, c.extra, bt(c))).join('');
+  const hist = RES.length ? `<div class="al"><h3>Conflits résolus<small>${RES.length}</small></h3><p class="note">Gardés ici pour mémoire. « Rouvrir » le remet dans la liste des conflits.</p>${[...RES].sort((x, y) => (y.at || '').localeCompare(x.at || '')).map(r => `<div class="it"><div class="what">${esc(r.desc)}<small>${esc(CT[r.ty] || '')} · résolu le ${r.at ? fds(r.at) : ''}${r.c ? ' · ' + esc(r.c) : ''}</small></div><div class="act"><button class="cp" data-reopen="${esc(r.k)}">Rouvrir</button></div></div>`).join('')}</div>` : '';
+  const open = sec('Contraintes des entraîneurs', C.coach.length, 'Matchs déjà fixés qui ne respectent pas une contrainte d\'entraîneur. Les contraintes sont décrites en tête de assets/model.js.', rows(C.coach))
+    + sec('Chevauchements au Palais des Sports', C.clash.length, '', rows(C.clash))
+    + sec('Sur une indisponibilité du Palais des Sports', C.ind.length, 'À moins d\'un mois : en discuter avec la mairie et demander le gymnase des Juilliottes (horaires souhaités). Sinon, inversion ou report à demander au club adverse, COC en copie, avec le courrier de la mairie.', rows(C.ind))
+    + sec('Aux Juilliottes sans créneau prêté', C.jui.length, 'Match prévu au gymnase des Juilliottes sans créneau prêté par la mairie ce jour-là, ou en dehors du créneau. À noter dans Disponibilités une fois confirmé.', rows(C.jui))
+    + sec('Horaire hors règlement', C.rule.length, 'Heures de début autorisées par les instances (tableau Planification).', rows(C.rule))
+    + sec('Hors des plages du Palais des Sports', C.plage.length, '', rows(C.plage));
+  $('#conflits').innerHTML = (open || (hist ? '<p class="empty">Aucun conflit en cours.</p>' : '<p class="empty">Aucun conflit.</p>')) + hist;
 }
+// Conflits ouverts (hors ceux déclarés résolus). La clé change si le match change de date ou d'heure : un nouveau conflit réapparaît alors.
+const CT = { coach: 'Contrainte d\'entraîneur', clash: 'Chevauchement au Palais', ind: 'Palais indisponible', jui: 'Juilliottes sans créneau prêté', rule: 'Horaire hors règlement', plage: 'Hors des plages du Palais' };
+function conflitsOuverts() {
+  const A = AN.A, who = m => `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp} · ${fds(m.le)} ${hm(m.t)}`, k = (ty, m, ...x) => [ty, m.code, m.le, m.t, ...x].join('|');
+  const mk = (ty, m, extra, x = '', more = '') => ({ ty, m, extra, k: k(ty, m, x), desc: who(m) + more });
+  const C = {
+    coach: A.coach.map(([m, why]) => mk('coach', m, esc(why), why)),
+    clash: A.clash.map(([a, b]) => mk('clash', a, 'chevauche ' + esc(b.team) + ' à ' + hm(b.t), b.code + '|' + b.t, ' / ' + b.team + ' ' + hm(b.t))),
+    ind: A.ind.map(m => mk('ind', m, esc((IND.find(i => i.d === m.le) || {}).m || '') + (m.le < add(TODAY, 30) ? ' · <b style="color:#b4540f">moins d\'un mois : demander les Juilliottes</b>' : ''))),
+    jui: sansPret().map(m => { const p = pretOf(m.le); return mk('jui', m, p ? 'prêté de ' + p.de + (p.a ? ' à ' + p.a : '') : 'aucun créneau prêté ce jour-là'); }),
+    rule: A.rule.map(m => mk('rule', m, '')),
+    plage: A.plage.map(m => mk('plage', m, 'fin à ' + hm(m.t + m.dur)))
+  };
+  for (const t in C) C[t] = C[t].filter(c => !RES.some(r => r.k === c.k));
+  return C;
+}
+async function saveRes(res, what) {
+  try { await commit({ 'data/settings.json': { indispos: IND, prets: PRETS, resolus: res } }, 'Conflits : ' + what); RES = res; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-res],[data-resok],[data-resno],[data-reopen]'); if (!t) return;
+  if (t.dataset.res) { const act = t.closest('.act'); act.innerHTML = `<input class="rc" type="text" maxlength="200" placeholder="Commentaire (facultatif)" style="min-height:36px;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:var(--bg);color:var(--ink)"><button class="cp" data-resok="${esc(t.dataset.res)}" data-d="${esc(t.dataset.d)}" data-ty="${esc(t.dataset.ty)}">Valider</button><button class="cp" data-resno="1">Annuler</button>`; act.style.flexWrap = 'wrap'; act.querySelector('input').focus(); }
+  else if (t.dataset.resno) render();
+  else if (t.dataset.resok) { const c = t.closest('.act').querySelector('input').value.trim(); saveRes(RES.filter(r => r.k !== t.dataset.resok).concat([{ k: t.dataset.resok, ty: t.dataset.ty, desc: t.dataset.d, at: TODAY, c }]), 'conflit résolu'); }
+  else if (t.dataset.reopen) saveRes(RES.filter(r => r.k !== t.dataset.reopen), 'conflit rouvert');
+});
 const AVEC = Object.entries(CONTRAINTES.filter(c => c.type === 'eviter').reduce((o, c) => ((o[c.avec] = o[c.avec] || []).push(c), o), {}));
 function palais() {
   const ind = new Set(IND.filter(i => !i.de).map(i => i.d)), cur = wkOf(TODAY), J = UP.filter(m => atJ(m) && m.dated && m.le >= TODAY);
