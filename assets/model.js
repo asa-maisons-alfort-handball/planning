@@ -145,7 +145,7 @@ export const CONTRAINTES = [
 ];
 // Équipes dont le coach est à consulter avant de conclure (conseil de Gilles, 10/12/2026) : les coachs qui peuvent jouer en senior, par WhatsApp, et les U18 (contraintes des joueurs)
 export const aContacter = m => m.k === 'U18' ? 'Coach à solliciter : il connaît les contraintes de ses joueurs (17h30 ou autre ?)'
-  : ({ 'U11 · équipe 1': 'Gaby', 'U11 · équipe 3': 'Vincent', 'U13 · équipe 1': 'Thomas' }[m.team] ? 'Coach pouvant jouer en senior : demander son souhait par WhatsApp' : '');
+  : (['U11 · équipe 1', 'U11 · équipe 3', 'U13 · équipe 1'].includes(m.team) ? 'Coach pouvant jouer en senior : demander son souhait par WhatsApp' : '');
 const evite = (c, UP, d, t, dur) => { // vrai si le créneau gêne l'autre équipe
   for (const o of UP) if (o.team === c.avec && o.dated && o.le === d) {
     const ext = !o.home || (!o.pds && c.avantExt != null); // match ailleurs qu'au Palais : il faut compter le trajet
