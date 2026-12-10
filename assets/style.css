@@ -714,3 +714,9 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .blk2.prov{overflow:visible;box-shadow:none!important;border:2px solid var(--bg,#fff);outline:2px dashed currentColor;outline-offset:-5px;padding:7px 10px}
 .blk2.prov>span:not(.pb):not(.xb){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk2 .pb{position:absolute;top:-8px;right:6px;z-index:2;background:var(--prov);color:#fff;font:800 9.5px/1.4 Saira,sans-serif;text-transform:uppercase;letter-spacing:.4px;padding:0 4px;border-radius:3px}
+
+.hg{width:13px;height:13px;flex:none}.hg.hgl{width:18px;height:18px}
+.fxa{display:flex;justify-content:center}.fxa .hg{width:18px;height:18px}
+/* DOM / EXT toujours à l'extrême droite des lignes, alignés d'une ligne à l'autre */
+.rt .dxr{order:2;min-width:44px;text-align:center}
+.mrow .rt .dxr{display:inline-block}.mrow .meta>.dx{display:none}

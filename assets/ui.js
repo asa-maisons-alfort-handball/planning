@@ -11,7 +11,7 @@ export const salleN2 = m => m.pds ? 'Palais des Sports' : /juilliott/i.test(m.sa
 export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : (/juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN) + (m.villeN ? ', ' + m.villeN : '')) : (m.home && !m.ext ? 'Palais des Sports' : 'salle à venir');
 // Deux états pour un match pas encore fixé : « Provisoire » (domicile, le club a un créneau en tête, à valider dans Gesthand)
 // et « À venir » (l'adversaire, ou Saint-Maur pour la R1, fixe la date : on attend son information)
-export const HG = '<svg class="hg" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8M4 14h8M5 2c0 3 6 4 6 6s-6 3-6 6M11 2c0 3-6 4-6 6s6 3 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+export const HG = '<svg class="hg" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="1" width="11" height="2.2" rx="1" fill="currentColor"/><rect x="2.5" y="12.8" width="11" height="2.2" rx="1" fill="currentColor"/><path d="M4.6 3.2c0 2.8 2.6 3.6 2.6 4.8s-2.6 2-2.6 4.8M11.4 3.2c0 2.8-2.6 3.6-2.6 4.8s2.6 2 2.6 4.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.6 4.2h4.8c-.4 1.4-1.6 2.2-2.4 2.8-.8-.6-2-1.4-2.4-2.8z" fill="currentColor" opacity=".55"/></svg>';
 const byWho = m => m.home ? 'fixée par Saint-Maur' : "fixée par l'adversaire";
 const DJ = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 const ours = m => m.home && !m.ext;
@@ -149,7 +149,7 @@ export function teamHtml(teams, up, past, TODAY, links) {
   const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span><span class="sq q-ok" title="Fixé" aria-label="Fixé">${CK}</span>`
     : m.sug ? `<span class="tag t-prov">Provisoire</span><span class="sq q-prov" title="Horaire provisoire" aria-label="Horaire provisoire">${hm(m.sug.t).replace(':00', 'h').replace(':', 'h')}</span>`
     : ours(m) ? `<span class="tag t-todo">À fixer</span><span class="sq q-todo" title="À fixer" aria-label="À fixer">${QM}</span>`
-    : `<span class="tag t-av">${HG}À venir</span><span class="sq q-av" title="Date à venir, ${byWho(m)}" aria-label="Date à venir">${HG.replace(/12/g, '17')}</span>`;
+    : `<span class="tag t-av">${HG}À venir</span><span class="sq q-av" title="Date à venir, ${byWho(m)}" aria-label="Date à venir">${HG.replace('class="hg', 'class="hg hgl')}</span>`;
   return `<div class="hero" style="${sty(s)}">${hero}
    <div class="hacts">${cpt}
    ${addr && (!nx.home || (nx.ext && !nx.pds)) ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
