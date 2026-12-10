@@ -1,5 +1,5 @@
 import { analyse, CATS, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
-import { sortPending, chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
+import { setRamp, sortPending, chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
 const TODAY = today(), CUR = wkOf(TODAY);
@@ -207,6 +207,7 @@ route();
     const [p0, s, gc, x] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), j('data/settings.json'), j('data/google.json'), j('data/ffhb.json')]);
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
+    { const seen = new Map(); for (const m of UP.concat(PAST)) if (m.k !== 'AUT' && !seen.has(m.team)) seen.set(m.team, { team: m.team, k: m.k }); setRamp([...seen.values()]); }
     // Créneaux provisoires : les mêmes propositions que dans l'admin, pour les matchs à domicile pas encore fixés
     try { const A = analyse(UP, s.indispos || [], TODAY); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));

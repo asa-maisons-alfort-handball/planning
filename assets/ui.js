@@ -20,6 +20,15 @@ const cmpPending = (a, b) => (b.sug ? 1 : 0) - (a.sug ? 1 : 0) || (a.sug && b.su
   || CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || rankTeam(a.team) - rankTeam(b.team) || a.team.localeCompare(b.team);
 const pad4 = t => String(t).padStart(4, '0');
 export const sortPending = l => l.slice().sort(cmpPending);
+// Liseré du Planning : un dégradé unique du rouge clair (U11 éq. 3) au rouge très foncé (N2), dans l'ordre hiérarchique des équipes
+let RAMP = new Map();
+export function setRamp(teams) {
+  const num = t => +((t.match(/équipe (\d)/) || [])[1] || 1);
+  const l = [...new Set(teams)].sort((a, b) => (CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k)) || (a.k === 'SEN' ? rankTeam(b.team) - rankTeam(a.team) : num(b.team) - num(a.team)));
+  const n = Math.max(l.length - 1, 1);
+  RAMP = new Map(l.map((x, i) => [x.team, `hsl(356 ${Math.round(70 + 12 * i / n)}% ${Math.round(80 - 66 * i / n)}%)`]));
+}
+const barC = m => RAMP.get(m.team) || acc(shade(m.k, m.team));
 const jourL = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export function statusTag(m, past, clash) {
   if (past) return '';
@@ -43,7 +52,7 @@ function mrow(m, past, clash) {
   const right = past ? (sc.r ? resHtml(sc) : '<span class="note">score à venir</span>') : statusTag(m, past, clash);
   const dx = `<span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>`;
   const pv = !past && !m.dated && m.sug, sd = pv ? D(m.sug.d) : null;
-  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}${m.home && m.pds ? ' pds' : ''}${pv ? ' prov' : ''}"><span class="bar" style="background:${acc(s)}"></span>
+  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}${m.home && m.pds ? ' pds' : ''}${pv ? ' prov' : ''}"><span class="bar" style="background:${barC(m)}"></span>
   <span class="tm2">${m.dated ? hm(m.t) : pv ? `<span class="pt">${hm(m.sug.t)}</span>` : ours(m) ? '<span class="fx">À fixer</span>' : `<span class="fxa">${HG}</span>`}</span>
   <div class="mid"><span class="vs2"><b class="mt2">${esc(short(m.team))}</b> ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta">${dx}<span><span class="mt3">${esc(short(m.team))}</span>${past && !m.salleN && !m.home ? '' : '<span class="sep"> · </span>' + (pv ? `provisoire · ${DJ[sd.getUTCDay()]} ${sd.getUTCDate()} ${MOIS[sd.getUTCMonth()]} · Palais des Sports` : esc(m.dated || ours(m) ? place(m) : 'date à venir, ' + byWho(m)))}</span></span></div>
   <span class="rt">${dx.replace('class="dx', 'class="dxr dx')}${right}</span></div>`;
@@ -65,7 +74,7 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
     const days = {}; for (const x of all) { const key = x[0].dated ? x[0].le : 'z'; (days[key] = days[key] || []).push(x); }
     const bad = [L.sat, L.sun].filter(d => ind.has(d));
     // Chaque jour est un bloc repliable : sur téléphone seul le premier est ouvert, sur ordinateur tout reste ouvert
-    const dots = l => l.map(([m]) => `<i style="background:${acc(shade(m.k, m.team))}"></i>`).join('');
+    const dots = l => l.map(([m]) => `<i style="background:${barC(m)}"></i>`).join('');
     return `<div class="week">${weekHead(k, cur, c)}
   ${bad.length ? (() => { const hm2 = all.filter(([m, p]) => !p && m.home && bad.includes(m.le)), stay = hm2.some(([m]) => m.pds), ail = [...new Set(hm2.filter(([m]) => !m.pds).map(([m]) => salleN2(m)))];
     return !stay && ail.length ? `<p class="info">Palais des Sports indisponible ${bad.map(fd).join(' et ')} (${esc(ind.get(bad[0]))}) : matchs au <b>${esc(ail.join(', ').replace('Gymnase', 'gymnase'))}</b>.</p>` : `<p class="warn">Palais des Sports indisponible ${bad.map(fd).join(' et ')} : ${esc(ind.get(bad[0]))}</p>`; })() : ''}
