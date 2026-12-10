@@ -730,3 +730,5 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .wtc .tm{width:100%;justify-content:center;text-align:center;box-sizing:border-box}.wtc{width:92px}
 
 #wWarn:empty{display:none}#wWarn .wwarn{margin:0 0 10px}
+
+.wto{display:flex;flex-direction:column;gap:3px;white-space:normal}.wtn{line-height:1.25}.wtx{display:flex}.wtx .dx{display:inline-block}
