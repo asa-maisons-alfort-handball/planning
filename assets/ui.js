@@ -1,5 +1,5 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today } from './model.js';
+import { CAT_ORDER, rankTeam, CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
@@ -9,11 +9,22 @@ export const ha = m => m.home ? `<span class="ha h">${ICO.h}Domicile</span>` : `
 const short = team => team.replace(' · équipe ', ' éq. ');
 export const salleN2 = m => m.pds ? 'Palais des Sports' : /juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN || 'Palais des Sports';
 export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : (/juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN) + (m.villeN ? ', ' + m.villeN : '')) : (m.home && !m.ext ? 'Palais des Sports' : 'salle à venir');
+// Deux états pour un match pas encore fixé : « Provisoire » (domicile, le club a un créneau en tête, à valider dans Gesthand)
+// et « À venir » (l'adversaire, ou Saint-Maur pour la R1, fixe la date : on attend son information)
+export const HG = '<svg class="hg" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8M4 14h8M5 2c0 3 6 4 6 6s-6 3-6 6M11 2c0 3-6 4-6 6s6 3 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const byWho = m => m.home ? 'fixée par Saint-Maur' : "fixée par l'adversaire";
+const DJ = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const ours = m => m.home && !m.ext;
+// Ordre des « pas encore fixés » : les provisoires dans l'ordre chronologique, puis les autres des U11 aux N2
+const cmpPending = (a, b) => (b.sug ? 1 : 0) - (a.sug ? 1 : 0) || (a.sug && b.sug ? (a.sug.d + pad4(a.sug.t)).localeCompare(b.sug.d + pad4(b.sug.t)) : 0)
+  || CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || rankTeam(a.team) - rankTeam(b.team) || a.team.localeCompare(b.team);
+const pad4 = t => String(t).padStart(4, '0');
+export const sortPending = l => l.slice().sort(cmpPending);
 const jourL = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export function statusTag(m, past, clash) {
   if (past) return '';
   if (clash && clash.has(m.code)) return '<span class="tag t-bad">Chevauchement</span>';
-  if (!m.dated) return m.home && !m.ext ? '<span class="tag t-todo">À fixer</span>' : `<span class="tag t-wait">${m.home ? 'Attente St-Maur' : 'Attente adv.'}</span>`;
+  if (!m.dated) return ours(m) ? (m.sug ? '<span class="tag t-prov">Provisoire</span>' : '<span class="tag t-todo">À fixer</span>') : `<span class="tag t-av">${HG}À venir</span>`;
   return `<span class="tag t-ok">${ICO.ok}Fixé</span>`;
 }
 export function score(m) {
@@ -31,14 +42,15 @@ function mrow(m, past, clash) {
   const s = shade(m.k, m.team), sc = past ? score(m) : null;
   const right = past ? (sc.r ? resHtml(sc) : '<span class="note">score à venir</span>') : statusTag(m, past, clash);
   const dx = `<span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span>`;
-  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}${m.home && m.pds ? ' pds' : ''}"><span class="bar" style="background:${acc(s)}"></span>
-  <span class="tm2">${m.dated ? hm(m.t) : '<span class="fx">À fixer</span>'}</span>
-  <div class="mid"><span class="vs2"><b class="mt2">${esc(short(m.team))}</b> ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta">${dx}<span><span class="mt3">${esc(short(m.team))}</span>${past && !m.salleN && !m.home ? '' : '<span class="sep"> · </span>' + esc(m.dated || m.home ? place(m) : 'date à venir')}</span></span></div>
+  const pv = !past && !m.dated && m.sug, sd = pv ? D(m.sug.d) : null;
+  return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}${m.home && m.pds ? ' pds' : ''}${pv ? ' prov' : ''}"><span class="bar" style="background:${acc(s)}"></span>
+  <span class="tm2">${m.dated ? hm(m.t) : pv ? `<span class="pt">${hm(m.sug.t)}</span>` : ours(m) ? '<span class="fx">À fixer</span>' : `<span class="fxa">${HG}</span>`}</span>
+  <div class="mid"><span class="vs2"><b class="mt2">${esc(short(m.team))}</b> ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta">${dx}<span><span class="mt3">${esc(short(m.team))}</span>${past && !m.salleN && !m.home ? '' : '<span class="sep"> · </span>' + (pv ? `provisoire · ${DJ[sd.getUTCDay()]} ${sd.getUTCDate()} ${MOIS[sd.getUTCMonth()]} · Palais des Sports` : esc(m.dated || ours(m) ? place(m) : 'date à venir, ' + byWho(m)))}</span></span></div>
   <span class="rt">${dx.replace('class="dx', 'class="dxr dx')}${right}</span></div>`;
 }
 export function weekHead(k, cur, counts, tag = 'h2') {
   const L = wkLabel(k), c = counts || {};
-  return `<${tag} class="wkh"><span class="big">${L.big}</span><small>${L.small}${k === cur ? ' · cette semaine' : ''}</small>${c.done ? `<span class="wc ok">${c.done} fixé${c.done > 1 ? 's' : ''}</span>` : ''}${c.todo ? `<span class="wc td">${c.todo} à fixer</span>` : ''}${c.wait ? `<span class="wc wt">${c.wait} en attente</span>` : ''}</${tag}>`;
+  return `<${tag} class="wkh"><span class="big">${L.big}</span><small>${L.small}${k === cur ? ' · cette semaine' : ''}</small>${c.done ? `<span class="wc ok">${c.done} fixé${c.done > 1 ? 's' : ''}</span>` : ''}${c.todo ? `<span class="wc td">${c.todo} provisoire${c.todo > 1 ? 's' : ''}</span>` : ''}${c.wait ? `<span class="wc wt">${c.wait} à venir</span>` : ''}</${tag}>`;
 }
 export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
   const cur = wkOf(TODAY), W = {};
@@ -57,7 +69,7 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
     return `<div class="week">${weekHead(k, cur, c)}
   ${bad.length ? (() => { const hm2 = all.filter(([m, p]) => !p && m.home && bad.includes(m.le)), stay = hm2.some(([m]) => m.pds), ail = [...new Set(hm2.filter(([m]) => !m.pds).map(([m]) => salleN2(m)))];
     return !stay && ail.length ? `<p class="info">Palais des Sports indisponible ${bad.map(fd).join(' et ')} (${esc(ind.get(bad[0]))}) : matchs au <b>${esc(ail.join(', ').replace('Gymnase', 'gymnase'))}</b>.</p>` : `<p class="warn">Palais des Sports indisponible ${bad.map(fd).join(' et ')} : ${esc(ind.get(bad[0]))}</p>`; })() : ''}
-  ${Object.keys(days).sort().map(d => `<details class="dgrp" data-d="${d}" open><summary class="day"><span class="dl">${d === 'z' ? 'Date à fixer' : jourL(d)}</span><span class="dd">${dots(days[d])}<b>${days[d].length}</b></span></summary>` + days[d].sort((a, b) => (a[0].t ?? 0) - (b[0].t ?? 0)).map(([m, p]) => mrow(m, p, clash)).join('') + '</details>').join('')}</div>`;
+  ${Object.keys(days).sort().map(d => `<details class="dgrp" data-d="${d}" open><summary class="day"><span class="dl">${d === 'z' ? 'Pas encore fixés' : jourL(d)}</span><span class="dd">${dots(days[d])}<b>${days[d].length}</b></span></summary>` + (d === 'z' ? days[d].sort((a, b) => cmpPending(a[0], b[0])) : days[d].sort((a, b) => (a[0].t ?? 0) - (b[0].t ?? 0))).map(([m, p]) => mrow(m, p, clash)).join('') + '</details>').join('')}</div>`;
   }).join('');
 }
 export function nextCard(m, label, extra = '') {
@@ -89,7 +101,7 @@ export function weekendHtml(list, day, ind, PX = 64) {
   const y = t => (t - lo) / 60 * PX;
   let grid = ''; for (let h = lo; h <= hi; h += 60) grid += `<div class="hr" style="top:${y(h)}px"><span>${h / 60}h</span></div>`;
   const lane = (ms, side) => pack(ms).map(m => { const s = shade(m.k, m.team), w = 100 / m._n;
-    return `<div class="blk2${m.home ? '' : ' away'}${m.k === 'N2' ? ' n2' : ''}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;--bc:${acc(s)};background-color:${s[0]};color:${s[1]}${s[2] ? ';box-shadow:inset 0 0 0 2px ' + s[2] : ''}" title="${esc(hm(m.t) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}">${m.home ? '' : '<span class="xb xd">EXT</span>'}<b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : '<i class="xb xm">EXT</i>à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span>${!m.home && m.villeN ? `<em class="vl">${esc(ville(m.ville) || m.villeN)}</em>` : ''}</div>`; }).join('');
+    return `<div class="blk2${m.home ? '' : ' away'}${m.k === 'N2' ? ' n2' : ''}${m.prop ? ' prov' : ''}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;--bc:${acc(s)};background-color:${s[0]};color:${s[1]}${s[2] ? ';box-shadow:inset 0 0 0 2px ' + s[2] : ''}" title="${esc(hm(m.t) + (m.prop ? ' (provisoire) ' : ' ') + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}">${m.home ? '' : '<span class="xb xd">EXT</span>'}${m.prop ? '<span class="pb">provisoire</span>' : ''}<b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : '<i class="xb xm">EXT</i>à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span>${!m.home && m.villeN ? `<em class="vl">${esc(ville(m.ville) || m.villeN)}</em>` : ''}</div>`; }).join('');
   const H = list.filter(m => m.home), A = list.filter(m => !m.home);
   return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0] : 'À domicile')}</span><span class="ln"><span class="xb xl">EXT</span>En déplacement</span></div>
   <div class="tl" style="height:${y(hi) + 8}px">${grid}<div class="lane l1">${lane(H)}</div><div class="lane l2">${lane(A)}</div></div></div>`;
@@ -134,7 +146,10 @@ export function teamHtml(teams, up, past, TODAY, links) {
   const QM = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 1 1 5.5 3.7c-1 .4-1.5 1.3-1.5 2.3v.5"/><path d="M12 19v.01"/></svg>';
   const CK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   // ordinateur : étiquette en toutes lettres ; téléphone : petit carré à symbole
-  const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span><span class="sq q-ok" title="Fixé" aria-label="Fixé">${CK}</span>` : m.home && !m.ext ? `<span class="tag t-todo">À fixer</span><span class="sq q-todo" title="À fixer" aria-label="À fixer">${QM}</span>` : (w => `<span class="tag t-wait">${w ? 'Attente St-Maur' : 'Attente adv.'}</span><span class="sq q-wait" title="${w ? 'Programmé par Saint-Maur' : "En attente de l'adversaire"}" aria-label="${w ? 'Programmé par Saint-Maur' : "En attente de l'adversaire"}">${QM}</span>`)(m.home && m.ext);
+  const tagOf = m => m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span><span class="sq q-ok" title="Fixé" aria-label="Fixé">${CK}</span>`
+    : m.sug ? `<span class="tag t-prov">Provisoire</span><span class="sq q-prov" title="Horaire provisoire" aria-label="Horaire provisoire">${hm(m.sug.t).replace(':00', 'h').replace(':', 'h')}</span>`
+    : ours(m) ? `<span class="tag t-todo">À fixer</span><span class="sq q-todo" title="À fixer" aria-label="À fixer">${QM}</span>`
+    : `<span class="tag t-av">${HG}À venir</span><span class="sq q-av" title="Date à venir, ${byWho(m)}" aria-label="Date à venir">${HG.replace(/12/g, '17')}</span>`;
   return `<div class="hero" style="${sty(s)}">${hero}
    <div class="hacts">${cpt}
    ${addr && (!nx.home || (nx.ext && !nx.pds)) ? `<a class="btn hb2" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr))}" target="_blank" rel="noopener">Itinéraire</a>` : ''}</div></div>
@@ -144,9 +159,9 @@ export function teamHtml(teams, up, past, TODAY, links) {
   ${(() => { // regroupé par mois puis par week-end (numéro de semaine + filet) ; les week-ends sans match restent visibles
     const MOISL = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
     if (!suite.length) return '';
-    const row = m => { const d = m.dated ? D(m.le) : null; return `<div class="up${hot.has(m) ? ' hot' : ''}${multi ? ' mt' : ''}${multi && m === nx ? ' nxt' : ''}">${d ? `<div class="ud"><span>${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]}</span><b>${String(d.getUTCDate()).padStart(2, '0')}</b></div>` : (() => { const L = wkLabel(m.wk), sp = L.big.indexOf(' '); return `<div class="ud uw"><b>${esc(L.big.slice(0, sp))}</b><span>week-end</span></div>`; })()}
-   <div class="mid"><span class="vs2">${tc(m)}${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span><span class="mt2t">${m.dated ? hm(m.t) + ' · ' + esc(place(m)) : '<i>non défini</i>'}</span></span></div>${tagOf(m)}</div>`; };
-    const byWk = new Map(); for (const m of suite) { if (!byWk.has(m.wk)) byWk.set(m.wk, []); byWk.get(m.wk).push(m); } for (const l of byWk.values()) l.sort((a, b) => { const x = a.dated ? a.le + hm(a.t) : '~', y = b.dated ? b.le + hm(b.t) : '~'; return x < y ? -1 : x > y ? 1 : 0; });
+    const row = m => { const d = m.dated ? D(m.le) : null; return `<div class="up${hot.has(m) ? ' hot' : ''}${multi ? ' mt' : ''}${multi && m === nx ? ' nxt' : ''}">${!d && m.sug ? (x => `<div class="ud uw ud-prov"><span>${DJ[x.getUTCDay()]}</span><b>${String(x.getUTCDate()).padStart(2, '0')}</b></div>`)(D(m.sug.d)) : d ? `<div class="ud"><span>${['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getUTCDay()]}</span><b>${String(d.getUTCDate()).padStart(2, '0')}</b></div>` : (() => { const L = wkLabel(m.wk), sp = L.big.indexOf(' '); return `<div class="ud uw"><b>${esc(L.big.slice(0, sp))}</b><span>week-end</span></div>`; })()}
+   <div class="mid"><span class="vs2">${tc(m)}${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta"><span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span><span class="mt2t">${m.dated ? hm(m.t) + ' · ' + esc(place(m)) : m.sug ? `<i class="pt">${hm(m.sug.t)} provisoire</i> · Palais des Sports` : ours(m) ? '<i>non défini</i>' : `<i>date à venir, ${byWho(m)}</i>`}</span></span></div>${tagOf(m)}</div>`; };
+    const byWk = new Map(); for (const m of suite) { if (!byWk.has(m.wk)) byWk.set(m.wk, []); byWk.get(m.wk).push(m); } for (const l of byWk.values()) l.sort((a, b) => { const x = a.dated ? a.le + hm(a.t) : a.sug ? a.sug.d + hm(a.sug.t) : '~', y = b.dated ? b.le + hm(b.t) : b.sug ? b.sug.d + hm(b.sug.t) : '~'; return x < y ? -1 : x > y ? 1 : 0; });
     const ks = [...byWk.keys()].sort(), last = ks[ks.length - 1], wks = [];
     for (let k = ks[0], i = 0; k <= last && i < 60; k = wkOf(add(monOf(k), 7)), i++) wks.push(k);
     const grp = []; for (const k of wks) { const mo = add(monOf(k), 5).slice(0, 7); if (!grp.length || grp[grp.length - 1][0] !== mo) grp.push([mo, []]); grp[grp.length - 1][1].push(k); }
@@ -160,7 +175,7 @@ const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" sty
 
 export function legendHtml(up) {
   const cs = Object.keys(CATS).filter(k => k !== 'AUT' && up.some(m => m.k === k));
-  return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i>à fixer (domicile)</span><span><i class="sw w"></i>attente adversaire</span></div></div>`
+  return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i><b>provisoire</b> : horaire prévu par le club, pas encore validé</span><span><i class="sw w"></i><b>à venir</b> : date fixée par l'adversaire</span></div></div>`
     + `<div class="lgrow lgteams"><b class="lgt">Équipes</b>` + cs.map(k => { const tn = [...new Set(up.filter(m => m.k === k).map(m => m.team))].sort();
       return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${acc(shade(k, t))}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('') + `</div>`;
 }

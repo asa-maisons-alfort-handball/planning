@@ -1,5 +1,5 @@
-import { CATS, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
-import { chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
+import { analyse, CATS, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
+import { sortPending, chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
 const TODAY = today(), CUR = wkOf(TODAY);
@@ -26,7 +26,7 @@ function head() {
   $('#wkline').textContent = `Ce week-end : ${L.big} (${L.small})`;
   $('#figs').innerHTML = `<div class="fig1"><b class="red">${we.length}</b><span>matchs ce week-end, dont ${we.filter(m => m.home).length} à domicile</span></div>
   <div class="fig1"><b>${fut.filter(m => m.dated).length}</b><span>matchs à venir avec date et horaire</span></div>
-  <div class="fig1"><b>${fut.filter(m => !m.dated).length}</b><span>matchs dont la date reste à fixer</span></div>`;
+  <div class="fig1"><b>${fut.filter(m => !m.dated).length}</b><span>matchs pas encore fixés</span></div>`;
   // Bandeau de mise à jour : « aujourd'hui à 10:36 », « hier à 18:12 », sinon « le 30 novembre à 09:05 »
   if (META.importedAt) {
     const d = new Date(META.importedAt), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
@@ -52,10 +52,10 @@ function bars() {
   const b = (a, v, l) => `<button class="chip" data-${a}="${v}" aria-pressed="${F[a] === v}">${l}</button>`;
   $('#locBar').innerHTML = b('loc', 'ALL', 'Tous') + b('loc', 'H', 'Domicile') + b('loc', 'A', 'Extérieur');
   const lb = (l, c) => `<span class="lg">${l}</span><span class="sh">${c}</span>`;
-  $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', lb('À fixer, domicile (' + n.todo + ')', 'À fixer (' + n.todo + ')')) + b('st', 'wait', lb('Attente adversaire (' + n.wait + ')', 'Attente adv. (' + n.wait + ')'));
+  $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', 'Provisoire (' + n.todo + ')') + b('st', 'wait', 'À venir (' + n.wait + ')');
   const o = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
   $('#locSel').innerHTML = o('ALL', 'Tous', F.loc) + o('H', 'Domicile', F.loc) + o('A', 'Extérieur', F.loc);
-  $('#stSel').innerHTML = o('ALL', 'Toutes', F.st) + o('done', 'Fixée (' + n.done + ')', F.st) + o('todo', 'À fixer (' + n.todo + ')', F.st) + o('wait', 'En attente (' + n.wait + ')', F.st);
+  $('#stSel').innerHTML = o('ALL', 'Toutes', F.st) + o('done', 'Fixée (' + n.done + ')', F.st) + o('todo', 'Provisoire (' + n.todo + ')', F.st) + o('wait', 'À venir (' + n.wait + ')', F.st);
   $('#fPast').checked = F.past;
   $('#lgd').innerHTML = legendHtml(UP);
 }
@@ -76,7 +76,11 @@ function planning() {
 
 /* ---------- Week-end ---------- */
 const weeks = () => [...new Set(UP.filter(m => m.wk >= CUR).map(m => m.wk))].sort();
-const dayList = d => UP.filter(m => m.dated && m.le === d);
+// Le jour d'un week-end : matchs fixés + créneaux provisoires (tuiles en pointillés)
+const dayList = d => UP.filter(m => m.dated && m.le === d).concat(UP.filter(m => !m.dated && m.sug && m.sug.d === d).map(m => ({ ...m, le: d, t: m.sug.t, dated: true, prop: true })));
+const nTxt = (l, sh) => { const f = l.filter(m => !m.prop).length, q = l.length - f, s = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  const t = (f ? s(f, 'match') : sh ? 'aucun' : 'aucun match') + (q ? ' · ' + s(q, sh ? 'prov.' : 'provisoire').replace('prov.s', 'prov.') : '');
+  return sh ? t : '(' + t + ')'; };
 function weekend() {
   const ws = weeks(); if (!ws.length) { $('#wCal').innerHTML = '<p class="empty">Aucun match à venir.</p>'; return; }
   if (!W.wk || !ws.includes(W.wk)) W.wk = ws.includes(CUR) ? CUR : ws[0];
@@ -91,12 +95,12 @@ function weekend() {
   const lab = d => { const x = D(d), j = JOURS_L[x.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + x.getUTCDate() + ' ' + MOIS[x.getUTCMonth()]; };
   const sh = DAYS.length > 2, labS = d => { const x = D(d); return ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][x.getUTCDay()] + ' ' + x.getUTCDate(); };
   $('#wDays').classList.toggle('many', sh); $('#wDays').style.gridTemplateColumns = sh ? `repeat(${DAYS.length},minmax(0,1fr))` : '';
-  $('#wDays').innerHTML = DAYS.map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${sh ? labS(d) : lab(d)}<span class="n2">${(n => sh ? (n ? n + ' match' + (n > 1 ? 's' : '') : 'aucun') : '(' + (n ? n + ' match' + (n > 1 ? 's' : '') : 'aucun match') + ')')(dayList(d).length)}</span></button>`).join('');
+  $('#wDays').innerHTML = DAYS.map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${sh ? labS(d) : lab(d)}<span class="n2">${nTxt(dayList(d), sh)}</span></button>`).join('');
   // Sur ordinateur, samedi et dimanche côte à côte ; sur téléphone, le jour choisi
   $('#wCal').innerHTML = `<div class="wd2">${DAYS.map((d, i) => `${i === DAYS.length - 2 && i % 2 ? '<div class="wfill"></div>' : ''}<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${weekendHtml(dayList(d), d, IND, MOB.matches ? 47 : 64)}</div>`).join('')}</div>`;
-  const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated);
-  $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? `<span class="o"><b>${todo.length}</b> à fixer</span>` : '<span class="g">Tout est fixé</span>'}`;
-  $('#wTodo').innerHTML = todo.length ? `<h3 class="day">Date à fixer ce week-end</h3>` + todo.map(m => `<div class="up"><div class="mid"><span class="vs2">${chip(m.k, m.team)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span></div>${statusTag(m, 0)}</div>`).join('') : '';
+  const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated), nP = todo.filter(m => m.sug).length, rest = sortPending(todo.filter(m => !m.sug));
+  $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? (nP ? `<span class="o"><b>${nP}</b> provisoire${nP > 1 ? 's' : ''}</span>` : '') + (rest.length ? `<span class="av"><b>${rest.length}</b> ${rest.some(m => m.home && !m.ext) ? 'pas encore fixé' + (rest.length > 1 ? 's' : '') : 'à venir'}</span>` : '') : '<span class="g">Tout est fixé</span>'}`;
+  $('#wTodo').innerHTML = rest.length ? `<h3 class="day">Date à venir ce week-end</h3>` + rest.map(m => `<div class="up"><div class="mid"><span class="vs2">${chip(m.k, m.team)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span></div>${statusTag(m, 0)}</div>`).join('') : '';
 }
 
 /* ---------- Mon équipe ---------- */
@@ -203,6 +207,8 @@ route();
     const [p0, s, gc, x] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), j('data/settings.json'), j('data/google.json'), j('data/ffhb.json')]);
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
+    // Créneaux provisoires : les mêmes propositions que dans l'admin, pour les matchs à domicile pas encore fixés
+    try { const A = analyse(UP, s.indispos || [], TODAY); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
     head(); bars(); planning(); weekend(); equipe(); agendas();
   } catch (err) {
