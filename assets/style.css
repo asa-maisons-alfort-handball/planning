@@ -738,3 +738,33 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .wto{display:block;align-self:flex-start;line-height:27px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .wtc{align-items:flex-start}
 @media(min-width:700px){.tag.t-prov,.tag.t-av{box-sizing:border-box;min-width:112px;height:26px;justify-content:center;padding:0 10px;border-width:2px;font-size:13px;line-height:1}.tag.t-ok,.tag.t-todo,.tag.t-wait{line-height:1}}
+/* Bandeau noir compact (ordinateur) : titre à gauche, trois pastilles à droite, onglets dessous ; même hauteur en public et en admin */
+.dbr{display:none}
+.astrip{display:none}
+@media(min-width:700px){
+ .dbr{display:inline}
+ .top,.pub .top{min-height:0;height:136px;padding-top:16px;padding-bottom:0}
+ .top>.wrap{position:relative}
+ .top .head{flex-wrap:nowrap;align-items:center;height:62px;gap:20px;margin:0}
+ .top .head>div{min-width:0}
+ .top .sub,.pub .top .sub{display:none}
+ .top h1,.pub .top h1{font-size:44px;line-height:.95;margin:0;white-space:nowrap}
+ body:not(.pub) .top h1{font-size:34px;line-height:1}
+ .pub .top .club{margin:0 0 2px}
+ .top .figs,.pub .figs{position:absolute;right:0;top:0;height:62px;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center}
+ .top .fig1,.pub .fig1{padding:8px 14px;display:flex;align-items:center;gap:10px;white-space:nowrap;height:46px}
+ .top .fig1 b,.pub .fig1 b{display:inline;font-size:26px}
+ .top .fig1 span,.pub .fig1 span{font-size:12.5px;line-height:1.2;display:block}
+ .top .tabs{margin-top:auto}
+ .top .hbtns{display:none!important}
+ .astrip{display:flex;position:relative}
+ .astrip .alinks{position:absolute;right:max(16px,calc((100% - 1240px)/2 + clamp(16px,5vw,64px)));display:flex;gap:18px;font-weight:600}
+ .astrip .alinks a{color:inherit;text-decoration:none}.astrip .alinks a:hover{text-decoration:underline}
+}
+@media(min-width:700px) and (max-width:1179px){
+ .top,.pub .top{height:auto}
+ .top .head{height:auto;padding-bottom:4px}
+ .top .figs,.pub .figs{position:static;height:auto;margin:10px 0 14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .top .fig1,.pub .fig1{white-space:normal;height:auto}
+ .top .tabs{margin-top:0}
+}

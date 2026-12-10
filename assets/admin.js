@@ -41,7 +41,7 @@ $('#loginF').addEventListener('submit', async e => {
   try { await login($('#tok').value.trim(), $('#remember').checked); }
   catch (err) { TOKEN = null; $('#loginMsg').textContent = err.status === 401 ? 'Ce jeton n\'est pas valide ou a expiré.' : err.status === 403 || err.status === 404 ? 'Ce jeton ne donne pas le droit de modifier le projet planning.' : 'Connexion impossible : ' + err.message; }
 });
-$('#logout').addEventListener('click', () => { store.set(null); TOKEN = null; location.hash = ''; location.reload(); });
+document.querySelectorAll('.logout').forEach(b => b.addEventListener('click', e => { e.preventDefault(); store.set(null); TOKEN = null; location.hash = ''; location.reload(); }));
 
 async function load() {
   say('Chargement des données…');
@@ -137,11 +137,11 @@ const couvre = m => { const p = pretOf(m.le); return !!p && m.t >= mins(p.de) &&
 function say(t) { const m = $('#msg'); m.textContent = t; m.classList.toggle('on', !!t); }
 function figs() {
   const A = AN.A, C = conflitsOuverts(), nX = Object.values(C).reduce((n, l) => n + l.length, 0);
-  $('#figs').innerHTML = `<div class="fig1 ${A.todo.length ? 'hot' : ''}"><b>${A.todo.length}</b><span>matchs à domicile à conclure</span></div>
-  <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>conflits (salles, horaires, entraîneurs)</span></div>
-  <div class="fig1"><b>${A.wait.length}</b><span>déplacements en attente de l'adversaire</span></div>`;
+  $('#figs').innerHTML = `<div class="fig1 ${A.todo.length ? 'hot' : ''}"><b>${A.todo.length}</b><span>matchs à domicile<br class="dbr"> à conclure</span></div>
+  <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>conflits<br class="dbr"> (salles, horaires, entraîneurs)</span></div>
+  <div class="fig1"><b>${A.wait.length}</b><span>déplacements en attente<br class="dbr"> de l'adversaire</span></div>`;
   $('#nAl').textContent = A.todo.length || ''; $('#nCf').textContent = nX || '';
-  $('#who').textContent = ST.importedAt ? 'Dernier import : ' + new Date(ST.importedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : 'Aucun import pour l\'instant';
+  const whoT = ST.importedAt ? 'Dernier import : ' + new Date(ST.importedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : 'Aucun import pour l\'instant'; document.querySelectorAll('#who,.who2').forEach(e => { e.textContent = whoT; });
 }
 const sansPret = () => UP.filter(m => atJ(m) && m.dated && m.le >= TODAY && !couvre(m));
 function alertes() {

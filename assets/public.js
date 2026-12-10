@@ -24,9 +24,9 @@ function head() {
   const L = wkLabel(CUR), we = UP.filter(m => m.dated && (m.le === L.sat || m.le === L.sun));
   const fut = UP.filter(m => !m.dated || m.le >= TODAY);
   $('#wkline').textContent = `Ce week-end : ${L.big} (${L.small})`;
-  $('#figs').innerHTML = `<div class="fig1"><b class="red">${we.length}</b><span>matchs ce week-end, dont ${we.filter(m => m.home).length} à domicile</span></div>
-  <div class="fig1"><b>${fut.filter(m => m.dated).length}</b><span>matchs à venir avec date et horaire</span></div>
-  <div class="fig1"><b>${fut.filter(m => !m.dated).length}</b><span>matchs pas encore fixés</span></div>`;
+  $('#figs').innerHTML = `<div class="fig1"><b class="red">${we.length}</b><span>matchs ce week-end<br class="dbr"> dont ${we.filter(m => m.home).length} à domicile</span></div>
+  <div class="fig1"><b>${fut.filter(m => m.dated).length}</b><span>matchs à venir<br class="dbr"> avec date et horaire</span></div>
+  <div class="fig1"><b>${fut.filter(m => !m.dated).length}</b><span>matchs<br class="dbr"> pas encore fixés</span></div>`;
   // Bandeau de mise à jour : « aujourd'hui à 10:36 », « hier à 18:12 », sinon « le 30 novembre à 09:05 »
   if (META.importedAt) {
     const d = new Date(META.importedAt), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
