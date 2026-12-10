@@ -112,7 +112,7 @@ export function weekendHtml(list, day, ind, PX = 64) {
   const lane = (ms, side) => pack(ms).map(m => { const s = shade(m.k, m.team), w = 100 / m._n;
     return `<div class="blk2${m.home ? '' : ' away'}${m.k === 'N2' ? ' n2' : ''}${m.prop ? ' prov' : ''}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;--bc:${acc(s)};background-color:${s[0]};color:${s[1]}${s[2] ? ';box-shadow:inset 0 0 0 2px ' + s[2] : ''}" title="${esc(hm(m.t) + (m.prop ? ' (provisoire) ' : ' ') + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}">${m.home ? '' : '<span class="xb xd">EXT</span>'}${m.prop ? '<span class="pb">provisoire</span>' : ''}<b>${hm(m.t)} · ${esc(short(m.team).replace(' ans', ''))}</b><span>${m.home ? '' : '<i class="xb xm">EXT</i>à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span>${!m.home && m.villeN ? `<em class="vl">${esc(ville(m.ville) || m.villeN)}</em>` : ''}</div>`; }).join('');
   const H = list.filter(m => m.home), A = list.filter(m => !m.home);
-  return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0] : 'À domicile')}</span><span class="ln"><span class="xb xl">EXT</span>En déplacement</span></div>
+  return warn + `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.h}<span class="lnt">${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0].replace(/^Gymnase des /, 'Les ') : 'À domicile')}</span></span><span class="ln"><span class="xb xl">EXT</span>En déplacement</span></div>
   <div class="tl" style="height:${y(hi) + 8}px">${grid}<div class="lane l1">${lane(H)}</div><div class="lane l2">${lane(A)}</div></div></div>`;
 }
 

@@ -720,3 +720,11 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 /* DOM / EXT toujours à l'extrême droite des lignes, alignés d'une ligne à l'autre */
 .rt .dxr{order:2;min-width:44px;text-align:center}
 .mrow .rt .dxr{display:inline-block}.mrow .meta>.dx{display:none}
+
+/* Week-end : en-têtes de colonnes sur une ligne, liste « date à venir » alignée */
+.ln{min-width:0;white-space:nowrap}.ln .lnt{overflow:hidden;text-overflow:ellipsis}
+.wtr{display:flex;align-items:center;gap:10px}
+.wtc{flex:none;width:96px;display:flex}.wtc .tm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wto{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.wtr .tag{flex:none}
+.wtc .tm{width:100%;justify-content:center;text-align:center;box-sizing:border-box}.wtc{width:92px}
