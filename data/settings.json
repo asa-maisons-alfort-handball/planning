@@ -25,5 +25,14 @@
    "a": null,
    "m": "Mail de M. Deniel du 07/12/2026"
   }
+ ],
+ "resolus": [
+  {
+   "k": "coach|WAHBPUS|2027-01-16|840|pas le dimanche matin : l'entraîneur des U11 éq. 3 préfère le dimanche matin",
+   "ty": "coach",
+   "desc": "U11 · équipe 3 contre US Fontenay HB 2 · sam. 16/01 14:00",
+   "at": "2026-12-11",
+   "c": "PDS indispo le dimanche 17"
+  }
  ]
 }
