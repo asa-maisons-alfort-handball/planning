@@ -190,7 +190,7 @@ const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" sty
 
 export function legendHtml(up) {
   const cs = Object.keys(CATS).filter(k => k !== 'AUT' && up.some(m => m.k === k));
-  return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i><b>provisoire</b> : horaire prévu par le club, pas encore validé</span><span><i class="sw w"></i><b>à venir</b> : date fixée par l'adversaire</span></div></div>`
+  return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i><b>provisoire</b> : horaire prévu par le club, pas encore validé</span></div><div class="lgrow"><b class="lgt"></b><span><i class="sw w"></i><b>à venir</b> : date fixée par l'adversaire</span></div></div>`
     + `<div class="lgrow lgteams"><b class="lgt">Équipes</b>` + cs.map(k => { const tn = [...new Set(up.filter(m => m.k === k).map(m => m.team))].sort();
-      return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${acc(shade(k, t))}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('') + `</div>`;
+      return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="${k === 'U11' ? `background:transparent;border:2px solid ${acc(shade(k, t))}` : `background:${acc(shade(k, t))}`}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('') + `</div>`;
 }
