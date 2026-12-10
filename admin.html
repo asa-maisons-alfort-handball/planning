@@ -37,9 +37,10 @@
 .prop{font:600 15px Saira,sans-serif;white-space:nowrap}
 .cp{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
 .lane{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
-.lane b{font:600 15px Saira,sans-serif}.lane b .sl{display:block;font:700 11px Saira,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin-top:1px}.lane.sub b>span.d0{visibility:hidden}.track .hors{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--ld21) 0 6px,var(--soft) 6px 12px)}.lane b small{display:block;font:400 13px Saira,sans-serif;color:var(--mut)}
+.lane b{font:600 15px Saira,sans-serif}.lane b .sl{display:block;font:700 11px Saira,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin-top:1px}.lane.sub b>span.d0{visibility:hidden}.track .hors{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--hc,var(--ld21)) 0 8px,var(--soft) 8px 16px)}.lane b small{display:block;font:400 13px Saira,sans-serif;color:var(--mut)}
 .track{position:relative;height:58px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
 .track.off{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,var(--ld21) 8px 16px)}
+.dbox .lane.co>b{background:var(--cb,#fff7f0)}
 .off-l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;text-align:center;padding:0 8px}
 .tick{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}.tick i{position:absolute;bottom:2px;left:3px;font-style:normal;font-size:11px;color:var(--mut)}
 .blk{position:absolute;top:6px;bottom:16px;border-radius:7px;padding:3px 6px;font-size:12px;font-weight:600;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:2px solid transparent}
@@ -63,7 +64,6 @@
 .dbox .lane{grid-template-columns:200px minmax(0,1fr);gap:0;margin:0;align-items:stretch;border-top:1px solid var(--line)}
 .dbox .lane:first-child{border-top:0}
 .dbox .lane>b{background:#eef2f6;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
-.dbox .lane.co>b{background:#fff7f0}
 .dbox .lane b .d0{display:none}
 .dbox .lane b small{font-size:12px}
 .dbox .track{border:0;border-radius:0;height:72px}
