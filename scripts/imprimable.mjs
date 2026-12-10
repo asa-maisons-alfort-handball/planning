@@ -26,8 +26,9 @@ function cellule(m) {
   const quand = m.dated ? `${J[D(m.le).getUTCDay()]} ${jm(m.le)} · ${hm(m.t)}` : 'Date à fixer';
   const lieu = m.dated && (m.salleN || m.ville) ? [m.salleN, ville(m.ville)].filter(Boolean).join(', ') : '';
   const adr = m.dated && !m.home && m.adr ? rue(m.adr) : '';
+  const cup = /coupe/i.test(m.comp || '');
   return `<div class="m ${m.home ? 'dom' : 'ext'} ${st}">
-  <b class="q">${esc(quand)}</b>
+  <b class="q">${esc(quand)}${cup ? '<span class="cup" title="Coupe">C</span>' : ''}</b>
   <span class="o">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>
   ${lieu ? `<span class="l">${esc(lieu)}</span>` : ''}${adr ? `<span class="l">${esc(adr)}</span>` : ''}
   ${r.r ? `<span class="s ${r.r}">${r.r === 'v' ? 'Victoire' : r.r === 'd' ? 'Défaite' : 'Nul'} ${r.txt}</span>` : ''}
@@ -61,7 +62,7 @@ export function imprimable(all, settings, importedAt, today) {
   <thead><tr><th></th>${bans}</tr><tr><th class="h0">Équipe</th>${wks.map(w => { const s = add(monOf(w), 5); return `<th class="wk">Semaine ${+w.slice(5)}<small>${jm(s)} – ${jm(add(s, 1))}</small></th>`; }).join('')}</tr></thead>
   <tbody>${rows}</tbody>
  </table>
- <footer><span class="lg"><i class="dom"></i>à domicile</span><span class="lg"><i class="ext"></i>à l'extérieur</span><span class="lg"><i class="bar ok"></i>date fixée</span><span class="lg"><i class="bar todo"></i>à fixer (domicile)</span><span class="lg"><i class="bar wait"></i>attente adversaire</span><span class="url">Toujours à jour sur asa-maisons-alfort-handball.github.io/planning</span></footer>
+ <footer><span class="lg"><i class="dom"></i>à domicile</span><span class="lg"><i class="ext"></i>à l'extérieur</span><span class="lg"><span class="cup">C</span>match de coupe</span><span class="lg"><i class="bar ok"></i>date fixée</span><span class="lg"><i class="bar todo"></i>à fixer (domicile)</span><span class="lg"><i class="bar wait"></i>attente adversaire</span><span class="url">Toujours à jour sur asa-maisons-alfort-handball.github.io/planning</span></footer>
 </section>`);
   }
   const ff = [[400, 'saira-latin-400'], [600, 'saira-latin-600'], [700, 'saira-latin-700']].map(([w, f]) => `@font-face{font-family:Saira;font-weight:${w};src:url(assets/fonts/${f}-normal.woff2) format('woff2')}`).join('')
@@ -93,7 +94,9 @@ td{background:#fafaf8;border-radius:1.5mm;padding:0;height:17mm}
 .m+.m{margin-top:1mm}
 .m.dom{background:#fdebdc}.m.ext{background:#ececea}
 .m.ok{border-bottom-color:#0f7a4a}.m.todo{border-bottom-color:#ff7a1a}.m.wait{border-bottom-color:#ffc9a0}
-.m .q{font-size:6.8pt}.m.todo .q,.m.wait .q{color:#a34a00}
+.m .q{font-size:6.8pt;display:flex;align-items:flex-start;justify-content:space-between;gap:1mm}
+.cup{flex:none;font:800 6.5pt/1 Saira,sans-serif;border:.35mm solid #10223a;border-radius:.8mm;padding:.3mm .7mm;color:#10223a;background:#fff}
+.lg .cup{display:inline-block}.m.todo .q,.m.wait .q{color:#a34a00}
 .m .o b{font-weight:700}.m .l{color:#5a6b80;font-size:6pt}
 .m .s{font-weight:700;font-size:6.6pt}.m .s.v{color:#0f7a4a}.m .s.d{color:#5a6b80}
 footer{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:1.5mm 4mm;font-size:6.8pt;color:#5a6b80}
