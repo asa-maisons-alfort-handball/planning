@@ -693,3 +693,6 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .blk2.away>b{padding-right:34px}
 .blk2.away .vl{font-style:normal;font-size:11px;opacity:.85}
 @media(max-width:699px){.blk2.away>b{padding-right:0}.blk2.away .vl{display:none}}
+
+/* Week-end avec un match en semaine : un onglet de jour de plus */
+.seg.many button{padding:0 2px;font-size:14.5px;line-height:1.2}.seg.many .n2{font-size:11.5px;white-space:nowrap}

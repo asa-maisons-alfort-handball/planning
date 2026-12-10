@@ -165,7 +165,7 @@ function palais() {
   const blk = (s, e, m, p, span, extra = '') => { const l = Math.max(0, (s - p[0]) / span * 100), w = Math.max(2, (Math.min(e, p[1]) - Math.max(s, p[0])) / span * 100), sh = shade(m.k, m.team);
     const tn = m.team.replace(' · équipe ', ' éq.').replace(' ans', '').replace(' (Entente)', ''), who = (m.home ? '' : 'à ') + m.opp;
     return `<span class="blk ${extra}${m.home ? '' : ' ext'}" style="left:${l}%;width:${w}%;${sty(sh)}" title="${esc(hm(s) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}"><b>${esc(tn)}</b> <span class="bt">${esc(hm(s))}</span><span class="bo">${m.sug ? 'proposé · ' : ''}${esc(who)}</span>${m.home ? '' : '<i class="xb">EXT</i>'}</span>`; };
-  const frame = d => { const p0 = PLAGES[dow(d)], p = [p0[0], dow(d) === 6 ? 23 * 60 : p0[1]]; let ticks = ''; for (let h = Math.ceil(p[0] / 60) * 60; h < p[1]; h += 60) ticks += `<span class="tick" style="left:${(h - p[0]) / (p[1] - p[0]) * 100}%"><i>${h / 60}h</i></span>`; return { p0, p, span: p[1] - p[0], ticks }; };
+  const frame = d => { const p0 = PLAGES[dow(d)] || [18 * 60, 22 * 60 + 30], p = [p0[0], dow(d) === 6 ? 23 * 60 : p0[1]]; let ticks = ''; for (let h = Math.ceil(p[0] / 60) * 60; h < p[1]; h += 60) ticks += `<span class="tick" style="left:${(h - p[0]) / (p[1] - p[0]) * 100}%"><i>${h / 60}h</i></span>`; return { p0, p, span: p[1] - p[0], ticks }; };
   // une journée = un bloc : axe des heures commun en haut, puis les frises (Palais, Juilliottes, matchs des coachs) collées
   const lane = d => { const { p, span } = frame(d), ax = []; for (let h = Math.ceil(p[0] / 60) * 60; h < p[1]; h += 60) ax.push(`<i style="left:${(h - p[0]) / span * 100}%">${h / 60}h</i>`);
     return `<div class="dayb"><div class="dayh"><b>${fds(d)}</b><div class="axis">${ax.join('')}</div></div><div class="dbox">${lane0(d)}</div></div>`; };
@@ -187,7 +187,8 @@ function palais() {
   };
   $('#pds').innerHTML = wks.length ? wks.map(k => { const sat = add(monOf(k), 5), todo = AN.A.todo.filter(m => m.wk === k);
     const L = wkLabel(k);
-    return `<div class="week" style="margin-top:26px"><h2>${L.big}<small>${L.small}</small></h2>${lane(sat)}${lane(add(sat, 1))}
+    const wd = [...new Set(UP.filter(m => m.wk === k && m.dated && m.home && m.le !== sat && m.le !== add(sat, 1)).map(m => m.le))].sort(); // match à domicile en semaine (rare)
+    return `<div class="week" style="margin-top:26px"><h2>${L.big}<small>${L.small}</small></h2>${wd.map(lane).join('')}${lane(sat)}${lane(add(sat, 1))}
     ${todo.length ? `<ul class="sugl">${todo.map(m => { const s = AN.sug[m.code]; return `<li>${esc(m.team)} contre ${esc(m.opp)} : ${s ? 'proposé <b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' + (s.note ? ' (' + esc(s.note) + ')' : '') : '<b>aucun créneau libre ce week-end</b>'}</li>`; }).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="empty">Aucun match à domicile à venir.</p>';
 }
 function indispos() {

@@ -128,8 +128,8 @@ export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team =>
   .sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || rankTeam(a.team) - rankTeam(b.team) || a.team.localeCompare(b.team));
 
 /* ---------- Contrôles ---------- */
-export function ruleOk(m) { if (!m.dated) return true; const r = (RULES[dow(m.le)] || {})[m.k]; return !!r && m.t >= r[0] && m.t <= r[1]; }
-export function plageOk(m) { const p = PLAGES[dow(m.le)]; return !!p && m.t >= p[0] && (m.t + m.dur <= p[1] || (dow(m.le) === 6 && LATE(m.k) && m.t === 1260)); }
+export function ruleOk(m) { if (!m.dated || !RULES[dow(m.le)]) return true; const r = RULES[dow(m.le)][m.k]; return !!r && m.t >= r[0] && m.t <= r[1]; }
+export function plageOk(m) { const p = PLAGES[dow(m.le)]; if (!p) return true; return m.t >= p[0] && (m.t + m.dur <= p[1] || (dow(m.le) === 6 && LATE(m.k) && m.t === 1260)); }
 
 // Repère conflits, horaires hors règles, matchs sur indisponibilités, et propose un créneau
 // au Palais des Sports pour chaque match à domicile sans date.
