@@ -803,3 +803,4 @@ main{min-height:100vh}
 
 @media(min-width:700px){.pdfbox{display:none}}
 @media(max-width:699px){.pdfrow{display:none}}
+.it .what>.tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}
