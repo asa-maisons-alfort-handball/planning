@@ -185,7 +185,7 @@ export function teamHtml(teams, up, past, TODAY, links) {
         + kk.map(k => { const ms = byWk.get(k); return `<div class="wkg${ms ? '' : ' e'}"><div class="wn" title="Semaine ${+k.slice(5)}"><b>${+k.slice(5)}</b><i></i></div><div class="wl">${ms ? ms.map(row).join('') : `<div class="we"><b>${esc(wkLabel(k).big)}</b><span class="sep">·</span><i>pas de match</i></div>`}</div></div>`; }).join(''); }).join('');
   })() || '<p class="empty">Aucun match à venir.</p>'}</div>`;
 }
-const short2 = t => t.replace(' · équipe ', ' · ').replace(' (Entente)', '');
+const short2 = t => t.replace(' · équipe ', ' · ').replace(' (Entente)', '').replace(/^Seniors /, '');
 const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" style="${sty(sh)}">${esc(short2(m.team))}</span>`; };
 
 export function legendHtml(up) {
