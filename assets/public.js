@@ -206,8 +206,9 @@ route();
 
 (async () => {
   try {
-    const j = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-    const [p0, s, gc, x] = await Promise.all([fetch('data/planning.json', { cache: 'no-cache' }).then(r => r.json()), j('data/settings.json'), j('data/google.json'), j('data/ffhb.json')]);
+    // les téléchargements sont lancés dès le <head> (voir index.html) pour ne pas attendre le chargement des scripts
+    const pre = window.__pre || {}, j = (k, u) => (pre[k] || fetch(u, { cache: 'no-cache' })).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const [p0, s, gc, x] = await Promise.all([(pre.p || fetch('data/planning.json', { cache: 'no-cache' })).then(r => r.json()), j('s', 'data/settings.json'), j('g', 'data/google.json'), j('f', 'data/ffhb.json')]);
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
     { const seen = new Map(); for (const m of UP.concat(PAST)) if (m.k !== 'AUT' && !seen.has(m.team)) seen.set(m.team, { team: m.team, k: m.k }); setRamp([...seen.values()]); }

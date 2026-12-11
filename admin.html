@@ -80,9 +80,9 @@
 .lane.co .hors{z-index:1;background:color-mix(in srgb,var(--tc,#888) 8%,transparent);box-sizing:border-box}
 .lane.co .hors::after{content:'À éviter';position:absolute;left:0;right:0;bottom:0;height:16px;background:color-mix(in srgb,var(--tc,#888) 38%,#fff);color:#1a1a1a;font:700 10px/16px Roboto,sans-serif;letter-spacing:.4px;text-transform:uppercase;padding-left:8px;white-space:nowrap;overflow:hidden}
 /* tuiles : équipe + heure d'abord, adversaire en petit */
-.blk{padding:3px 4px;z-index:2}.dbox .blk{padding:4px 4px}
+.blk{border-width:0;padding:5px 6px;z-index:2}.dbox .blk{padding:6px 6px}.blk.sug{border-width:2px;padding:3px 4px}.dbox .blk.sug{padding:4px 4px}
 .blk>b{font-size:12.5px}.blk .bt{font-size:12px;font-weight:700;opacity:1}
-.blk .bo{font-size:10.5px;opacity:.8}.blk.ext{padding-right:32px}
+.blk .bo{font-size:10.5px;opacity:.8}.blk.ext{padding-right:34px}
 /* message d'état en bulle flottante : ne décale jamais la mise en page */
 #msg.on{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;margin:0;max-width:min(92vw,640px);box-shadow:0 4px 18px rgba(0,0,0,.28);border:1px solid var(--line)}
 </style>
