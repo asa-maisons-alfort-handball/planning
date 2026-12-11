@@ -82,7 +82,7 @@ header p{margin:0;font-size:8pt;color:#bdbdbd}
 table{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:fixed;margin:0 -1.2mm}
 th,td{vertical-align:top;text-align:left}
 th:first-child{width:27mm}
-.bans{padding:0}.ban{display:block;border-radius:1.5mm;padding:1mm 1.5mm;font-size:6.5pt;font-weight:700;margin-bottom:.8mm;text-transform:uppercase;letter-spacing:.2px}
+.bans{padding:0}.ban{display:block;min-height:12.4mm;box-sizing:border-box;border-radius:1.5mm;padding:1mm 1.5mm;font-size:6.5pt;font-weight:700;margin-bottom:.8mm;text-transform:uppercase;letter-spacing:.2px}
 .ban small{display:block;font-weight:400;text-transform:none;letter-spacing:0}
 .vac{background:#dfeefb;color:#0f4c81}.ind{background:#fff2b8;color:#6b5200}
 .wk,.h0{font:500 10pt/1.1 Oswald,sans-serif;text-transform:uppercase;padding:1.2mm 1.5mm;border-bottom:.6mm solid #10223a}
