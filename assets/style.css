@@ -799,3 +799,5 @@ main{min-height:100vh}
 @media(max-width:699px){.upbox .up.mt .meta .dx{min-width:62px;text-align:center;box-sizing:border-box;padding-left:0;padding-right:0}}
 /* admin mobile : place des 3 tuiles de chiffres réservée avant leur remplissage */
 @media(max-width:699px){body:not(.pub) .figs:empty{min-height:269px}}
+/* pastilles d'équipe du calendrier : hauteur entière et sans rognage du contour, quel que soit le zoom */
+.vs2 .tm,.up.mt .vs2 .tm{box-sizing:border-box;height:25px;line-height:21px;padding-top:0;padding-bottom:0;top:0;overflow:visible;vertical-align:middle}
