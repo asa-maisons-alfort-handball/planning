@@ -111,7 +111,7 @@ function equipe() {
   const ts = sortTeams([...UP, ...PAST]).sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || (a.k === 'SEN' ? rankTeam(b.team) - rankTeam(a.team) : num(b.team) - num(a.team)));
   MY = MY.filter(x => ts.some(t => t.team === x));
   const full = MY.length >= 2;
-  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${acc(sh)};--f:${sh[1]};--fill:${sh[0]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
+  $('#tpills').innerHTML = ts.map((t, i) => { const sh = shade(t.k, t.team), on = MY.includes(t.team), r = i / Math.max(ts.length - 1, 1), gc = `hsl(356 ${Math.round(78 - 62 * r)}% ${Math.round(76 - 70 * r)}%)`; return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${gc};--f:${r > .35 ? '#fff' : '#3a0a10'};--fill:${gc}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
   $('#tcount').textContent = MY.length ? `${MY.length} sur 2 choisie${MY.length > 1 ? 's' : ''}` : 'touche une équipe';
   const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 64;
   pillArrows();
