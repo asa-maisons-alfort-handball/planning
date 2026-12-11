@@ -800,3 +800,6 @@ main{min-height:100vh}
 /* admin mobile : place des 3 tuiles de chiffres réservée avant leur remplissage */
 @media(max-width:699px){body:not(.pub) .figs:empty{min-height:269px}}
 @media(min-width:700px){.upbox .up.mt .meta .dx{min-width:62px;text-align:center;box-sizing:border-box;padding-left:0;padding-right:0}}
+
+@media(min-width:700px){.pdfbox{display:none}}
+@media(max-width:699px){.pdfrow{display:none}}
