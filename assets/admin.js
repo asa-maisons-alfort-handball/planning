@@ -211,7 +211,7 @@ function palais() {
     // matchs des équipes dont un entraîneur joue (ex. R1 pour le coach des U13 éq. 1) : le créneau et la marge de trajet, en hachuré
     const oth = AVEC.flatMap(([team, cs]) => UP.filter(o => o.team === team && o.dated && o.le === d && !o.pds).map(o => [o, cs])).map(([o, cs]) => {
       const c = cs[0], whole = c.avantExt == null && !o.home, a0 = whole ? p[0] : o.t - (c.avantExt ?? c.avant), a1 = whole ? p[1] : o.t + o.dur + (c.apresExt ?? c.apres);
-      const vc = salleC(nice(o.ville || o.salle || '?')), z = `<span class="hors" style="--hc:${pastel(vc)};left:${Math.max(0, (a0 - p[0]) / span * 100)}%;width:${Math.max(1, (Math.min(a1, p[1]) - Math.max(a0, p[0])) / span * 100)}%" title="${esc('Entraîneur indisponible : ' + c.raison)}"></span>`;
+      const vc = salleC(nice(o.ville || o.salle || '?')), sh0 = shade(o.k, o.team), z = `<span class="hors" style="--hc:${pastel(vc)};--tc:${sh0[2] || sh0[0]};left:${Math.max(0, (a0 - p[0]) / span * 100)}%;width:${Math.max(1, (Math.min(a1, p[1]) - Math.max(a0, p[0])) / span * 100)}%" title="${esc('Entraîneur indisponible : ' + c.raison)}"></span>`;
       return `<div class="lane sub co"><b style="background:color-mix(in srgb, ${vc} 10%, var(--bg))"><span class="d0">${fds(d)}</span><span class="sl">${esc(o.team)}</span><small>${o.home ? 'domicile' : 'à ' + esc(nice(o.ville || o.salle || '?'))} · coach ${esc(cs.map(x => x.team.replace(' · équipe ', ' éq.')).join(', '))}</small></b><div class="track">${z}${ticks}${o.t < p[1] ? blk(o.t, o.t + o.dur, o, p, span) : ''}</div></div>`; }).join('');
     const pr = pretOf(d), jm = J.filter(m => m.le === d);
     if (!pr && !jm.length) return pds + oth;
