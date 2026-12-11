@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="assets/icons/favicon-admin-180.png">
 <meta name="apple-mobile-web-app-title" content="Admin planning">
 <meta name="theme-color" content="#161616">
-<link rel="preload" href="assets/fonts/saira-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/saira-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/saira-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/roboto-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/roboto-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <style>
 :root{--ld21:#ffe1cc}
@@ -30,14 +30,14 @@
 .prev .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .al{margin-bottom:30px}
 .al h3{font-size:21px;padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;gap:10px;align-items:baseline}
-.al h3 small{font:500 14px Saira,sans-serif;color:var(--mut)}
+.al h3 small{font:500 14px Roboto,sans-serif;color:var(--mut)}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
 .it .what{font-size:15px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.it .what small{flex-basis:100%;color:var(--mut);font-size:13px}
 .it .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.prop{font:600 15px Saira,sans-serif;white-space:nowrap}
+.prop{font:600 15px Roboto,sans-serif;white-space:nowrap}
 .cp{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
 .lane{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
-.lane b{font:600 15px Saira,sans-serif}.lane b .sl{display:block;font:700 11px Saira,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin-top:1px}.lane.sub b>span.d0{visibility:hidden}.track .hors{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--hc,var(--ld21)) 0 8px,var(--soft) 8px 16px)}.lane b small{display:block;font:400 13px Saira,sans-serif;color:var(--mut)}
+.lane b{font:600 15px Roboto,sans-serif}.lane b .sl{display:block;font:700 11px Roboto,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin-top:1px}.lane.sub b>span.d0{visibility:hidden}.track .hors{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--hc,var(--ld21)) 0 8px,var(--soft) 8px 16px)}.lane b small{display:block;font:400 13px Roboto,sans-serif;color:var(--mut)}
 .track{position:relative;height:58px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
 .track.off{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,var(--ld21) 8px 16px)}
 .dbox .lane.co>b{background:var(--cb,#fff7f0)}
@@ -58,7 +58,7 @@
 /* Salles : une journée = un bloc, axe des heures commun (maquette V3) */
 .dayb{margin-top:14px}
 .dayh{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:end;margin-bottom:4px}
-.dayh>b{font:800 17px Saira,sans-serif}
+.dayh>b{font:800 17px Roboto,sans-serif}
 .axis{position:relative;height:16px}.axis i{position:absolute;bottom:0;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--mut)}
 .dbox{border:1.5px solid #cfd7e1;border-radius:12px;overflow:hidden}
 .dbox .lane{grid-template-columns:200px minmax(0,1fr);gap:0;margin:0;align-items:stretch;border-top:1px solid var(--line)}
@@ -69,11 +69,11 @@
 .dbox .track{border:0;border-radius:0;height:72px}
 .dbox .tick i{display:none}
 .dbox .blk{top:6px;bottom:6px;white-space:normal;padding:4px 7px;line-height:1.2}
-.blk>b{font:700 14px/1.15 'Saira Condensed',Saira,sans-serif;white-space:nowrap}
+.blk>b{font:500 14px/1.15 'Oswald',Roboto,sans-serif;white-space:nowrap}
 .blk .bt{font-size:11.5px;font-weight:500;opacity:.9;white-space:nowrap}
 .blk .bo{display:block;font-size:11.5px;font-weight:500;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk.ext{padding-right:34px}
-.blk .xb{position:absolute;top:4px;right:4px;font:700 9.5px/1 Saira,sans-serif;font-style:normal;letter-spacing:.3px;padding:2px 4px;border-radius:4px;background:rgba(255,255,255,.92);color:#2b3d55}
+.blk .xb{position:absolute;top:4px;right:4px;font:700 9.5px/1 Roboto,sans-serif;font-style:normal;letter-spacing:.3px;padding:2px 4px;border-radius:4px;background:rgba(255,255,255,.92);color:#2b3d55}
 @media(max-width:600px){.dayh,.dbox .lane{grid-template-columns:minmax(0,1fr)}.axis{display:none}}
 </style>
 </head>
