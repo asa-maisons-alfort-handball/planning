@@ -139,6 +139,18 @@ function agendas() {
     + ordre.filter(k => ts.some(t => t.k === k)).map(k => `<div class="catrow"><h3>${esc(CATS[k][0])}</h3><div class="cards">${ts.filter(t => t.k === k).map(t => card(t.team, t.k, UP.filter(m => m.team === t.team), slug(t.team))).join('')}</div></div>`).join('');
 }
 
+// Desktop : la tuile « Version PDF » s'arrête au bord droit de la dernière tuile de la rangée la plus remplie
+const pdfFit = () => {
+  const box = document.querySelector('.pdfbox'), c = $('#cals');
+  if (!box || !c || !c.offsetWidth) return;
+  box.style.maxWidth = '';
+  if (innerWidth < 700) return;
+  const x0 = c.getBoundingClientRect().left;
+  const right = Math.max(0, ...[...c.querySelectorAll('.card')].map(e => e.getBoundingClientRect().right));
+  if (right > x0) box.style.maxWidth = Math.round(right - box.getBoundingClientRect().left) + 'px';
+};
+if (window.ResizeObserver && $('#cals')) new ResizeObserver(pdfFit).observe($('#cals'));
+
 /* ---------- navigation ---------- */
 const VIEWS = ['planning', 'week-end', 'mon-equipe', 'agendas'];
 function route() {
