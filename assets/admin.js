@@ -1,11 +1,11 @@
-import { sty, CONTRAINTES, aContacter, nice, withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText } from './model.js';
+import { sty, CONTRAINTES, aContacter, nice, withExt, keepPlaces, PLAGES, shade, esc, enrich, today, add, monOf, wkOf, wkLabel, dow, fd, fds, hm, fh, mn, pad, analyse, diff, waText, JOURS, hh, crTxt } from './model.js';
 import { chip, ha } from './ui.js';
 
 const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
 const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const $ = s => document.querySelector(s);
 const TODAY = today();
-let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {};
+let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {}, ENT = null;
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
@@ -49,6 +49,7 @@ async function load() {
   ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; RES = s.resolus || []; HIST = h.imports || [];
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); EXT = r.ok ? await r.json() : {}; } catch { EXT = {}; }
+  try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); ENT = r.ok ? await r.json() : null; } catch { ENT = null; }
   say(''); render();
 }
 
@@ -154,7 +155,7 @@ function alertes() {
     + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à conclure.</p>';
   const C = conflitsOuverts(), bt = c => `<button class="cp" data-res="${esc(c.k)}" data-d="${esc(c.desc)}" data-ty="${c.ty}">Résolu</button>`, rows = l => l.map(c => line(c.m, c.extra, bt(c))).join('');
   const hist = RES.length ? `<div class="al"><h3>Conflits résolus<small>${RES.length}</small></h3><p class="note">Gardés ici pour mémoire. « Rouvrir » le remet dans la liste des conflits.</p>${[...RES].sort((x, y) => (y.at || '').localeCompare(x.at || '')).map(r => `<div class="it"><div class="what">${esc(r.desc)}<small>${esc(CT[r.ty] || '')} · résolu le ${r.at ? fds(r.at) : ''}${r.c ? ' · ' + esc(r.c) : ''}</small></div><div class="act"><button class="cp" data-reopen="${esc(r.k)}">Rouvrir</button></div></div>`).join('')}</div>` : '';
-  const open = sec('Contraintes des entraîneurs', C.coach.length, 'Matchs déjà fixés qui ne respectent pas une contrainte d\'entraîneur. Les contraintes sont décrites en tête de assets/model.js.', rows(C.coach))
+  const open = sec('Contraintes des entraîneurs', C.coach.length, 'Matchs déjà fixés qui tombent sur un entraînement (de l\'équipe, de son entraîneur, ou au Palais), ou qui ne respectent pas une contrainte d\'entraîneur (décrites en tête de assets/model.js).', rows(C.coach))
     + sec('Chevauchements au Palais des Sports', C.clash.length, '', rows(C.clash))
     + sec('Sur une indisponibilité du Palais des Sports', C.ind.length, 'À moins d\'un mois : en discuter avec la mairie et demander le gymnase des Juilliottes (horaires souhaités). Sinon, inversion ou report à demander au club adverse, COC en copie, avec le courrier de la mairie.', rows(C.ind))
     + sec('Aux Juilliottes sans créneau prêté', C.jui.length, 'Match prévu au gymnase des Juilliottes sans créneau prêté par la mairie ce jour-là, ou en dehors du créneau. À noter dans Disponibilités une fois confirmé.', rows(C.jui))
@@ -226,6 +227,19 @@ function palais() {
     return `<div class="week" style="margin-top:26px"><h2>${L.big}<small>${L.small}</small></h2>${wd.map(lane).join('')}${lane(sat)}${lane(add(sat, 1))}
     ${todo.length ? `<ul class="sugl">${todo.map(m => { const s = AN.sug[m.code]; return `<li>${esc(m.team)} contre ${esc(m.opp)} : ${s ? 'proposé <b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' + (s.note ? ' (' + esc(s.note) + ')' : '') : '<b>aucun créneau libre ce week-end</b>'}</li>`; }).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="empty">Aucun match à domicile à venir.</p>';
 }
+// Grille des entraînements de la saison (data/entrainements.json) : jours, horaires, salles, entraîneurs (prénom et initiale)
+function entrainements() {
+  const el = $('#entr'); if (!el) return;
+  if (!ENT) { el.innerHTML = '<p class="empty">Planning des entraînements indisponible.</p>'; return; }
+  const sl = ENT.salles, order = Object.keys(sl);
+  const rows = ENT.equipes.map(e => { const kk = e.team && (/^N2/.test(e.team) ? 'N2' : /^Seniors/.test(e.team) ? 'SEN' : e.team.slice(0, 3));
+    const lab = e.team ? chip(kk, e.team) : `<span class="tm" style="background:var(--soft);color:var(--ink)">${esc(e.label)}</span>`;
+    const cells = [1, 2, 3, 4, 5, 6].map(j => `<td>${e.cr.filter(c => c.j === j).map(c => `<span class="trs s-${c.s}" title="${esc(sl[c.s])}${c.n ? ' · ' + esc(c.n) : ''}">${esc(hh(c.de) + '-' + hh(c.a))}${c.n ? '*' : ''}</span>`).join('')}</td>`).join('');
+    return `<tr><th>${lab}<small>${esc(e.label)}</small></th>${cells}<td class="co">${esc(e.coachs.join(', ') || '')}</td></tr>`; }).join('');
+  el.innerHTML = `<div class="trw"><table class="trt"><thead><tr><th></th>${JOURS.slice(1, 7).map(j => `<th>${j.replace('.', '')}</th>`).join('')}<th>Entraîneurs</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="trl">${order.map(c => `<span class="trs s-${c}">${esc(sl[c])}</span>`).join('')}</div>
+  <p class="note">Source : ${esc(ENT.source)}. Les matchs qui tombent sur un de ces créneaux (équipe, entraîneur ou Palais) apparaissent dans Conflits. * selon disponibilité.</p>`;
+}
 function indispos() {
   const rows = [...IND.filter(i => i.d >= TODAY).map(i => ({ ...i, t: 'pds' })), ...PRETS.filter(i => i.d >= TODAY).map(i => ({ ...i, t: 'jui' }))].sort((a, b) => a.d.localeCompare(b.d) || a.t.localeCompare(b.t));
   $('#indList').innerHTML = rows.map(i => `<li><b style="white-space:nowrap;min-width:9.5em">${fd(i.d)}</b><span class="sal">${i.t === 'pds' ? 'Palais des Sports' : 'Gymnase des Juilliottes'}</span><span class="typ ${i.t === 'pds' ? 'off' : 'on'}">${i.t === 'pds' ? 'Indisponible' : 'Créneau prêté'}</span><span style="flex:1">${i.de ? (i.a ? 'De ' + i.de + ' à ' + i.a : 'À partir de ' + i.de) + (i.m ? ' · ' : '') : i.t === 'pds' ? 'Toute la journée · ' : ''}${esc(i.m || '')}</span><button class="cp" data-del="${i.t}|${esc(i.d)}">Retirer</button></li>`).join('') || '<li class="note">Aucune date à venir.</li>';
@@ -239,7 +253,7 @@ function historique() {
   $('#histNow').textContent = HIST.length ? 'Dernier import ' + ago(HIST[0].at) + '.' : 'Aucun import enregistré.';
   $('#histList').innerHTML = HIST.map(i => `<tr><td>${esc(new Date(i.at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(i.source)}</td><td class="num">${i.up}</td><td class="num">${i.past}</td><td class="num">${i.changes}</td><td class="num">${i.results}</td></tr>`).join('');
 }
-function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY); figs(); alertes(); palais(); indispos(); message(); historique(); }
+function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY, ENT); figs(); alertes(); palais(); entrainements(); indispos(); message(); historique(); }
 
 document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
@@ -249,7 +263,7 @@ document.addEventListener('click', async e => {
 });
 $('#waCopy').addEventListener('click', async e => { try { await navigator.clipboard.writeText(waText(CH, SITE)); e.target.textContent = 'Message copié'; } catch { e.target.textContent = 'Copie refusée : sélectionne le texte'; } });
 
-const VIEWS = ['importer', 'a-conclure', 'conflits', 'palais', 'indispos', 'message', 'historique'];
+const VIEWS = ['importer', 'a-conclure', 'conflits', 'palais', 'entrainements', 'indispos', 'message', 'historique'];
 function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
 window.addEventListener('hashchange', route); route();
 

@@ -1,0 +1,300 @@
+{
+ "maj": "2026-09-20",
+ "source": "Planning ASA créneaux 2026-27 (Olivier Musy, 20/09/2026)",
+ "salles": {
+  "PDS": "Palais des Sports",
+  "DEL": "Gymnase Delacroix",
+  "PEG": "Gymnase Charles Péguy",
+  "BRO": "Brossolette (Saint-Maur)"
+ },
+ "equipes": [
+  {
+   "team": "N2 (Entente)",
+   "label": "Entente N2",
+   "coachs": [
+    "Rodvan K.",
+    "Romain D."
+   ],
+   "cr": [
+    {
+     "j": 1,
+     "de": "20:30",
+     "a": "22:00",
+     "s": "BRO"
+    },
+    {
+     "j": 2,
+     "de": "20:15",
+     "a": "22:00",
+     "s": "PDS"
+    },
+    {
+     "j": 4,
+     "de": "20:15",
+     "a": "22:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": "Seniors R1",
+   "label": "Entente R1",
+   "coachs": [
+    "Zackary M."
+   ],
+   "cr": [
+    {
+     "j": 2,
+     "de": "20:30",
+     "a": "22:00",
+     "s": "BRO"
+    },
+    {
+     "j": 4,
+     "de": "20:30",
+     "a": "22:00",
+     "s": "BRO"
+    }
+   ]
+  },
+  {
+   "team": "Seniors D1",
+   "label": "SM1 D1",
+   "coachs": [
+    "Nicolas T."
+   ],
+   "cr": [
+    {
+     "j": 1,
+     "de": "20:00",
+     "a": "22:00",
+     "s": "PDS"
+    },
+    {
+     "j": 3,
+     "de": "20:00",
+     "a": "22:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": "Seniors D3",
+   "label": "SM2 D3",
+   "coachs": [
+    "Vincent R."
+   ],
+   "cr": [
+    {
+     "j": 1,
+     "de": "20:00",
+     "a": "22:00",
+     "s": "PDS"
+    },
+    {
+     "j": 4,
+     "de": "20:30",
+     "a": "22:00",
+     "s": "DEL"
+    }
+   ]
+  },
+  {
+   "team": null,
+   "label": "Loisir",
+   "coachs": [
+    "Olivier M."
+   ],
+   "cr": [
+    {
+     "j": 4,
+     "de": "20:30",
+     "a": "22:00",
+     "s": "DEL",
+     "n": "selon dispo"
+    },
+    {
+     "j": 6,
+     "de": "11:00",
+     "a": "12:30",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": "U18 · équipe 1",
+   "label": "U18",
+   "coachs": [
+    "Julien M."
+   ],
+   "cr": [
+    {
+     "j": 2,
+     "de": "19:00",
+     "a": "20:15",
+     "s": "PDS"
+    },
+    {
+     "j": 4,
+     "de": "19:00",
+     "a": "20:15",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": "U13 · équipe 1",
+   "label": "U13 A",
+   "coachs": [
+    "Thomas M."
+   ],
+   "cr": [
+    {
+     "j": 3,
+     "de": "18:00",
+     "a": "20:00",
+     "s": "DEL"
+    },
+    {
+     "j": 5,
+     "de": "18:00",
+     "a": "20:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": "U13 · équipe 2",
+   "label": "U13 B",
+   "coachs": [
+    "Noah M."
+   ],
+   "cr": [
+    {
+     "j": 2,
+     "de": "18:00",
+     "a": "19:15",
+     "s": "PDS"
+    },
+    {
+     "j": 5,
+     "de": "18:00",
+     "a": "20:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": "U11 · équipe 1",
+   "label": "U11 A",
+   "coachs": [
+    "Gabriel S."
+   ],
+   "cr": [
+    {
+     "j": 2,
+     "de": "18:00",
+     "a": "20:00",
+     "s": "PEG"
+    },
+    {
+     "j": 4,
+     "de": "18:00",
+     "a": "19:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": "U11 · équipe 2",
+   "label": "U11 B",
+   "coachs": [
+    "Raphael C."
+   ],
+   "cr": [
+    {
+     "j": 1,
+     "de": "18:00",
+     "a": "20:00",
+     "s": "PEG"
+    },
+    {
+     "j": 4,
+     "de": "18:00",
+     "a": "19:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": "U11 · équipe 3",
+   "label": "U9/U11 C",
+   "coachs": [
+    "Vincent R."
+   ],
+   "cr": [
+    {
+     "j": 1,
+     "de": "18:00",
+     "a": "19:15",
+     "s": "PDS"
+    },
+    {
+     "j": 3,
+     "de": "17:00",
+     "a": "18:15",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": null,
+   "label": "École de hand",
+   "coachs": [
+    "Christophe V.",
+    "Mohamed M.",
+    "Axel B.",
+    "Pierre S."
+   ],
+   "cr": [
+    {
+     "j": 6,
+     "de": "09:00",
+     "a": "11:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": null,
+   "label": "Prim Hand",
+   "coachs": [
+    "Christophe V.",
+    "Mohamed M.",
+    "Axel B.",
+    "Pierre S."
+   ],
+   "cr": [
+    {
+     "j": 6,
+     "de": "09:00",
+     "a": "11:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": null,
+   "label": "Musculation",
+   "coachs": [],
+   "cr": [
+    {
+     "j": 3,
+     "de": "20:30",
+     "a": "22:00",
+     "s": "PDS"
+    }
+   ]
+  }
+ ]
+}

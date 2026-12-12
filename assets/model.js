@@ -36,7 +36,7 @@ export const today = () => { const n = new Date(); return n.getFullYear() + '-' 
 export const wkOf = s => { const d = D(s); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y = d.getUTCFullYear(); return y + '-' + pad(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 export const monOf = k => { const [y, w] = k.split('-').map(Number); const j = new Date(Date.UTC(y, 0, 4)); const day = j.getUTCDay() || 7; j.setUTCDate(j.getUTCDate() - (day - 1) + (w - 1) * 7); return S(j); };
 export const normWk = s => { const m = String(s || '').match(/(\d{4})\D+(\d{1,2})/); return m ? m[1] + '-' + pad(+m[2]) : ''; };
-const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+export const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 export const JOURS_L = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 export const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const fd = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
@@ -159,7 +159,25 @@ const prefOk = (c, d, t) => dow(d) === c.jour && t >= c.de && t <= c.a;
 
 // Repère conflits, horaires hors règles, matchs sur indisponibilités et contraintes d'entraîneurs,
 // et propose un créneau au Palais des Sports pour chaque match à domicile sans date.
-export function analyse(UP, IND, TODAY) {
+// Entraînements (data/entrainements.json) : matchs qui tombent sur un entraînement de l'équipe, de son entraîneur, ou au Palais pendant l'entraînement d'une autre équipe
+export const hh = s => s.replace(':00', 'h').replace(':', 'h');
+export const crTxt = (c, ENT) => JOURS[c.j] + ' ' + hh(c.de) + '-' + hh(c.a) + ' · ' + ((ENT && ENT.salles) || {})[c.s];
+export function entConflits(UP, ENT, TODAY) {
+  const out = [], eq = (ENT && ENT.equipes) || [], t2 = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  for (const m of UP) {
+    if (!m.dated || m.le < TODAY || dow(m.le) === 0) continue;
+    const j = dow(m.le), a0 = m.t - (m.home ? 0 : 60), a1 = m.t + m.dur, mine = eq.find(e => e.team === m.team), cs = (mine && mine.coachs) || [];
+    for (const e of eq) for (const c of e.cr) {
+      if (c.j !== j || !(a0 < t2(c.a) && a1 > t2(c.de))) continue;
+      const nm = e.label + ' (' + (e.coachs.join(', ') || '—') + ')';
+      if (e === mine) out.push([m, 'pendant son entraînement : ' + crTxt(c, ENT)]);
+      else if (cs.length && e.coachs.some(x => cs.includes(x))) out.push([m, 'pendant l\'entraînement ' + nm + ', même entraîneur : ' + crTxt(c, ENT)]);
+      else if (m.pds && c.s === 'PDS') out.push([m, 'Palais occupé par l\'entraînement ' + nm + ' : ' + crTxt(c, ENT)]);
+    }
+  }
+  return out;
+}
+export function analyse(UP, IND, TODAY, ENT) {
   // indisponibilité sur toute la journée (sans heures) ou sur un créneau (de / à, « à » facultatif = jusqu'au soir)
   const hm2 = s => { const [h, mi] = String(s).split(':').map(Number); return h * 60 + (mi || 0); };
   const ind = new Set(IND.filter(i => !i.de).map(i => i.d)), part = IND.filter(i => i.de).map(i => [i.d, hm2(i.de), i.a ? hm2(i.a) : 24 * 60]);
@@ -182,6 +200,7 @@ export function analyse(UP, IND, TODAY) {
       if (c.type === 'prefere' && !prefOk(c, m.le, m.t)) A.coach.push([m, 'pas le ' + c.libelle + ' : ' + c.raison]);
     }
   }
+  if (ENT) A.coach.push(...entConflits(UP, ENT, TODAY));
   A.wait.sort((a, b) => a.wk.localeCompare(b.wk));
   // les équipes avec contraintes passent en premier dans leur semaine, pour avoir le choix des créneaux
   A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || C(b.team).length - C(a.team).length);

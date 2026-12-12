@@ -85,6 +85,11 @@
 .blk .bo{font-size:10.5px;opacity:.8}.blk.ext{padding-right:34px}
 /* message d'état en bulle flottante : ne décale jamais la mise en page */
 #msg.on{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;margin:0;max-width:min(92vw,640px);box-shadow:0 4px 18px rgba(0,0,0,.28);border:1px solid var(--line)}
+.trw{overflow-x:auto}.trt{border-collapse:separate;border-spacing:0 6px;width:100%;min-width:760px}.trt th,.trt td{padding:6px 8px;text-align:center;font-size:13px}
+.trt thead th{font:500 15px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.trt tbody th{text-align:left;white-space:nowrap}.trt tbody th small{display:block;margin-top:3px;font-size:11px;font-weight:400;color:var(--mut)}
+.trt td.co{text-align:left;color:var(--ink);font-weight:500}.trt tbody td{background:var(--soft)}.trt tbody th,.trt tbody td:last-child{background:transparent}
+.trs{display:inline-block;margin:1px;padding:3px 8px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap;color:#1b2430}
+.s-PDS{background:#fdd9b0}.s-DEL{background:#b9dc8a}.s-PEG{background:#cdbfe0}.s-BRO{background:#9bbbe6}.trl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 </style>
 </head>
 <body>
@@ -113,6 +118,7 @@
    <a class="tab" href="#importer" data-v="importer">Importer</a>
    <a class="tab" href="#conflits" data-v="conflits">Conflits<span class="n" id="nCf"></span></a>
    <a class="tab" href="#palais" data-v="palais">Salles</a>
+   <a class="tab" href="#entrainements" data-v="entrainements">Entraînements</a>
    <a class="tab" href="#a-conclure" data-v="a-conclure">À conclure<span class="n" id="nAl"></span></a>
    <a class="tab" href="#indispos" data-v="indispos">Disponibilités</a>
    <a class="tab" href="#message" data-v="message">Message WhatsApp</a>
@@ -135,6 +141,7 @@
   <p class="note">Plages du club (Gilles, 06/12/2026) : samedi 9h-22h30, jusqu'à 23h si un match senior commence à 21h ; dimanche 9h-18h. Les cadres en pointillés orange sont les créneaux proposés pour les matchs à conclure. Le gymnase des Juilliottes n'apparaît que les jours où il est prêté ou utilisé ; les zones hachurées sont hors du créneau prêté.</p>
   <div id="pds"></div>
  </section>
+ <section id="v-entrainements" hidden><h2 class="ptitle">Entraînements de la saison</h2><div id="entr"></div></section>
  <section id="v-indispos" hidden>
   <h2 style="font-size:28px">Disponibilités des salles</h2>
   <p class="how">Le Palais des Sports est disponible par défaut : on note ses indisponibilités. Le gymnase des Juilliottes, seule autre salle homologuée, ne l'est que sur les créneaux prêtés par la mairie. Les dates passées disparaissent d'elles-mêmes.</p>
