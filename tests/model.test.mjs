@@ -135,3 +135,12 @@ test('esc, slug, nice', () => {
   assert.equal(slug('Seniors D3'), 'seniors-d3');
   assert.equal(nice('HBC CHOISY-LE-ROI'), 'HBC Choisy-le-Roi');
 });
+
+import { notStarted } from '../assets/model.js';
+test('notStarted : le prochain match passe au suivant au coup d\'envoi', () => {
+  const m = { le: '2026-12-12', t: 14 * 60 };
+  assert.equal(notStarted(m, '2026-12-12', 13 * 60 + 59), true);
+  assert.equal(notStarted(m, '2026-12-12', 14 * 60), false);
+  assert.equal(notStarted(m, '2026-12-12', 17 * 60 + 17), false);
+  assert.equal(notStarted({ le: '2026-12-13', t: 9 * 60 }, '2026-12-12', 23 * 60), true);
+});

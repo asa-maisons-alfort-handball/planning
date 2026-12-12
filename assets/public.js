@@ -1,4 +1,4 @@
-import { analyse, CATS, CAT_ORDER, rankTeam, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
+import { notStarted, analyse, CATS, CAT_ORDER, rankTeam, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
 import { weekendWarn, setRamp, sortPending, chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -59,9 +59,12 @@ function bars() {
   $('#fPast').checked = F.past;
   $('#lgd').innerHTML = legendHtml(UP);
 }
-function planning() {
-  const nx = UP.filter(m => okf(m, 0) && m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
+function nextTile() {
+  const nx = UP.filter(m => okf(m, 0) && m.dated && notStarted(m, TODAY)).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
   $('#nextc').innerHTML = nextCard(nx, F.team !== 'ALL' ? 'Prochain match de l\'équipe' : F.cat !== 'ALL' ? 'Prochain match ' + CATS[F.cat][0] : 'Prochain match du club');
+}
+function planning() {
+  nextTile();
   $('#weeks').innerHTML = weeksHtml(UP.filter(m => okf(m, 0)), PAST.filter(m => okf(m, 1)), { TODAY, showPast: F.past, ind: IND });
   // Téléphone : seuls les tiroirs du prochain week-end (ou de celui en cours) sont ouverts, « date à fixer » de cette semaine compris ; ordinateur : tout reste ouvert
   const gs = [...document.querySelectorAll('#weeks .dgrp')], we = d => d !== 'z' && d >= TODAY && [0, 6].includes(D(d).getUTCDay());
@@ -216,6 +219,9 @@ route();
     try { const A = analyse(UP, s.indispos || [], TODAY); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
     head(); bars(); planning(); weekend(); equipe(); agendas();
+    // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant
+    let vu = UP.filter(m => m.dated && notStarted(m, TODAY)).map(m => m.code).join(',');
+    setInterval(() => { const k = UP.filter(m => m.dated && notStarted(m, TODAY)).map(m => m.code).join(','); if (k === vu) return; vu = k; nextTile(); equipe(); }, 30000);
   } catch (err) {
     $('#weeks').innerHTML = '<p class="empty">Le planning n\'a pas pu être chargé. Réessaie dans un instant.</p>';
   }

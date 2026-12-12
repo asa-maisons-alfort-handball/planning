@@ -1,5 +1,5 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { CAT_ORDER, rankTeam, CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today } from './model.js';
+import { CAT_ORDER, rankTeam, CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today, nowMin, notStarted } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
@@ -135,15 +135,15 @@ export function clashes(list) {
   }
   return out;
 }
-export function teamHtml(teams, up, past, TODAY, links) {
+export function teamHtml(teams, up, past, TODAY, links, now = nowMin()) {
   if (typeof teams === 'string') teams = [teams];
   const multi = teams.length > 1, inT = m => teams.includes(m.team);
   const mine = up.filter(inT), done = past.filter(m => inT(m) && score(m).r).sort((a, b) => (b.le + hm(b.t)).localeCompare(a.le + hm(a.t)));
   if (!mine.length && !done.length) return `<p class="empty">Aucun match pour ${multi ? 'ces équipes' : 'cette équipe'}.</p>`;
   const tc = m => multi ? chipS(m) + ' ' : '';
   const fut = mine.filter(m => !m.dated || m.le >= TODAY).sort((a, b) => (a.dated ? a.le + hm(a.t) : add(monOf(a.wk), 5) + '~').localeCompare(b.dated ? b.le + hm(b.t) : add(monOf(b.wk), 5) + '~'));
-  const nx = fut.find(m => m.dated), suite = fut; // la tuile met en avant le prochain match ; le calendrier, lui, reprend tous les matchs à venir, une ou deux équipes
-  const nx2 = multi && nx ? fut.find(m => m.dated && m.team !== nx.team) : null; // prochain match de l'autre équipe
+  const nx = fut.find(m => m.dated && notStarted(m, TODAY, now)), suite = fut; // la tuile met en avant le prochain match ; le calendrier, lui, reprend tous les matchs à venir, une ou deux équipes
+  const nx2 = multi && nx ? fut.find(m => m.dated && notStarted(m, TODAY, now) && m.team !== nx.team) : null; // prochain match de l'autre équipe
   const s = nx ? shade(nx.k, nx.team) : shade((mine[0] || done[0]).k, teams[0]);
   const addr = nx ? [nx.salleN, rue(nx.adr), [nx.cp, ville(nx.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
   const jj = m => Math.round((D(m.le) - D(TODAY)) / 864e5), jtxt = n => n <= 0 ? "C'est aujourd'hui" : n === 1 ? 'Demain' : 'J-' + n;

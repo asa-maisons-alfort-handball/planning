@@ -33,6 +33,9 @@ export const S = d => d.toISOString().slice(0, 10);
 export const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return S(d); };
 export const dow = s => D(s).getUTCDay();
 export const today = () => { const n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); };
+export const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+// match pas encore commencé : le « prochain match » passe au suivant dès l'heure du coup d'envoi (le match en cours reste dans le calendrier)
+export const notStarted = (m, TODAY, now = nowMin()) => m.le > TODAY || (m.le === TODAY && m.t > now);
 export const wkOf = s => { const d = D(s); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y = d.getUTCFullYear(); return y + '-' + pad(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 export const monOf = k => { const [y, w] = k.split('-').map(Number); const j = new Date(Date.UTC(y, 0, 4)); const day = j.getUTCDay() || 7; j.setUTCDate(j.getUTCDate() - (day - 1) + (w - 1) * 7); return S(j); };
 export const normWk = s => { const m = String(s || '').match(/(\d{4})\D+(\d{1,2})/); return m ? m[1] + '-' + pad(+m[2]) : ''; };
