@@ -272,14 +272,14 @@ table{width:100%;border-collapse:collapse}th{text-align:left;background:#eee;pad
 }
 // Destinataires des mails à la mairie (adresses professionnelles du service des sports, d'après les envois de 2026). Les adresses personnelles
 // (membres du club) ne sont pas dans le code, qui est public : le champ « Cc du club » est mémorisé dans ce navigateur seulement.
-const MA = { marc: 'marc.deniel@maisons-alfort.fr', fred: 'frederique.molle@maisons-alfort.fr', yahia: 'yahia.miri@maisons-alfort.fr', bruno: 'bruno.bordier@maisons-alfort.fr' };
-const DEST = { n2Dest: { a: [MA.marc, MA.fred], cc: [MA.bruno] }, mairieDest: { a: [MA.yahia], cc: [MA.fred, MA.marc] } };
+const MA = { marc: 'marc.deniel@maisons-alfort.fr', fred: 'frederique.molle@maisons-alfort.fr' };
+const DEST = { n2Dest: { a: [MA.marc, MA.fred], cc: [] }, mairieDest: { a: [MA.marc, MA.fred], cc: [] } };
 const ccClub = { get() { try { return localStorage.getItem('asa-cc-club') || ''; } catch { return ''; } }, set(v) { try { localStorage.setItem('asa-cc-club', v); } catch { } } };
 function destinataires() {
   for (const id in DEST) { const el = $('#' + id); if (!el) continue; const d = DEST[id];
-    el.innerHTML = `<p class="dest"><b>À :</b> <span class="da">${esc(d.a.join('; '))}</span> <button class="cp" type="button" data-copy="${esc(d.a.join('; '))}">Copier</button><br><b>Cc :</b> <span class="dc">${esc(d.cc.join('; '))}</span> <button class="cp" type="button" data-ccb="${id}">Copier</button><br><label class="dl">Cc du club (à saisir une fois, gardé dans ce navigateur) <input class="ccin" type="text" value="${esc(ccClub.get())}" placeholder="adresses séparées par des points-virgules"></label></p>`; }
+    el.innerHTML = `<p class="dest"><b>À :</b> <span class="da">${esc(d.a.join('; '))}</span> <button class="cp" type="button" data-copy="${esc(d.a.join('; '))}">Copier</button><br><b>Cc :</b> <span class="dc">${esc(ccClub.get() || '—')}</span> <button class="cp" type="button" data-ccb="${id}">Copier</button><br><label class="dl">Cc du club, facultatif (gardé dans ce navigateur) <input class="ccin" type="text" value="${esc(ccClub.get())}" placeholder="adresses séparées par des points-virgules"></label></p>`; }
 }
-document.addEventListener('input', e => { if (!e.target.classList.contains('ccin')) return; ccClub.set(e.target.value.trim()); document.querySelectorAll('.ccin').forEach(i => { if (i !== e.target) i.value = e.target.value; }); });
+document.addEventListener('input', e => { if (!e.target.classList.contains('ccin')) return; ccClub.set(e.target.value.trim()); document.querySelectorAll('.ccin').forEach(i => { if (i !== e.target) i.value = e.target.value; }); document.querySelectorAll('.dest .dc').forEach(x => { x.textContent = e.target.value.trim() || '—'; }); });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-ccb]'); if (!b) return; const d = DEST[b.dataset.ccb], t = [...d.cc, ...(ccClub.get() ? [ccClub.get()] : [])].join('; '); try { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; } catch { b.textContent = 'Copie refusée'; } });
 function mairie() {
   const el = $('#mairieInfo'); if (!el) return;
