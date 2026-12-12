@@ -13,7 +13,7 @@ export const RULES = {                                                    // heu
 // Orange, rouge et vert sont réservés à l'état des conclusions.
 export const CATS = {
   // Couleurs du club (maillot 2026-2027), du blanc liseré (U11) au noir (N2) : [fond, texte, liseré, épaisseur]
-  U11: ['U11', [['#fff', '#a3121b', '#b5161e', 2.5], ['#fff', '#c81f17', '#e3241b', 2], ['#fff', '#d8433a', '#f08c84', 1.5]]],
+  U11: ['U11', [['#fff', '#a3121b', '#b5161e', 2], ['#fff', '#c81f17', '#e3241b', 2], ['#fff', '#d8433a', '#f08c84', 2]]],
   U13: ['U13', [['#f2877e', '#2a0906'], ['#f8b9b3', '#5a0c08'], ['#fde3e0', '#8a1510']]],
   U15: ['U15', [['#ea4c41', '#fff'], ['#f2877e', '#2a0906'], ['#f8b9b3', '#5a0c08']]],
   U18: ['U18', [['#d01e17', '#fff'], ['#ea4c41', '#fff'], ['#f2877e', '#2a0906']]],
