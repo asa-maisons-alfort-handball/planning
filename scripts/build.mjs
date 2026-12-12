@@ -1,6 +1,7 @@
 // Construit le site dans _site/ : copie les pages et les données, et génère un agenda .ics par équipe.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { imprimable } from './imprimable.mjs';
+import { calendrierN2 } from './calendrier-n2.mjs';
 import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc } from '../assets/model.js';
 
 const out = '_site';
@@ -48,4 +49,5 @@ const paris = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year:
 const fmt = d => { const o = Object.fromEntries(paris.formatToParts(d).map(x => [x.type, x.value])); return { iso: `${o.year}-${o.month}-${o.day}`, txt: `${o.day}/${o.month}/${o.year} à ${o.hour}:${o.minute}` }; };
 const settings = existsSync('data/settings.json') ? JSON.parse(readFileSync('data/settings.json', 'utf8')) : {};
 writeFileSync(`${out}/planning-imprimable.html`, imprimable(all, settings, fmt(new Date(p.importedAt || Date.now())).txt, fmt(new Date()).iso));
+writeFileSync(`${out}/calendrier-n2.html`, calendrierN2(all, fmt(new Date()).txt.split(' à ')[0]));
 console.log(`${up.length} rencontres à venir, ${all.length} dans les agendas, ${teams.length} agendas d'équipe + agenda du club`);

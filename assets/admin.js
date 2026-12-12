@@ -240,6 +240,10 @@ function entrainements() {
   <div class="trl">${order.map(c => `<span class="trs s-${c}">${esc(sl[c])}</span>`).join('')}</div>
   <p class="note">Source : ${esc(ENT.source)}. Les matchs qui tombent sur un de ces créneaux (équipe, entraîneur ou Palais) apparaissent dans Conflits. * selon disponibilité.</p>`;
 }
+function mailN2() {
+  const t = 'Objet : ASA Handball - Planning des matchs Nationale 2\n\nBonjour,\n\nVous trouverez ci-joint le planning des matchs de Nationale 2 pour la saison 2026-2027 de handball, également disponible ici : ' + SITE + 'calendrier-n2.pdf\nMerci de bien vouloir prendre en compte ce planning pour la mise à disposition du Palais des Sports sur l\'ensemble de la saison.\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
+  const pre = $('#n2Mail'); if (pre) { pre.textContent = t; $('#n2Copy').dataset.copy = t; }
+}
 function indispos() {
   const rows = [...IND.filter(i => i.d >= TODAY).map(i => ({ ...i, t: 'pds' })), ...PRETS.filter(i => i.d >= TODAY).map(i => ({ ...i, t: 'jui' }))].sort((a, b) => a.d.localeCompare(b.d) || a.t.localeCompare(b.t));
   $('#indList').innerHTML = rows.map(i => `<li><b style="white-space:nowrap;min-width:9.5em">${fd(i.d)}</b><span class="sal">${i.t === 'pds' ? 'Palais des Sports' : 'Gymnase des Juilliottes'}</span><span class="typ ${i.t === 'pds' ? 'off' : 'on'}">${i.t === 'pds' ? 'Indisponible' : 'Créneau prêté'}</span><span style="flex:1">${i.de ? (i.a ? 'De ' + i.de + ' à ' + i.a : 'À partir de ' + i.de) + (i.m ? ' · ' : '') : i.t === 'pds' ? 'Toute la journée · ' : ''}${esc(i.m || '')}</span><button class="cp" data-del="${i.t}|${esc(i.d)}">Retirer</button></li>`).join('') || '<li class="note">Aucune date à venir.</li>';
@@ -253,7 +257,7 @@ function historique() {
   $('#histNow').textContent = HIST.length ? 'Dernier import ' + ago(HIST[0].at) + '.' : 'Aucun import enregistré.';
   $('#histList').innerHTML = HIST.map(i => `<tr><td>${esc(new Date(i.at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(i.source)}</td><td class="num">${i.up}</td><td class="num">${i.past}</td><td class="num">${i.changes}</td><td class="num">${i.results}</td></tr>`).join('');
 }
-function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY, ENT); figs(); alertes(); palais(); entrainements(); indispos(); message(); historique(); }
+function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY, ENT); figs(); alertes(); palais(); entrainements(); mailN2(); indispos(); message(); historique(); }
 
 document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
