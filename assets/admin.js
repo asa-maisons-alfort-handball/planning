@@ -271,7 +271,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;background:#eee;pad
 <table><thead><tr><th>Date</th><th>Créneau</th><th>Salle</th><th>Équipe</th><th>Adversaire</th><th></th></tr></thead><tbody>${E.L.map(row).join('')}${ret}</tbody></table></body></html>`;
 }
 function mairie() {
-  const el = $('#mairieB'); if (!el) return;
+  const el = $('#mairieInfo'); if (!el) return;
   const E = mairieEtat(), n = E.ajoutes.length + E.modifies.length + E.retires.length;
   $('#mairieInfo').innerHTML = E.snap
     ? `Dernier envoi : <b>${esc(fd(MAIR.le))}</b> · depuis : <b>${E.ajoutes.length}</b> ajouté${E.ajoutes.length > 1 ? 's' : ''}, <b>${E.modifies.length}</b> modifié${E.modifies.length > 1 ? 's' : ''}, <b>${E.retires.length}</b> retiré${E.retires.length > 1 ? 's' : ''} (en rouge dans le document). ${E.L.length} matchs à venir au total.`
