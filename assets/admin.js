@@ -5,7 +5,7 @@ const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
 const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const $ = s => document.querySelector(s);
 const TODAY = today();
-let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {}, ENT = null, N2S = null, MAIR = null;
+let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {}, ENT = null, N2S = null, MAIR = null, COA = null;
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
@@ -27,7 +27,7 @@ async function commit(files, message) { // un seul commit pour plusieurs fichier
 }
 
 // contenu complet de data/settings.json (chaque enregistrement le réécrit en entier)
-const stOut = (o = {}) => ({ indispos: IND, prets: PRETS, resolus: RES, ...(N2S ? { n2Envoye: N2S } : {}), ...(MAIR ? { mairie: MAIR } : {}), ...o });
+const stOut = (o = {}) => ({ indispos: IND, prets: PRETS, resolus: RES, ...(N2S ? { n2Envoye: N2S } : {}), ...(MAIR ? { mairie: MAIR } : {}), ...(COA ? { coachs: COA } : {}), ...o });
 
 /* ---------- connexion ---------- */
 const store = { get() { try { return localStorage.getItem('asa-admin-token'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('asa-admin-token', v) : localStorage.removeItem('asa-admin-token'); } catch { } } };
@@ -49,7 +49,7 @@ document.querySelectorAll('.logout').forEach(b => b.addEventListener('click', e 
 async function load() {
   say('Chargement des données…');
   const [p, c, s, h] = await Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] }), readJson('data/imports.json', { imports: [] })]);
-  ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; RES = s.resolus || []; N2S = s.n2Envoye || null; MAIR = s.mairie || null; HIST = h.imports || [];
+  ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; RES = s.resolus || []; N2S = s.n2Envoye || null; MAIR = s.mairie || null; COA = s.coachs || null; HIST = h.imports || [];
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); EXT = r.ok ? await r.json() : {}; } catch { EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); ENT = r.ok ? await r.json() : null; } catch { ENT = null; }
@@ -108,7 +108,7 @@ async function publish() {
     const hist = [entry, ...HIST].slice(0, 100);
     await commit({ 'data/planning.json': PENDING.planning, 'data/changes.json': PENDING.changes, 'data/imports.json': { imports: hist } }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + PENDING.names.join(', '));
     ST = PENDING.planning; CH = PENDING.changes; HIST = hist; PENDING = null; render();
-    $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Publié</h3><p>Le site et les agendas seront à jour d'ici une à deux minutes. Le message pour les coachs est prêt dans l'onglet « Message WhatsApp ».</p><div class="acts"><a class="btn pri" href="#message">Voir le message</a></div></div>`;
+    $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Publié</h3><p>Le site et les agendas seront à jour d'ici une à deux minutes. Le message pour les coachs est prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`;
   } catch (err) { b.disabled = false; b.textContent = 'Publier sur le site'; say('Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.'); }
 }
 const drop = $('#drop');
@@ -294,7 +294,7 @@ function mailN2() {
   // rappel : de mai à août, tant que le calendrier de la saison à venir n'est pas marqué comme envoyé
   const y = +TODAY.slice(0, 4), mo = +TODAY.slice(5, 7), r = $('#rappel'), tab = document.querySelector('[data-v=indispos]');
   const dû = mo >= 5 && mo <= 8 && !(N2S && N2S.saison === y);
-  if (r) r.innerHTML = dû ? `<div class="rap"><b>Calendrier N2 à envoyer à la mairie</b><span>Dès que la fédération publie le calendrier N2 ${y}-${y + 1} (l'an dernier : 20 juillet), envoyer le PDF à la mairie pour qu'elle bloque les dates du Palais des Sports.</span><a class="btn" href="#indispos">Voir le mail</a></div>` : '';
+  if (r) r.innerHTML = dû ? `<div class="rap"><b>Calendrier N2 à envoyer à la mairie</b><span>Dès que la fédération publie le calendrier N2 ${y}-${y + 1} (l'an dernier : 20 juillet), envoyer le PDF à la mairie pour qu'elle bloque les dates du Palais des Sports.</span><a class="btn" href="#communication">Voir le mail</a></div>` : '';
   const ok = $('#n2Done'); if (ok) { ok.hidden = !dû; ok.dataset.y = y; }
   if (tab) tab.dataset.rap = dû ? '1' : '';
 }
@@ -302,9 +302,17 @@ function indispos() {
   const rows = [...IND.filter(i => i.d >= TODAY).map(i => ({ ...i, t: 'pds' })), ...PRETS.filter(i => i.d >= TODAY).map(i => ({ ...i, t: 'jui' }))].sort((a, b) => a.d.localeCompare(b.d) || a.t.localeCompare(b.t));
   $('#indList').innerHTML = rows.map(i => `<li><b style="white-space:nowrap;min-width:9.5em">${fd(i.d)}</b><span class="sal">${i.t === 'pds' ? 'Palais des Sports' : 'Gymnase des Juilliottes'}</span><span class="typ ${i.t === 'pds' ? 'off' : 'on'}">${i.t === 'pds' ? 'Indisponible' : 'Créneau prêté'}</span><span style="flex:1">${i.de ? (i.a ? 'De ' + i.de + ' à ' + i.a : 'À partir de ' + i.de) + (i.m ? ' · ' : '') : i.t === 'pds' ? 'Toute la journée · ' : ''}${esc(i.m || '')}</span><button class="cp" data-del="${i.t}|${esc(i.d)}">Retirer</button></li>`).join('') || '<li class="note">Aucune date à venir.</li>';
 }
+// Message WhatsApp : tous les changements depuis le dernier envoi (état enregistré avec « Marquer comme envoyé »), sinon ceux du dernier import
+const coachsEtat = () => { const W = withExt({ up: ST.up || [], past: ST.past || [] }, { up: EXT.up, past: EXT.past }); return { up: W.up, past: W.past }; };
+function coachsChanges() {
+  if (!COA) return CH;
+  const W = coachsEtat(), d = diff(Object.entries(COA.up).map(([code, [le, h]]) => ({ code, le, h })), W.up, COA.past.map(code => ({ code })), W.past);
+  return { at: new Date().toISOString(), ...d };
+}
 function message() {
-  $('#chAt').textContent = CH.at ? 'Changements de l\'import du ' + new Date(CH.at).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' }) : '';
-  $('#wa').textContent = waText(CH, SITE);
+  const C = coachsChanges();
+  $('#chAt').textContent = COA ? 'Changements depuis le dernier envoi (' + fd(COA.le) + ')' : (CH.at ? 'Aucun envoi enregistré : changements du dernier import (' + new Date(CH.at).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' }) + '). Après l\'envoi, « Marquer comme envoyé » permet de n\'envoyer ensuite que les nouveautés.' : '');
+  $('#wa').textContent = waText(C, SITE);
 }
 function historique() {
   const ago = iso => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? 'il y a moins d\'une heure' : h < 48 ? 'il y a ' + Math.round(h) + ' h' : 'il y a ' + Math.round(h / 24) + ' jours'; };
@@ -314,16 +322,22 @@ function historique() {
 function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY, ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); indispos(); message(); historique(); }
 
 document.addEventListener('click', async e => {
+  if (e.target.id === 'waDone') {
+    const W = coachsEtat(), old = COA;
+    COA = { le: TODAY, up: Object.fromEntries(W.up.filter(m => m.code).map(m => [m.code, [m.le || '', m.h || '']])), past: W.past.map(m => m.code).filter(Boolean) };
+    try { await commit({ 'data/settings.json': stOut() }, 'Message WhatsApp aux coachs envoyé (' + TODAY + ')'); render(); say('Enregistré : le prochain message ne contiendra que les changements à partir d\'aujourd\'hui.'); } catch (err) { COA = old; say('Enregistrement refusé par GitHub (' + err.message + ').'); }
+    return;
+  }
   if (e.target.id === 'n2Done') { const y = +e.target.dataset.y; try { N2S = { saison: y, le: TODAY }; await commit({ 'data/settings.json': stOut() }, 'Calendrier N2 envoyé à la mairie (' + y + '-' + (y + 1) + ')'); render(); say('Enregistré : le rappel ne s\'affichera plus.'); } catch (err) { N2S = null; say('Enregistrement refusé par GitHub (' + err.message + ').'); } return; }
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
   const de = e.target.closest('[data-del]'); if (de) { const [t, d] = de.dataset.del.split('|'); await saveDisp(t === 'pds' ? IND.filter(i => i.d !== d) : IND, t === 'jui' ? PRETS.filter(i => i.d !== d) : PRETS, 'retrait du ' + d); return; }
   if (e.target.id === 'publish') publish();
   if (e.target.id === 'cancel') { PENDING = null; $('#prev').innerHTML = ''; }
 });
-$('#waCopy').addEventListener('click', async e => { try { await navigator.clipboard.writeText(waText(CH, SITE)); e.target.textContent = 'Message copié'; } catch { e.target.textContent = 'Copie refusée : sélectionne le texte'; } });
+$('#waCopy').addEventListener('click', async e => { try { await navigator.clipboard.writeText($('#wa').textContent); e.target.textContent = 'Message copié'; } catch { e.target.textContent = 'Copie refusée : sélectionne le texte'; } });
 
-const VIEWS = ['importer', 'a-conclure', 'conflits', 'palais', 'entrainements', 'indispos', 'message', 'historique'];
-function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
+const VIEWS = ['importer', 'a-conclure', 'conflits', 'palais', 'entrainements', 'indispos', 'communication', 'historique'];
+function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
 window.addEventListener('hashchange', route); route();
 
 (async () => { const t = store.get(); if (t) { try { await login(t, true); return; } catch { store.set(null); } } $('#login').hidden = false; })();
