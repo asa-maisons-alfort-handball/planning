@@ -92,6 +92,7 @@
 .s-PDS{background:#fdd9b0}.s-DEL{background:#b9dc8a}.s-PEG{background:#cdbfe0}.s-BRO{background:#9bbbe6}.trl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .trt tbody th .tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}.trt .trs{width:84px;text-align:center;box-sizing:border-box}.trl .trs{min-width:190px;text-align:center;box-sizing:border-box}
 .rap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 22px;padding:12px 16px;border-radius:12px;background:#fff3e6;border:1px solid #ffb877;color:#7a3b00}.rap span{flex:1 1 320px;font-size:14px}.rap .btn{flex:none}
+.dest{font-size:13.5px;line-height:1.9;margin:12px 0 0}.dest .da,.dest .dc{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.dest .dl{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}.dest .ccin{display:block;width:100%;max-width:520px;min-height:36px;margin-top:3px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
 </style>
 </head>
 <body>
@@ -175,11 +176,13 @@
   <p class="how">Le service des sports reçoit le planning mis à jour chaque semaine et demande de surligner en rouge les matchs ajoutés ou modifiés. Le document liste les matchs à domicile au Palais et aux Juilliottes. Après l'avoir envoyé, « Marquer comme envoyé » enregistre l'état : au prochain envoi, seuls les changements depuis cette date seront en rouge.</p>
   <p class="how" id="mairieInfo"></p>
   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mairiePrint" type="button">Ouvrir le document (enregistrer en PDF)</button><button class="btn" id="mairieCopy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="mairieDone" type="button">Marquer comme envoyé</button></div>
+  <div id="mairieDest"></div>
   <pre class="wa" id="mairieMail" style="white-space:pre-wrap;margin-top:10px"></pre>
   <hr style="border:0;border-top:1px solid var(--line);margin:34px 0 0">
   <h3 style="margin:22px 0 4px;font-size:18px">3. Calendrier N2 pour la mairie</h3>
   <p class="how">À envoyer à la mairie dès que le calendrier de la Nationale 2 est connu (en juillet l'an dernier), pour qu'elle bloque les dates du Palais des Sports pour toute la saison. Le PDF est tiré des matchs du site et reste à jour : <a href="calendrier-n2.pdf" target="_blank" rel="noopener">ouvrir le PDF</a>. À renvoyer si une date à domicile change. Les matchs de Coupe de France à domicile sont listés à part : à signaler à la mairie dès que la date est connue.</p>
   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="n2Copy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="n2Done" type="button" hidden>Marquer comme envoyé</button></div>
+  <div id="n2Dest"></div>
   <pre class="wa" id="n2Mail" style="white-space:pre-wrap;margin-top:10px"></pre>
  </section>
 </main>
