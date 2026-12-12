@@ -27,6 +27,8 @@ jobs:
       - name: Calendrier FFHB (équipes programmées par un autre club)
         run: node scripts/ffhb.mjs
         continue-on-error: true
+      - name: Tests automatiques
+        run: npm test
       - run: node scripts/build.mjs
       - name: PDF du planning
         run: |
