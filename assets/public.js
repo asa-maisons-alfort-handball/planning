@@ -227,3 +227,7 @@ route();
     $('#weeks').innerHTML = '<p class="empty">Le planning n\'a pas pu être chargé. Réessaie dans un instant.</p>';
   }
 })();
+
+// mémorise si la dernière action vient de la souris ou du clavier (le liseré de focus des filtres ne sert qu'au clavier)
+for (const [ev, v] of [['pointerdown', 'mouse'], ['keydown', 'key']]) document.addEventListener(ev, () => { document.documentElement.dataset.input = v; }, true);
+document.addEventListener('change', e => { if (e.target.matches('.filters select') && document.documentElement.dataset.input === 'mouse') e.target.blur(); });
