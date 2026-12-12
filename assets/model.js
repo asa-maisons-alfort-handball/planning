@@ -36,6 +36,8 @@ export const today = () => { const n = new Date(); return n.getFullYear() + '-' 
 export const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 // match pas encore commencé : le « prochain match » passe au suivant dès l'heure du coup d'envoi (le match en cours reste dans le calendrier)
 export const notStarted = (m, TODAY, now = nowMin()) => m.le > TODAY || (m.le === TODAY && m.t > now);
+// match en cours : coup d'envoi passé, durée prévue pas encore écoulée
+export const enCours = (m, TODAY = today(), now = nowMin()) => !!m.dated && m.le === TODAY && m.t <= now && now < m.t + (m.dur || 90);
 export const wkOf = s => { const d = D(s); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y = d.getUTCFullYear(); return y + '-' + pad(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
 export const monOf = k => { const [y, w] = k.split('-').map(Number); const j = new Date(Date.UTC(y, 0, 4)); const day = j.getUTCDay() || 7; j.setUTCDate(j.getUTCDate() - (day - 1) + (w - 1) * 7); return S(j); };
 export const normWk = s => { const m = String(s || '').match(/(\d{4})\D+(\d{1,2})/); return m ? m[1] + '-' + pad(+m[2]) : ''; };
