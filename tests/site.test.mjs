@@ -82,3 +82,28 @@ test('planning imprimable : se génère et n\'injecte pas de HTML', () => {
   assert.doesNotMatch(html, /<img src=x onerror/, 'les noms venus de Gesthand doivent être échappés');
   assert.ok(esc(l[0].opp).includes('&lt;img'));
 });
+
+/* ---------- modules de l'admin : imports résolus, noms exportés ---------- */
+import { readdirSync as ls, statSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const jsFiles = (d) => ls(d).flatMap(f => { const p = d + '/' + f; return statSync(p).isDirectory() ? (f === 'vendor' ? [] : jsFiles(p)) : p.endsWith('.js') ? [p] : []; });
+test('modules JS : chaque import relatif existe et exporte les noms demandés', () => {
+  for (const f of jsFiles(root + 'assets')) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'(\.[^']+)'/g)) {
+      const target = resolve(dirname(f), m[2]);
+      assert.ok(existsSync(target), f + ' importe ' + m[2] + ' (introuvable)');
+      const t = readFileSync(target, 'utf8');
+      for (const n of m[1].split(',').map(s => s.trim().split(/\s+as\s+/)[0]).filter(Boolean))
+        assert.match(t, new RegExp('export\\s+(?:async\\s+)?(?:const|let|function|class)\\s+' + n.replace(/\$/g, '\\$') + '(?![\\w$])|export\\s*\\{[^}]*(?<![\\w$])' + n.replace(/\$/g, '\\$') + '(?![\\w$])'), f.replace(root, '') + ' : ' + n + ' n\'est pas exporté par ' + m[2]);
+    }
+  }
+});
+test('modules admin : aucun ne réaffecte un état importé (tout passe par S)', () => {
+  for (const f of jsFiles(root + 'assets/admin')) {
+    const src = readFileSync(f, 'utf8');
+    assert.doesNotMatch(src, /(^|[^.\w$])(TOKEN|ST|CH|HIST|IND|PRETS|RES|UP|AN|PENDING|EXT|ENT|N2S|MAIR|COA)\s*=[^=>]/m, f + ' : état partagé réaffecté hors de S');
+  }
+});
