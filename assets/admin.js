@@ -5,7 +5,7 @@ const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
 const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const $ = s => document.querySelector(s);
 const TODAY = today();
-let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {}, ENT = null, N2S = null;
+let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {}, ENT = null, N2S = null, MAIR = null;
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
@@ -25,6 +25,9 @@ async function commit(files, message) { // un seul commit pour plusieurs fichier
   const nc = await gh('/git/commits', { method: 'POST', body: { message, tree: tree.sha, parents: [base] } });
   await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: nc.sha } });
 }
+
+// contenu complet de data/settings.json (chaque enregistrement le réécrit en entier)
+const stOut = (o = {}) => ({ indispos: IND, prets: PRETS, resolus: RES, ...(N2S ? { n2Envoye: N2S } : {}), ...(MAIR ? { mairie: MAIR } : {}), ...o });
 
 /* ---------- connexion ---------- */
 const store = { get() { try { return localStorage.getItem('asa-admin-token'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('asa-admin-token', v) : localStorage.removeItem('asa-admin-token'); } catch { } } };
@@ -46,7 +49,7 @@ document.querySelectorAll('.logout').forEach(b => b.addEventListener('click', e 
 async function load() {
   say('Chargement des données…');
   const [p, c, s, h] = await Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] }), readJson('data/imports.json', { imports: [] })]);
-  ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; RES = s.resolus || []; N2S = s.n2Envoye || null; HIST = h.imports || [];
+  ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; RES = s.resolus || []; N2S = s.n2Envoye || null; MAIR = s.mairie || null; HIST = h.imports || [];
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); EXT = r.ok ? await r.json() : {}; } catch { EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); ENT = r.ok ? await r.json() : null; } catch { ENT = null; }
@@ -118,7 +121,7 @@ drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('
 // Disponibilités des salles : indisponibilités du Palais (indispos) et créneaux prêtés aux Juilliottes (prets). Les dates passées sont retirées à chaque enregistrement.
 async function saveDisp(ind, prets, what) {
   ind = ind.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d)); prets = prets.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d));
-  try { await commit({ 'data/settings.json': { indispos: ind, prets, resolus: RES, ...(N2S ? { n2Envoye: N2S } : {}) } }, 'Disponibilités des salles : ' + what); IND = ind; PRETS = prets; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  try { await commit({ 'data/settings.json': stOut({ indispos: ind, prets }) }, 'Disponibilités des salles : ' + what); IND = ind; PRETS = prets; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
   catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
 }
 const juiF = () => { const j = $('#indS').value === 'jui'; $('#indDe').value = j ? ($('#indDe').value || '13:00') : ''; document.querySelectorAll('.fld.jo').forEach(x => { x.hidden = false; }); $('#lDe').textContent = j ? 'De' : 'De (facultatif)'; };
@@ -180,7 +183,7 @@ function conflitsOuverts() {
   return C;
 }
 async function saveRes(res, what) {
-  try { await commit({ 'data/settings.json': { indispos: IND, prets: PRETS, resolus: res, ...(N2S ? { n2Envoye: N2S } : {}) } }, 'Conflits : ' + what); RES = res; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  try { await commit({ 'data/settings.json': stOut({ resolus: res }) }, 'Conflits : ' + what); RES = res; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
   catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
 }
 document.addEventListener('click', e => {
@@ -240,6 +243,49 @@ function entrainements() {
   <div class="trl">${order.map(c => `<span class="trs s-${c}">${esc(sl[c])}</span>`).join('')}</div>
   <p class="note">Source : ${esc(ENT.source)}. Les matchs qui tombent sur un de ces créneaux (équipe, entraîneur ou Palais) apparaissent dans Conflits. * selon disponibilité.</p>`;
 }
+/* ---------- Planning pour la mairie (envoi hebdomadaire) ----------
+   Matchs à domicile au Palais des Sports et aux Juilliottes. Les matchs ajoutés ou modifiés depuis le dernier envoi sont en rouge
+   (demande du service des sports, 15/09/2026) ; les matchs retirés sont listés à part. L'état du dernier envoi est gardé dans settings.json. */
+const lieuM = m => m.pds ? 'Palais des Sports' : atJ(m) ? 'Gymnase des Juilliottes' : '';
+const cleM = m => [m.le, m.t, lieuM(m)].join('|');
+const mairieMatchs = () => UP.filter(m => m.home && m.dated && m.le >= TODAY && lieuM(m)).sort((a, b) => (a.le + String(a.t).padStart(5, '0')).localeCompare(b.le + String(b.t).padStart(5, '0')));
+function mairieEtat() {
+  const L = mairieMatchs(), snap = MAIR && MAIR.m ? MAIR.m : null;
+  const ajoutes = [], modifies = [], retires = [], mapNow = new Map(L.map(m => [m.code, m]));
+  if (snap) {
+    for (const m of L) { if (!(m.code in snap)) ajoutes.push(m); else if (snap[m.code].k !== cleM(m)) modifies.push([m, snap[m.code]]); }
+    for (const code in snap) { const o = snap[code]; if (o.k.split('|')[0] >= TODAY && !mapNow.has(code)) retires.push(o); }
+  }
+  return { L, snap, ajoutes, modifies, retires, rouge: new Set([...ajoutes, ...modifies.map(x => x[0])].map(m => m.code)) };
+}
+const horaire = m => hm(m.t) + '-' + hm(m.t + m.dur);
+function mairieHtml(E) {
+  const row = m => { const r = E.rouge.has(m.code), mod = E.modifies.find(x => x[0].code === m.code);
+    return `<tr class="${r ? 'r' : ''}"><td>${esc(fd(m.le))}</td><td>${esc(horaire(m))}</td><td>${esc(lieuM(m))}</td><td>${esc(m.team)}</td><td>${esc(m.opp)}</td><td>${r ? (mod ? 'MODIFIÉ (avant : ' + esc(fd(mod[1].k.split('|')[0]) + ' ' + hm(+mod[1].k.split('|')[1]) + ', ' + mod[1].k.split('|')[2]) + ')' : 'AJOUTÉ') : ''}</td></tr>`; };
+  const ret = E.retires.map(o => { const [d, t, l] = o.k.split('|'); return `<tr class="r"><td>${esc(fd(d))}</td><td>${esc(hm(+t))}</td><td>${esc(l)}</td><td>${esc(o.team)}</td><td>${esc(o.opp)}</td><td>RETIRÉ</td></tr>`; }).join('');
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${location.href.split('#')[0]}"><title>Planning ASA Handball - ${TODAY}</title><style>
+@font-face{font-family:Roboto;font-weight:400;src:url(assets/fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Roboto;font-weight:700;src:url(assets/fonts/roboto-latin-700-normal.woff2) format('woff2')}
+@page{size:A4 portrait;margin:12mm}body{font:12px/1.35 Roboto,Arial,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 2px}p{margin:2px 0 10px;color:#444}
+table{width:100%;border-collapse:collapse}th{text-align:left;background:#eee;padding:5px 6px;border-bottom:2px solid #999}td{padding:4px 6px;border-bottom:1px solid #ddd}tr.r td{color:#d10000;font-weight:700}</style></head><body>
+<h1>ASA Maisons-Alfort Handball : matchs à domicile</h1><p>Palais des Sports et gymnase des Juilliottes · mis à jour le ${esc(fd(TODAY))} ${TODAY.slice(0, 4)}${E.snap ? ' · en rouge : matchs ajoutés, modifiés ou retirés depuis le ' + esc(fd(MAIR.le)) : ''}</p>
+<table><thead><tr><th>Date</th><th>Créneau</th><th>Salle</th><th>Équipe</th><th>Adversaire</th><th></th></tr></thead><tbody>${E.L.map(row).join('')}${ret}</tbody></table></body></html>`;
+}
+function mairie() {
+  const el = $('#mairieB'); if (!el) return;
+  const E = mairieEtat(), n = E.ajoutes.length + E.modifies.length + E.retires.length;
+  $('#mairieInfo').innerHTML = E.snap
+    ? `Dernier envoi : <b>${esc(fd(MAIR.le))}</b> · depuis : <b>${E.ajoutes.length}</b> ajouté${E.ajoutes.length > 1 ? 's' : ''}, <b>${E.modifies.length}</b> modifié${E.modifies.length > 1 ? 's' : ''}, <b>${E.retires.length}</b> retiré${E.retires.length > 1 ? 's' : ''} (en rouge dans le document). ${E.L.length} matchs à venir au total.`
+    : `Aucun envoi enregistré : le premier document ne contient aucun surlignage (${E.L.length} matchs à venir).`;
+  const t = 'Objet : ASA Handball - Planning des matchs à domicile (mise à jour du ' + fd(TODAY) + ')\n\nBonjour,\n\nVeuillez trouver ci-joint le planning mis à jour des matchs de l\'ASA Handball au Palais des Sports et au gymnase des Juilliottes.' + (E.snap ? '\nLes matchs ajoutés, modifiés ou retirés depuis le dernier envoi (' + fd(MAIR.le) + ') sont indiqués en rouge' + (n ? ' (' + n + ').' : ' (aucun changement).') : '') + '\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
+  $('#mairieMail').textContent = t; $('#mairieCopy').dataset.copy = t;
+}
+document.addEventListener('click', async e => {
+  if (e.target.id === 'mairiePrint') { const w = window.open('', '_blank'); if (!w) { say('Le navigateur a bloqué la fenêtre : autorise-la puis recommence.'); return; } w.document.write(mairieHtml(mairieEtat())); w.document.close(); setTimeout(() => w.print(), 500); }
+  if (e.target.id === 'mairieDone') {
+    const L = mairieMatchs(), old = MAIR; MAIR = { le: TODAY, m: Object.fromEntries(L.map(m => [m.code, { k: cleM(m), team: m.team, opp: m.opp }])) };
+    try { await commit({ 'data/settings.json': stOut() }, 'Planning envoyé à la mairie (' + TODAY + ')'); render(); say('Enregistré : les prochains changements seront comptés à partir d\'aujourd\'hui.'); } catch (err) { MAIR = old; say('Enregistrement refusé par GitHub (' + err.message + ').'); }
+  }
+});
 // Saison du calendrier N2 : celle des matchs N2 connus (de juillet à juin)
 const saisonN2 = () => { const mo0 = +TODAY.slice(5, 7); if (mo0 >= 5 && mo0 <= 8) { const a = +TODAY.slice(0, 4); return { a, txt: a + '-' + (a + 1) }; } const d = UP.filter(m => m.k === 'N2' && m.dated).map(m => m.le).sort()[0] || TODAY, y = +d.slice(0, 4), mo = +d.slice(5, 7); const a = mo >= 7 ? y : y - 1; return { a, txt: a + '-' + (a + 1) }; };
 function mailN2() {
@@ -265,10 +311,10 @@ function historique() {
   $('#histNow').textContent = HIST.length ? 'Dernier import ' + ago(HIST[0].at) + '.' : 'Aucun import enregistré.';
   $('#histList').innerHTML = HIST.map(i => `<tr><td>${esc(new Date(i.at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(i.source)}</td><td class="num">${i.up}</td><td class="num">${i.past}</td><td class="num">${i.changes}</td><td class="num">${i.results}</td></tr>`).join('');
 }
-function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY, ENT); figs(); alertes(); palais(); entrainements(); mailN2(); indispos(); message(); historique(); }
+function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY, ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); indispos(); message(); historique(); }
 
 document.addEventListener('click', async e => {
-  if (e.target.id === 'n2Done') { const y = +e.target.dataset.y; try { N2S = { saison: y, le: TODAY }; await commit({ 'data/settings.json': { indispos: IND, prets: PRETS, resolus: RES, n2Envoye: N2S } }, 'Calendrier N2 envoyé à la mairie (' + y + '-' + (y + 1) + ')'); render(); say('Enregistré : le rappel ne s\'affichera plus.'); } catch (err) { N2S = null; say('Enregistrement refusé par GitHub (' + err.message + ').'); } return; }
+  if (e.target.id === 'n2Done') { const y = +e.target.dataset.y; try { N2S = { saison: y, le: TODAY }; await commit({ 'data/settings.json': stOut() }, 'Calendrier N2 envoyé à la mairie (' + y + '-' + (y + 1) + ')'); render(); say('Enregistré : le rappel ne s\'affichera plus.'); } catch (err) { N2S = null; say('Enregistrement refusé par GitHub (' + err.message + ').'); } return; }
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
   const de = e.target.closest('[data-del]'); if (de) { const [t, d] = de.dataset.del.split('|'); await saveDisp(t === 'pds' ? IND.filter(i => i.d !== d) : IND, t === 'jui' ? PRETS.filter(i => i.d !== d) : PRETS, 'retrait du ' + d); return; }
   if (e.target.id === 'publish') publish();
