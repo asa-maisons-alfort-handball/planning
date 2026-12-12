@@ -10,6 +10,7 @@ const E = 'ENTENTE MAISONS-ALFORT / SAINT-MAUR HANDBALL';
 export function calendrierN2(all, maj) {
   const n2 = all.filter(m => m.k === 'N2'), cle = m => (m.le || '') + String(m.t || 0).padStart(5, '0');
   n2.sort((a, b) => /coupe/i.test(a.comp || '') - /coupe/i.test(b.comp || '') || (+a.j || 0) - (+b.j || 0) || cle(a).localeCompare(cle(b)));
+  const d0 = (n2.map(m => m.le).filter(Boolean).sort()[0]) || maj.split('/').reverse().join('-'), y0 = +d0.slice(0, 4), a0 = +d0.slice(5, 7) >= 7 ? y0 : y0 - 1, saison = `${a0} - ${a0 + 1}`;
   const champ = n2.filter(m => !/coupe/i.test(m.comp || '')), coupes = n2.filter(m => /coupe/i.test(m.comp || ''));
   const semaine = m => String(m.wk || '').slice(5);
   const ligne = m => { const pds = m.home && (m.pds || !m.dated), nom = x => x.toUpperCase(), who = m.home ? `${E} contre ${nom(m.opp)}` : `${nom(m.opp)} contre ${E}`;
@@ -18,16 +19,16 @@ export function calendrierN2(all, maj) {
   const palais = champ.filter(m => m.home && m.pds).length;
   const ff = [[400, 'roboto-latin-400'], [700, 'roboto-latin-700']].map(([w, f]) => `@font-face{font-family:Roboto;font-weight:${w};src:url(assets/fonts/${f}-normal.woff2) format('woff2')}`).join('')
     + `@font-face{font-family:Oswald;font-weight:500;src:url(assets/fonts/oswald-latin-500-normal.woff2) format('woff2')}`;
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Calendrier N2 2026-2027</title><style>${ff}
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Calendrier N2 ${saison}</title><style>${ff}
 @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;font:11.5px/1.3 Roboto,Arial,sans-serif;color:#111}
 h1{font:500 22px Oswald,sans-serif;text-transform:uppercase;text-align:center;margin:0}h2{font:500 17px Oswald,sans-serif;text-transform:uppercase;text-align:center;margin:2px 0 14px;letter-spacing:.5px}
 table{width:100%;border-collapse:collapse}th{background:#ff69c7;padding:5px 6px;font-size:12px;border:1px solid #fff}td{padding:2px 8px;white-space:nowrap;border:1px solid #fff;text-align:center}td.mt{text-align:left;white-space:normal}
 tr.pds td{background:#fbd5b0;font-weight:700}tr.ext td{background:#f4f4f4;color:#777}
 .cp{margin-top:14px}.cp h3{font:500 14px Oswald,sans-serif;text-transform:uppercase;margin:0 0 4px}.note{margin-top:10px;font-size:11px;color:#444}
 .fin{margin-top:6px;background:#e00;color:#fff;font-weight:700;display:flex;justify-content:space-around;padding:3px}</style></head><body>
-<h1>${E}</h1><h2>Saison 2026 - 2027 · Seniors masculins 1 · Nationale 2</h2>
+<h1>${E}</h1><h2>Saison ${saison} · Seniors masculins 1 · Nationale 2</h2>
 ${table(champ)}
-<div class="fin"><span>samedi 12 juin 2027</span><span>FIN DU CHAMPIONNAT</span></div>
+<div class="fin"><span>FIN DU CHAMPIONNAT</span></div>
 <p class="note"><b>${palais} matchs à domicile au Palais des Sports</b> (en orange). Mis à jour le ${esc(maj)} : ce calendrier remplace les versions précédentes.</p>
 ${coupes.length ? `<div class="cp"><h3>Coupe de France (hors championnat, dates fixées par la fédération)</h3>${table(coupes, false)}</div>` : ''}
 </body></html>`;

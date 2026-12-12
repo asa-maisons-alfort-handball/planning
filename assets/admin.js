@@ -5,7 +5,7 @@ const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
 const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const $ = s => document.querySelector(s);
 const TODAY = today();
-let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {}, ENT = null;
+let TOKEN = null, ST = { up: [], past: [] }, CH = { at: '', items: [], results: [] }, HIST = [], IND = [], PRETS = [], RES = [], UP = [], AN = null, PENDING = null, EXT = {}, ENT = null, N2S = null;
 
 /* ---------- GitHub ---------- */
 async function gh(path, opt = {}) {
@@ -46,7 +46,7 @@ document.querySelectorAll('.logout').forEach(b => b.addEventListener('click', e 
 async function load() {
   say('Chargement des données…');
   const [p, c, s, h] = await Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] }), readJson('data/imports.json', { imports: [] })]);
-  ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; RES = s.resolus || []; HIST = h.imports || [];
+  ST = p; CH = c; IND = s.indispos || []; PRETS = s.prets || []; RES = s.resolus || []; N2S = s.n2Envoye || null; HIST = h.imports || [];
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); EXT = r.ok ? await r.json() : {}; } catch { EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); ENT = r.ok ? await r.json() : null; } catch { ENT = null; }
@@ -118,7 +118,7 @@ drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('
 // Disponibilités des salles : indisponibilités du Palais (indispos) et créneaux prêtés aux Juilliottes (prets). Les dates passées sont retirées à chaque enregistrement.
 async function saveDisp(ind, prets, what) {
   ind = ind.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d)); prets = prets.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d));
-  try { await commit({ 'data/settings.json': { indispos: ind, prets, resolus: RES } }, 'Disponibilités des salles : ' + what); IND = ind; PRETS = prets; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  try { await commit({ 'data/settings.json': { indispos: ind, prets, resolus: RES, ...(N2S ? { n2Envoye: N2S } : {}) } }, 'Disponibilités des salles : ' + what); IND = ind; PRETS = prets; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
   catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
 }
 const juiF = () => { const j = $('#indS').value === 'jui'; $('#indDe').value = j ? ($('#indDe').value || '13:00') : ''; document.querySelectorAll('.fld.jo').forEach(x => { x.hidden = false; }); $('#lDe').textContent = j ? 'De' : 'De (facultatif)'; };
@@ -180,7 +180,7 @@ function conflitsOuverts() {
   return C;
 }
 async function saveRes(res, what) {
-  try { await commit({ 'data/settings.json': { indispos: IND, prets: PRETS, resolus: res } }, 'Conflits : ' + what); RES = res; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  try { await commit({ 'data/settings.json': { indispos: IND, prets: PRETS, resolus: res, ...(N2S ? { n2Envoye: N2S } : {}) } }, 'Conflits : ' + what); RES = res; render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
   catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
 }
 document.addEventListener('click', e => {
@@ -240,9 +240,17 @@ function entrainements() {
   <div class="trl">${order.map(c => `<span class="trs s-${c}">${esc(sl[c])}</span>`).join('')}</div>
   <p class="note">Source : ${esc(ENT.source)}. Les matchs qui tombent sur un de ces créneaux (équipe, entraîneur ou Palais) apparaissent dans Conflits. * selon disponibilité.</p>`;
 }
+// Saison du calendrier N2 : celle des matchs N2 connus (de juillet à juin)
+const saisonN2 = () => { const mo0 = +TODAY.slice(5, 7); if (mo0 >= 5 && mo0 <= 8) { const a = +TODAY.slice(0, 4); return { a, txt: a + '-' + (a + 1) }; } const d = UP.filter(m => m.k === 'N2' && m.dated).map(m => m.le).sort()[0] || TODAY, y = +d.slice(0, 4), mo = +d.slice(5, 7); const a = mo >= 7 ? y : y - 1; return { a, txt: a + '-' + (a + 1) }; };
 function mailN2() {
-  const t = 'Objet : ASA Handball - Planning des matchs Nationale 2\n\nBonjour,\n\nVous trouverez ci-joint le planning des matchs de Nationale 2 pour la saison 2026-2027 de handball, également disponible ici : ' + SITE + 'calendrier-n2.pdf\nMerci de bien vouloir prendre en compte ce planning pour la mise à disposition du Palais des Sports sur l\'ensemble de la saison.\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
+  const t = 'Objet : ASA Handball - Planning des matchs Nationale 2\n\nBonjour,\n\nVous trouverez ci-joint le planning des matchs de Nationale 2 pour la saison ' + saisonN2().txt + ' de handball, également disponible ici : ' + SITE + 'calendrier-n2.pdf\nMerci de bien vouloir prendre en compte ce planning pour la mise à disposition du Palais des Sports sur l\'ensemble de la saison.\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
   const pre = $('#n2Mail'); if (pre) { pre.textContent = t; $('#n2Copy').dataset.copy = t; }
+  // rappel : de mai à août, tant que le calendrier de la saison à venir n'est pas marqué comme envoyé
+  const y = +TODAY.slice(0, 4), mo = +TODAY.slice(5, 7), r = $('#rappel'), tab = document.querySelector('[data-v=indispos]');
+  const dû = mo >= 5 && mo <= 8 && !(N2S && N2S.saison === y);
+  if (r) r.innerHTML = dû ? `<div class="rap"><b>Calendrier N2 à envoyer à la mairie</b><span>Dès que la fédération publie le calendrier N2 ${y}-${y + 1} (l'an dernier : 20 juillet), envoyer le PDF à la mairie pour qu'elle bloque les dates du Palais des Sports.</span><a class="btn" href="#indispos">Voir le mail</a></div>` : '';
+  const ok = $('#n2Done'); if (ok) { ok.hidden = !dû; ok.dataset.y = y; }
+  if (tab) tab.dataset.rap = dû ? '1' : '';
 }
 function indispos() {
   const rows = [...IND.filter(i => i.d >= TODAY).map(i => ({ ...i, t: 'pds' })), ...PRETS.filter(i => i.d >= TODAY).map(i => ({ ...i, t: 'jui' }))].sort((a, b) => a.d.localeCompare(b.d) || a.t.localeCompare(b.t));
@@ -260,6 +268,7 @@ function historique() {
 function render() { UP = (withExt({ up: ST.up || [] }, { up: EXT.up }).up).map(enrich); AN = analyse(UP, IND, TODAY, ENT); figs(); alertes(); palais(); entrainements(); mailN2(); indispos(); message(); historique(); }
 
 document.addEventListener('click', async e => {
+  if (e.target.id === 'n2Done') { const y = +e.target.dataset.y; try { N2S = { saison: y, le: TODAY }; await commit({ 'data/settings.json': { indispos: IND, prets: PRETS, resolus: RES, n2Envoye: N2S } }, 'Calendrier N2 envoyé à la mairie (' + y + '-' + (y + 1) + ')'); render(); say('Enregistré : le rappel ne s\'affichera plus.'); } catch (err) { N2S = null; say('Enregistrement refusé par GitHub (' + err.message + ').'); } return; }
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
   const de = e.target.closest('[data-del]'); if (de) { const [t, d] = de.dataset.del.split('|'); await saveDisp(t === 'pds' ? IND.filter(i => i.d !== d) : IND, t === 'jui' ? PRETS.filter(i => i.d !== d) : PRETS, 'retrait du ' + d); return; }
   if (e.target.id === 'publish') publish();

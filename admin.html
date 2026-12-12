@@ -91,6 +91,7 @@
 .trs{display:inline-block;margin:1px;padding:3px 8px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap;color:#1b2430}
 .s-PDS{background:#fdd9b0}.s-DEL{background:#b9dc8a}.s-PEG{background:#cdbfe0}.s-BRO{background:#9bbbe6}.trl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .trt tbody th .tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}.trt .trs{width:84px;text-align:center;box-sizing:border-box}.trl .trs{min-width:190px;text-align:center;box-sizing:border-box}
+.rap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 22px;padding:12px 16px;border-radius:12px;background:#fff3e6;border:1px solid #ffb877;color:#7a3b00}.rap span{flex:1 1 320px;font-size:14px}.rap .btn{flex:none}
 </style>
 </head>
 <body>
@@ -128,6 +129,7 @@
  </div>
 </header>
 <main class="wrap">
+ <div id="rappel"></div>
  <section id="v-importer" hidden>
   <h2 style="font-size:28px;margin-bottom:12px">Importer les extractions Gesthand</h2>
   <p class="how">Sur extraction.gesthand.net, rubrique Compétitions, exporte « Rencontres à venir » et « Rencontres passées », puis dépose les deux fichiers ici. Rien n'est publié avant que tu cliques sur « Publier ». Les noms et numéros de téléphone des entraîneurs, arbitres et correspondants sont retirés avant l'envoi.</p>
@@ -156,9 +158,10 @@
    <label class="fld" style="flex:1 1 240px">Motif<input id="indM" placeholder="Tournoi de badminton, mail de M. Deniel du 07/12…"></label>
    <button class="btn pri" type="submit">Ajouter et publier</button>
   </form>
-  <h3 style="margin:34px 0 4px;font-size:18px">Calendrier N2 pour la mairie</h3>
+  <hr style="border:0;border-top:1px solid var(--line);margin:34px 0 0">
+  <h3 style="margin:22px 0 4px;font-size:18px">Calendrier N2 pour la mairie</h3>
   <p class="how">À envoyer à la mairie dès que le calendrier de la Nationale 2 est connu (en juillet l'an dernier), pour qu'elle bloque les dates du Palais des Sports pour toute la saison. Le PDF est tiré des matchs du site et reste à jour : <a href="calendrier-n2.pdf" target="_blank" rel="noopener">ouvrir le PDF</a>. À renvoyer si une date à domicile change. Les matchs de Coupe de France à domicile sont listés à part : à signaler à la mairie dès que la date est connue.</p>
-  <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="n2Copy" type="button" data-copy="">Copier le texte du mail</button></div>
+  <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="n2Copy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="n2Done" type="button" hidden>Marquer comme envoyé</button></div>
   <pre class="wa" id="n2Mail" style="white-space:pre-wrap;margin-top:10px"></pre>
  </section>
  <section id="v-historique" hidden>
