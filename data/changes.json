@@ -1,13 +1,21 @@
 {
- "at": "2026-12-11T08:36:08.445Z",
+ "at": "2026-12-12T13:34:53.454Z",
  "items": [
   {
    "ty": "conclu",
-   "k": "U11",
-   "team": "U11 · équipe 2",
+   "k": "SEN",
+   "team": "Seniors D1",
+   "opp": "CA L'Hay-les-Roses HB 2",
+   "home": false,
+   "txt": "sam. 19/12 à 18:00"
+  },
+  {
+   "ty": "conclu",
+   "k": "U18",
+   "team": "U18 · équipe 1",
    "opp": "US Creteil HB 4",
    "home": false,
-   "txt": "dim. 17/01 à 10:00"
+   "txt": "sam. 23/01 à 18:00"
   }
  ],
  "results": []
