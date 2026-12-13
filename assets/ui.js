@@ -83,15 +83,26 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
   ${Object.keys(days).sort().map(d => `<details class="dgrp" data-d="${d}" open><summary class="day"><span class="dl">${d === 'z' ? 'Pas encore fixés' : jourL(d)}</span><span class="dd">${dots(days[d])}<b>${days[d].length}</b></span></summary>` + (d === 'z' ? days[d].sort((a, b) => cmpPending(a[0], b[0])) : days[d].sort((a, b) => (a[0].t ?? a[0].sug?.t ?? 0) - (b[0].t ?? b[0].sug?.t ?? 0))).map(([m, p]) => mrow(m, p, clash)).join('') + '</details>').join('')}</div>`;
   }).join('');
 }
+// Date d'un match mis en avant : fixée, sinon créneau provisoire du club, sinon seulement le week-end
+export function quand(m, TODAY = today()) {
+  const d = m.dated ? m.le : m.sug ? m.sug.d : add(monOf(m.wk), 5), x = D(d), n = Math.round((x - D(TODAY)) / 864e5);
+  const flou = !m.dated && !m.sug, wk = flou ? 'week-end ' + wkLabel(m.wk).big : '';
+  return {
+    jour: flou ? wk : `${JOURS_L[x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`,
+    court: flou ? 'Week-end ' + wkLabel(m.wk).big : `${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`,
+    heure: m.dated ? hm(m.t) : m.sug ? hm(m.sug.t) : '',
+    etat: m.dated ? '' : m.sug ? 'horaire provisoire' : 'horaire à venir',
+    cpt: flou && n <= 0 ? 'Ce week-end' : n <= 0 ? "Aujourd'hui" : n === 1 ? 'Demain' : 'J-' + n
+  };
+}
+const lieuDe = m => m.home && (m.pds || !m.ext) ? (m.pds || m.sug ? 'Palais des Sports' : m.salleN || 'Palais des Sports') + ', Maisons-Alfort' : [m.salleN, ville(m.ville)].filter(Boolean).join(', ') || place(m);
 export function nextCard(m, label, extra = '') {
   if (!m) return '';
-  const s = shade(m.k, m.team), d = D(m.le), jour = `${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`;
-  const jn = Math.round((d - D(today())) / 864e5), cpt = jn <= 0 ? "Aujourd'hui" : jn === 1 ? 'Demain' : 'J-' + jn;
-  const lieu = m.home && (m.pds || !m.ext) ? (m.pds ? 'Palais des Sports' : m.salleN || 'Palais des Sports') + ', Maisons-Alfort' : [m.salleN, ville(m.ville)].filter(Boolean).join(', ') || place(m);
+  const s = shade(m.k, m.team), { jour, heure, etat, cpt } = quand(m), lieu = lieuDe(m), dom = m.home ? 'domicile' : 'extérieur';
   // Téléphone : carte blanche existante ; ordinateur : tuile aux couleurs de l'équipe, comme « Mon équipe »
-  return `<div class="next" style="border-top-color:${acc(s)}"><div class="nwhen"><span>${jour}</span><b>${hm(m.t)}</b></div>
+  return `<div class="next" style="border-top-color:${acc(s)}"><div class="nwhen"><span>${jour}</span><b>${heure}</b></div>
   <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(place(m))}</span></span></div></div>
-  <div class="nhero" style="${sty(s)}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${m.home ? 'domicile' : 'extérieur'}</span><span class="nhd"><b>${jour}</b><span>${hm(m.t)}</span></span></div>
+  <div class="nhero" style="${sty(s)}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${dom}${etat ? ' · ' + etat : ''}</span><span class="nhd"><b>${jour}</b><span>${heure}</span></span></div>
   <div class="nh2"><span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieu)}${extra}</span></div><span class="jcount">${cpt}</span></div>
 `;
 }
@@ -143,18 +154,21 @@ export function teamHtml(teams, up, past, TODAY, links, now = nowMin()) {
   const mine = up.filter(inT), done = past.filter(m => inT(m) && score(m).r).sort((a, b) => (b.le + hm(b.t)).localeCompare(a.le + hm(a.t)));
   if (!mine.length && !done.length) return `<p class="empty">Aucun match pour ${multi ? 'ces équipes' : 'cette équipe'}.</p>`;
   const tc = m => multi ? chipS(m) + ' ' : '';
-  const fut = mine.filter(m => !m.dated || m.le >= TODAY).sort((a, b) => (a.dated ? a.le + hm(a.t) : add(monOf(a.wk), 5) + '~').localeCompare(b.dated ? b.le + hm(b.t) : add(monOf(b.wk), 5) + '~'));
-  const nx = fut.find(m => m.dated && notStarted(m, TODAY, now)), suite = fut; // la tuile met en avant le prochain match ; le calendrier, lui, reprend tous les matchs à venir, une ou deux équipes
-  const nx2 = multi && nx ? fut.find(m => m.dated && notStarted(m, TODAY, now) && m.team !== nx.team) : null; // prochain match de l'autre équipe
+  const rang = m => m.dated ? m.le + hm(m.t) : m.sug ? m.sug.d + hm(m.sug.t) : add(monOf(m.wk), 5) + '~';
+  const fut = mine.filter(m => !m.dated || m.le >= TODAY).sort((a, b) => rang(a).localeCompare(rang(b)));
+  // à venir : fixé et pas commencé, ou pas encore fixé et week-end pas terminé
+  const aVenir = m => m.dated ? notStarted(m, TODAY, now) : add(monOf(m.wk), 6) >= TODAY;
+  const nx = fut.find(aVenir), suite = fut; // la tuile met en avant le prochain match, fixé ou non ; le calendrier, lui, reprend tous les matchs à venir, une ou deux équipes
+  const nx2 = multi && nx ? fut.find(m => aVenir(m) && m.team !== nx.team) : null; // prochain match de l'autre équipe
   const s = nx ? shade(nx.k, nx.team) : shade((mine[0] || done[0]).k, teams[0]);
   const addr = nx ? [nx.salleN, rue(nx.adr), [nx.cp, ville(nx.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
-  const jj = m => Math.round((D(m.le) - D(TODAY)) / 864e5), jtxt = n => n <= 0 ? "C'est aujourd'hui" : n === 1 ? 'Demain' : 'J-' + n;
-  const cpt = nx ? `<span class="jcount">${jtxt(jj(nx))}</span>` : '';
-  const hero = nx ? (() => { const d = D(nx.le); return `<span class="lbl">Prochain match · ${nx.home ? 'domicile' : 'extérieur'}</span>
-    <h2 class="hday">${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</h2><span class="htime">${hm(nx.t)}</span>
-    <span class="hvs">${multi ? `<span class="htm">${esc(nx.team)}</span>` : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(nx.home && (nx.pds || !nx.ext) ? (nx.pds ? 'Palais des Sports' : nx.salleN || 'Palais des Sports') + ', Maisons-Alfort' : addr || place(nx))}</span>`; })()
-    : `<span class="lbl">Prochain match</span><h2 class="hday">Date à venir</h2><span class="hplace">Aucun match à venir n'a encore de date.</span>`;
-  const puis = nx2 ? (() => { const d = D(nx2.le); return `<div class="puis"><span class="pl">Puis</span>${chipS(nx2)}<span class="pd"><b>${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} ${hm(nx2.t)}</b> <span class="pv">${nx2.home ? 'contre' : 'à'} ${esc(nx2.opp)}</span></span><span class="pj">${jtxt(jj(nx2)).replace("C'est aujourd'hui", "Aujourd'hui")}</span></div>`; })() : '';
+  const nq = nx && quand(nx, TODAY);
+  const cpt = nx ? `<span class="jcount">${nq.cpt}</span>` : '';
+  const hero = nx ? `<span class="lbl">Prochain match · ${nx.home ? 'domicile' : 'extérieur'}${nq.etat ? ' · ' + nq.etat : ''}</span>
+    <h2 class="hday">${nq.jour}</h2><span class="htime">${nq.heure}</span>
+    <span class="hvs">${multi ? `<span class="htm">${esc(nx.team)}</span>` : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(lieuDe(nx))}</span>`
+    : `<span class="lbl">Prochain match</span><h2 class="hday">Aucun match à venir</h2>`;
+  const puis = nx2 ? (() => { const q = quand(nx2, TODAY); return `<div class="puis"><span class="pl">Puis</span>${chipS(nx2)}<span class="pd"><b>${q.court}${q.heure ? ' ' + q.heure : ''}</b> <span class="pv">${nx2.home ? 'contre' : 'à'} ${esc(nx2.opp)}${nx2.dated ? '' : ' (' + q.etat + ')'}</span></span><span class="pj">${q.cpt}</span></div>`; })() : '';
   // lien Itinéraire pour un match à l'extérieur
   const itin = m => { const a = m.home && (m.pds || !m.ext) ? '' : [m.salleN, rue(m.adr), [m.cp, ville(m.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', '); return a ? ` · <a href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a))}" target="_blank" rel="noopener">Itinéraire</a>` : ''; };
   const cl = multi ? clashes(fut) : [], hot = new Set(cl.flat());
