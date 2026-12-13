@@ -39,7 +39,7 @@ async function onFiles(files) {
     $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Prêt à publier</h3>
      <p>${nu ? `<b>${nu.length}</b> rencontres à venir` : 'Rencontres à venir : inchangées'} · ${np ? `<b>${np.length}</b> rencontres passées` : 'rencontres passées : inchangées'}</p>
      <p>${g('conclu')} nouvelle(s) conclusion(s), ${g('modif')} changement(s) de date ou d'horaire, ${g('nouveau')} nouveau(x) match(s), ${S.PENDING.changes.results.length} résultat(s).</p>
-     ${!nu || !np ? '<p class="note">Un seul des deux fichiers a été déposé : l\'autre partie du planning reste telle qu\'elle est en ligne.</p>' : ''}
+     ${!nu || !np ? '<p class="note">Un seul des deux fichiers a été déposé : l\'autre partie du calendrier reste telle qu\'elle est en ligne.</p>' : ''}
      <div class="acts"><button class="btn pri" id="publish">Publier sur le site</button><button class="btn" id="cancel">Annuler</button></div></div>`;
   } catch (err) {
     S.PENDING = null;

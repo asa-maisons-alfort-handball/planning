@@ -34,7 +34,7 @@ function synchroniser() {
   if (!verrou.tryLock(1000)) return; // une synchronisation est déjà en cours
   try {
     const rep = UrlFetchApp.fetch(SOURCE + '?t=' + Date.now(), { muteHttpExceptions: true });
-    if (rep.getResponseCode() !== 200) throw new Error('Planning illisible (HTTP ' + rep.getResponseCode() + ')');
+    if (rep.getResponseCode() !== 200) throw new Error('Calendrier illisible (HTTP ' + rep.getResponseCode() + ')');
     const data = JSON.parse(rep.getContentText());
     const props = PropertiesService.getScriptProperties();
     const debut = jour(data.from), fin = jour(data.to);
@@ -107,7 +107,7 @@ function agenda(c, props) {
   if (!cal) {
     cal = CalendarApp.createCalendar(nom, {
       timeZone: TZ,
-      summary: 'Matchs ' + (c.slug === 'club' ? 'de toutes les équipes' : 'de l\'équipe ' + c.name) + ' de l\'ASA Maisons-Alfort Handball, mis à jour automatiquement. Planning complet : ' + SITE
+      summary: 'Matchs ' + (c.slug === 'club' ? 'de toutes les équipes' : 'de l\'équipe ' + c.name) + ' de l\'ASA Maisons-Alfort Handball, mis à jour automatiquement. Calendrier complet : ' + SITE
     });
     props.setProperty(cle, cal.getId());
     Utilities.sleep(5000);

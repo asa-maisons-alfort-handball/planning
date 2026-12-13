@@ -21,7 +21,7 @@ function mairieHtml(E) {
   const row = m => { const r = E.rouge.has(m.code), mod = E.modifies.find(x => x[0].code === m.code);
     return `<tr class="${r ? 'r' : ''}"><td>${esc(fd(m.le))}</td><td>${esc(horaire(m))}</td><td>${esc(lieuM(m))}</td><td>${esc(m.team)}</td><td>${esc(m.opp)}</td><td>${r ? (mod ? 'MODIFIÉ (avant : ' + esc(fd(mod[1].k.split('|')[0]) + ' ' + hm(+mod[1].k.split('|')[1]) + ', ' + mod[1].k.split('|')[2]) + ')' : 'AJOUTÉ') : ''}</td></tr>`; };
   const ret = E.retires.map(o => { const [d, t, l] = o.k.split('|'); return `<tr class="r"><td>${esc(fd(d))}</td><td>${esc(hm(+t))}</td><td>${esc(l)}</td><td>${esc(o.team)}</td><td>${esc(o.opp)}</td><td>RETIRÉ</td></tr>`; }).join('');
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><title>Planning ASA Handball - ${TODAY}</title><style>
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><title>Calendrier ASA Handball - ${TODAY}</title><style>
 @font-face{font-family:Roboto;font-weight:400;src:url(assets/fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Roboto;font-weight:700;src:url(assets/fonts/roboto-latin-700-normal.woff2) format('woff2')}
 @page{size:A4 portrait;margin:12mm}body{font:12px/1.35 Roboto,Arial,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 2px}p{margin:2px 0 10px;color:#444}
 table{width:100%;border-collapse:collapse}th{text-align:left;background:#eee;padding:5px 6px;border-bottom:2px solid #999}td{padding:4px 6px;border-bottom:1px solid #ddd}tr.r td{color:#d10000;font-weight:700}</style></head><body>
@@ -45,20 +45,20 @@ export function mairie() {
   $('#mairieInfo').innerHTML = E.snap
     ? `Dernier envoi : <b>${esc(fd(S.MAIR.le))}</b> · depuis : <b>${E.ajoutes.length}</b> ajouté${E.ajoutes.length > 1 ? 's' : ''}, <b>${E.modifies.length}</b> modifié${E.modifies.length > 1 ? 's' : ''}, <b>${E.retires.length}</b> retiré${E.retires.length > 1 ? 's' : ''} (en rouge dans le document). ${E.L.length} matchs à venir au total.`
     : `Aucun envoi enregistré : le premier document ne contient aucun surlignage (${E.L.length} matchs à venir).`;
-  const t = 'Objet : ASA Handball - Planning des matchs à domicile (mise à jour du ' + fd(TODAY) + ')\n\nBonjour,\n\nVeuillez trouver ci-joint le planning mis à jour des matchs de l\'ASA Handball au Palais des Sports et au gymnase des Juilliottes.' + (E.snap ? '\nLes matchs ajoutés, modifiés ou retirés depuis le dernier envoi (' + fd(S.MAIR.le) + ') sont indiqués en rouge' + (n ? ' (' + n + ').' : ' (aucun changement).') : '') + '\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
+  const t = 'Objet : ASA Handball - Calendrier des matchs à domicile (mise à jour du ' + fd(TODAY) + ')\n\nBonjour,\n\nVeuillez trouver ci-joint le calendrier mis à jour des matchs de l\'ASA Handball au Palais des Sports et au gymnase des Juilliottes.' + (E.snap ? '\nLes matchs ajoutés, modifiés ou retirés depuis le dernier envoi (' + fd(S.MAIR.le) + ') sont indiqués en rouge' + (n ? ' (' + n + ').' : ' (aucun changement).') : '') + '\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
   $('#mairieMail').textContent = t; $('#mairieCopy').dataset.copy = t;
 }
 document.addEventListener('click', async e => {
   if (e.target.id === 'mairiePrint') { const w = window.open('', '_blank'); if (!w) { say('Le navigateur a bloqué la fenêtre : autorise-la puis recommence.'); return; } w.document.write(mairieHtml(mairieEtat())); w.document.close(); setTimeout(() => w.print(), 500); }
   if (e.target.id === 'mairieDone') {
     const L = mairieMatchs(), old = S.MAIR; S.MAIR = { le: TODAY, m: Object.fromEntries(L.map(m => [m.code, { k: cleM(m), team: m.team, opp: m.opp }])) };
-    try { await commit({ 'data/settings.json': stOut() }, 'Planning envoyé à la mairie (' + TODAY + ')'); app.render(); say('Enregistré : les prochains changements seront comptés à partir d\'aujourd\'hui.'); } catch (err) { S.MAIR = old; say('Enregistrement refusé par GitHub (' + err.message + ').'); }
+    try { await commit({ 'data/settings.json': stOut() }, 'Calendrier envoyé à la mairie (' + TODAY + ')'); app.render(); say('Enregistré : les prochains changements seront comptés à partir d\'aujourd\'hui.'); } catch (err) { S.MAIR = old; say('Enregistrement refusé par GitHub (' + err.message + ').'); }
   }
 });
 // Saison du calendrier N2 : celle des matchs N2 connus (de juillet à juin)
 const saisonN2 = () => { const mo0 = +TODAY.slice(5, 7); if (mo0 >= 5 && mo0 <= 8) { const a = +TODAY.slice(0, 4); return { a, txt: a + '-' + (a + 1) }; } const d = S.UP.filter(m => m.k === 'N2' && m.dated).map(m => m.le).sort()[0] || TODAY, y = +d.slice(0, 4), mo = +d.slice(5, 7); const a = mo >= 7 ? y : y - 1; return { a, txt: a + '-' + (a + 1) }; };
 export function mailN2() {
-  const t = 'Objet : ASA Handball - Planning des matchs Nationale 2\n\nBonjour,\n\nVous trouverez ci-joint le planning des matchs de Nationale 2 pour la saison ' + saisonN2().txt + ' de handball, également disponible ici : ' + SITE + 'calendrier-n2.pdf\nMerci de bien vouloir prendre en compte ce planning pour la mise à disposition du Palais des Sports sur l\'ensemble de la saison.\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
+  const t = 'Objet : ASA Handball - Calendrier des matchs Nationale 2\n\nBonjour,\n\nVous trouverez ci-joint le calendrier des matchs de Nationale 2 pour la saison ' + saisonN2().txt + ' de handball, également disponible ici : ' + SITE + 'calendrier-n2.pdf\nMerci de bien vouloir prendre en compte ce calendrier pour la mise à disposition du Palais des Sports sur l\'ensemble de la saison.\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
   const pre = $('#n2Mail'); if (pre) { pre.textContent = t; $('#n2Copy').dataset.copy = t; }
   // rappel : de mai à août, tant que le calendrier de la saison à venir n'est pas marqué comme envoyé
   const y = +TODAY.slice(0, 4), mo = +TODAY.slice(5, 7), r = $('#rappel'), tab = document.querySelector('[data-v=indispos]');

@@ -73,7 +73,7 @@ export function imprimable(all, settings, importedAt, today) {
   const ff = [[400, 'roboto-latin-400'], [600, 'roboto-latin-600'], [700, 'roboto-latin-700']].map(([w, f]) => `@font-face{font-family:Roboto;font-weight:${w};src:url(assets/fonts/${f}-normal.woff2) format('woff2')}`).join('')
     + `@font-face{font-family:Oswald;font-weight:500;src:url(assets/fonts/oswald-latin-500-normal.woff2) format('woff2')}`;
   return `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'sha256-${EGAL_SHA}'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Planning des matchs · ASA Maisons-Alfort Handball</title>
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'sha256-${EGAL_SHA}'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Calendrier des matchs · ASA Maisons-Alfort Handball</title>
 <style>${ff}
 @page{size:A4 portrait;margin:9mm}
 *{box-sizing:border-box}

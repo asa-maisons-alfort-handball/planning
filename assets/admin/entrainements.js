@@ -5,7 +5,7 @@ import { $, S } from './core.js';
 // Grille des entraînements de la saison (data/entrainements.json) : jours, horaires, salles, entraîneurs (prénom et initiale)
 export function entrainements() {
   const el = $('#entr'); if (!el) return;
-  if (!S.ENT) { el.innerHTML = '<p class="empty">Planning des entraînements indisponible.</p>'; return; }
+  if (!S.ENT) { el.innerHTML = '<p class="empty">Calendrier des entraînements indisponible.</p>'; return; }
   const sl = S.ENT.salles, order = Object.keys(sl);
   const rows = S.ENT.equipes.map(e => { const kk = e.team && (/^N2/.test(e.team) ? 'N2' : /^Seniors/.test(e.team) ? 'SEN' : e.team.slice(0, 3));
     const lab = e.team ? chip(kk, e.team) : `<span class="tm" style="background:var(--soft);color:var(--ink)">${esc(e.label)}</span>`;

@@ -273,13 +273,13 @@ export function diff(oldUp, newUp, oldPast, newPast) {
 export function waText(CH, url) {
   if (!CH || !CH.at) return 'Le message sera prêt après le prochain import.';
   const g = ty => CH.items.filter(x => x.ty === ty), b = a => a.map(x => `• ${x.team} ${x.home ? 'contre' : 'à'} ${x.opp} : ${x.txt}`).join('\n');
-  let t = `*Planning ASA Handball – mise à jour du ${new Date(CH.at).toLocaleDateString('fr-FR')}*`;
+  let t = `*Calendrier ASA Handball – mise à jour du ${new Date(CH.at).toLocaleDateString('fr-FR')}*`;
   if (g('conclu').length) t += '\n\n*Nouvelles conclusions*\n' + b(g('conclu'));
   if (g('modif').length) t += '\n\n*Changements*\n' + b(g('modif'));
   if (g('nouveau').length) t += '\n\n*Nouveaux matchs*\n' + b(g('nouveau'));
   if ((CH.results || []).length) t += '\n\n*Résultats*\n' + b(CH.results);
   if (!CH.items.length && !(CH.results || []).length) t += '\n\nPas de changement depuis la dernière mise à jour.';
-  return t + '\n\nPlanning complet et agendas : ' + (url || '');
+  return t + '\n\nCalendrier complet et agendas : ' + (url || '');
 }
 
 /* ---------- Agendas (.ics et Google) ---------- */
@@ -290,7 +290,7 @@ export function resultat(m) {
   return `${a > b ? 'Victoire' : a < b ? 'Défaite' : 'Nul'} ${a}–${b}`;
 }
 export const evTitle = m => `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp}` + (resultat(m) ? ' · ' + resultat(m) : m.dated ? '' : ' (date à confirmer)');
-export const evDesc = (m, site) => `${resultat(m) ? resultat(m) + '\n' : ''}${m.home ? 'Domicile' : 'Extérieur'} · ${m.kind} · ${m.comp} · ${m.poule}\nCode rencontre : ${m.code}${site ? '\n\nPlanning complet : ' + site : ''}`;
+export const evDesc = (m, site) => `${resultat(m) ? resultat(m) + '\n' : ''}${m.home ? 'Domicile' : 'Extérieur'} · ${m.kind} · ${m.comp} · ${m.poule}\nCode rencontre : ${m.code}${site ? '\n\nCalendrier complet : ' + site : ''}`;
 // L'export des rencontres passées n'a pas la salle : on la garde depuis l'ancienne liste des rencontres à venir
 export function keepPlaces(oldUp, oldPast, newPast) {
   const src = new Map([...oldPast, ...oldUp].filter(m => m.code && m.salle).map(m => [m.code, m]));

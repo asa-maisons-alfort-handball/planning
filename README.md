@@ -1,6 +1,6 @@
-# Planning ASA Maisons-Alfort Handball
+# Calendrier ASA Maisons-Alfort Handball
 
-Planning des matchs du club, à partir des extractions Gesthand.
+Calendrier des matchs du club, à partir des extractions Gesthand.
 
 - **Site public** : https://asa-maisons-alfort-handball.github.io/planning/ — lecture seule, filtrable par catégorie, équipe, lieu et date, lisible sur téléphone.
 - **Agendas** : un par équipe, plus un pour tout le club, à ajouter sur iPhone ou Google Agenda depuis l'onglet « Agendas pour téléphone ». Ils se mettent à jour tout seuls.
@@ -59,7 +59,7 @@ Pour tester en local : `node scripts/build.mjs`, puis `python3 -m http.server -d
 
 Gesthand Extraction demande de cocher « Je ne suis pas un robot » à chaque connexion : la connexion reste donc faite par une personne. Une fois la session ouverte dans un navigateur, l'import peut se faire sans toucher aux fichiers :
 
-1. `scripts/gesthand-extraction.js`, exécuté dans l'onglet connecté à extraction.gesthand.net, récupère les exports « Rencontres à venir » et « Rencontres passées » (toutes les semaines), ne garde que les informations sur les matchs et renvoie seulement les différences avec le planning publié.
+1. `scripts/gesthand-extraction.js`, exécuté dans l'onglet connecté à extraction.gesthand.net, récupère les exports « Rencontres à venir » et « Rencontres passées » (toutes les semaines), ne garde que les informations sur les matchs et renvoie seulement les différences avec le calendrier publié.
 2. `node scripts/appliquer-import.mjs differences.json` applique ces différences à `data/planning.json`, prépare `data/changes.json` et affiche le message WhatsApp. Il sort avec le code 3 s'il n'y a rien à publier.
 3. Un commit sur `main` publie le site et les agendas.
 

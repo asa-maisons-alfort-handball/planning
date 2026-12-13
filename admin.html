@@ -6,11 +6,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Administration planning ASA</title>
+<title>Administration calendrier ASA</title>
 <link rel="icon" href="assets/icons/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-admin-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/favicon-admin-180.png">
-<meta name="apple-mobile-web-app-title" content="Admin planning">
+<meta name="apple-mobile-web-app-title" content="Admin calendrier">
 <meta name="theme-color" content="#161616">
 <link rel="preload" href="assets/fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/roboto-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -97,8 +97,8 @@
 </head>
 <body>
 <section id="login" class="login" hidden>
- <h1>Administration du planning</h1>
- <p>Réservée aux gestionnaires du planning. Colle ici ton jeton d'accès GitHub (il commence par <code>github_pat_</code>). La procédure pour l'obtenir est dans le README du projet.</p>
+ <h1>Administration du calendrier</h1>
+ <p>Réservée aux gestionnaires du calendrier. Colle ici ton jeton d'accès GitHub (il commence par <code>github_pat_</code>). La procédure pour l'obtenir est dans le README du projet.</p>
  <form id="loginF">
   <input type="password" id="tok" autocomplete="off" placeholder="github_pat_…" aria-label="Jeton d'accès GitHub" required>
   <label><input type="checkbox" id="remember" checked> Se souvenir de moi sur cet appareil</label>
@@ -108,12 +108,12 @@
 </section>
 
 <div id="app" hidden>
-<div class="fresh astrip"><span class="fdot"></span><span class="who2"></span><span class="alinks"><a href="./">Voir le site public</a><a href="planning.pdf" target="_blank" rel="noopener">PDF du planning</a><a href="#" class="logout">Se déconnecter</a></span></div>
+<div class="fresh astrip"><span class="fdot"></span><span class="who2"></span><span class="alinks"><a href="./">Voir le site public</a><a href="planning.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="#" class="logout">Se déconnecter</a></span></div>
 <header class="top">
  <div class="wrap">
   <div class="head">
-   <div><p class="club"><span class="dot"></span>Espace réservé au club</p><h1>Administration du planning</h1><p class="sub" id="who"></p></div>
-   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./">Voir le site public</a><a class="btn" href="planning.pdf" target="_blank" rel="noopener" title="Généré à chaque publication">PDF du planning</a><button class="btn logout" id="logout">Se déconnecter</button></div>
+   <div><p class="club"><span class="dot"></span>Espace réservé au club</p><h1>Administration du calendrier</h1><p class="sub" id="who"></p></div>
+   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./">Voir le site public</a><a class="btn" href="planning.pdf" target="_blank" rel="noopener" title="Généré à chaque publication">PDF du calendrier</a><button class="btn logout" id="logout">Se déconnecter</button></div>
   </div>
   <div class="figs" id="figs"></div>
   <p id="msg" role="status"></p>
@@ -172,8 +172,8 @@
   <div class="wa" id="wa"></div>
   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn pri" id="waCopy">Copier le message</button><button class="btn" id="waDone" type="button">Marquer comme envoyé</button></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:34px 0 0">
-  <h3 style="margin:22px 0 4px;font-size:18px">2. Planning des matchs pour la mairie</h3>
-  <p class="how">Le service des sports reçoit le planning mis à jour chaque semaine et demande de surligner en rouge les matchs ajoutés ou modifiés. Le document liste les matchs à domicile au Palais et aux Juilliottes. Après l'avoir envoyé, « Marquer comme envoyé » enregistre l'état : au prochain envoi, seuls les changements depuis cette date seront en rouge.</p>
+  <h3 style="margin:22px 0 4px;font-size:18px">2. Calendrier des matchs pour la mairie</h3>
+  <p class="how">Le service des sports reçoit le calendrier mis à jour chaque semaine et demande de surligner en rouge les matchs ajoutés ou modifiés. Le document liste les matchs à domicile au Palais et aux Juilliottes. Après l'avoir envoyé, « Marquer comme envoyé » enregistre l'état : au prochain envoi, seuls les changements depuis cette date seront en rouge.</p>
   <p class="how" id="mairieInfo"></p>
   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mairiePrint" type="button">Ouvrir le document (enregistrer en PDF)</button><button class="btn" id="mairieCopy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="mairieDone" type="button">Marquer comme envoyé</button></div>
   <div id="mairieDest"></div>
