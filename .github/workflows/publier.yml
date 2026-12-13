@@ -33,8 +33,8 @@ jobs:
       - name: PDF du planning
         run: |
           google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=10000 \
-            --print-to-pdf="$PWD/_site/planning.pdf" "file://$PWD/_site/planning-imprimable.html"
-          test -s _site/planning.pdf
+            --print-to-pdf="$PWD/_site/calendrier.pdf" "file://$PWD/_site/calendrier-imprimable.html"
+          test -s _site/calendrier.pdf
           google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=10000 \
             --print-to-pdf="$PWD/_site/calendrier-n2.pdf" "file://$PWD/_site/calendrier-n2.html"
           test -s _site/calendrier-n2.pdf

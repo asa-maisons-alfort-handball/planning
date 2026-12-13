@@ -213,7 +213,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 @media (max-width:699px){
  /* filtres : bouton flottant + feuille qui monte du bas */
  .fab{position:fixed;right:14px;bottom:16px;z-index:30;height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;font:700 14px Roboto,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(16,34,58,.35)}
- body:not([data-view=planning]) .fab,body[data-view=planning] .fab[aria-expanded=true]{display:none}
+ body:not([data-view=calendrier]) .fab,body[data-view=calendrier] .fab[aria-expanded=true]{display:none}
  .fab .fn{min-width:20px;height:20px;border-radius:10px;background:var(--club);color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
  .fab .fn[hidden]{display:none}
  .fscrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(16,34,58,.45)}

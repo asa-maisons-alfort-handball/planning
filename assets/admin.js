@@ -22,7 +22,7 @@ async function login(tok, remember) {
 $('#loginF').addEventListener('submit', async e => {
   e.preventDefault(); $('#loginMsg').textContent = 'Vérification…';
   try { await login($('#tok').value.trim(), $('#remember').checked); }
-  catch (err) { S.TOKEN = null; $('#loginMsg').textContent = err.status === 401 ? 'Ce jeton n\'est pas valide ou a expiré.' : err.status === 403 || err.status === 404 ? 'Ce jeton ne donne pas le droit de modifier le projet calendrier.' : 'Connexion impossible : ' + err.message; }
+  catch (err) { S.TOKEN = null; $('#loginMsg').textContent = err.status === 401 ? 'Ce jeton n\'est pas valide ou a expiré.' : err.status === 403 || err.status === 404 ? 'Ce jeton ne donne pas le droit de modifier le projet planning.' : 'Connexion impossible : ' + err.message; }
 });
 document.querySelectorAll('.logout').forEach(b => b.addEventListener('click', e => { e.preventDefault(); store.set(null); S.TOKEN = null; location.hash = ''; location.reload(); }));
 

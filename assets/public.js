@@ -145,9 +145,9 @@ function agendas() {
 }
 
 /* ---------- navigation ---------- */
-const VIEWS = ['planning', 'week-end', 'mon-equipe', 'agendas'];
+const VIEWS = ['calendrier', 'week-end', 'mon-equipe', 'agendas'];
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'planning';
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'calendrier';
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
   document.body.dataset.view = v; closeSheet();
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false'));

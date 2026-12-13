@@ -6,11 +6,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Administration calendrier ASA</title>
+<title>Administration planning ASA</title>
 <link rel="icon" href="assets/icons/favicon-admin.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-admin-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/favicon-admin-180.png">
-<meta name="apple-mobile-web-app-title" content="Admin calendrier">
+<meta name="apple-mobile-web-app-title" content="Admin planning">
 <meta name="theme-color" content="#161616">
 <link rel="preload" href="assets/fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/roboto-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -97,8 +97,8 @@
 </head>
 <body>
 <section id="login" class="login" hidden>
- <h1>Administration du calendrier</h1>
- <p>Réservée aux gestionnaires du calendrier. Colle ici ton jeton d'accès GitHub (il commence par <code>github_pat_</code>). La procédure pour l'obtenir est dans le README du projet.</p>
+ <h1>Administration du planning</h1>
+ <p>Réservée aux gestionnaires du planning. Colle ici ton jeton d'accès GitHub (il commence par <code>github_pat_</code>). La procédure pour l'obtenir est dans le README du projet.</p>
  <form id="loginF">
   <input type="password" id="tok" autocomplete="off" placeholder="github_pat_…" aria-label="Jeton d'accès GitHub" required>
   <label><input type="checkbox" id="remember" checked> Se souvenir de moi sur cet appareil</label>
@@ -108,12 +108,12 @@
 </section>
 
 <div id="app" hidden>
-<div class="fresh astrip"><span class="fdot"></span><span class="who2"></span><span class="alinks"><a href="./">Voir le site public</a><a href="planning.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="#" class="logout">Se déconnecter</a></span></div>
+<div class="fresh astrip"><span class="fdot"></span><span class="who2"></span><span class="alinks"><a href="./">Voir le site public</a><a href="calendrier.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="#" class="logout">Se déconnecter</a></span></div>
 <header class="top">
  <div class="wrap">
   <div class="head">
-   <div><p class="club"><span class="dot"></span>Espace réservé au club</p><h1>Administration du calendrier</h1><p class="sub" id="who"></p></div>
-   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./">Voir le site public</a><a class="btn" href="planning.pdf" target="_blank" rel="noopener" title="Généré à chaque publication">PDF du calendrier</a><button class="btn logout" id="logout">Se déconnecter</button></div>
+   <div><p class="club"><span class="dot"></span>Espace réservé au club</p><h1>Administration du planning</h1><p class="sub" id="who"></p></div>
+   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./">Voir le site public</a><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener" title="Généré à chaque publication">PDF du calendrier</a><button class="btn logout" id="logout">Se déconnecter</button></div>
   </div>
   <div class="figs" id="figs"></div>
   <p id="msg" role="status"></p>

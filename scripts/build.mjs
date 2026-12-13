@@ -14,7 +14,7 @@ writeFileSync(out + '/.nojekyll', '');
 const v = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 8);
 for (const f of ['index.html', 'admin.html']) {
   const p = out + '/' + f;
-  writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`).replace(/href="planning\.pdf"/g, `href="planning.pdf?v=${Date.now().toString(36)}"`));
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`).replace(/href="calendrier\.pdf"/g, `href="calendrier.pdf?v=${Date.now().toString(36)}"`));
 }
 for (const f of ['public.js', 'admin.js', 'ui.js']) {
   const p = out + '/assets/' + f;
@@ -48,6 +48,6 @@ writeFileSync(`${out}/data/events.json`, JSON.stringify({
 const paris = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 const fmt = d => { const o = Object.fromEntries(paris.formatToParts(d).map(x => [x.type, x.value])); return { iso: `${o.year}-${o.month}-${o.day}`, txt: `${o.day}/${o.month}/${o.year} à ${o.hour}:${o.minute}` }; };
 const settings = existsSync('data/settings.json') ? JSON.parse(readFileSync('data/settings.json', 'utf8')) : {};
-writeFileSync(`${out}/planning-imprimable.html`, imprimable(all, settings, fmt(new Date(p.importedAt || Date.now())).txt, fmt(new Date()).iso));
+writeFileSync(`${out}/calendrier-imprimable.html`, imprimable(all, settings, fmt(new Date(p.importedAt || Date.now())).txt, fmt(new Date()).iso));
 writeFileSync(`${out}/calendrier-n2.html`, calendrierN2(all, fmt(new Date()).txt.split(' à ')[0]));
 console.log(`${up.length} rencontres à venir, ${all.length} dans les agendas, ${teams.length} agendas d'équipe + agenda du club`);
