@@ -19,7 +19,7 @@ export function calendrierN2(all, maj) {
   const palais = champ.filter(m => m.home && m.pds).length;
   const ff = [[400, 'roboto-latin-400'], [700, 'roboto-latin-700']].map(([w, f]) => `@font-face{font-family:Roboto;font-weight:${w};src:url(assets/fonts/${f}-normal.woff2) format('woff2')}`).join('')
     + `@font-face{font-family:Oswald;font-weight:500;src:url(assets/fonts/oswald-latin-500-normal.woff2) format('woff2')}`;
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Calendrier N2 ${saison}</title><style>${ff}
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Calendrier N2 ${saison}</title><style>${ff}
 @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;font:11.5px/1.3 Roboto,Arial,sans-serif;color:#111}
 h1{font:500 22px Oswald,sans-serif;text-transform:uppercase;text-align:center;margin:0}h2{font:500 17px Oswald,sans-serif;text-transform:uppercase;text-align:center;margin:2px 0 14px;letter-spacing:.5px}
 table{width:100%;border-collapse:collapse}th{background:#ff69c7;padding:5px 6px;font-size:12px;border:1px solid #fff}td{padding:2px 8px;white-space:nowrap;border:1px solid #fff;text-align:center}td.mt{text-align:left;white-space:normal}

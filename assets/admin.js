@@ -15,6 +15,7 @@ async function login(tok, remember) {
   const repo = await gh('');
   if (!repo.permissions || !repo.permissions.push) { const e = new Error('droits'); e.status = 403; throw e; }
   if (remember) store.set(tok);
+  if (/^ghp_/.test(tok)) setTimeout(() => say('Ce jeton est un jeton « classique » qui ouvre tous les dépôts du compte : mieux vaut un jeton « fine-grained » limité au dépôt planning, avec une date d\'expiration.'), 1500);
   $('#login').hidden = true; $('#app').hidden = false;
   await load();
 }

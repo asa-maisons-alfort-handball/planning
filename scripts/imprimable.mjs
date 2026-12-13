@@ -2,6 +2,7 @@
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
 import { esc, add, monOf, wkOf, hm, D, MOIS, rue, ville, CATS, shade, acc, sty, rankTeam, pad } from '../assets/model.js';
 import { score } from '../assets/ui.js';
+import { createHash } from 'node:crypto';
 
 // Vacances scolaires (zone C) et jours fériés de la saison, repris du PDF de Gilles.
 const CONGES = [
@@ -34,6 +35,10 @@ function cellule(m) {
   ${r.r ? `<span class="s ${r.r}">${r.r === 'v' ? 'Victoire' : r.r === 'd' ? 'Défaite' : 'Nul'} ${r.txt}</span>` : ''}
  </div>`;
 }
+
+// script des bandeaux : seul script autorisé dans le document, par son empreinte dans la politique de sécurité
+const EGAL = "/* bandeaux de même hauteur au sein d'une page (= d'un tableau), sur la base du plus haut */\nwindow.addEventListener('load', () => document.querySelectorAll('table').forEach(t => { const b = [...t.querySelectorAll('.ban')]; const h = Math.max(0, ...b.map(e => e.getBoundingClientRect().height)); b.forEach(e => e.style.height = h + 'px'); }));";
+const EGAL_SHA = createHash('sha256').update(EGAL).digest('base64');
 
 export function imprimable(all, settings, importedAt, today) {
   const teams = [...new Map(all.map(m => [m.team, m.k])).entries()]
@@ -68,7 +73,7 @@ export function imprimable(all, settings, importedAt, today) {
   const ff = [[400, 'roboto-latin-400'], [600, 'roboto-latin-600'], [700, 'roboto-latin-700']].map(([w, f]) => `@font-face{font-family:Roboto;font-weight:${w};src:url(assets/fonts/${f}-normal.woff2) format('woff2')}`).join('')
     + `@font-face{font-family:Oswald;font-weight:500;src:url(assets/fonts/oswald-latin-500-normal.woff2) format('woff2')}`;
   return `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Planning des matchs · ASA Maisons-Alfort Handball</title>
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'sha256-${EGAL_SHA}'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Planning des matchs · ASA Maisons-Alfort Handball</title>
 <style>${ff}
 @page{size:A4 portrait;margin:9mm}
 *{box-sizing:border-box}
@@ -106,6 +111,5 @@ footer{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:1.5mm 
 @media screen{body{background:#e9e9e5}.page{width:210mm;margin:8mm auto;background:#fff;padding:9mm;min-height:297mm;box-shadow:0 2px 12px rgba(0,0,0,.12)}}
 </style></head><body>
 ${pages.join('\n')}
-<script>/* bandeaux de même hauteur au sein d'une page (= d'un tableau), sur la base du plus haut */
-window.addEventListener('load', () => document.querySelectorAll('table').forEach(t => { const b = [...t.querySelectorAll('.ban')]; const h = Math.max(0, ...b.map(e => e.getBoundingClientRect().height)); b.forEach(e => e.style.height = h + 'px'); }));</script></body></html>`;
+<script>${EGAL}</script></body></html>`;
 }

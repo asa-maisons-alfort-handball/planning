@@ -17,7 +17,7 @@ export async function ffhbRows(getText, src) {
   for (const r of list.rencontres) {
     const le = r.date ? r.date.slice(0, 10) : '', h = r.date ? r.date.slice(11, 16) : '';
     const deb = le || jDeb(r.journeeNumero);
-    const row = { code: r.fdmCode || 'FFHB' + r.ext_rencontreId, sem: deb ? wkOf(deb) : '', comp: src.comp, poule: src.poule || '', j: String(r.journeeNumero || ''), le, h,
+    const row = { code: String(r.fdmCode || 'FFHB' + r.ext_rencontreId).replace(/[^A-Za-z0-9-]/g, ''), sem: deb ? wkOf(deb) : '', comp: src.comp, poule: src.poule || '', j: String(r.journeeNumero || ''), le, h,
       rec: r.equipe1Libelle || '', vis: r.equipe2Libelle || '', ext: 'ffhb', lien: base + 'poule-' + r.extPouleId + '/rencontre-' + r.ext_rencontreId + '/' };
     const played = r.equipe1Score != null && r.equipe2Score != null;
     if (played) { row.scr = String(r.equipe1Score); row.scv = String(r.equipe2Score); }

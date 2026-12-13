@@ -1,4 +1,4 @@
-import { keepPlaces, esc, hm, mn, pad, diff } from '../model.js';
+import { keepPlaces, esc, hm, mn, pad, diff, cleanCode } from '../model.js';
 import { $, S, app, say, commit } from './core.js';
 
 /* ---------- import ---------- */
@@ -21,7 +21,7 @@ async function readFile(f) {
     const past = 'sc rec' in R[0];
     // On ne garde que les informations sur les matchs : aucun nom ni numéro de personne.
     const out = R.filter(r => r.competition).map(r => ({
-      code: sv(r['code renc']), sem: sv(r.semaine), comp: sv(r.competition), poule: sv(r.poule), j: sv(r.j), le: cd(r.le), h: ch(r.horaire), rec: sv(r['club rec']), vis: sv(r['club vis']),
+      code: cleanCode(r['code renc']), sem: sv(r.semaine), comp: sv(r.competition), poule: sv(r.poule), j: sv(r.j), le: cd(r.le), h: ch(r.horaire), rec: sv(r['club rec']), vis: sv(r['club vis']),
       ...(past ? { scr: sv(r['sc rec']), scv: sv(r['sc vis']) } : { salle: sv(r['nom salle']), adr: sv(r['adresse salle']), cp: sv(r.cp), ville: sv(r.ville) })
     }));
     return { past, out };

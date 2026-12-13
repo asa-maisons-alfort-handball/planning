@@ -107,3 +107,19 @@ test('modules admin : aucun ne réaffecte un état importé (tout passe par S)',
     assert.doesNotMatch(src, /(^|[^.\w$])(TOKEN|ST|CH|HIST|IND|PRETS|RES|UP|AN|PENDING|EXT|ENT|N2S|MAIR|COA)\s*=[^=>]/m, f + ' : état partagé réaffecté hors de S');
   }
 });
+
+/* ---------- sécurité : agendas, codes de rencontre, documents imprimés ---------- */
+import { ics, cleanCode } from '../assets/model.js';
+import { createHash } from 'node:crypto';
+test('agendas .ics : un retour à la ligne dans un nom ne crée pas de ligne', () => {
+  const t = ics([{ code: 'AB\r\nX:Y', wk: '2027-10', dated: true, le: '2027-03-06', t: 840, dur: 90, team: 'U11', opp: 'a\rb\nc\r\nATTENDEE:x', home: true, salle: 'S' }], 't', '20260101T000000Z');
+  assert.doesNotMatch(t, /\r\n(ATTENDEE|X:Y)/); assert.match(t, /UID:ABXY@/);
+});
+test('codes de rencontre : seuls lettres, chiffres et tirets', () => { assert.equal(cleanCode('WAG<b>"1-2\n'), 'WAGb1-2'); });
+test('documents imprimés : aucun script autre que celui des bandeaux', () => {
+  const l = all(), html = imprimable(l, json('data/settings.json'), '12/12/2026 à 10:00', '2026-12-12');
+  const csp = html.match(/Content-Security-Policy" content="([^"]*)"/)[1], scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.equal(scripts.length, 1);
+  assert.ok(csp.includes("'sha256-" + createHash('sha256').update(scripts[0]).digest('base64') + "'"), 'empreinte du script à jour dans la politique');
+  assert.match(calendrierN2(l, '12/12/2026'), /script-src 'none'/);
+});

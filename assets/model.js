@@ -24,6 +24,8 @@ export const CATS = {
 export const CAT_ORDER = Object.keys(CATS);
 
 /* ---------- Texte ---------- */
+// code de rencontre : seuls lettres, chiffres et tirets sont gardés (il sert d'identifiant partout)
+export const cleanCode = v => String(v ?? '').replace(/[^A-Za-z0-9-]/g, '');
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- Dates (chaînes AAAA-MM-JJ, calculs en UTC) ---------- */
@@ -295,7 +297,7 @@ export function agendaList(up, past) {
   const U = up.filter(m => m.code).map(m => P.has(m.code) ? { ...m, ...P.get(m.code), salle: m.salle, adr: m.adr, cp: m.cp, ville: m.ville } : m);
   return [...U, ...[...P.values()].filter(m => !U.some(u => u.code === m.code))];
 }
-const ie = s => String(s || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+const ie = s => String(s || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r\n?|\n/g, '\\n');
 const enc = new TextEncoder();
 const fold = l => { // lignes de 75 octets au plus (norme iCalendar)
   const out = []; let cur = '', n = 0;
@@ -311,7 +313,7 @@ export function ics(list, name, stamp) {
   for (const m of list) {
     if (!m.code || !m.wk) continue;
     const sum = evTitle(m);
-    L.push('BEGIN:VEVENT', 'UID:' + m.code + '@asa-maisons-alfort-handball', 'DTSTAMP:' + stamp);
+    L.push('BEGIN:VEVENT', 'UID:' + String(m.code).replace(/[^A-Za-z0-9-]/g, '') + '@asa-maisons-alfort-handball', 'DTSTAMP:' + stamp);
     if (m.dated) { const e = Math.min(m.t + m.dur, 1439); L.push('DTSTART;TZID=Europe/Paris:' + st(m.le) + 'T' + hm(m.t).replace(':', '') + '00', 'DTEND;TZID=Europe/Paris:' + st(m.le) + 'T' + hm(e).replace(':', '') + '00'); }
     else { const sat = add(monOf(m.wk), 5); L.push('DTSTART;VALUE=DATE:' + st(sat), 'DTEND;VALUE=DATE:' + st(add(sat, 2)), 'TRANSP:TRANSPARENT'); }
     L.push('SUMMARY:' + ie(sum), 'LOCATION:' + ie([m.salle, m.adr, m.cp, m.ville].filter(Boolean).join(', ')),
