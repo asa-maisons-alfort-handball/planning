@@ -1,5 +1,5 @@
-import { notStarted, enCours, analyse, CATS, CAT_ORDER, rankTeam, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
-import { weekendWarn, setRamp, sortPending, chip, weeksHtml, legendHtml, nextCard, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
+import { prochains, enCours, analyse, CATS, CAT_ORDER, rankTeam, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
+import { weekendWarn, setRamp, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
 const TODAY = today(), CUR = wkOf(TODAY);
@@ -60,7 +60,7 @@ function bars() {
   $('#lgd').innerHTML = legendHtml(UP);
 }
 function nextTile() {
-  const nx = UP.filter(m => okf(m, 0) && m.dated && notStarted(m, TODAY)).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0];
+  const nx = prochains(UP.filter(m => okf(m, 0)), TODAY)[0];
   $('#nextc').innerHTML = nextCard(nx, F.team !== 'ALL' ? 'Prochain match de l\'équipe' : F.cat !== 'ALL' ? 'Prochain match ' + CATS[F.cat][0] : 'Prochain match du club');
 }
 function planning() {
@@ -132,8 +132,10 @@ function pillArrows() {
 const COPY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function agendas() {
   const card = (team, k, list, s) => {
-    const nx = list.filter(m => m.dated && m.le >= TODAY).sort((a, b) => (a.le + hm(a.t)).localeCompare(b.le + hm(b.t)))[0], L = links(s);
-    return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${fds(nx.le)} à ${hm(nx.t)} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
+    const nx = prochains(list, TODAY)[0], L = links(s);
+    const d = nx && (nx.dated ? nx.le : nx.sug?.d), q = nx && quand(nx, TODAY);
+    const qd = !nx ? '' : d ? `${fds(d)} à ${q.heure}${nx.dated ? '' : ' (provisoire)'}` : `week-end ${q.big}`;
+    return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${qd} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
     <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}"><span class="lg">S'abonner sur iPhone</span><span class="sh">＋ Agenda</span></a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener"><span class="lg">Ajouter à Google Agenda</span><span class="sh">＋ Agenda</span></a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
   };
   // L'agenda de tout le club en premier, puis une catégorie par ligne, de la N2 aux U11
@@ -220,7 +222,7 @@ route();
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
     head(); bars(); planning(); weekend(); equipe(); agendas();
     // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant
-    const etat = () => UP.filter(m => m.dated && notStarted(m, TODAY)).map(m => m.code)[0] + '|' + UP.filter(m => enCours(m)).map(m => m.code).join(',');
+    const etat = () => prochains(UP, TODAY)[0]?.code + '|' + UP.filter(m => enCours(m)).map(m => m.code).join(',');
     let vu = etat();
     setInterval(() => { const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); equipe(); }, 30000);
   } catch (err) {

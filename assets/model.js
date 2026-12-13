@@ -38,6 +38,11 @@ export const today = () => { const n = new Date(); return n.getFullYear() + '-' 
 export const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 // match pas encore commencé : le « prochain match » passe au suivant dès l'heure du coup d'envoi (le match en cours reste dans le calendrier)
 export const notStarted = (m, TODAY, now = nowMin()) => m.le > TODAY || (m.le === TODAY && m.t > now);
+// « Prochain match », fixé ou non : rang dans le temps (date fixée, sinon créneau provisoire, sinon fin du samedi de sa semaine)
+export const rang = m => m.dated ? m.le + hm(m.t) : m.sug ? m.sug.d + hm(m.sug.t) : add(monOf(m.wk), 5) + '~';
+// à venir : fixé et pas commencé, ou pas encore fixé et week-end pas terminé
+export const aVenir = (m, TODAY, now = nowMin()) => m.dated ? notStarted(m, TODAY, now) : !!m.wk && add(monOf(m.wk), 6) >= TODAY;
+export const prochains = (list, TODAY, now = nowMin()) => list.filter(m => aVenir(m, TODAY, now)).sort((a, b) => rang(a).localeCompare(rang(b)));
 // match en cours : coup d'envoi passé, durée prévue pas encore écoulée
 export const enCours = (m, TODAY = today(), now = nowMin()) => !!m.dated && m.le === TODAY && m.t <= now && now < m.t + (m.dur || 90);
 export const wkOf = s => { const d = D(s); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y = d.getUTCFullYear(); return y + '-' + pad(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };

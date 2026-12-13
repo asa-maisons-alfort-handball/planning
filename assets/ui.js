@@ -1,5 +1,5 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { CAT_ORDER, rankTeam, CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today, nowMin, notStarted, enCours } from './model.js';
+import { CAT_ORDER, rankTeam, CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today, nowMin, enCours, rang, aVenir } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
@@ -86,24 +86,30 @@ export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
 // Date d'un match mis en avant : fixée, sinon créneau provisoire du club, sinon seulement le week-end
 export function quand(m, TODAY = today()) {
   const d = m.dated ? m.le : m.sug ? m.sug.d : add(monOf(m.wk), 5), x = D(d), n = Math.round((x - D(TODAY)) / 864e5);
-  const flou = !m.dated && !m.sug, wk = flou ? 'week-end ' + wkLabel(m.wk).big : '';
+  const flou = !m.dated && !m.sug, big = flou ? wkLabel(m.wk).big : '';
+  // week-end à cheval sur deux mois : la date seule, pour tenir sur une ligne
+  const wk = flou ? (big.includes('–') ? big : 'week-end ' + big) : '';
   return {
     jour: flou ? wk : `${JOURS_L[x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`,
-    court: flou ? 'Week-end ' + wkLabel(m.wk).big : `${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`,
+    big,
+    court: flou ? 'Week-end ' + big : `${['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`,
     heure: m.dated ? hm(m.t) : m.sug ? hm(m.sug.t) : '',
     etat: m.dated ? '' : m.sug ? 'horaire provisoire' : 'horaire à venir',
     cpt: flou && n <= 0 ? 'Ce week-end' : n <= 0 ? "Aujourd'hui" : n === 1 ? 'Demain' : 'J-' + n
   };
 }
 const lieuDe = m => m.home && (m.pds || !m.ext) ? (m.pds || m.sug ? 'Palais des Sports' : m.salleN || 'Palais des Sports') + ', Maisons-Alfort' : [m.salleN, ville(m.ville)].filter(Boolean).join(', ') || place(m);
+// Ligne du bas et mention du haut d'une tuile : chacune doit tenir sur une ligne de téléphone (la tuile garde sa hauteur)
+const lieuTuile = m => m.dated || m.sug ? lieuDe(m) : !m.salleN && !(m.home && !m.ext) ? 'horaire et salle à venir' : 'horaire à venir · ' + lieuDe(m);
+const mention = m => !m.dated && m.sug ? 'provisoire' : m.home ? 'domicile' : 'extérieur';
 export function nextCard(m, label, extra = '') {
   if (!m) return '';
-  const s = shade(m.k, m.team), { jour, heure, etat, cpt } = quand(m), lieu = lieuDe(m), dom = m.home ? 'domicile' : 'extérieur';
+  const s = shade(m.k, m.team), { jour, heure, big, cpt } = quand(m), flou = !m.dated && !m.sug;
   // Téléphone : carte blanche existante ; ordinateur : tuile aux couleurs de l'équipe, comme « Mon équipe »
-  return `<div class="next" style="border-top-color:${acc(s)}"><div class="nwhen"><span>${jour}</span><b>${heure}</b></div>
-  <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(place(m))}</span></span></div></div>
-  <div class="nhero" style="${sty(s)}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${dom}${etat ? ' · ' + etat : ''}</span><span class="nhd"><b>${jour}</b><span>${heure}</span></span></div>
-  <div class="nh2"><span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieu)}${extra}</span></div><span class="jcount">${cpt}</span></div>
+  return `<div class="next" style="border-top-color:${acc(s)}"><div class="nwhen"><span>${flou ? 'week-end' : jour}</span><b>${flou ? big : heure}</b></div>
+  <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(flou ? lieuTuile(m) : !m.dated ? 'horaire provisoire' : place(m))}</span></span></div></div>
+  <div class="nhero" style="${sty(s)}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${mention(m)}</span><span class="nhd"><b>${jour}</b><span>${heure}</span></span></div>
+  <div class="nh2"><span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieuTuile(m))}${extra}</span></div><span class="jcount">${cpt}</span></div>
 `;
 }
 
@@ -154,19 +160,16 @@ export function teamHtml(teams, up, past, TODAY, links, now = nowMin()) {
   const mine = up.filter(inT), done = past.filter(m => inT(m) && score(m).r).sort((a, b) => (b.le + hm(b.t)).localeCompare(a.le + hm(a.t)));
   if (!mine.length && !done.length) return `<p class="empty">Aucun match pour ${multi ? 'ces équipes' : 'cette équipe'}.</p>`;
   const tc = m => multi ? chipS(m) + ' ' : '';
-  const rang = m => m.dated ? m.le + hm(m.t) : m.sug ? m.sug.d + hm(m.sug.t) : add(monOf(m.wk), 5) + '~';
   const fut = mine.filter(m => !m.dated || m.le >= TODAY).sort((a, b) => rang(a).localeCompare(rang(b)));
-  // à venir : fixé et pas commencé, ou pas encore fixé et week-end pas terminé
-  const aVenir = m => m.dated ? notStarted(m, TODAY, now) : add(monOf(m.wk), 6) >= TODAY;
-  const nx = fut.find(aVenir), suite = fut; // la tuile met en avant le prochain match, fixé ou non ; le calendrier, lui, reprend tous les matchs à venir, une ou deux équipes
-  const nx2 = multi && nx ? fut.find(m => aVenir(m) && m.team !== nx.team) : null; // prochain match de l'autre équipe
+  const nx = fut.find(m => aVenir(m, TODAY, now)), suite = fut; // la tuile met en avant le prochain match, fixé ou non ; le calendrier, lui, reprend tous les matchs à venir, une ou deux équipes
+  const nx2 = multi && nx ? fut.find(m => aVenir(m, TODAY, now) && m.team !== nx.team) : null; // prochain match de l'autre équipe
   const s = nx ? shade(nx.k, nx.team) : shade((mine[0] || done[0]).k, teams[0]);
   const addr = nx ? [nx.salleN, rue(nx.adr), [nx.cp, ville(nx.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '';
   const nq = nx && quand(nx, TODAY);
   const cpt = nx ? `<span class="jcount">${nq.cpt}</span>` : '';
-  const hero = nx ? `<span class="lbl">Prochain match · ${nx.home ? 'domicile' : 'extérieur'}${nq.etat ? ' · ' + nq.etat : ''}</span>
+  const hero = nx ? `<span class="lbl">Prochain match · ${mention(nx)}</span>
     <h2 class="hday">${nq.jour}</h2><span class="htime">${nq.heure}</span>
-    <span class="hvs">${multi ? `<span class="htm">${esc(nx.team)}</span>` : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(lieuDe(nx))}</span>`
+    <span class="hvs">${multi ? `<span class="htm">${esc(nx.team)}</span>` : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="hplace">${esc(lieuTuile(nx))}</span>`
     : `<span class="lbl">Prochain match</span><h2 class="hday">Aucun match à venir</h2>`;
   const puis = nx2 ? (() => { const q = quand(nx2, TODAY); return `<div class="puis"><span class="pl">Puis</span>${chipS(nx2)}<span class="pd"><b>${q.court}${q.heure ? ' ' + q.heure : ''}</b> <span class="pv">${nx2.home ? 'contre' : 'à'} ${esc(nx2.opp)}${nx2.dated ? '' : ' (' + q.etat + ')'}</span></span><span class="pj">${q.cpt}</span></div>`; })() : '';
   // lien Itinéraire pour un match à l'extérieur
