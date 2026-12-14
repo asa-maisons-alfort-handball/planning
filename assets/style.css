@@ -785,11 +785,15 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 /* cartes (agendas) */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
 .card{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.card p{margin:0;font-size:14px;color:var(--mut)}
+.card p{margin:0;font-size:14px;color:var(--mut);text-align:left}
 .card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .card .acts .btn{min-height:40px;font-size:14px;padding:0 12px}
-/* textes d'explication justifiés, avec césure */
-.how{max-width:72ch;hyphens:auto;-webkit-hyphens:auto}
+/* Textes d'explication : toute la largeur de la page, justifiés (à partir de 600 px), sans césure.
+   La règle vise tous les paragraphes et listes numérotées : un nouvel onglet la suit sans classe à ajouter.
+   Ne pas remettre de max-width sur un texte (vérifié par tests/site.test.mjs). */
+@media (min-width:600px){
+ main p,main ol,.foot p{text-align:justify}
+}
 .card,.lgdbox{background:var(--bg)}
 .catrow{margin-top:22px}
 .catrow>h3{font:500 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:0 0 -4px}
@@ -800,7 +804,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .android .b-ios,.android .b-desk,.ios .b-desk{display:none!important}
 .foot{padding:8px clamp(16px,5vw,64px) 40px;font-size:13px;color:var(--mut)}
 .foot summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
-.foot p{max-width:80ch;line-height:1.5}
+.foot p{line-height:1.5}
 .pdfbox{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:18px}
 .pdfbox b{display:block;font-size:16px}
 .pdfbox span{font-size:14px;color:var(--mut)}
@@ -832,9 +836,6 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .pdfbox span{font-size:12.5px}
  .pdfbox .btn{min-height:38px;padding:0 12px;font-size:13px;flex:none}
  .pdfrow{display:none}
-}
-@media (min-width:600px){
- .how{text-align:justify}
 }
 @media (min-width:700px){
  .foldbox.fb2>summary{display:block}

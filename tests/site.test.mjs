@@ -31,6 +31,15 @@ test('polices référencées par la feuille de styles présentes', () => {
   }
 });
 
+test('textes d\'explication : aucune largeur limitée, justification générale', () => {
+  const css = read('assets/style.css') + read('admin.html').match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.match(css, /main p,main ol,\.foot p\{text-align:justify\}/);
+  for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!sel.split(',').some(s => /(^|[\s>+~])(p|ol)([.#:\[][^\s>+~]*)?$|\.how$/.test(s.trim()))) continue;
+    assert.doesNotMatch(body, /max-width\s*:\s*(?!none)/, sel.trim() + ' limite la largeur d\'un texte');
+  }
+});
+
 /* ---------- données ---------- */
 const TEAM = /^(N2 \(Entente\)|Seniors (D1|D3|R1)|U(11|13|15|18) · équipe [123])$/;
 test('données : fichiers JSON valides', () => {
