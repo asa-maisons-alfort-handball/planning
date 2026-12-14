@@ -3,7 +3,7 @@ import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
 
 /* ---------- demandes en cours (inversions, reports, Juilliottes, mairie) ---------- */
-const saveDem = (l, what, ok = 'Enregistré.') => saveSettings({ DEM: demGarder(l, TODAY) }, 'Demandes : ' + what, ok);
+const saveDem = (l, what, ok = 'Enregistré.') => saveSettings({ DEM: demGarder(l, TODAY) }, 'Démarches : ' + what, ok);
 const matchOf = c => S.UP.find(m => m.code === c) || null;
 const codesOf = v => [...new Set(String(v || '').toUpperCase().split(/[\s,;]+/).map(cleanCode).filter(Boolean))];
 // état enregistré à la création (« 2027-01-09 14:00 dom. ») rendu lisible
@@ -17,7 +17,7 @@ function ligne(d) {
   const pills = (rel ? ' <span class="tag t-todo">À relancer</span>' : '') + (d.st === 'acceptee' && demEnCours(d) ? ' <span class="tag t-av">Acceptée : à saisir dans Gesthand</span>' : '');
   const info = [d.env ? 'envoyée le ' + fds(d.env) : '', d.rel ? 'relancée le ' + fds(d.rel) : '', !demEnCours(d) ? esc(DEM_ST[d.st] || '') + (d.fin ? ' le ' + fds(d.fin) : '') : dc ? 'prochaine relance ' + (rel ? 'due' : 'le ' + fds(add(dc, 7))) : '', d.note ? esc(d.note) : ''].filter(Boolean).join(' · ');
   const ms = (d.codes || []).map(c => { const m = matchOf(c), x = ch.find(y => y.c === c);
-    return `<small class="dm">${m ? chip(m.k, m.team) + ' ' + (m.home ? 'contre' : 'à') + ' ' + esc(m.opp) + ' · ' : ''}${esc(etatLisible(m))} · code ${esc(c)}${x ? `<br><b style="color:#b4540f">Modifié dans Gesthand (avant : ${esc(avant(d.was[c]))})${d.st === 'saisie' ? '' : ' : la demande a sans doute abouti'}</b>` : ''}</small>`; }).join('');
+    return `<small class="dm">${m ? chip(m.k, m.team) + ' ' + (m.home ? 'contre' : 'à') + ' ' + esc(m.opp) + ' · ' : ''}${esc(etatLisible(m))} · code ${esc(c)}${x ? `<br><b style="color:#b4540f">Modifié dans Gesthand (avant : ${esc(avant(d.was[c]))})${d.st === 'saisie' ? '' : ' : la démarche a sans doute abouti'}</b>` : ''}</small>`; }).join('');
   const sel = `<select class="dst" data-st="${esc(d.id)}" aria-label="Statut">${Object.entries(DEM_ST).map(([k, v]) => `<option value="${k}"${k === d.st ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
   return `<div class="it"><div class="what"><span class="tag t-ty">${esc(DEM_TY[d.ty] || d.ty)}</span> <b>${esc(d.qui)}</b> <span>${esc(d.obj)}</span>${pills}<small>${info}</small>${ms}</div><div class="act">${d.st === 'attente' ? `<button class="cp" data-rel="${esc(d.id)}">Relancé aujourd'hui</button>` : ''}${sel}<button class="cp" data-dedit="${esc(d.id)}">Modifier</button><button class="cp" data-ddel="${esc(d.id)}">Retirer</button></div></div>`;
 }
@@ -27,8 +27,8 @@ export function demandes() {
   ouv.sort((a, b) => (af.includes(b) - af.includes(a)) || dernierContact(a).localeCompare(dernierContact(b)));
   fin.sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
   $('#nDm').textContent = af.length || '';
-  $('#dem').innerHTML = `<div class="al"><h3>En cours<small>${ouv.length}</small></h3>${ouv.map(ligne).join('') || '<p class="empty">Aucune demande en cours.</p>'}</div>`
-    + (fin.length ? `<div class="al"><h3>Demandes terminées<small>${fin.length}</small></h3><p class="note">Gardées 90 jours pour mémoire.</p>${fin.map(ligne).join('')}</div>` : '');
+  $('#dem').innerHTML = `<div class="al"><h3>En cours<small>${ouv.length}</small></h3>${ouv.map(ligne).join('') || '<p class="empty">Aucune démarche en cours.</p>'}</div>`
+    + (fin.length ? `<div class="al"><h3>Démarches terminées<small>${fin.length}</small></h3><p class="note">Gardées 90 jours pour mémoire.</p>${fin.map(ligne).join('')}</div>` : '');
 }
 
 /* ---------- formulaire : ajout et modification ---------- */
@@ -37,7 +37,7 @@ const QUI = { mairie: 'Service des sports (mairie)', juilliottes: 'Service des s
 function remplir(d) {
   $('#demTy').value = d.ty || 'inversion'; $('#demQui').value = d.qui || ''; $('#demObj').value = d.obj || ''; $('#demCodes').value = (d.codes || []).join(' ');
   $('#demEnv').value = d.env || TODAY; $('#demNote').value = d.note || '';
-  $('#demT').textContent = edit ? 'Modifier la demande' : 'Nouvelle demande'; $('#demOk').textContent = edit ? 'Enregistrer' : 'Ajouter et publier'; $('#demNo').style.display = edit ? '' : 'none';
+  $('#demT').textContent = edit ? 'Modifier la démarche' : 'Nouvelle démarche'; $('#demOk').textContent = edit ? 'Enregistrer' : 'Ajouter et publier'; $('#demNo').style.display = edit ? '' : 'none';
 }
 const vider = () => { edit = null; $('#demForm').reset(); remplir({}); };
 $('#demTy').addEventListener('change', () => { if (!$('#demQui').value && QUI[$('#demTy').value]) $('#demQui').value = QUI[$('#demTy').value]; });
@@ -52,7 +52,7 @@ $('#demForm').addEventListener('submit', async e => {
   const d = { ...(old || { id: Date.now().toString(36), st: 'attente' }), ty: $('#demTy').value, qui: $('#demQui').value.trim(), obj: $('#demObj').value.trim(), codes, was, env: $('#demEnv').value || TODAY, note: $('#demNote').value.trim() };
   for (const k of ['rel', 'fin']) if (!d[k]) delete d[k];
   if (!d.note) delete d.note;
-  const ok = await saveDem(S.DEM.filter(x => x.id !== d.id).concat([d]), (old ? 'modification' : 'nouvelle demande') + ' (' + d.qui + ')');
+  const ok = await saveDem(S.DEM.filter(x => x.id !== d.id).concat([d]), (old ? 'modification' : 'nouvelle démarche') + ' (' + d.qui + ')');
   if (ok) vider();
 });
 $('#demForm').addEventListener('input', () => { delete $('#demForm').dataset.ok; $('#demMsg').textContent = ''; });
@@ -62,20 +62,20 @@ const maj = async (id, f, what, ok) => { const d = S.DEM.find(x => x.id === id);
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-rel],[data-dedit],[data-ddel],[data-suivre]'); if (!t) return;
   if (t.dataset.rel) maj(t.dataset.rel, d => ({ ...d, rel: TODAY }), 'relance', 'Relance notée. Prochaine relance dans une semaine sans réponse.');
-  else if (t.dataset.ddel) { const d = S.DEM.find(x => x.id === t.dataset.ddel); if (d) saveDem(S.DEM.filter(x => x !== d), 'retrait (' + d.qui + ')', 'Demande retirée.'); }
+  else if (t.dataset.ddel) { const d = S.DEM.find(x => x.id === t.dataset.ddel); if (d) saveDem(S.DEM.filter(x => x !== d), 'retrait (' + d.qui + ')', 'Démarche retirée.'); }
   else if (t.dataset.dedit) { edit = t.dataset.dedit; remplir(S.DEM.find(x => x.id === edit) || {}); $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }
   else if (t.dataset.suivre) { // depuis un conflit « Sur une indisponibilité » : formulaire prérempli
     const m = matchOf(t.dataset.suivre); if (!m) return;
     const jui = m.le < add(TODAY, 30); edit = null; $('#demForm').reset();
     remplir({ ty: jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + m.team + ' contre ' + m.opp + ' (' + fds(m.le) + ')', codes: [m.code] });
-    location.hash = '#demandes'; setTimeout(() => { $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }, 0);
+    location.hash = '#demarches'; setTimeout(() => { $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }, 0);
   }
 });
 document.addEventListener('change', e => {
   const s = e.target.closest('[data-st]'); if (!s) return;
   const st = s.value, d0 = S.DEM.find(x => x.id === s.dataset.st); if (!d0) return;
   const ok = st === 'acceptee' && d0.ty === 'juilliottes' ? 'Enregistré. Pense à noter le créneau prêté dans Disponibilités.'
-    : st === 'acceptee' && (d0.ty === 'inversion' || d0.ty === 'report') ? 'Enregistré. La demande reste en cours jusqu\'à sa saisie dans Gesthand.' : 'Enregistré.';
+    : st === 'acceptee' && (d0.ty === 'inversion' || d0.ty === 'report') ? 'Enregistré. La démarche reste en cours jusqu\'à sa saisie dans Gesthand.' : 'Enregistré.';
   maj(s.dataset.st, d => { d.st = st; if (demEnCours(d)) delete d.fin; else d.fin = TODAY; return d; }, 'statut ' + DEM_ST[st], ok);
 });
 vider();

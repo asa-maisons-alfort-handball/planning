@@ -62,8 +62,8 @@ document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
 });
 
-const VIEWS = ['importer', 'a-conclure', 'demandes', 'conflits', 'palais', 'entrainements', 'indispos', 'communication', 'historique'];
-function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
+const VIEWS = ['importer', 'a-conclure', 'demarches', 'conflits', 'palais', 'entrainements', 'indispos', 'communication', 'historique'];
+function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#demandes') history.replaceState(null, '', '#demarches'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
 window.addEventListener('hashchange', route); route();
 // page restée ouverte au-delà de minuit : conflits et propositions sont calculés avec la date du chargement
 const jour = () => { if (today() !== TODAY && !$('#app').hidden) say('La date a changé depuis l\'ouverture de la page : recharge-la pour mettre à jour les conflits et les créneaux proposés.'); };
