@@ -945,3 +945,21 @@ body:not(.pub) .top h1{font:500 clamp(26px,4vw,40px)/1 Oswald,sans-serif;text-tr
  #dem .it{grid-template-columns:minmax(0,1fr)}
  #dem .it .act{justify-content:flex-start}
 }
+/* admin : bandeau rouge pour le distinguer du site public (14/12/2026) */
+body:not(.pub){--top:#a31016;--topmut:#ffd9d9;--topcard:rgba(0,0,0,.35)}
+body:not(.pub) .top .club .dot{background:#1f1f1f}
+body:not(.pub) .tab{color:#ffd0d0}
+body:not(.pub) .tab:hover{color:#fff}
+body:not(.pub) .tab[aria-current=page]{background:#c4161c;color:#fff;box-shadow:inset 0 -3px 0 #1f1f1f}
+body:not(.pub) .tab .n{background:#1f1f1f;color:#fff}
+body:not(.pub) .fresh{border-bottom-color:#1f1f1f}
+body:not(.pub) .top .btn{border-color:rgba(255,255,255,.45)}
+/* tuiles centrées sur le titre (et non sur « Espace réservé » + titre) */
+@media (min-width:1180px){
+ body:not(.pub) .top .figs{top:11px}
+}
+/* onglets figés : la page peut toujours défiler assez pour réduire l'en-tête à la seule barre d'onglets,
+   même sur un onglet court (sinon la barre reste plus haute que sur le site public) */
+@media (min-width:700px){
+ body{min-height:calc(100vh + var(--stickoff,0px))}
+}
