@@ -356,3 +356,13 @@ export const etatLisible = m => !m ? 'plus dans les matchs à venir' : (m.dated 
 export const demChange = (d, UP) => (d.codes || []).filter(c => d.was && c in d.was).map(c => ({ c, m: UP.find(m => m.code === c) || null })).filter(x => etatMatch(x.m) !== d.was[x.c]);
 // demandes terminées depuis plus de 90 jours : retirées à l'enregistrement
 export const demGarder = (l, TODAY) => l.filter(d => demEnCours(d) || !d.fin || d.fin >= add(TODAY, -90));
+
+/* ---------- rappels techniques (admin) ---------- */
+// null tant qu'on est à plus d'un mois de l'expiration (date ISO), sinon { debut, expire }
+export function rappelJeton(jour, expiration) {
+  const [y, mo, d] = expiration.split('-').map(Number);
+  // même quantième le mois précédent, ou dernier jour de ce mois (31 décembre → 30 novembre)
+  const q = Math.min(d, new Date(Date.UTC(y, mo - 1, 0)).getUTCDate());
+  const debut = new Date(Date.UTC(y, mo - 2, q)).toISOString().slice(0, 10);
+  return jour < debut ? null : { debut, expire: jour > expiration };
+}

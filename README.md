@@ -27,7 +27,7 @@ La page d'administration demande un jeton d'accès GitHub. Seules les personnes 
 
 Si GitHub indique que le jeton attend une approbation, un propriétaire de l'organisation l'approuve dans les réglages de l'organisation, **Personal access tokens**, **Pending requests**.
 
-Quand le jeton expire, la page le signale : il suffit d'en créer un nouveau.
+Quand le jeton expire, la page le signale : il suffit d'en créer un nouveau. Un rappel orange apparaît dans l'administration un mois avant : après un renouvellement, mettre à jour `JETON_EXPIRE` dans `assets/admin/core.js`.
 
 ## Travailler quand GitHub ou internet ne répond pas
 

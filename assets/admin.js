@@ -7,6 +7,7 @@ import { mailN2, mairie, destinataires, message } from './admin/communication.js
 import { indispos } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
 import { demandes } from './admin/demandes.js';
+import { rappels } from './admin/rappels.js';
 import './admin/importer.js';
 import './admin/sauvegarde.js';
 import { banner } from './admin/hors-ligne.js';
@@ -54,7 +55,7 @@ async function load() {
   say(''); render();
 }
 
-function render() { banner(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); }
+function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); }
 app.render = render; app.reload = load;
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets

@@ -3,6 +3,8 @@ import { createQueue, ser } from '../queue.js';
 
 export const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning';
 export const BRANCH = 'main';
+// Expiration du jeton GitHub (AAAA-MM-JJ) : à mettre à jour à chaque renouvellement, le rappel de l'admin en dépend
+export const JETON_EXPIRE = '2027-12-08';
 export const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 export const $ = s => document.querySelector(s);
 export const TODAY = today();
