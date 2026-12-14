@@ -1,0 +1,46 @@
+# Consignes pour Claude : dépôt du calendrier ASA Maisons-Alfort Handball
+
+Ce fichier est lu automatiquement au début de chaque conversation de travail sur ce dépôt. Il est **public** (comme tout le dépôt) : rien de personnel ici. Les décisions, le design détaillé, les tâches et l'historique sont dans les documents du projet Claude « Perso - ASA Planning » (Fiche technique, Habillage site ASA, Règles du planning, Check-list de rentrée, Actions à mener, Journal des chantiers).
+
+## Le site en bref
+Site statique sur GitHub Pages, sans serveur. `index.html` : calendrier public. `admin.html` : administration du planning, qui écrit les fichiers de `data/` par l'API GitHub avec le jeton du gestionnaire. Hors ligne : l'admin est une application installable (service worker `sw.js`, file d'attente `assets/queue.js`).
+
+Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; « calendrier » = ce que voit le public (site, PDF, messages).
+
+## Où est quoi
+- `assets/reglages.js` : **tout ce qui change d'une saison à l'autre** (adresse du site `SITE`, expiration du jeton, plages du Palais, durées, horaires autorisés, catégories, couleurs `PALETTE`, contraintes des entraîneurs, coachs à consulter, délai de relance, vacances `CONGES`). Aucune logique.
+- `assets/model.js` : point d'entrée qui réexporte les modules de logique (sans navigateur, testables) : `dates.js`, `texte.js`, `rencontres.js`, `planning.js`, `imports.js`, `agendas.js`, `demarches.js`, `saisons.js`. Importer depuis `model.js`.
+- `assets/ui.js`, `assets/public.js` : site public. `assets/admin.js` et `assets/admin/*.js` : admin (un module par onglet ; `core.js` = accès GitHub, copie locale, état partagé `S`, `saveSettings`, `avecBilan`).
+- `assets/style.css` : **tout le style des deux sites**, aucun `<style>` ni attribut `style` dans les pages (un test le refuse). Règles propres à l'admin limitées par `:where(body:not(.pub))` (sans effet sur les priorités), règles propres au public par `.pub`.
+- `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
+- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe`, `site`, `zip`).
+
+## Commandes
+- `npm test` : tous les tests (obligatoires : la publication s'arrête au premier échec).
+- `npm run build` : construit `_site/`.
+- Publication : un envoi sur `main` lance `.github/workflows/publier.yml` ; vérifier avec `gh run list --limit 1`.
+
+## Règles
+- Avant toute modification : `git pull --rebase`. Le dépôt doit être attaché à la session avec l'accès « push ».
+- Un réglage de saison va dans `reglages.js`, nulle part ailleurs (un test vérifie l'adresse du site, le jeton et les vacances).
+- Enregistrer `settings.json` uniquement par `saveSettings({ CLÉ: valeur }, message, texteOk)` : l'état `S` n'est modifié qu'une fois l'enregistrement accepté.
+- Garde-fou d'écrasement : `commitOnline` refuse (409) si un fichier de `data/` a changé sur `main` depuis la lecture ; l'envoi hors ligne passe `force`.
+- Variables locales : ne pas reprendre les noms des clés de `S` (TOKEN, ST, IND, MAIR, COA, DEM, BIL…).
+- Nouveau module de logique : le réexporter dans `model.js` **et** le précharger dans `index.html` (un test le vérifie).
+- Le dépôt est public : aucune adresse mail personnelle, aucun nom de personne dans les données (démarches : club ou service seulement).
+- Pas de script écrit dans une page (politique de sécurité) : tout script va dans `assets/`.
+- Après une décision de design ou de règle : mettre à jour le document du projet correspondant.
+
+## Pièges connus
+- Seuils : téléphone jusqu'à 699 px, ordinateur à partir de 700 px ; admin en barre latérale à partir de 1000 px.
+- Les clés `U13:`, `U15:`… existent aussi dans `RULES` : pour les couleurs, ne toucher que `PALETTE`.
+- Contours des pastilles d'équipe : ombres internes, pas des bordures.
+- Classes partagées entre les deux sites (`.lane`, `.cp`, `.sep`, `.rc`…) : toute règle propre à l'admin doit être limitée à l'admin.
+- Boutons `.btn` : l'attribut `hidden` ne les masque pas, passer par `style.display`.
+- Le shell de travail ne joint pas github.io ni Gesthand : passer par le navigateur intégré pour lire le site en ligne. Ce navigateur n'enregistre pas de service worker : tester le hors ligne avec Chrome + Playwright.
+
+## Vérifier un changement
+- Casser volontairement le code une fois pour vérifier qu'un nouveau test le détecte.
+- Style ou structure : captures Playwright avant/après (Chrome `/usr/bin/google-chrome --no-sandbox`, `_site/` servi par `python3 -m http.server`, horloge figée, largeurs 375, 800, 999, 1000, 1280, 1440 px, toutes les vues) et comparaison au pixel. Arrêter le serveur même si le script échoue.
+- Admin dans Playwright : jeton factice dans `localStorage` (`asa-admin-token`) et API GitHub simulée par `context.route`, y compris `/git/ref/heads/main` (sinon l'admin se croit hors ligne) et `/compare/…` ; `wait_for_selector` avec `state='attached'` (pas `wait_for_function`, interdit par la politique de sécurité) ; attendre `#msg.on` entre deux enregistrements.
+- PDF : comparer `_site/calendrier-imprimable.html` et `_site/calendrier-n2.html` avant/après, sans les `?v=`.

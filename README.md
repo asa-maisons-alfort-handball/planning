@@ -45,17 +45,22 @@ Sur la page de l'organisation, onglet **People**, inviter la personne avec son c
 
 ## Réglages
 
-Les règles de planification sont en tête de `assets/model.js` :
+Tous les réglages qui changent d'une saison à l'autre sont dans `assets/reglages.js` :
 
 - plages du Palais des Sports : samedi 9h-22h30 (23h si un match senior commence à 21h), dimanche 9h-18h ;
 - heures de début autorisées par catégorie et durée des créneaux (tableau « Planification » des instances) ;
-- couleurs des catégories et des équipes.
+- couleurs des catégories et des équipes ;
+- contraintes des entraîneurs et coachs à consulter avant de conclure ;
+- vacances scolaires et jours fériés affichés sur le PDF (à compléter chaque saison : l'admin le rappelle à partir du 1er juillet) ;
+- adresse du site et date d'expiration du jeton GitHub.
 
 Les indisponibilités du Palais des Sports se gèrent depuis la page d'administration (fichier `data/settings.json`).
 
 ## Fonctionnement technique
 
-- `index.html`, `admin.html` et `assets/` : les pages, sans dépendance à installer.
+Organisation détaillée du code, règles et méthode de vérification : `CLAUDE.md`.
+
+- `index.html`, `admin.html` et `assets/` : les pages, sans dépendance à installer. Tout le style est dans `assets/style.css` ; la logique dans `assets/model.js` et les modules qu'il réexporte.
 - `data/planning.json` : les rencontres à venir et passées, écrites par la page d'administration.
 - `data/changes.json` : les changements du dernier import (message WhatsApp).
 - `data/bilans.json` : l'archive des saisons de l'onglet « Bilan » (matchs à domicile joués, indisponibilités, démarches), complétée à chaque import et enregistrement. Indisponibilités et démarches sont gardées jusqu'au 31 juillet.

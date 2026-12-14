@@ -781,6 +781,9 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  #teamv .dsk{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
 }
 
+/* Mon équipe : lien « Voir le calendrier… » sous la liste (centré ; main p est justifié, d'où le sélecteur plus précis) */
+main p.vertous{text-align:center;margin-top:18px}
+
 /* ===== Agendas ===== */
 /* cartes (agendas) */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
@@ -959,7 +962,7 @@ body:not(.pub) .top .btn{border-color:rgba(255,255,255,.45)}
 /* ===== Admin : barre latérale sur ordinateur (maquette « version 4 », 14/12/2026) ===== */
 .side,.vt{display:none}
 /* coins droits partout dans l'admin (les ronds restent ronds) */
-body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1,.cp,.drop,.prev,.track,.dbox,.blk,.wa,.rap,.demnew,.dst,.login,.login input,.indf input,.indf select,.clash,.puis,.trs,.blk .xb,#msg,.tab .n){border-radius:2px!important}
+body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1,.cp,.drop,.prev,.track,.dbox,.blk,.wa,.rap,.demnew,.dst,.login,.login input,.indf input,.indf select,.clash,.puis,.trs,.blk .xb,#msg,.tab .n,.rcom){border-radius:2px!important}
 @media (min-width:1000px){
  body:not(.pub){--side:184px;background:#f4f4f2;min-height:0}
  body:not(.pub) #app{padding-left:var(--side)}
@@ -1002,3 +1005,162 @@ body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1
  body:not(.pub) .top .fig1{white-space:normal;padding:8px 10px;gap:8px}
  body:not(.pub) .top .fig1 span{max-width:130px}
 }
+
+/* ===== Admin : éléments propres à l'admin (anciennement dans admin.html, 14/12/2026) =====
+   Placés en fin de fichier : ils passent après toutes les règles ci-dessus, comme avant.
+   Limités à l'admin par :where(body:not(.pub)), qui n'ajoute aucune priorité (certaines classes, comme .lane ou .cp, existent aussi sur le site public). */
+:root{--ld21:#ffe1cc}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme=light]){--ld21:#4a2a12}
+}
+:root[data-theme=dark]{--ld21:#4a2a12}
+:where(body:not(.pub)) .login{max-width:560px;margin:8vh auto;padding:28px;border:1px solid var(--line);border-radius:18px}
+:where(body:not(.pub)) .login h1{font-size:30px;margin-bottom:8px}
+:where(body:not(.pub)) .login input[type=password]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);margin:12px 0}
+:where(body:not(.pub)) .login label{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+:where(body:not(.pub)) .drop{border:2px dashed var(--line);border-radius:16px;padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
+:where(body:not(.pub)) .drop.over{border-color:var(--ink);background:var(--soft)}
+:where(body:not(.pub)) .prev{margin-top:20px;padding:18px;border-radius:14px;background:var(--soft)}
+:where(body:not(.pub)) .prev .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+:where(body:not(.pub)) .al{margin-bottom:30px}
+:where(body:not(.pub)) .al h3{font-size:21px;padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;gap:10px;align-items:baseline}
+:where(body:not(.pub)) .al h3 small{font:500 14px Roboto,sans-serif;color:var(--mut)}
+:where(body:not(.pub)) .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+:where(body:not(.pub)) .it .what{font-size:15px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+:where(body:not(.pub)) .it .what small{flex-basis:100%;color:var(--mut);font-size:13px}
+:where(body:not(.pub)) .it .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+:where(body:not(.pub)) .prop{font:600 15px Roboto,sans-serif;white-space:nowrap}
+:where(body:not(.pub)) .cp{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
+:where(body:not(.pub)) .lane{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
+:where(body:not(.pub)) .lane b{font:600 15px Roboto,sans-serif}
+:where(body:not(.pub)) .lane b .sl{display:block;font:700 11px Roboto,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin-top:1px}
+:where(body:not(.pub)) .lane.sub b>span.d0{visibility:hidden}
+:where(body:not(.pub)) .track .hors{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--hc,var(--ld21)) 0 8px,var(--soft) 8px 16px)}
+:where(body:not(.pub)) .lane b small{display:block;font:400 13px Roboto,sans-serif;color:var(--mut)}
+:where(body:not(.pub)) .track{position:relative;height:58px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+:where(body:not(.pub)) .track.off{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,var(--ld21) 8px 16px)}
+:where(body:not(.pub)) .dbox .lane.co>b{background:var(--cb,#fff7f0)}
+:where(body:not(.pub)) .off-l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;text-align:center;padding:0 8px}
+:where(body:not(.pub)) .tick{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
+:where(body:not(.pub)) .tick i{position:absolute;bottom:2px;left:3px;font-style:normal;font-size:11px;color:var(--mut)}
+:where(body:not(.pub)) .blk{position:absolute;top:6px;bottom:16px;border-radius:7px;padding:3px 6px;font-size:12px;font-weight:600;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:2px solid transparent}
+:where(body:not(.pub)) .blk.sug{background:transparent!important;border:2px dashed var(--or);color:var(--ink)!important;box-shadow:none!important}
+:where(body:not(.pub)) .blk.clash{box-shadow:0 0 0 2px var(--red)}
+:where(body:not(.pub)) .sugl{margin:10px 0 0 calc(5.5em + 12px);font-size:14px;padding-left:18px}
+:where(body:not(.pub)) .indf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+:where(body:not(.pub)) .fld{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}
+:where(body:not(.pub)) .fld[hidden]{display:none}
+:where(body:not(.pub)) .indf select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:15px}
+:where(body:not(.pub)) .indf{align-items:flex-end}
+:where(body:not(.pub)) .indl .typ{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+:where(body:not(.pub)) .indl .typ.off{background:#fde3cc;color:#8a3b00}
+:where(body:not(.pub)) .indl .typ.on{background:var(--okbg);color:var(--ok)}
+:where(body:not(.pub)) .indl .sal{white-space:nowrap;min-width:12em}
+:where(body:not(.pub)) .indf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+:where(body:not(.pub)) .indl{padding:0;list-style:none}
+:where(body:not(.pub)) .indl li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+:where(body:not(.pub)) .hist{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+:where(body:not(.pub)) .hist th,:where(body:not(.pub)) .hist td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+:where(body:not(.pub)) .hist th{font-size:13px;color:var(--mut);font-weight:600}
+:where(body:not(.pub)) .hist .num{text-align:right;font-variant-numeric:tabular-nums}
+:where(body:not(.pub)) .hist tbody tr:first-child{font-weight:600}
+:where(body:not(.pub)) .wa{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;font-size:15px;border:1px solid var(--line);max-width:70ch}
+@media(max-width:600px){
+ :where(body:not(.pub)) .lane{grid-template-columns:minmax(0,1fr)}
+ :where(body:not(.pub)) .sugl{margin-left:0}
+}
+:where(body:not(.pub)) /* Salles : une journée = un bloc,:where(body:not(.pub)) axe des heures commun (maquette V3) */
+.dayb{margin-top:14px}
+:where(body:not(.pub)) .dayh{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:end;margin-bottom:4px}
+:where(body:not(.pub)) .dayh>b{font:800 17px Roboto,sans-serif}
+:where(body:not(.pub)) .axis{position:relative;height:16px}
+:where(body:not(.pub)) .axis i{position:absolute;bottom:0;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--mut)}
+:where(body:not(.pub)) .dbox{border:1.5px solid #cfd7e1;border-radius:12px;overflow:hidden}
+:where(body:not(.pub)) .dbox .lane{grid-template-columns:200px minmax(0,1fr);gap:0;margin:0;align-items:stretch;border-top:1px solid var(--line)}
+:where(body:not(.pub)) .dbox .lane:first-child{border-top:0}
+:where(body:not(.pub)) .dbox .lane>b{background:#eef2f6;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
+:where(body:not(.pub)) .dbox .lane b .d0{display:none}
+:where(body:not(.pub)) .dbox .lane b small{font-size:12px}
+:where(body:not(.pub)) .dbox .track{border:0;border-radius:0;height:72px}
+:where(body:not(.pub)) .dbox .tick i{display:none}
+:where(body:not(.pub)) .dbox .blk{top:6px;bottom:6px;white-space:normal;padding:4px 7px;line-height:1.2}
+:where(body:not(.pub)) .blk>b{font:700 13px/1.2 Roboto,system-ui,sans-serif;white-space:nowrap}
+:where(body:not(.pub)) .blk .bt{font-size:11.5px;font-weight:500;opacity:.9;white-space:nowrap}
+:where(body:not(.pub)) .blk .bo{display:block;font-size:11.5px;font-weight:500;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where(body:not(.pub)) .blk.ext{padding-right:34px}
+:where(body:not(.pub)) .blk .xb{position:absolute;top:4px;right:4px;font:700 9.5px/1 Roboto,sans-serif;font-style:normal;letter-spacing:.3px;padding:2px 4px;border-radius:4px;background:rgba(255,255,255,.92);color:#2b3d55}
+@media(max-width:600px){
+ :where(body:not(.pub)) .dayh,:where(body:not(.pub)) .dbox .lane{grid-template-columns:minmax(0,1fr)}
+ :where(body:not(.pub)) .axis{display:none}
+}
+:where(body:not(.pub)) /* bandeau « hors ligne » */
+.hl{background:#fff3e6;border-bottom:2px solid #ffb877;color:#5c2c00;padding:12px 16px;font-size:15px}
+:where(body:not(.pub)) .hl p{margin:0 0 6px}
+:where(body:not(.pub)) .hl ul{margin:4px 0 8px;padding-left:20px}
+:where(body:not(.pub)) .hl-b{display:flex;gap:8px;flex-wrap:wrap}
+:where(body:not(.pub)) /* matchs des coachs : zone à éviter = teinte légère de l'équipe + bande « À éviter » en bas */
+.lane.co .hors{z-index:1;background:color-mix(in srgb,var(--tc,#888) 8%,transparent);box-sizing:border-box}
+:where(body:not(.pub)) .lane.co .hors::after{content:'À éviter';position:absolute;left:0;right:0;bottom:0;height:16px;background:color-mix(in srgb,var(--tc,#888) 38%,#fff);color:#1a1a1a;font:700 10px/16px Roboto,sans-serif;letter-spacing:.4px;text-transform:uppercase;padding-left:8px;white-space:nowrap;overflow:hidden}
+:where(body:not(.pub)) /* tuiles : équipe + heure d'abord,:where(body:not(.pub)) adversaire en petit */
+.blk{border-width:0;padding:5px 6px;z-index:2}
+:where(body:not(.pub)) .dbox .blk{padding:6px 6px}
+:where(body:not(.pub)) .blk.sug{border-width:2px;padding:3px 4px}
+:where(body:not(.pub)) .dbox .blk.sug{padding:4px 4px}
+:where(body:not(.pub)) .blk>b{font-size:12.5px}
+:where(body:not(.pub)) .blk .bt{font-size:12px;font-weight:700;opacity:1}
+:where(body:not(.pub)) .blk .bo{font-size:10.5px;opacity:.8}
+:where(body:not(.pub)) .blk.ext{padding-right:34px}
+:where(body:not(.pub)) /* message d'état en bulle flottante : ne décale jamais la mise en page */
+#msg.on{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;margin:0;max-width:min(92vw,640px);box-shadow:0 4px 18px rgba(0,0,0,.28);border:1px solid var(--line)}
+:where(body:not(.pub)) .trw{overflow-x:auto}
+:where(body:not(.pub)) .trt{border-collapse:separate;border-spacing:0 6px;width:100%;min-width:760px}
+:where(body:not(.pub)) .trt th,:where(body:not(.pub)) .trt td{padding:6px 8px;text-align:center;font-size:13px}
+:where(body:not(.pub)) .trt thead th{font:500 15px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+:where(body:not(.pub)) .trt tbody th{text-align:left;white-space:nowrap}
+:where(body:not(.pub)) .trt tbody th small{display:block;margin-top:3px;font-size:11px;font-weight:400;color:var(--mut)}
+:where(body:not(.pub)) .trt td.co{text-align:left;color:var(--ink);font-weight:500}
+:where(body:not(.pub)) .trt tbody td{background:var(--soft)}
+:where(body:not(.pub)) .trt tbody th,:where(body:not(.pub)) .trt tbody td:last-child{background:transparent}
+:where(body:not(.pub)) .trs{display:inline-block;margin:1px;padding:3px 8px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap;color:#1b2430}
+:where(body:not(.pub)) .s-PDS{background:#fdd9b0}
+:where(body:not(.pub)) .s-DEL{background:#b9dc8a}
+:where(body:not(.pub)) .s-PEG{background:#cdbfe0}
+:where(body:not(.pub)) .s-BRO{background:#9bbbe6}
+:where(body:not(.pub)) .trl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+:where(body:not(.pub)) .trt tbody th .tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}
+:where(body:not(.pub)) .trt .trs{width:84px;text-align:center;box-sizing:border-box}
+:where(body:not(.pub)) .trl .trs{min-width:190px;text-align:center;box-sizing:border-box}
+:where(body:not(.pub)) .rap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 22px;padding:12px 16px;border-radius:12px;background:#fff3e6;border:1px solid #ffb877;color:#7a3b00}
+:where(body:not(.pub)) .rap span{flex:1 1 320px;font-size:14px}
+:where(body:not(.pub)) .rap .btn{flex:none}
+:where(body:not(.pub)) .demnew{background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:18px 20px 6px;margin:18px 0 30px}
+:where(body:not(.pub)) .demnew .indf{margin-bottom:6px}
+:where(body:not(.pub)) .demnew #demMsg:empty{display:none}
+:where(body:not(.pub)) .tag.t-ty{background:#eef0f3;color:#2b3d55}
+:where(body:not(.pub)) .it .what small.dm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}
+:where(body:not(.pub)) .cp.dml{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+:where(body:not(.pub)) .dst{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;background:var(--bg)}
+:where(body:not(.pub)) .bilbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0 4px}
+:where(body:not(.pub)) #bilS{min-height:44px;min-width:9em;border:1px solid var(--line);padding:0 10px;font-size:15px;background:var(--bg);color:var(--ink)}
+:where(body:not(.pub)) #bil h3{margin:26px 0 6px;font-size:18px}
+:where(body:not(.pub)) #bil td.num,:where(body:not(.pub)) #bil th.num{text-align:right}
+:where(body:not(.pub)) #bil .hist tbody tr:first-child{font-weight:400}
+:where(body:not(.pub)) #bil col.nm{width:140px}
+@media (max-width:699px){
+ :where(body:not(.pub)) #bil col.nm{width:84px}
+}
+:where(body:not(.pub)) .dest{text-align:left;font-size:13.5px;line-height:1.9;margin:12px 0 0}
+:where(body:not(.pub)) .dest .da,:where(body:not(.pub)) .dest .dc{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+:where(body:not(.pub)) .dest .dl{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}
+:where(body:not(.pub)) .dest .ccin{display:block;width:100%;max-width:520px;min-height:36px;margin-top:3px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+/* titres, rangées de boutons, séparateurs et champs de l'admin (remplacent les styles écrits dans admin.html) ; limités à l'admin (.sep existe aussi sur le site public) */
+body:not(.pub){--avert:#b4540f}
+:where(body:not(.pub)) .t2{font-size:28px}:where(body:not(.pub)) .t2.esp{margin-bottom:12px}
+:where(body:not(.pub)) .t3{margin:28px 0 4px;font-size:18px}:where(body:not(.pub)) .t3.serre{margin-top:22px}:where(body:not(.pub)) .t3.haut{margin-top:0}
+:where(body:not(.pub)) .t3g{font-size:20px}
+:where(body:not(.pub)) .hbtns{display:flex;gap:8px;flex-wrap:wrap}:where(body:not(.pub)) .hbtns.mv{margin:10px 0}
+:where(body:not(.pub)) hr.sep{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+:where(body:not(.pub)) .pre{white-space:pre-wrap;margin-top:10px}
+:where(body:not(.pub)) .fld.l200{flex:1 1 200px}:where(body:not(.pub)) .fld.l240{flex:1 1 240px}:where(body:not(.pub)) .fld.l280{flex:2 1 280px}
+:where(body:not(.pub)) .avert{color:var(--avert)}:where(body:not(.pub)) .fort{font-weight:700}
+:where(body:not(.pub)) .rcom{min-height:36px;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:var(--bg);color:var(--ink)}

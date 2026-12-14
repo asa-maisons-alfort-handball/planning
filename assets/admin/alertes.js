@@ -16,7 +16,7 @@ export function alertes() {
   const sec = (t, n, note, body) => n ? `<div class="al"><h3>${t}<small>${n}</small></h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>` : '';
   const todo = A.todo.map(m => { const s = S.AN.sug[m.code]; const txt = s ? `${m.code} ; ${s.d.split('-').reverse().join('/')} ; ${hm(s.t)} ; Palais des Sports` : '';
     const ac = aContacter(m), dl = add(add(monOf(m.wk), 5), -21), urg = dl <= add(TODAY, 7); // date limite de saisie estimée : 3 semaines avant le match (à confirmer dans Gesthand)
-    return line(m, [s && s.note ? esc(s.note) : '', `<span${urg ? ' style="color:#b4540f;font-weight:700"' : ''}>à conclure avant le ${fds(dl)}${dl < TODAY ? ' (dépassé)' : ''}</span>`].filter(Boolean).join(' · ') + (ac ? '<br><b style="color:#b4540f">' + esc(ac) + '</b>' : ''), s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
+    return line(m, [s && s.note ? esc(s.note) : '', `<span${urg ? ' class="avert fort"' : ''}>à conclure avant le ${fds(dl)}${dl < TODAY ? ' (dépassé)' : ''}</span>`].filter(Boolean).join(' · ') + (ac ? '<br><b class="avert">' + esc(ac) + '</b>' : ''), s ? `<span class="prop">${fds(s.d)} · ${hm(s.t)}</span><button class="cp" data-copy="${esc(txt)}">Copier</button>` : '<span class="tag t-todo">Pas de créneau libre ce week-end</span>'); }).join('');
   $('#alerts').innerHTML = (sec('À conclure par nous', A.todo.length, 'Matchs à domicile sans date ni horaire. Le créneau proposé respecte le règlement de la catégorie, les plages du Palais des Sports, les indisponibilités et les matchs déjà fixés. C\'est une proposition de départ : la décision revient au coach, au-delà du règlement. La date limite de saisie est estimée à trois semaines avant le match, en attendant de la lire dans Gesthand. « Copier » donne une ligne code ; date ; heure ; salle à reporter dans Gesthand.', todo)
     + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à conclure.</p>';
   const C = conflitsOuverts(), bt = c => `<button class="cp" data-res="${esc(c.k)}" data-d="${esc(c.desc)}" data-ty="${c.ty}">Résolu</button>`, suivi = c => { if (c.ty !== 'ind') return ''; const d = demDe(c.m.code); return d ? `<a class="cp dml" href="#demarches">Démarche en cours : ${esc(DEM_TY[d.ty] || d.ty)}, ${esc(DEM_ST[d.st] || '').toLowerCase()}</a>` : `<button class="cp" data-suivre="${esc(c.m.code)}">Créer une démarche</button>`; },
@@ -38,7 +38,7 @@ function conflitsOuverts() {
   const C = {
     coach: A.coach.map(([m, why]) => mk('coach', m, esc(why), why)),
     clash: A.clash.map(([a, b]) => mk('clash', a, 'chevauche ' + esc(b.team) + ' à ' + hm(b.t), b.code + '|' + b.t, ' / ' + b.team + ' ' + hm(b.t))),
-    ind: A.ind.map(m => mk('ind', m, esc((S.IND.find(i => i.d === m.le) || {}).m || '') + (m.le < add(TODAY, 30) ? ' · <b style="color:#b4540f">moins d\'un mois : demander les Juilliottes</b>' : ''))),
+    ind: A.ind.map(m => mk('ind', m, esc((S.IND.find(i => i.d === m.le) || {}).m || '') + (m.le < add(TODAY, 30) ? ' · <b class="avert">moins d\'un mois : demander les Juilliottes</b>' : ''))),
     jui: sansPret().map(m => { const p = pretOf(m.le); return mk('jui', m, p ? 'prêté de ' + p.de + (p.a ? ' à ' + p.a : '') : 'aucun créneau prêté ce jour-là'); }),
     rule: A.rule.map(m => mk('rule', m, '')),
     plage: A.plage.map(m => mk('plage', m, 'fin à ' + hm(m.t + m.dur)))
@@ -49,7 +49,7 @@ function conflitsOuverts() {
 const saveRes = (res, what) => saveSettings({ RES: res }, 'Conflits : ' + what, 'Enregistré. Le site sera à jour d\'ici une à deux minutes.');
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-res],[data-resok],[data-resno],[data-reopen]'); if (!t) return;
-  if (t.dataset.res) { const act = t.closest('.act'); act.innerHTML = `<input class="rc" type="text" maxlength="200" placeholder="Commentaire (facultatif)" style="min-height:36px;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:var(--bg);color:var(--ink)"><button class="cp" data-resok="${esc(t.dataset.res)}" data-d="${esc(t.dataset.d)}" data-ty="${esc(t.dataset.ty)}">Valider</button><button class="cp" data-resno="1">Annuler</button>`; act.style.flexWrap = 'wrap'; act.querySelector('input').focus(); }
+  if (t.dataset.res) { const act = t.closest('.act'); act.innerHTML = `<input class="rcom" type="text" maxlength="200" placeholder="Commentaire (facultatif)"><button class="cp" data-resok="${esc(t.dataset.res)}" data-d="${esc(t.dataset.d)}" data-ty="${esc(t.dataset.ty)}">Valider</button><button class="cp" data-resno="1">Annuler</button>`; act.style.flexWrap = 'wrap'; act.querySelector('input').focus(); }
   else if (t.dataset.resno) app.render();
   else if (t.dataset.resok) { const c = t.closest('.act').querySelector('input').value.trim(); saveRes(S.RES.filter(r => r.k !== t.dataset.resok).concat([{ k: t.dataset.resok, ty: t.dataset.ty, desc: t.dataset.d, at: TODAY, c }]), 'conflit résolu'); }
   else if (t.dataset.reopen) saveRes(S.RES.filter(r => r.k !== t.dataset.reopen), 'conflit rouvert');

@@ -1,6 +1,6 @@
 // Version imprimable du planning, dans l'esprit du PDF de Gilles : une page A4 par mois,
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
-import { esc, add, monOf, wkOf, hm, D, MOIS, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES } from '../assets/model.js';
+import { esc, add, monOf, wkOf, hm, D, MOIS, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES, SITE } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 import { createHash } from 'node:crypto';
 
@@ -53,7 +53,7 @@ export function imprimable(all, settings, importedAt, today) {
   <thead><tr><th></th>${bans}</tr><tr><th class="h0">Équipe</th>${wks.map(w => { const s = add(monOf(w), 5); return `<th class="wk">Semaine ${+w.slice(5)}<small>${jm(s)} – ${jm(add(s, 1))}</small></th>`; }).join('')}</tr></thead>
   <tbody>${rows}</tbody>
  </table>
- <footer><span class="lg"><i class="dom"></i>à domicile</span><span class="lg"><i class="ext"></i>à l'extérieur</span><span class="lg"><span class="cup">C</span>match de coupe</span><span class="lg"><i class="bar ok"></i>date fixée</span><span class="lg"><i class="bar todo"></i>à fixer (domicile)</span><span class="lg"><i class="bar wait"></i>attente adversaire</span><span class="url">Toujours à jour sur asa-maisons-alfort-handball.github.io/planning</span></footer>
+ <footer><span class="lg"><i class="dom"></i>à domicile</span><span class="lg"><i class="ext"></i>à l'extérieur</span><span class="lg"><span class="cup">C</span>match de coupe</span><span class="lg"><i class="bar ok"></i>date fixée</span><span class="lg"><i class="bar todo"></i>à fixer (domicile)</span><span class="lg"><i class="bar wait"></i>attente adversaire</span><span class="url">Toujours à jour sur ${esc(SITE.replace(/^https:\/\/|\/$/g, ''))}</span></footer>
 </section>`);
   }
   const ff = [[400, 'roboto-latin-400'], [600, 'roboto-latin-600'], [700, 'roboto-latin-700']].map(([w, f]) => `@font-face{font-family:Roboto;font-weight:${w};src:url(assets/fonts/${f}-normal.woff2) format('woff2')}`).join('')

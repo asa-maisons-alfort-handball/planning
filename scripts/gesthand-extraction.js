@@ -42,6 +42,7 @@
     }));
   }
   // Comparaison avec le planning publié : seules les différences sortent de la page.
+  // Adresse du site : copie de SITE (assets/reglages.js), ce script ne pouvant rien importer. À changer aussi en cas de nouvelle adresse.
   const pub = await fetch('https://asa-maisons-alfort-handball.github.io/planning/data/planning.json?t=' + Date.now()).then(r => r.json());
   const diff = (a, b) => {
     const A = new Map(a.map(m => [m.code, m])), B = new Map(b.map(m => [m.code, m])), r = { ajout: [], retrait: [], modif: [] };

@@ -3,7 +3,7 @@
 // Met à jour data/planning.json et data/changes.json, puis affiche le message WhatsApp.
 // Sort avec le code 3 s'il n'y a aucune différence (rien à publier).
 import { readFileSync, writeFileSync } from 'node:fs';
-import { diff, waText, keepPlaces, majArchive, today } from '../assets/model.js';
+import { diff, waText, keepPlaces, majArchive, today, SITE } from '../assets/model.js';
 
 const patch = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const cur = JSON.parse(readFileSync('data/planning.json', 'utf8'));
@@ -25,4 +25,4 @@ writeFileSync('data/imports.json', JSON.stringify(H, null, 1) + '\n');
 let A = { saisons: {} }, R = {}; try { A = JSON.parse(readFileSync('data/bilans.json', 'utf8')); } catch { } try { R = JSON.parse(readFileSync('data/settings.json', 'utf8')); } catch { }
 writeFileSync('data/bilans.json', JSON.stringify(majArchive(A, { past, indispos: R.indispos, prets: R.prets, demandes: R.demandes }, today()), null, 1) + '\n');
 console.log(`${up.length} rencontres à venir, ${past.length} passées. ${d.items.length} changement(s), ${d.results.length} résultat(s).\n`);
-console.log(waText(changes, 'https://asa-maisons-alfort-handball.github.io/planning/'));
+console.log(waText(changes, SITE));

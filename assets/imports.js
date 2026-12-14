@@ -1,0 +1,38 @@
+import { fds, hm } from './dates.js';
+import { enrich, aScore } from './rencontres.js';
+// Imports Gesthand : différences entre deux imports, message WhatsApp, salles reprises des anciennes listes
+
+/* ---------- Différences entre deux imports ---------- */
+export function diff(oldUp, newUp, oldPast, newPast) {
+  const O = new Map(oldUp.map(m => [m.code, m])), items = [];
+  for (const n of newUp.map(enrich)) {
+    if (!n.code) continue; const o = O.get(n.code);
+    const when = n.dated ? `${fds(n.le)} à ${hm(n.t)}${n.home ? ' · ' + (n.salle || 'Palais des Sports') : ''}` : '';
+    const base = { k: n.k, team: n.team, opp: n.opp, home: n.home };
+    if (!o) { if (n.dated) items.push({ ty: 'nouveau', ...base, txt: when }); }
+    else if (!o.le && n.le) items.push({ ty: 'conclu', ...base, txt: when });
+    else if (o.le && (o.le !== n.le || o.h !== n.h)) items.push({ ty: 'modif', ...base, txt: n.dated ? when + ` (avant : ${fds(o.le)} à ${o.h})` : 'date retirée, à reconclure' });
+  }
+  const P = new Set(oldPast.map(m => m.code)), results = [];
+  if (newPast) for (const n of newPast.map(enrich)) if (n.code && !P.has(n.code) && aScore(n)) {
+    const a = n.home ? n.scr : n.scv, b = n.home ? n.scv : n.scr;
+    results.push({ k: n.k, team: n.team, opp: n.opp, home: n.home, txt: `${a} – ${b}` });
+  }
+  return { items, results };
+}
+export function waText(CH, url) {
+  if (!CH || !CH.at) return 'Le message sera prêt après le prochain import.';
+  const g = ty => CH.items.filter(x => x.ty === ty), b = a => a.map(x => `• ${x.team} ${x.home ? 'contre' : 'à'} ${x.opp} : ${x.txt}`).join('\n');
+  let t = `*Calendrier ASA Handball – mise à jour du ${new Date(CH.at).toLocaleDateString('fr-FR')}*`;
+  if (g('conclu').length) t += '\n\n*Nouvelles conclusions*\n' + b(g('conclu'));
+  if (g('modif').length) t += '\n\n*Changements*\n' + b(g('modif'));
+  if (g('nouveau').length) t += '\n\n*Nouveaux matchs*\n' + b(g('nouveau'));
+  if ((CH.results || []).length) t += '\n\n*Résultats*\n' + b(CH.results);
+  if (!CH.items.length && !(CH.results || []).length) t += '\n\nPas de changement depuis la dernière mise à jour.';
+  return t + '\n\nCalendrier complet et agendas : ' + (url || '');
+}
+// L'export des rencontres passées n'a pas la salle : on la garde depuis l'ancienne liste des rencontres à venir
+export function keepPlaces(oldUp, oldPast, newPast) {
+  const src = new Map([...oldPast, ...oldUp].filter(m => m.code && m.salle).map(m => [m.code, m]));
+  return newPast.map(m => m.salle || !src.has(m.code) ? m : { ...m, salle: src.get(m.code).salle, adr: src.get(m.code).adr, cp: src.get(m.code).cp, ville: src.get(m.code).ville });
+}

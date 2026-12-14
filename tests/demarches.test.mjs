@@ -1,9 +1,9 @@
-// Suivi des demandes en cours (inversions, reports, Juilliottes, mairie)
+// Démarches : inversions, reports, Juilliottes, mairie (assets/demarches.js, assets/admin/demandes.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aRelancer, demEnCours, demChange, demGarder, etatMatch, dernierContact } from '../assets/model.js';
-import { stOut, S } from '../assets/admin/core.js';
-import { mk, away, undated } from './helpers.mjs';
+import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder } from '../assets/model.js';
+import { undated, mk, away } from './helpers.mjs';
+import { S, stOut } from '../assets/admin/core.js';
 
 const dem = (o = {}) => ({ id: 'a', ty: 'report', qui: 'HBC Choisy-le-Roi', obj: 'Report', codes: [], was: {}, env: '2026-12-07', st: 'attente', ...o });
 

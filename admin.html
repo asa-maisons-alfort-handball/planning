@@ -17,90 +17,6 @@
 <link rel="preload" href="assets/fonts/roboto-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/roboto-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
-<style>
-:root{--ld21:#ffe1cc}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ld21:#4a2a12}}
-:root[data-theme=dark]{--ld21:#4a2a12}
-.login{max-width:560px;margin:8vh auto;padding:28px;border:1px solid var(--line);border-radius:18px}
-.login h1{font-size:30px;margin-bottom:8px}
-.login input[type=password]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);margin:12px 0}
-.login label{display:flex;gap:8px;align-items:center;margin-bottom:16px}
-.drop{border:2px dashed var(--line);border-radius:16px;padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
-.drop.over{border-color:var(--ink);background:var(--soft)}
-.prev{margin-top:20px;padding:18px;border-radius:14px;background:var(--soft)}
-.prev .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.al{margin-bottom:30px}
-.al h3{font-size:21px;padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;gap:10px;align-items:baseline}
-.al h3 small{font:500 14px Roboto,sans-serif;color:var(--mut)}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
-.it .what{font-size:15px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.it .what small{flex-basis:100%;color:var(--mut);font-size:13px}
-.it .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.prop{font:600 15px Roboto,sans-serif;white-space:nowrap}
-.cp{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
-.lane{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
-.lane b{font:600 15px Roboto,sans-serif}.lane b .sl{display:block;font:700 11px Roboto,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin-top:1px}.lane.sub b>span.d0{visibility:hidden}.track .hors{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--hc,var(--ld21)) 0 8px,var(--soft) 8px 16px)}.lane b small{display:block;font:400 13px Roboto,sans-serif;color:var(--mut)}
-.track{position:relative;height:58px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
-.track.off{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,var(--ld21) 8px 16px)}
-.dbox .lane.co>b{background:var(--cb,#fff7f0)}
-.off-l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;text-align:center;padding:0 8px}
-.tick{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}.tick i{position:absolute;bottom:2px;left:3px;font-style:normal;font-size:11px;color:var(--mut)}
-.blk{position:absolute;top:6px;bottom:16px;border-radius:7px;padding:3px 6px;font-size:12px;font-weight:600;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:2px solid transparent}
-.blk.sug{background:transparent!important;border:2px dashed var(--or);color:var(--ink)!important;box-shadow:none!important}
-.blk.clash{box-shadow:0 0 0 2px var(--red)}
-.sugl{margin:10px 0 0 calc(5.5em + 12px);font-size:14px;padding-left:18px}
-.indf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.fld{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}.fld[hidden]{display:none}.indf select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:15px}.indf{align-items:flex-end}.indl .typ{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}.indl .typ.off{background:#fde3cc;color:#8a3b00}.indl .typ.on{background:var(--okbg);color:var(--ok)}.indl .sal{white-space:nowrap;min-width:12em}
-.indf input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
-.indl{padding:0;list-style:none}.indl li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.hist{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}.hist th,.hist td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}.hist th{font-size:13px;color:var(--mut);font-weight:600}.hist .num{text-align:right;font-variant-numeric:tabular-nums}.hist tbody tr:first-child{font-weight:600}
-.wa{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;font-size:15px;border:1px solid var(--line);max-width:70ch}
-@media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}.sugl{margin-left:0}}
-
-/* Salles : une journée = un bloc, axe des heures commun (maquette V3) */
-.dayb{margin-top:14px}
-.dayh{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:end;margin-bottom:4px}
-.dayh>b{font:800 17px Roboto,sans-serif}
-.axis{position:relative;height:16px}.axis i{position:absolute;bottom:0;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--mut)}
-.dbox{border:1.5px solid #cfd7e1;border-radius:12px;overflow:hidden}
-.dbox .lane{grid-template-columns:200px minmax(0,1fr);gap:0;margin:0;align-items:stretch;border-top:1px solid var(--line)}
-.dbox .lane:first-child{border-top:0}
-.dbox .lane>b{background:#eef2f6;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
-.dbox .lane b .d0{display:none}
-.dbox .lane b small{font-size:12px}
-.dbox .track{border:0;border-radius:0;height:72px}
-.dbox .tick i{display:none}
-.dbox .blk{top:6px;bottom:6px;white-space:normal;padding:4px 7px;line-height:1.2}
-.blk>b{font:700 13px/1.2 Roboto,system-ui,sans-serif;white-space:nowrap}
-.blk .bt{font-size:11.5px;font-weight:500;opacity:.9;white-space:nowrap}
-.blk .bo{display:block;font-size:11.5px;font-weight:500;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.blk.ext{padding-right:34px}
-.blk .xb{position:absolute;top:4px;right:4px;font:700 9.5px/1 Roboto,sans-serif;font-style:normal;letter-spacing:.3px;padding:2px 4px;border-radius:4px;background:rgba(255,255,255,.92);color:#2b3d55}
-@media(max-width:600px){.dayh,.dbox .lane{grid-template-columns:minmax(0,1fr)}.axis{display:none}}
-
-/* bandeau « hors ligne » */
-.hl{background:#fff3e6;border-bottom:2px solid #ffb877;color:#5c2c00;padding:12px 16px;font-size:15px}
-.hl p{margin:0 0 6px}.hl ul{margin:4px 0 8px;padding-left:20px}.hl-b{display:flex;gap:8px;flex-wrap:wrap}
-/* matchs des coachs : zone à éviter = teinte légère de l'équipe + bande « À éviter » en bas */
-.lane.co .hors{z-index:1;background:color-mix(in srgb,var(--tc,#888) 8%,transparent);box-sizing:border-box}
-.lane.co .hors::after{content:'À éviter';position:absolute;left:0;right:0;bottom:0;height:16px;background:color-mix(in srgb,var(--tc,#888) 38%,#fff);color:#1a1a1a;font:700 10px/16px Roboto,sans-serif;letter-spacing:.4px;text-transform:uppercase;padding-left:8px;white-space:nowrap;overflow:hidden}
-/* tuiles : équipe + heure d'abord, adversaire en petit */
-.blk{border-width:0;padding:5px 6px;z-index:2}.dbox .blk{padding:6px 6px}.blk.sug{border-width:2px;padding:3px 4px}.dbox .blk.sug{padding:4px 4px}
-.blk>b{font-size:12.5px}.blk .bt{font-size:12px;font-weight:700;opacity:1}
-.blk .bo{font-size:10.5px;opacity:.8}.blk.ext{padding-right:34px}
-/* message d'état en bulle flottante : ne décale jamais la mise en page */
-#msg.on{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;margin:0;max-width:min(92vw,640px);box-shadow:0 4px 18px rgba(0,0,0,.28);border:1px solid var(--line)}
-.trw{overflow-x:auto}.trt{border-collapse:separate;border-spacing:0 6px;width:100%;min-width:760px}.trt th,.trt td{padding:6px 8px;text-align:center;font-size:13px}
-.trt thead th{font:500 15px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.trt tbody th{text-align:left;white-space:nowrap}.trt tbody th small{display:block;margin-top:3px;font-size:11px;font-weight:400;color:var(--mut)}
-.trt td.co{text-align:left;color:var(--ink);font-weight:500}.trt tbody td{background:var(--soft)}.trt tbody th,.trt tbody td:last-child{background:transparent}
-.trs{display:inline-block;margin:1px;padding:3px 8px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap;color:#1b2430}
-.s-PDS{background:#fdd9b0}.s-DEL{background:#b9dc8a}.s-PEG{background:#cdbfe0}.s-BRO{background:#9bbbe6}.trl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.trt tbody th .tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}.trt .trs{width:84px;text-align:center;box-sizing:border-box}.trl .trs{min-width:190px;text-align:center;box-sizing:border-box}
-.rap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 22px;padding:12px 16px;border-radius:12px;background:#fff3e6;border:1px solid #ffb877;color:#7a3b00}.rap span{flex:1 1 320px;font-size:14px}.rap .btn{flex:none}
-.demnew{background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:18px 20px 6px;margin:18px 0 30px}.demnew .indf{margin-bottom:6px}.demnew #demMsg:empty{display:none}
-.tag.t-ty{background:#eef0f3;color:#2b3d55}.it .what small.dm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}.cp.dml{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.dst{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;background:var(--bg)}
-.bilbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0 4px}#bilS{min-height:44px;min-width:9em;border:1px solid var(--line);padding:0 10px;font-size:15px;background:var(--bg);color:var(--ink)}#bil h3{margin:26px 0 6px;font-size:18px}#bil td.num,#bil th.num{text-align:right}#bil .hist tbody tr:first-child{font-weight:400}#bil col.nm{width:140px}@media (max-width:699px){#bil col.nm{width:84px}}
-.dest{text-align:left;font-size:13.5px;line-height:1.9;margin:12px 0 0}.dest .da,.dest .dc{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.dest .dl{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}.dest .ccin{display:block;width:100%;max-width:520px;min-height:36px;margin-top:3px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
-</style>
 </head>
 <body>
 <section id="login" class="login" hidden>
@@ -125,7 +41,7 @@
  <div class="wrap">
   <div class="head">
    <div><p class="club"><span class="dot"></span>Espace réservé au club</p><h1>Administration du planning</h1><p class="vt" id="vt" aria-hidden="true"></p><p class="sub" id="who"></p></div>
-   <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./">Voir le site public</a><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener" title="Généré à chaque publication">PDF du calendrier</a><button class="btn logout" id="logout">Se déconnecter</button></div>
+   <div class="hbtns"><a class="btn" href="./">Voir le site public</a><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener" title="Généré à chaque publication">PDF du calendrier</a><button class="btn logout" id="logout">Se déconnecter</button></div>
   </div>
   <div class="figs" id="figs"></div>
   <p id="msg" role="status"></p>
@@ -147,7 +63,7 @@
  <div id="rappelTech"></div>
  <div id="rappel"></div>
  <section id="v-importer" hidden>
-  <h2 style="font-size:28px;margin-bottom:12px">Importer les extractions Gesthand</h2>
+  <h2 class="t2 esp">Importer les extractions Gesthand</h2>
   <p class="how">Sur extraction.gesthand.net, rubrique Compétitions, exporte « Rencontres à venir » et « Rencontres passées », puis dépose les deux fichiers ici. Rien n'est publié avant que tu cliques sur « Publier ». Les noms et numéros de téléphone des entraîneurs, arbitres et correspondants sont retirés avant l'envoi.</p>
   <label class="drop" id="drop" for="file"><b>Dépose les fichiers ici</b><span class="note">ou clique pour les choisir (.csv ou .xlsx)</span></label>
   <input id="file" type="file" accept=".csv,.xlsx,.xls,.xlsm" multiple hidden>
@@ -155,17 +71,17 @@
  </section>
  <section id="v-a-conclure" hidden><div id="alerts"></div></section>
  <section id="v-demarches" hidden>
-  <h2 style="font-size:28px">Démarches en cours</h2>
+  <h2 class="t2">Démarches en cours</h2>
   <p class="how">Inversions, reports, demandes du gymnase des Juilliottes et relances de la mairie. Sans réponse, on relance chaque semaine : « À relancer » apparaît sept jours après l'envoi ou la dernière relance. Une inversion ou un report accepté reste en cours jusqu'à sa saisie dans Gesthand ; si un match de la démarche change dans Gesthand (date, heure ou lieu), c'est signalé ici. Les données du site sont publiques : indique le club ou le service, jamais un nom de personne ni une adresse mail.</p>
   <div class="demnew">
-  <h3 style="margin:0 0 4px;font-size:18px" id="demT">Nouvelle démarche</h3>
+  <h3 class="t3 haut" id="demT">Nouvelle démarche</h3>
   <form class="indf" id="demForm">
    <label class="fld">Type<select id="demTy"><option value="inversion">Inversion</option><option value="report">Report</option><option value="juilliottes">Juilliottes</option><option value="mairie">Mairie (autre)</option><option value="autre">Autre</option></select></label>
-   <label class="fld" style="flex:1 1 200px">Interlocuteur<input id="demQui" required maxlength="80" placeholder="HBC Choisy-le-Roi, COC Comité 94…"></label>
-   <label class="fld" style="flex:2 1 280px">Objet<input id="demObj" required maxlength="160" placeholder="Report de 3 matchs…"></label>
-   <label class="fld" style="flex:1 1 200px">Codes des matchs (facultatif)<input id="demCodes" maxlength="200" placeholder="WAGTVXK WAHBPHO"></label>
+   <label class="fld l200">Interlocuteur<input id="demQui" required maxlength="80" placeholder="HBC Choisy-le-Roi, COC Comité 94…"></label>
+   <label class="fld l280">Objet<input id="demObj" required maxlength="160" placeholder="Report de 3 matchs…"></label>
+   <label class="fld l200">Codes des matchs (facultatif)<input id="demCodes" maxlength="200" placeholder="WAGTVXK WAHBPHO"></label>
    <label class="fld">Envoyée le<input type="date" id="demEnv" required></label>
-   <label class="fld" style="flex:1 1 240px">Note (facultatif)<input id="demNote" maxlength="200" placeholder="COC en copie, réponse attendue avant…"></label>
+   <label class="fld l240">Note (facultatif)<input id="demNote" maxlength="200" placeholder="COC en copie, réponse attendue avant…"></label>
    <button class="btn pri" type="submit" id="demOk">Ajouter et publier</button>
    <button class="btn" type="button" id="demNo" hidden>Annuler</button>
   </form>
@@ -175,58 +91,58 @@
  </section>
  <section id="v-conflits" hidden><div id="conflits"></div></section>
  <section id="v-palais" hidden>
-  <h2 style="font-size:28px">Occupation des salles</h2>
+  <h2 class="t2">Occupation des salles</h2>
   <p class="note">Plages du club (Gilles, 06/12/2026) : samedi 9h-22h30, jusqu'à 23h si un match senior commence à 21h ; dimanche 9h-18h. Les cadres en pointillés orange sont les créneaux proposés pour les matchs à conclure. Le gymnase des Juilliottes n'apparaît que les jours où il est prêté ou utilisé ; les zones hachurées sont hors du créneau prêté.</p>
   <div id="pds"></div>
  </section>
  <section id="v-entrainements" hidden><h2 class="ptitle">Entraînements de la saison</h2><div id="entr"></div></section>
  <section id="v-indispos" hidden>
-  <h2 style="font-size:28px">Disponibilités des salles</h2>
+  <h2 class="t2">Disponibilités des salles</h2>
   <p class="how">Le Palais des Sports est disponible par défaut : on note ses indisponibilités. Le gymnase des Juilliottes, seule autre salle homologuée, ne l'est que sur les créneaux prêtés par la mairie. Les dates passées ne sont plus affichées ; elles restent comptées dans le Bilan.</p>
   <ul class="indl" id="indList"></ul>
-  <h3 style="margin:28px 0 4px;font-size:18px">Ajouter une date</h3>
+  <h3 class="t3">Ajouter une date</h3>
   <form class="indf" id="indForm">
    <label class="fld">Salle<select id="indS"><option value="pds">Palais des Sports : indisponible</option><option value="jui">Gymnase des Juilliottes : créneau prêté</option></select></label>
    <label class="fld">Date<input type="date" id="indD" required></label>
    <label class="fld jo"><span id="lDe">De (facultatif)</span><input type="time" id="indDe" step="900"></label>
    <label class="fld jo">À (facultatif)<input type="time" id="indA" step="900"></label>
-   <label class="fld" style="flex:1 1 240px">Motif<input id="indM" placeholder="Tournoi de badminton, mail de M. Deniel du 07/12…"></label>
+   <label class="fld l240">Motif<input id="indM" placeholder="Tournoi de badminton, mail de M. Deniel du 07/12…"></label>
    <button class="btn pri" type="submit">Ajouter et publier</button>
   </form>
  </section>
  <section id="v-bilan" hidden>
-  <h2 style="font-size:28px">Bilan de saison</h2>
+  <h2 class="t2">Bilan de saison</h2>
   <p class="how">Chiffres pour l'assemblée générale et la mairie, sur les matchs à domicile programmés par le club (la R1, programmée par Saint-Maur, n'est pas comptée). Il se complète tout seul à chaque import et à chaque enregistrement, et chaque saison reste consultable ensuite.</p>
   <div class="bilbar"><label class="fld">Saison<select id="bilS"></select></label><button class="btn pri" id="bilPrint" type="button">Document à imprimer ou enregistrer en PDF</button></div>
   <div id="bil"></div>
  </section>
  <section id="v-historique" hidden>
-  <h2 style="font-size:28px">Historique des imports Gesthand</h2>
+  <h2 class="t2">Historique des imports Gesthand</h2>
   <p class="note" id="histNow"></p>
   <div class="scroll"><table class="hist"><thead><tr><th>Date et heure</th><th>Origine</th><th class="num">À venir</th><th class="num">Passées</th><th class="num">Changements</th><th class="num">Résultats</th></tr></thead><tbody id="histList"></tbody></table></div>
-  <h3 style="margin:28px 0 4px;font-size:18px">Copie des données</h3>
+  <h3 class="t3">Copie des données</h3>
   <p class="how">Télécharge sur cet ordinateur les données du site telles qu'elles sont maintenant, par exemple avant un gros import. Les sauvegardes automatiques (lundi et jeudi) continuent de leur côté.</p>
   <button class="btn" id="saveData" type="button">Sauvegarder les données (.zip)</button>
  </section>
  <section id="v-communication" hidden>
-  <h2 style="font-size:28px">Communication</h2>
-  <h3 style="margin:22px 0 4px;font-size:18px">1. Message pour le groupe WhatsApp des coachs</h3>
+  <h2 class="t2">Communication</h2>
+  <h3 class="t3 serre">1. Message pour le groupe WhatsApp des coachs</h3>
   <p class="note" id="chAt"></p>
   <div class="wa" id="wa"></div>
-  <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn pri" id="waCopy">Copier le message</button><button class="btn" id="waDone" type="button">Marquer comme envoyé</button></div>
-  <hr style="border:0;border-top:1px solid var(--line);margin:34px 0 0">
-  <h3 style="margin:22px 0 4px;font-size:18px">2. Calendrier des matchs pour la mairie</h3>
+  <div class="hbtns mv"><button class="btn pri" id="waCopy">Copier le message</button><button class="btn" id="waDone" type="button">Marquer comme envoyé</button></div>
+  <hr class="sep">
+  <h3 class="t3 serre">2. Calendrier des matchs pour la mairie</h3>
   <p class="how">Le service des sports reçoit le calendrier mis à jour chaque semaine et demande de surligner en rouge les matchs ajoutés ou modifiés. Le document liste les matchs à domicile au Palais et aux Juilliottes. Après l'avoir envoyé, « Marquer comme envoyé » enregistre l'état : au prochain envoi, seuls les changements depuis cette date seront en rouge.</p>
   <p class="how" id="mairieInfo"></p>
-  <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mairiePrint" type="button">Ouvrir le document (enregistrer en PDF)</button><button class="btn" id="mairieCopy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="mairieDone" type="button">Marquer comme envoyé</button></div>
+  <div class="hbtns"><button class="btn" id="mairiePrint" type="button">Ouvrir le document (enregistrer en PDF)</button><button class="btn" id="mairieCopy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="mairieDone" type="button">Marquer comme envoyé</button></div>
   <div id="mairieDest"></div>
-  <pre class="wa" id="mairieMail" style="white-space:pre-wrap;margin-top:10px"></pre>
-  <hr style="border:0;border-top:1px solid var(--line);margin:34px 0 0">
-  <h3 style="margin:22px 0 4px;font-size:18px">3. Calendrier N2 pour la mairie</h3>
+  <pre class="wa pre" id="mairieMail"></pre>
+  <hr class="sep">
+  <h3 class="t3 serre">3. Calendrier N2 pour la mairie</h3>
   <p class="how">À envoyer à la mairie dès que le calendrier de la Nationale 2 est connu (en juillet l'an dernier), pour qu'elle bloque les dates du Palais des Sports pour toute la saison. Le PDF est tiré des matchs du site et reste à jour : <a href="calendrier-n2.pdf" target="_blank" rel="noopener">ouvrir le PDF</a>. À renvoyer si une date à domicile change. Les matchs de Coupe de France à domicile sont listés à part : à signaler à la mairie dès que la date est connue.</p>
-  <div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="n2Copy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="n2Done" type="button" hidden>Marquer comme envoyé</button></div>
+  <div class="hbtns"><button class="btn" id="n2Copy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="n2Done" type="button" hidden>Marquer comme envoyé</button></div>
   <div id="n2Dest"></div>
-  <pre class="wa" id="n2Mail" style="white-space:pre-wrap;margin-top:10px"></pre>
+  <pre class="wa pre" id="n2Mail"></pre>
  </section>
 </main>
 </div>

@@ -32,7 +32,7 @@ test('polices référencées par la feuille de styles présentes', () => {
 });
 
 test('textes d\'explication : aucune largeur limitée, justification générale', () => {
-  const css = read('assets/style.css') + read('admin.html').match(/<style>([\s\S]*?)<\/style>/)[1];
+  const css = read('assets/style.css');
   assert.match(css, /main p,main ol,\.foot p\{text-align:justify\}/);
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!sel.split(',').some(s => /(^|[\s>+~])(p|ol)([.#:\[][^\s>+~]*)?$|\.how$/.test(s.trim()))) continue;
@@ -98,13 +98,15 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const jsFiles = (d) => ls(d).flatMap(f => { const p = d + '/' + f; return statSync(p).isDirectory() ? (f === 'vendor' ? [] : jsFiles(p)) : p.endsWith('.js') ? [p] : []; });
+// texte d'un module et des modules qu'il réexporte (« export * from './x.js' », comme model.js)
+const sourceExports = f => { const t = readFileSync(f, 'utf8'); return t + [...t.matchAll(/export\s*\*\s*from\s*'(\.[^']+)'/g)].map(m => sourceExports(resolve(dirname(f), m[1]))).join('\n'); };
 test('modules JS : chaque import relatif existe et exporte les noms demandés', () => {
   for (const f of jsFiles(root + 'assets')) {
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'(\.[^']+)'/g)) {
       const target = resolve(dirname(f), m[2]);
       assert.ok(existsSync(target), f + ' importe ' + m[2] + ' (introuvable)');
-      const t = readFileSync(target, 'utf8');
+      const t = sourceExports(target);
       for (const n of m[1].split(',').map(s => s.trim().split(/\s+as\s+/)[0]).filter(Boolean))
         assert.match(t, new RegExp('export\\s+(?:async\\s+)?(?:const|let|function|class)\\s+' + n.replace(/\$/g, '\\$') + '(?![\\w$])|export\\s*\\{[^}]*(?<![\\w$])' + n.replace(/\$/g, '\\$') + '(?![\\w$])'), f.replace(root, '') + ' : ' + n + ' n\'est pas exporté par ' + m[2]);
     }
@@ -131,4 +133,49 @@ test('documents imprimés : aucun script autre que celui des bandeaux', () => {
   assert.equal(scripts.length, 1);
   assert.ok(csp.includes("'sha256-" + createHash('sha256').update(scripts[0]).digest('base64') + "'"), 'empreinte du script à jour dans la politique');
   assert.match(calendrierN2(l, '12/12/2026'), /script-src 'none'/);
+});
+test('site public : chaque module de model.js est préchargé (sinon chargement en cascade sur téléphone)', () => {
+  const html = read('index.html');
+  for (const [, f] of read('assets/model.js').matchAll(/export\s*\*\s*from\s*'\.\/([\w-]+\.js)'/g))
+    assert.match(html, new RegExp('<link rel="modulepreload" href="assets/' + f.replace('.', '\\.') + '">'), f + ' non préchargé dans index.html');
+});
+
+test('design : un seul fichier de style, aucun style écrit dans les pages', () => {
+  for (const page of ['index.html', 'admin.html']) {
+    const html = read(page);
+    assert.doesNotMatch(html, /<style[\s>]/, page + ' contient un bloc <style> : le mettre dans assets/style.css');
+    assert.doesNotMatch(html, /\sstyle="/, page + ' contient un attribut style : utiliser une classe de assets/style.css');
+  }
+});
+
+/* ---------- construction et documents imprimés (venus de audit.test.mjs) ---------- */
+import { versionImports } from '../scripts/versions.mjs';
+import { TEAM_CAT_ORDER, CONGES, saisonDe } from '../assets/model.js';
+test('construction : tous les imports entre modules sont versionnés', () => {
+  const src = "import { a } from './model.js';\nimport { b } from '../ui.js';\nimport './admin/importer.js';\nconst t = 'import ' + x + '.js';";
+  const out = versionImports(src, 'abc');
+  assert.match(out, /'\.\/model\.js\?v=abc'/); assert.match(out, /'\.\.\/ui\.js\?v=abc'/); assert.match(out, /import '\.\/admin\/importer\.js\?v=abc'/);
+  assert.match(out, /'import ' \+ x/);
+  // aucun import relatif des modules du site ne doit échapper à la règle
+  const files = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'vendor' ? [] : files(d + '/' + e.name)) : e.name.endsWith('.js') ? [d + '/' + e.name] : []);
+  for (const f of files(new URL('../assets', import.meta.url).pathname)) {
+    const v = versionImports(readFileSync(f, 'utf8'), 'abc');
+    assert.doesNotMatch(v, /(?:from|import)\s*'\.{1,2}\/[^']+\.js'/, f + ' : import non versionné');
+  }
+});
+test('PDF : mêmes constantes que le site (ordre des catégories, jours) et vacances de la saison en cours', () => {
+  const src = readFileSync(new URL('../scripts/imprimable.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /const (ORDRE|J|CONGES) = \[/);
+  assert.deepEqual(TEAM_CAT_ORDER, ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT']);
+  assert.ok(CONGES.some(c => saisonDe(c.du) === '2026-2027'));
+});
+test('réglages de saison : adresse du site, jeton et vacances écrits seulement dans assets/reglages.js', () => {
+  const files = [...jsFiles(root + 'assets'), ...jsFiles(root + 'scripts').filter(f => f.endsWith('.js'))].concat(readdirSync(root + 'scripts').filter(f => f.endsWith('.mjs')).map(f => root + 'scripts/' + f));
+  for (const f of files) {
+    // gesthand-extraction.js est collé tel quel dans un onglet de Gesthand : il ne peut rien importer (adresse à changer aussi là)
+    if (f.endsWith('/reglages.js') || f.endsWith('/gesthand-extraction.js')) continue;
+    const src = readFileSync(f, 'utf8');
+    assert.doesNotMatch(src, /github\.io\/planning/, f.replace(root, '') + ' : adresse du site écrite en dur (utiliser SITE)');
+    assert.doesNotMatch(src, /JETON_EXPIRE\s*=|CONGES\s*=\s*\[/, f.replace(root, '') + ' : réglage de saison hors de reglages.js');
+  }
 });

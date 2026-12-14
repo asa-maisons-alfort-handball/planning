@@ -36,7 +36,7 @@ async function onFiles(files) {
     const d = diff(S.ST.up, nu || S.ST.up, S.ST.past, np), at = new Date().toISOString();
     S.PENDING = { planning: { up: nu || S.ST.up, past: keepPlaces(S.ST.up, S.ST.past, np || S.ST.past), importedAt: at }, changes: { at, items: nu ? d.items : [], results: d.results }, names: files.map(f => f.name) };
     const g = ty => S.PENDING.changes.items.filter(x => x.ty === ty).length;
-    $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Prêt à publier</h3>
+    $('#prev').innerHTML = `<div class="prev"><h3 class="t3g">Prêt à publier</h3>
      <p>${nu ? `<b>${nu.length}</b> rencontres à venir` : 'Rencontres à venir : inchangées'} · ${np ? `<b>${np.length}</b> rencontres passées` : 'rencontres passées : inchangées'}</p>
      <p>${g('conclu')} nouvelle(s) conclusion(s), ${g('modif')} changement(s) de date ou d'horaire, ${g('nouveau')} nouveau(x) match(s), ${S.PENDING.changes.results.length} résultat(s).</p>
      ${!nu || !np ? '<p class="note">Un seul des deux fichiers a été déposé : l\'autre partie du planning reste telle qu\'elle est en ligne.</p>' : ''}
@@ -54,8 +54,8 @@ async function publish() {
     const a = avecBilan({ ...S, ST: S.PENDING.planning });
     const r = await commit({ ...a.fichiers, 'data/planning.json': S.PENDING.planning, 'data/changes.json': S.PENDING.changes, 'data/imports.json': { imports: hist } }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + S.PENDING.names.join(', '));
     S.ST = S.PENDING.planning; S.CH = S.PENDING.changes; S.HIST = hist; S.BIL = a.BIL; S.PENDING = null; app.render();
-    if (r === 'queued') { $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Enregistré sur cet appareil</h3><p>Pas de connexion avec GitHub : l'import est gardé ici, et le site public n'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue. Le message pour les coachs est déjà prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`; return; }
-    $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Publié</h3><p>Le site et les agendas seront à jour d'ici une à deux minutes. Le message pour les coachs est prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`;
+    if (r === 'queued') { $('#prev').innerHTML = `<div class="prev"><h3 class="t3g">Enregistré sur cet appareil</h3><p>Pas de connexion avec GitHub : l'import est gardé ici, et le site public n'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue. Le message pour les coachs est déjà prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`; return; }
+    $('#prev').innerHTML = `<div class="prev"><h3 class="t3g">Publié</h3><p>Le site et les agendas seront à jour d'ici une à deux minutes. Le message pour les coachs est prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`;
   } catch (err) { b.disabled = false; b.textContent = local() ? 'Enregistrer sur cet appareil' : 'Publier sur le site'; say(err.status === 409 ? err.message : err.status ? 'Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.' : 'Enregistrement impossible (' + err.message + ').'); }
 }
 const drop = $('#drop');

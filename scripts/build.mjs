@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync, rea
 import { imprimable } from './imprimable.mjs';
 import { calendrierN2 } from './calendrier-n2.mjs';
 import { versionImports } from './versions.mjs';
-import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc } from '../assets/model.js';
+import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc, SITE } from '../assets/model.js';
 
 const out = '_site';
 rmSync(out, { recursive: true, force: true });
@@ -32,7 +32,6 @@ writeFileSync(`${out}/ics/club.ics`, ics(all, 'Tous les matchs', stamp));
 writeFileSync(`${out}/data/teams.json`, JSON.stringify(teams.map(t => ({ ...t, slug: slug(t.team) })), null, 1));
 
 // Événements prêts à l'emploi pour le script Google Agenda (google/synchro.gs).
-const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 const events = all.filter(m => m.code && m.wk).map(m => {
   const s = slug(m.team), title = evTitle(m);
   const base = { uid: m.code, cals: [s, 'club'], title, location: [m.salle, m.adr, m.cp, m.ville].filter(Boolean).join(', '),

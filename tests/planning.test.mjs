@@ -1,42 +1,15 @@
+// Planification : règles horaires, plages, conflits, créneaux proposés, contraintes et entraînements (assets/planning.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cat, enrich, ruleOk, plageOk, analyse, wkOf, monOf, add, dow, esc, slug, nice, DUR, shade } from '../assets/model.js';
-import { raw, mk, away, undated, TODAY, t } from './helpers.mjs';
+import { ruleOk, plageOk, analyse, dow, wkOf, add, monOf, entConflits, aContacter, COACHS_JOUEURS } from '../assets/model.js';
+import { mk, TODAY, away, undated, t } from './helpers.mjs';
 
-test('catégories', () => {
-  assert.equal(cat('championnat -11 ans masculins'), 'U11');
-  assert.equal(cat('championnat -13 ans masculins'), 'U13');
-  assert.equal(cat('championnat -18 ans masculins'), 'U18');
-  assert.equal(cat('+16 ans masculins departemental 1'), 'SEN');
-  assert.equal(cat('championnat nationale 2 masculine'), 'N2');
-  assert.equal(cat("coupe de france caisse d'epargne federale masculine"), 'N2');
-});
-
-test('noms d\'équipe', () => {
-  assert.equal(mk({ rec: 'ASA MAISONS ALFORT HB' }).team, 'U11 · équipe 1');
-  assert.equal(mk({ rec: 'ASA MAISONS ALFORT HB 2' }).team, 'U11 · équipe 2');
-  assert.equal(mk({ rec: 'ASA MAISONS ALFORT HB 3' }).team, 'U11 · équipe 3');
-  assert.equal(away({ vis: 'ASA MAISONS ALFORT HB 2' }).team, 'U11 · équipe 2');
-  assert.equal(mk({ comp: '+16 ans masculins departemental 3', rec: 'ASA MAISONS ALFORT HB 2' }).team, 'Seniors D3');
-  assert.equal(mk({ comp: '+16 ans masculins departemental 1', rec: 'ASA MAISONS ALFORT HB 2' }).team, 'Seniors D1');
-  assert.equal(mk({ comp: '+16 ans masculins regionale 1' }).team, 'Seniors R1');
-  assert.equal(mk({ comp: 'championnat nationale 2', rec: 'MAISONS-ALFORT / SAINT-MAUR 94 (N2)' }).team, 'N2 (Entente)');
-});
-
-test('domicile, Palais et durée', () => {
-  const m = mk();
-  assert.equal(m.home, true); assert.equal(m.pds, true); assert.equal(m.dur, DUR.U11); assert.equal(m.t, t('14:00')); assert.equal(m.dated, true);
-  assert.equal(away().home, false); assert.equal(away().pds, false);
-  assert.equal(mk({ salle: 'LES JUILLIOTTES' }).pds, false);
-  assert.equal(undated().dated, false);
-});
-
-test('dates : semaines, lundis, jours', () => {
-  assert.equal(add('2026-12-31', 1), '2027-01-01');
-  assert.equal(dow('2027-01-09'), 6); assert.equal(dow('2027-01-10'), 0);
-  for (const d of ['2026-09-05', '2026-12-19', '2027-01-09', '2027-06-12']) assert.equal(add(monOf(wkOf(d)), 5), d, 'le samedi de sa semaine');
-  assert.equal(wkOf('2027-01-09'), '2027-01'); assert.equal(dow(add(monOf('2027-01'), 5)), 6);
-});
+const ENT = { salles: { PDS: 'Palais des Sports', DEL: 'Delacroix' }, equipes: [
+  { team: 'U11 · équipe 1', label: 'U11 A', coachs: ['Gabriel S.'], cr: [{ j: 2, de: '18:00', a: '20:00', s: 'DEL' }] },
+  { team: 'U18 · équipe 1', label: 'U18', coachs: ['Julien M.'], cr: [{ j: 2, de: '19:00', a: '20:15', s: 'PDS' }] },
+  { team: 'U11 · équipe 3', label: 'U11 C', coachs: ['Vincent R.'], cr: [{ j: 1, de: '18:00', a: '19:15', s: 'PDS' }] },
+  { team: 'Seniors D3', label: 'D3', coachs: ['Vincent R.'], cr: [] },
+  { team: null, label: 'École', coachs: ['Christophe V.'], cr: [{ j: 6, de: '09:00', a: '11:00', s: 'PDS' }] }] };
 
 test('règlement des horaires de début', () => {
   assert.equal(ruleOk(mk({ h: '14:00' })), true);
@@ -50,7 +23,6 @@ test('règlement des horaires de début', () => {
   assert.equal(ruleOk(mk({ le: '2027-01-10', h: '10:00' })), true, 'dimanche matin');
   assert.equal(ruleOk(mk({ le: '2027-01-10', h: '09:00' })), false);
 });
-
 test('plages du Palais', () => {
   assert.equal(plageOk(mk({ h: '14:00' })), true);
   assert.equal(plageOk(mk({ le: '2027-01-10', h: '17:30' })), false, 'dimanche : fin après 18h');
@@ -58,7 +30,6 @@ test('plages du Palais', () => {
   assert.equal(plageOk(mk({ comp: '+16 ans masculins departemental 1', h: '21:00' })), true, 'senior à 21h : jusqu\'à 23h');
   assert.equal(plageOk(mk({ h: '22:00' })), false, 'U11 à 22h : trop tard');
 });
-
 test('chevauchement au Palais', () => {
   const a = mk({ h: '14:00' }), b = mk({ h: '14:30' }), c = mk({ h: '15:00' });
   const { A } = analyse([a, b, c], [], TODAY);
@@ -66,7 +37,6 @@ test('chevauchement au Palais', () => {
   assert.deepEqual(analyse([a, c], [], TODAY).A.clash, []);
   assert.deepEqual(analyse([a, away({ h: '14:00' })], [], TODAY).A.clash, [], 'un match à l\'extérieur n\'occupe pas le Palais');
 });
-
 test('indisponibilités du Palais', () => {
   const m = mk({ h: '14:00' });
   assert.equal(analyse([m], [{ d: '2027-01-09', m: 'Tournoi' }], TODAY).A.ind.length, 1, 'journée entière');
@@ -75,7 +45,6 @@ test('indisponibilités du Palais', () => {
   assert.equal(analyse([m], [{ d: '2027-01-09', m: 'x', de: '15:00' }], TODAY).A.ind.length, 0, 'jusqu\'au soir mais après le match');
   assert.equal(analyse([m], [{ d: '2027-01-16', m: 'autre jour' }], TODAY).A.ind.length, 0);
 });
-
 test('classement des matchs sans date, matchs passés ignorés', () => {
   const todo = undated(), wait = undated({ rec: 'US AUTRE HB', vis: 'ASA MAISONS ALFORT HB' }), ext = undated({ ext: true });
   const { A } = analyse([todo, wait, ext], [], TODAY);
@@ -85,14 +54,12 @@ test('classement des matchs sans date, matchs passés ignorés', () => {
   const r = analyse([past], [], TODAY).A;
   assert.equal(r.rule.length + r.plage.length + r.ind.length, 0, 'les dates passées ne sont pas contrôlées');
 });
-
 test('horaires hors règlement et hors plages', () => {
   const bad = mk({ h: '11:00' }), ok = mk({ h: '14:00', le: '2027-01-16' });
   const { A } = analyse([bad, ok], [], TODAY);
   assert.deepEqual(A.rule.map(m => m.code), [bad.code]);
   assert.equal(analyse([mk({ le: '2027-01-10', h: '17:30' })], [], TODAY).A.plage.length, 1);
 });
-
 test('propositions de créneau', () => {
   const m = undated({ wk: undefined, sem: '2027-02' });
   const { sug } = analyse([m], [], TODAY), s = sug[m.code];
@@ -102,7 +69,6 @@ test('propositions de créneau', () => {
   const ok = mk({ le: s.d, h: String(Math.floor(s.t / 60)).padStart(2, '0') + ':' + String(s.t % 60).padStart(2, '0'), rec: 'US X', vis: 'ASA MAISONS ALFORT HB', salle: 'Y' });
   assert.equal(ruleOk({ ...ok, k: m.k }), true, 'respecte le règlement');
 });
-
 test('une proposition évite les matchs déjà fixés et les indisponibilités', () => {
   const m = undated({ sem: '2027-02' });
   const sat = add(monOf(m.wk), 5), sun = add(sat, 1);
@@ -115,7 +81,6 @@ test('une proposition évite les matchs déjà fixés et les indisponibilités',
   const s3 = analyse([m], [{ d: sat, m: 'x' }, { d: sun, m: 'x' }], TODAY).sug[m.code];
   assert.equal(s3, null, 'rien de possible');
 });
-
 test('contraintes des entraîneurs', () => {
   // U11 équipe 1 : pas en même temps qu'un match N2 (l'entraîneur joue en N2)
   const n2 = mk({ comp: 'championnat nationale 2', rec: 'MAISONS-ALFORT / SAINT-MAUR 94 (N2)', vis: 'RUEIL', le: '2027-01-09', h: '18:30' });
@@ -127,34 +92,38 @@ test('contraintes des entraîneurs', () => {
   assert.equal(analyse([e3('10:00')], [], TODAY).A.coach.length, 0);
   assert.equal(analyse([mk({ rec: 'ASA MAISONS ALFORT HB 3', h: '14:00' })], [], TODAY).A.coach.length, 1, 'samedi 14h : contre la préférence');
 });
-
-test('esc, slug, nice', () => {
-  assert.equal(esc('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;');
-  assert.equal(esc(null), ''); assert.equal(esc(undefined), '');
-  assert.equal(slug('U11 · équipe 1'), 'moins-11-ans-equipe-1');
-  assert.equal(slug('Seniors D3'), 'seniors-d3');
-  assert.equal(nice('HBC CHOISY-LE-ROI'), 'HBC Choisy-le-Roi');
+test('entraînements : match pendant l\'entraînement de l\'équipe', () => {
+  const m = away({ vis: 'ASA MAISONS ALFORT HB', le: '2027-01-12', h: '18:30' }); // mardi
+  const r = entConflits([m], ENT, TODAY);
+  assert.ok(r.some(([, why]) => /pendant son entraînement/.test(why)));
 });
-
-import { notStarted } from '../assets/model.js';
-test('notStarted : le prochain match passe au suivant au coup d\'envoi', () => {
-  const m = { le: '2026-12-12', t: 14 * 60 };
-  assert.equal(notStarted(m, '2026-12-12', 13 * 60 + 59), true);
-  assert.equal(notStarted(m, '2026-12-12', 14 * 60), false);
-  assert.equal(notStarted(m, '2026-12-12', 17 * 60 + 17), false);
-  assert.equal(notStarted({ le: '2026-12-13', t: 9 * 60 }, '2026-12-12', 23 * 60), true);
+test('entraînements : Palais occupé par une autre équipe', () => {
+  const m = mk({ comp: 'championnat -13 ans masculins', le: '2027-01-12', h: '19:00' }); // mardi au Palais pendant l'entraînement U18
+  const r = entConflits([m], ENT, TODAY);
+  assert.ok(r.some(([, why]) => /Palais occupé.*U18/.test(why)));
+  const ailleurs = away({ comp: 'championnat -13 ans masculins', le: '2027-01-12', h: '19:00' });
+  assert.ok(!entConflits([ailleurs], ENT, TODAY).some(([, why]) => /Palais occupé/.test(why)), 'hors Palais : pas d\'occupation');
 });
-
-test('couleurs : un rouge par catégorie, de U11 éq. 3 (le plus clair) à N2 (le plus foncé)', () => {
-  const ordre = [...['U11', 'U13', 'U15', 'U18'].flatMap(k => [3, 2, 1].map(n => [k, k + ' · équipe ' + n])), ['SEN', 'Seniors D3'], ['SEN', 'Seniors D1'], ['SEN', 'Seniors R1'], ['N2', 'N2 (Entente)']];
-  const c = ordre.map(([k, team]) => shade(k, team));
-  const lum = c.map(([f]) => [1, 3, 5].reduce((s, i, n) => s + [.2126, .7152, .0722][n] * (parseInt(f.slice(i, i + 2), 16) / 255) ** 2.2, 0));
-  assert.ok(lum.every((l, i) => !i || l < lum[i - 1]), 'chaque équipe plus foncée que la précédente');
-  assert.deepEqual(c.map(x => x[1] === '#fff'), ordre.map(([k]) => k !== 'U11'), 'texte blanc à partir des U13');
+test('entraînements : même entraîneur (Vincent R.)', () => {
+  const d3 = mk({ comp: '+16 ans masculins departemental 3', rec: 'ASA MAISONS ALFORT HB 2', le: '2027-01-11', h: '18:30' }); // lundi, pendant l'entraînement U11 C
+  assert.ok(entConflits([d3], ENT, TODAY).some(([, why]) => /même entraîneur/.test(why)));
 });
-
-test('ordre des équipes : de la N2 aux U11, puis numéros croissants', async () => {
-  const { sortTeams } = await import('../assets/model.js');
-  const list = [['U11 · équipe 2', 'U11'], ['Seniors D3', 'SEN'], ['U13 · équipe 1', 'U13'], ['N2 (Entente)', 'N2'], ['Seniors R1', 'SEN'], ['U11 · équipe 1', 'U11'], ['U18 · équipe 1', 'U18'], ['Seniors D1', 'SEN']].map(([team, k]) => ({ team, k }));
-  assert.deepEqual(sortTeams(list).map(t => t.team), ['N2 (Entente)', 'Seniors R1', 'Seniors D1', 'Seniors D3', 'U18 · équipe 1', 'U13 · équipe 1', 'U11 · équipe 1', 'U11 · équipe 2']);
+test('entraînements : aucun conflit hors créneau, passé, dimanche', () => {
+  assert.deepEqual(entConflits([mk({ le: '2027-01-09', h: '14:00' })], ENT, TODAY), [], 'samedi après-midi : libre');
+  assert.deepEqual(entConflits([mk({ le: '2026-11-10', h: '19:00' })], ENT, TODAY), [], 'date passée');
+  assert.deepEqual(entConflits([mk({ le: '2027-01-10', h: '10:00' })], ENT, TODAY), [], 'dimanche');
+  assert.deepEqual(entConflits([mk({ le: '2027-01-09', h: '14:00' })], null, TODAY), [], 'sans données d\'entraînement');
+});
+test('entraînements : le samedi matin (école de hand) bloque le Palais', () => {
+  const m = mk({ le: '2027-01-09', h: '10:00' });
+  assert.ok(entConflits([m], ENT, TODAY).some(([, why]) => /Palais occupé.*École/.test(why)));
+});
+test('entraînements : trajet avant un match à l\'extérieur', () => {
+  const m = away({ le: '2027-01-12', h: '20:15', vis: 'ASA MAISONS ALFORT HB' }); // départ 19h15 : pendant l'entraînement de l'équipe (18h-20h)
+  assert.ok(entConflits([m], ENT, TODAY).some(([, why]) => /pendant son entraînement/.test(why)));
+});
+test('coach à consulter avant de conclure : U18 et entraîneurs qui jouent en senior (COACHS_JOUEURS)', () => {
+  assert.match(aContacter(mk({ comp: 'championnat -18 ans masculins' })), /contraintes de ses joueurs/);
+  for (const team of COACHS_JOUEURS) assert.match(aContacter({ k: 'U11', team }), /WhatsApp/, team);
+  assert.equal(aContacter({ k: 'U11', team: 'U11 · équipe 2' }), '');
 });

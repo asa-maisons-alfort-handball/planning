@@ -1,0 +1,66 @@
+// Rencontres : catégories, équipes, couleurs, ordre, matchs à venir, scores (assets/rencontres.js)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mk, away, t, undated } from './helpers.mjs';
+import { aScore, resultat, cat, DUR, esc, slug, nice, notStarted, shade } from '../assets/model.js';
+import { score } from '../assets/ui.js';
+
+test('match passé sans score (reporté) : ni « Nul », ni NaN', () => {
+  const m = mk({ le: '2026-11-07' });
+  assert.equal(aScore(m), false);
+  assert.equal(score(m).r, '');
+  assert.equal(resultat(m), '');
+  assert.equal(score(mk({ scr: '30', scv: '30' })).r, 'n');
+  assert.equal(score(mk({ scr: '31', scv: '28' })).txt, '31–28');
+});
+test('catégories', () => {
+  assert.equal(cat('championnat -11 ans masculins'), 'U11');
+  assert.equal(cat('championnat -13 ans masculins'), 'U13');
+  assert.equal(cat('championnat -18 ans masculins'), 'U18');
+  assert.equal(cat('+16 ans masculins departemental 1'), 'SEN');
+  assert.equal(cat('championnat nationale 2 masculine'), 'N2');
+  assert.equal(cat("coupe de france caisse d'epargne federale masculine"), 'N2');
+});
+test('noms d\'équipe', () => {
+  assert.equal(mk({ rec: 'ASA MAISONS ALFORT HB' }).team, 'U11 · équipe 1');
+  assert.equal(mk({ rec: 'ASA MAISONS ALFORT HB 2' }).team, 'U11 · équipe 2');
+  assert.equal(mk({ rec: 'ASA MAISONS ALFORT HB 3' }).team, 'U11 · équipe 3');
+  assert.equal(away({ vis: 'ASA MAISONS ALFORT HB 2' }).team, 'U11 · équipe 2');
+  assert.equal(mk({ comp: '+16 ans masculins departemental 3', rec: 'ASA MAISONS ALFORT HB 2' }).team, 'Seniors D3');
+  assert.equal(mk({ comp: '+16 ans masculins departemental 1', rec: 'ASA MAISONS ALFORT HB 2' }).team, 'Seniors D1');
+  assert.equal(mk({ comp: '+16 ans masculins regionale 1' }).team, 'Seniors R1');
+  assert.equal(mk({ comp: 'championnat nationale 2', rec: 'MAISONS-ALFORT / SAINT-MAUR 94 (N2)' }).team, 'N2 (Entente)');
+});
+test('domicile, Palais et durée', () => {
+  const m = mk();
+  assert.equal(m.home, true); assert.equal(m.pds, true); assert.equal(m.dur, DUR.U11); assert.equal(m.t, t('14:00')); assert.equal(m.dated, true);
+  assert.equal(away().home, false); assert.equal(away().pds, false);
+  assert.equal(mk({ salle: 'LES JUILLIOTTES' }).pds, false);
+  assert.equal(undated().dated, false);
+});
+test('esc, slug, nice', () => {
+  assert.equal(esc('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;');
+  assert.equal(esc(null), ''); assert.equal(esc(undefined), '');
+  assert.equal(slug('U11 · équipe 1'), 'moins-11-ans-equipe-1');
+  assert.equal(slug('Seniors D3'), 'seniors-d3');
+  assert.equal(nice('HBC CHOISY-LE-ROI'), 'HBC Choisy-le-Roi');
+});
+test('notStarted : le prochain match passe au suivant au coup d\'envoi', () => {
+  const m = { le: '2026-12-12', t: 14 * 60 };
+  assert.equal(notStarted(m, '2026-12-12', 13 * 60 + 59), true);
+  assert.equal(notStarted(m, '2026-12-12', 14 * 60), false);
+  assert.equal(notStarted(m, '2026-12-12', 17 * 60 + 17), false);
+  assert.equal(notStarted({ le: '2026-12-13', t: 9 * 60 }, '2026-12-12', 23 * 60), true);
+});
+test('couleurs : un rouge par catégorie, de U11 éq. 3 (le plus clair) à N2 (le plus foncé)', () => {
+  const ordre = [...['U11', 'U13', 'U15', 'U18'].flatMap(k => [3, 2, 1].map(n => [k, k + ' · équipe ' + n])), ['SEN', 'Seniors D3'], ['SEN', 'Seniors D1'], ['SEN', 'Seniors R1'], ['N2', 'N2 (Entente)']];
+  const c = ordre.map(([k, team]) => shade(k, team));
+  const lum = c.map(([f]) => [1, 3, 5].reduce((s, i, n) => s + [.2126, .7152, .0722][n] * (parseInt(f.slice(i, i + 2), 16) / 255) ** 2.2, 0));
+  assert.ok(lum.every((l, i) => !i || l < lum[i - 1]), 'chaque équipe plus foncée que la précédente');
+  assert.deepEqual(c.map(x => x[1] === '#fff'), ordre.map(([k]) => k !== 'U11'), 'texte blanc à partir des U13');
+});
+test('ordre des équipes : de la N2 aux U11, puis numéros croissants', async () => {
+  const { sortTeams } = await import('../assets/model.js');
+  const list = [['U11 · équipe 2', 'U11'], ['Seniors D3', 'SEN'], ['U13 · équipe 1', 'U13'], ['N2 (Entente)', 'N2'], ['Seniors R1', 'SEN'], ['U11 · équipe 1', 'U11'], ['U18 · équipe 1', 'U18'], ['Seniors D1', 'SEN']].map(([team, k]) => ({ team, k }));
+  assert.deepEqual(sortTeams(list).map(t => t.team), ['N2 (Entente)', 'Seniors R1', 'Seniors D1', 'Seniors D3', 'U18 · équipe 1', 'U13 · équipe 1', 'U11 · équipe 1', 'U11 · équipe 2']);
+});

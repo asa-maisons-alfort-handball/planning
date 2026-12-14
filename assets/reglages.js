@@ -1,0 +1,62 @@
+// Réglages du club et de la saison : TOUT ce qui se met à jour d'une saison à l'autre est ici
+// (voir la check-list de rentrée dans les documents du projet). Aucune logique : des données commentées.
+// Aucun import : ce fichier est lu par les deux sites, les scripts de publication et les tests.
+
+/* ---------- Adresse publique du site (liens de partage, agendas, PDF, messages) ---------- */
+export const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
+// Expiration du jeton GitHub de l'admin (AAAA-MM-JJ) : à mettre à jour à chaque renouvellement, le rappel de l'admin en dépend
+export const JETON_EXPIRE = '2027-12-08';
+
+/* ---------- Réglages (Gilles, 06/12/2026) ---------- */
+export const PLAGES = { 6: [9 * 60, 22 * 60 + 30], 0: [9 * 60, 18 * 60] }; // samedi 9h-22h30, dimanche 9h-18h
+export const LATE = k => k === 'SEN' || k === 'N2';                       // samedi : jusqu'à 23h si un match senior commence à 21h
+export const DUR = { U11: 60, U13: 75, U15: 90, U18: 120, SEN: 120, N2: 120 }; // durée de créneau (tableau Planification)
+export const RULES = {                                                    // heures de début autorisées, en minutes
+  6: { U11: [840, 1050], U13: [840, 1035], U15: [840, 1110], U18: [840, 1110], SEN: [1080, 1260], N2: [1080, 1260] },
+  0: { U11: [600, 990], U13: [600, 990], U15: [600, 990], U18: [600, 990], SEN: [600, 990], N2: [840, 960] }
+};
+// Une teinte par catégorie, 3 nuances : équipe 1 foncée, 2 moyenne, 3 claire. [fond, texte]
+// Orange, rouge et vert sont réservés à l'état des conclusions.
+export const CATS = {
+  U11: ['U11'], U13: ['U13'], U15: ['U15'], U18: ['U18'], SEN: ['Seniors'], N2: ['N2 (Entente)'], AUT: ['Autre']
+};
+export const CAT_ORDER = Object.keys(CATS);
+// ordre d'affichage des équipes, partout : de la N2 aux U11 (seniors : R1, D1, D3 ; puis équipes 1, 2, 3)
+export const TEAM_CAT_ORDER = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
+
+// Palette du club, validée le 14/12/2026 : un type de rouge par catégorie (corail → lie-de-vin),
+// plus clair pour l'équipe 3, plus foncé pour l'équipe 1. Seniors : D3, D1 puis R1.
+export const PALETTE = {
+  U11: ['#feb4a1', '#f4a490', '#e69783'], U13: ['#f36e53', '#e76348', '#db583e'], U15: ['#e42b21', '#d91b14', '#ce0002'],
+  U18: ['#be0e29', '#ab0221', '#97001b'], SEN: ['#82082c', '#710023', '#5e001b'], N2: ['#470c20', '#470c20', '#470c20']
+};
+
+/* ---------- Contraintes des entraîneurs ----------
+   eviter  : ne pas programmer l'équipe à domicile en même temps que les matchs d'une autre équipe
+             (avant/apres : marge en minutes ; un déplacement de l'autre équipe bloque toute la journée)
+   prefere : jour et plage d'heures de début préférés pour les matchs à domicile de l'équipe */
+export const CONTRAINTES = [
+  { team: 'U11 · équipe 1', type: 'eviter', avec: 'N2 (Entente)', avant: 90, apres: 30, raison: "l'entraîneur des U11 éq. 1 joue en N2" },
+  // avantExt / apresExt : marge autour d'un déplacement de l'autre équipe (trajet compris) ; sans elles, le déplacement bloque toute la journée
+  { team: 'U13 · équipe 1', type: 'eviter', avec: 'Seniors R1', avant: 90, apres: 30, avantExt: 120, apresExt: 90, raison: "l'entraîneur des U13 éq. 1 joue en R1" },
+  { team: 'U11 · équipe 3', type: 'prefere', jour: 0, de: 600, a: 660, libelle: 'dimanche matin', raison: "l'entraîneur des U11 éq. 3 préfère le dimanche matin" }
+];
+// Équipes dont l'entraîneur peut jouer en senior : à consulter par WhatsApp avant de conclure (conseil de Gilles, 10/12/2026).
+// Les U18 sont toujours à consulter (contraintes des joueurs) : règle dans aContacter (planning.js).
+export const COACHS_JOUEURS = ['U11 · équipe 1', 'U11 · équipe 3', 'U13 · équipe 1'];
+// Démarches : délai de relance sans réponse, en jours (procédures, 09/12/2026)
+export const RELANCE = 7;
+
+/* ---------- Vacances scolaires (zone C) et jours fériés, affichés sur le PDF du calendrier (repris du PDF de Gilles) ----------
+   À compléter chaque saison : l'admin le rappelle à partir du 1er juillet (rappelConges). */
+export const CONGES = [
+  { du: '2026-10-17', au: '2026-11-01', m: 'Vacances de la Toussaint' },
+  { du: '2026-12-19', au: '2027-01-03', m: 'Vacances de Noël' },
+  { du: '2027-02-06', au: '2027-02-21', m: "Vacances d'hiver" },
+  { du: '2027-04-03', au: '2027-04-18', m: 'Vacances de printemps' },
+  { du: '2027-03-29', au: '2027-03-29', m: 'Lundi de Pâques' },
+  { du: '2027-05-01', au: '2027-05-01', m: 'Fête du travail' },
+  { du: '2027-05-06', au: '2027-05-06', m: 'Ascension' },
+  { du: '2027-05-08', au: '2027-05-08', m: 'Victoire 1945' },
+  { du: '2027-05-17', au: '2027-05-17', m: 'Pentecôte' }
+];
