@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cat, enrich, ruleOk, plageOk, analyse, wkOf, monOf, add, dow, esc, slug, nice, DUR } from '../assets/model.js';
+import { cat, enrich, ruleOk, plageOk, analyse, wkOf, monOf, add, dow, esc, slug, nice, DUR, shade } from '../assets/model.js';
 import { raw, mk, away, undated, TODAY, t } from './helpers.mjs';
 
 test('catégories', () => {
@@ -143,4 +143,12 @@ test('notStarted : le prochain match passe au suivant au coup d\'envoi', () => {
   assert.equal(notStarted(m, '2026-12-12', 14 * 60), false);
   assert.equal(notStarted(m, '2026-12-12', 17 * 60 + 17), false);
   assert.equal(notStarted({ le: '2026-12-13', t: 9 * 60 }, '2026-12-12', 23 * 60), true);
+});
+
+test('couleurs : un rouge par catégorie, de U11 éq. 3 (le plus clair) à N2 (le plus foncé)', () => {
+  const ordre = [...['U11', 'U13', 'U15', 'U18'].flatMap(k => [3, 2, 1].map(n => [k, k + ' · équipe ' + n])), ['SEN', 'Seniors D3'], ['SEN', 'Seniors D1'], ['SEN', 'Seniors R1'], ['N2', 'N2 (Entente)']];
+  const c = ordre.map(([k, team]) => shade(k, team));
+  const lum = c.map(([f]) => [1, 3, 5].reduce((s, i, n) => s + [.2126, .7152, .0722][n] * (parseInt(f.slice(i, i + 2), 16) / 255) ** 2.2, 0));
+  assert.ok(lum.every((l, i) => !i || l < lum[i - 1]), 'chaque équipe plus foncée que la précédente');
+  assert.deepEqual(c.map(x => x[1] === '#fff'), ordre.map(([k]) => k !== 'U11'), 'texte blanc à partir des U13');
 });

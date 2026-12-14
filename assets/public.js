@@ -1,5 +1,5 @@
-import { prochains, enCours, analyse, CATS, CAT_ORDER, rankTeam, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade } from './model.js';
-import { weekendWarn, setRamp, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
+import { prochains, enCours, analyse, CATS, CAT_ORDER, rankTeam, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade, catShade } from './model.js';
+import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
 const TODAY = today(), CUR = wkOf(TODAY);
@@ -35,6 +35,9 @@ function head() {
     const court = n <= 0 ? `maj ${h}` : n === 1 ? `maj hier ${h}` : 'maj ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
     $('#freshTxt').innerHTML = `<span class="lg">Mis à jour ${quand}</span><span class="sh">${court}</span>`;
     $('#fresh').classList.toggle('old', n > 1); $('#fresh').hidden = false;
+    // ordinateur : la même mention, à côté du titre
+    $('#fresh2').innerHTML = `<span class="fdot"></span>Mis à jour ${quand}`;
+    $('#fresh2').classList.toggle('old', n > 1); $('#fresh2').hidden = false;
   }
 }
 
@@ -43,7 +46,7 @@ const okf = (m, past) => (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL'
   && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (F.st === 'ALL' || stOf(m, past) === F.st);
 function bars() {
   const ks = ['ALL', ...Object.keys(CATS).filter(k => UP.some(m => m.k === k))];
-  $('#catBar').innerHTML = ks.map(k => `<button class="chip" data-c="${k}" aria-pressed="${F.cat === k}">${k === 'ALL' ? 'Toutes' : `<i class="sw" style="background:${acc(CATS[k][1][0])}"></i>${CATS[k][0]}`}</button>`).join('');
+  $('#catBar').innerHTML = ks.map(k => `<button class="chip" data-c="${k}" aria-pressed="${F.cat === k}">${k === 'ALL' ? 'Toutes' : `<i class="sw" style="background:${acc(catShade(k))}"></i>${CATS[k][0]}`}</button>`).join('');
   const teams = sortTeams(UP.filter(m => F.cat === 'ALL' || m.k === F.cat));
   if (F.team !== 'ALL' && !teams.some(t => t.team === F.team)) F.team = 'ALL';
   $('#team').innerHTML = `<option value="ALL">Toutes</option>` + teams.map(t => `<option ${t.team === F.team ? 'selected' : ''}>${esc(t.team)}</option>`).join('');
@@ -114,7 +117,7 @@ function equipe() {
   const ts = sortTeams([...UP, ...PAST]).sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || (a.k === 'SEN' ? rankTeam(b.team) - rankTeam(a.team) : num(b.team) - num(a.team)));
   MY = MY.filter(x => ts.some(t => t.team === x));
   const full = MY.length >= 2;
-  $('#tpills').innerHTML = ts.map((t, i) => { const sh = shade(t.k, t.team), on = MY.includes(t.team), r = i / Math.max(ts.length - 1, 1), gc = `hsl(356 ${Math.round(78 - 62 * r)}% ${Math.round(76 - 70 * r)}%)`; return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${gc};--f:${r > .35 ? '#fff' : '#3a0a10'};--fill:${gc}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
+  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${sh[0]};--f:${sh[1]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
   $('#tcount').textContent = MY.length ? `${MY.length} sur 2 choisie${MY.length > 1 ? 's' : ''}` : 'touche une équipe';
   const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 64;
   pillArrows();
@@ -135,7 +138,7 @@ function agendas() {
     const nx = prochains(list, TODAY)[0], L = links(s);
     const d = nx && (nx.dated ? nx.le : nx.sug?.d), q = nx && quand(nx, TODAY);
     const qd = !nx ? '' : d ? `${fds(d)} à ${q.heure}${nx.dated ? '' : ' (provisoire)'}` : `week-end ${q.big}`;
-    return `<div class="card"><h3 style="font-size:19px">${k ? chip(k, team) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${qd} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
+    return `<div class="card"><h3 style="font-size:19px">${k ? (team.includes(' · équipe ') ? `<span class="lg">${chip(k, team)}</span><span class="sh">${chip(k, team).replace(' · équipe ', ' · ')}</span>` : chip(k, team)) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${qd} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
     <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}"><span class="lg">S'abonner sur iPhone</span><span class="sh">＋ Agenda</span></a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener"><span class="lg">Ajouter à Google Agenda</span><span class="sh">＋ Agenda</span></a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
   };
   // L'agenda de tout le club en premier, puis une catégorie par ligne, de la N2 aux U11
@@ -216,7 +219,6 @@ route();
     const [p0, s, gc, x] = await Promise.all([(pre.p || fetch('data/planning.json', { cache: 'no-cache' })).then(r => r.json()), j('s', 'data/settings.json'), j('g', 'data/google.json'), j('f', 'data/ffhb.json')]);
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
-    { const seen = new Map(); for (const m of UP.concat(PAST)) if (m.k !== 'AUT' && !seen.has(m.team)) seen.set(m.team, { team: m.team, k: m.k }); setRamp([...seen.values()]); }
     // Créneaux provisoires : les mêmes propositions que dans l'admin, pour les matchs à domicile pas encore fixés
     try { const A = analyse(UP, s.indispos || [], TODAY); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));

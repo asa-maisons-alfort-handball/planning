@@ -12,14 +12,7 @@ export const RULES = {                                                    // heu
 // Une teinte par catégorie, 3 nuances : équipe 1 foncée, 2 moyenne, 3 claire. [fond, texte]
 // Orange, rouge et vert sont réservés à l'état des conclusions.
 export const CATS = {
-  // Couleurs du club (maillot 2026-2027), du blanc liseré (U11) au noir (N2) : [fond, texte, liseré, épaisseur]
-  U11: ['U11', [['#fff', '#a3121b', '#b5161e', 2], ['#fff', '#c81f17', '#e3241b', 2], ['#fff', '#d8433a', '#f08c84', 2]]],
-  U13: ['U13', [['#f2877e', '#2a0906'], ['#f8b9b3', '#5a0c08'], ['#fde3e0', '#8a1510']]],
-  U15: ['U15', [['#ea4c41', '#fff'], ['#f2877e', '#2a0906'], ['#f8b9b3', '#5a0c08']]],
-  U18: ['U18', [['#d01e17', '#fff'], ['#ea4c41', '#fff'], ['#f2877e', '#2a0906']]],
-  SEN: ['Seniors', [['#7e0f16', '#fff'], ['#a8141c', '#fff'], ['#520a10', '#fff']]], // D1, D3, R1
-  N2: ['N2 (Entente)', [['#161616', '#fff'], ['#161616', '#fff'], ['#161616', '#fff']]],
-  AUT: ['Autre', [['#5b6776', '#fff'], ['#8794a3', '#fff'], ['#c4ccd6', '#1c2530']]]
+  U11: ['U11'], U13: ['U13'], U15: ['U15'], U18: ['U18'], SEN: ['Seniors'], N2: ['N2 (Entente)'], AUT: ['Autre']
 };
 export const CAT_ORDER = Object.keys(CATS);
 
@@ -127,15 +120,28 @@ export function enrich(m) {
 export const withExt = (p, x) => { const have = new Set([...(p.up || []), ...(p.past || [])].map(m => m.code)), add2 = l => (l || []).filter(m => !have.has(m.code));
   return { ...p, up: [...(p.up || []), ...add2(x && x.up)], past: [...(p.past || []), ...add2(x && x.past)] }; };
 export const tnOf = team => { const n = String(team).match(/équipe (\d)/); return n ? +n[1] : (/D3/.test(team) ? 2 : /R1/.test(team) ? 3 : 1); };
-export const shade = (k, team) => CATS[k][1][Math.min(tnOf(team), 3) - 1];
-// style d'une pastille ou d'un bloc d'équipe (fond, texte, liseré éventuel) ; acc : couleur d'accent (barres, points)
-export const sty = s => `background:${s[0]};color:${s[1]}${s[2] ? `;box-shadow:inset 0 0 0 ${s[3] || 2}px ${s[2]}` : ''}`;
-export const acc = s => s[2] || s[0];
+export const rankTeam = team => /R1/.test(team) ? 0 : /D1/.test(team) ? 1 : /D3/.test(team) ? 2 : 0;
+// Palette du club, validée le 14/12/2026 : un type de rouge par catégorie (corail → lie-de-vin),
+// plus clair pour l'équipe 3, plus foncé pour l'équipe 1. Seniors : D3, D1 puis R1.
+const PALETTE = {
+  U11: ['#feb4a1', '#f4a490', '#e69783'], U13: ['#f36e53', '#e76348', '#db583e'], U15: ['#e42b21', '#d91b14', '#ce0002'],
+  U18: ['#be0e29', '#ab0221', '#97001b'], SEN: ['#82082c', '#710023', '#5e001b'], N2: ['#470c20', '#470c20', '#470c20']
+};
+// [fond, texte] : texte blanc pour toutes les équipes à partir des U13
+export function shade(k, team) {
+  if (k === 'AUT') return ['#5b6776', '#fff'];
+  const n = k === 'SEN' ? rankTeam(team) + 1 : tnOf(team);
+  const fond = PALETTE[k][3 - Math.min(Math.max(n, 1), 3)];
+  return [fond, k === 'U11' ? '#230508' : '#fff'];
+}
+export const catShade = k => shade(k, k === 'SEN' ? 'Seniors D1' : k === 'N2' ? 'N2 (Entente)' : CATS[k][0] + ' · équipe 1');
+// style d'une pastille ou d'un bloc d'équipe (fond, texte) ; acc : couleur d'accent (barres, points)
+export const sty = s => `background:${s[0]};color:${s[1]}`;
+export const acc = s => s[0];
 // Adresse stable des agendas : « U11 · équipe 1 » donne toujours moins-11-ans-equipe-1
 export const slug = team => team.replace(/^U(\d+)\b/, '-$1 ans').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home && !m.ext ? 'todo' : 'wait') : 'done';
 // hiérarchie des seniors : R1, puis D1, puis D3 (les autres catégories restent par numéro d'équipe)
-export const rankTeam = team => /R1/.test(team) ? 0 : /D1/.test(team) ? 1 : /D3/.test(team) ? 2 : 0;
 export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team => ({ team, k: list.find(m => m.team === team).k }))
   .sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || rankTeam(a.team) - rankTeam(b.team) || a.team.localeCompare(b.team));
 
