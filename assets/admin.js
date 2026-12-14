@@ -7,6 +7,7 @@ import { mailN2, mairie, destinataires, message } from './admin/communication.js
 import { indispos } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
 import './admin/importer.js';
+import './admin/sauvegarde.js';
 
 /* ---------- connexion ---------- */
 const store = { get() { try { return localStorage.getItem('asa-admin-token'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('asa-admin-token', v) : localStorage.removeItem('asa-admin-token'); } catch { } } };

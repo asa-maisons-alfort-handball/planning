@@ -1,6 +1,7 @@
 import { today } from '../model.js';
 
-export const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning', BRANCH = 'main';
+export const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning';
+export const BRANCH = 'main';
 export const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 export const $ = s => document.querySelector(s);
 export const TODAY = today();
