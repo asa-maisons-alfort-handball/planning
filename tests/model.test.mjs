@@ -152,3 +152,9 @@ test('couleurs : un rouge par catégorie, de U11 éq. 3 (le plus clair) à N2 (l
   assert.ok(lum.every((l, i) => !i || l < lum[i - 1]), 'chaque équipe plus foncée que la précédente');
   assert.deepEqual(c.map(x => x[1] === '#fff'), ordre.map(([k]) => k !== 'U11'), 'texte blanc à partir des U13');
 });
+
+test('ordre des équipes : de la N2 aux U11, puis numéros croissants', async () => {
+  const { sortTeams } = await import('../assets/model.js');
+  const list = [['U11 · équipe 2', 'U11'], ['Seniors D3', 'SEN'], ['U13 · équipe 1', 'U13'], ['N2 (Entente)', 'N2'], ['Seniors R1', 'SEN'], ['U11 · équipe 1', 'U11'], ['U18 · équipe 1', 'U18'], ['Seniors D1', 'SEN']].map(([team, k]) => ({ team, k }));
+  assert.deepEqual(sortTeams(list).map(t => t.team), ['N2 (Entente)', 'Seniors R1', 'Seniors D1', 'Seniors D3', 'U18 · équipe 1', 'U13 · équipe 1', 'U11 · équipe 1', 'U11 · équipe 2']);
+});

@@ -15,6 +15,8 @@ export const CATS = {
   U11: ['U11'], U13: ['U13'], U15: ['U15'], U18: ['U18'], SEN: ['Seniors'], N2: ['N2 (Entente)'], AUT: ['Autre']
 };
 export const CAT_ORDER = Object.keys(CATS);
+// ordre d'affichage des équipes, partout : de la N2 aux U11 (seniors : R1, D1, D3 ; puis équipes 1, 2, 3)
+export const TEAM_CAT_ORDER = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
 
 /* ---------- Texte ---------- */
 // code de rencontre : seuls lettres, chiffres et tirets sont gardés (il sert d'identifiant partout)
@@ -141,9 +143,8 @@ export const acc = s => s[0];
 // Adresse stable des agendas : « U11 · équipe 1 » donne toujours moins-11-ans-equipe-1
 export const slug = team => team.replace(/^U(\d+)\b/, '-$1 ans').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home && !m.ext ? 'todo' : 'wait') : 'done';
-// hiérarchie des seniors : R1, puis D1, puis D3 (les autres catégories restent par numéro d'équipe)
 export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team => ({ team, k: list.find(m => m.team === team).k }))
-  .sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || rankTeam(a.team) - rankTeam(b.team) || a.team.localeCompare(b.team));
+  .sort((a, b) => TEAM_CAT_ORDER.indexOf(a.k) - TEAM_CAT_ORDER.indexOf(b.k) || rankTeam(a.team) - rankTeam(b.team) || a.team.localeCompare(b.team));
 
 /* ---------- Contrôles ---------- */
 export function ruleOk(m) { if (!m.dated || !RULES[dow(m.le)]) return true; const r = RULES[dow(m.le)][m.k]; return !!r && m.t >= r[0] && m.t <= r[1]; }

@@ -1,4 +1,4 @@
-import { prochains, enCours, analyse, CATS, CAT_ORDER, rankTeam, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade, catShade } from './model.js';
+import { prochains, enCours, analyse, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade, catShade } from './model.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -45,7 +45,7 @@ function head() {
 const okf = (m, past) => (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL' || m.team === F.team)
   && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (F.st === 'ALL' || stOf(m, past) === F.st);
 function bars() {
-  const ks = ['ALL', ...Object.keys(CATS).filter(k => UP.some(m => m.k === k))];
+  const ks = ['ALL', ...TEAM_CAT_ORDER.filter(k => UP.some(m => m.k === k))];
   $('#catBar').innerHTML = ks.map(k => `<button class="chip" data-c="${k}" aria-pressed="${F.cat === k}">${k === 'ALL' ? 'Toutes' : `<i class="sw" style="background:${acc(catShade(k))}"></i>${CATS[k][0]}`}</button>`).join('');
   const teams = sortTeams(UP.filter(m => F.cat === 'ALL' || m.k === F.cat));
   if (F.team !== 'ALL' && !teams.some(t => t.team === F.team)) F.team = 'ALL';
@@ -115,9 +115,7 @@ function weekend() {
 
 /* ---------- Mon équipe ---------- */
 function equipe() {
-  // du plus bas niveau au plus haut : U11 éq. 3 … U11 éq. 1, U13 éq. 2, …, Seniors D3, D1, R1, puis N2
-  const num = t => +((t.match(/équipe (\d)/) || [])[1] || 1);
-  const ts = sortTeams([...UP, ...PAST]).sort((a, b) => CAT_ORDER.indexOf(a.k) - CAT_ORDER.indexOf(b.k) || (a.k === 'SEN' ? rankTeam(b.team) - rankTeam(a.team) : num(b.team) - num(a.team)));
+  const ts = sortTeams([...UP, ...PAST]);
   MY = MY.filter(x => ts.some(t => t.team === x));
   const full = MY.length >= 2;
   $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${sh[0]};--f:${sh[1]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
@@ -145,9 +143,9 @@ function agendas() {
     <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}"><span class="lg">S'abonner sur iPhone</span><span class="sh">＋ Agenda</span></a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener"><span class="lg">Ajouter à Google Agenda</span><span class="sh">＋ Agenda</span></a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
   };
   // L'agenda de tout le club en premier, puis une catégorie par ligne, de la N2 aux U11
-  const ts = sortTeams(UP), ordre = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
+  const ts = sortTeams(UP);
   $('#cals').innerHTML = `<div class="catrow"><h3>Tout le club</h3><p class="note" style="margin:8px 0 0">Un seul agenda avec les matchs de toutes les équipes : inutile d'ajouter ensuite chaque équipe.</p><div class="cards">${card('Tous les matchs du club', '', UP, 'club')}</div></div>`
-    + ordre.filter(k => ts.some(t => t.k === k)).map(k => `<div class="catrow"><h3>${esc(CATS[k][0])}</h3><div class="cards">${ts.filter(t => t.k === k).map(t => card(t.team, t.k, UP.filter(m => m.team === t.team), slug(t.team))).join('')}</div></div>`).join('');
+    + TEAM_CAT_ORDER.filter(k => ts.some(t => t.k === k)).map(k => `<div class="catrow"><h3>${esc(CATS[k][0])}</h3><div class="cards">${ts.filter(t => t.k === k).map(t => card(t.team, t.k, UP.filter(m => m.team === t.team), slug(t.team))).join('')}</div></div>`).join('');
 }
 
 /* ---------- navigation ---------- */

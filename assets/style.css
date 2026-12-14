@@ -255,7 +255,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 @media (min-width:700px){
  .legend:has(.lgrow){width:fit-content;max-width:100%}
  .lgrow+.lgrow{justify-content:space-between}
- .fsheet{container:fs/inline-size;display:flex;align-items:stretch;gap:5px;background:var(--bg);border-radius:14px;padding:8px;margin-bottom:24px;position:relative}
+ .fsheet{container:fs/inline-size;display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;background:var(--bg);border-radius:14px;padding:8px;margin-bottom:24px;position:relative}
  .fsheet .filters{display:flex;align-items:stretch;gap:5px;flex:1;min-width:0;margin:0}
  .fsheet .filters .bar{display:flex;flex-direction:column;gap:2px;background:var(--ld18);border-radius:12px;min-height:62px;padding:0 10px;box-sizing:border-box;flex:none;align-items:stretch}
  .fsheet .lgdbox{flex:none;margin:0;padding:0;border:0;border-radius:12px;background:var(--ld18);position:static}
@@ -306,9 +306,17 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 }
 @media (min-width:700px){@container fs (max-width:1100px){
  /* Barre trop étroite pour une seule ligne : catégories en haut, le reste dessous */
- .fsheet .filters{flex-wrap:wrap}
+ /* les cases rejoignent le même flux que « Légende », qui se place ainsi juste après */
+ .fsheet .filters{display:contents}
  .fsheet .filters .bar:first-child{flex-basis:100%}
- .fsheet .lgdbox{align-self:flex-end}
+ /* « Afficher » et « Légende » à la suite de « Date », sans blanc au milieu */
+ .fsheet .filters .bpast{margin-left:0}
+ .fsheet .lgdbox{align-self:stretch}
+}}
+
+@media (min-width:700px){@container fs (max-width:700px){
+ /* Fenêtre étroite : les trois listes se resserrent pour garder « Légende » sur la même ligne */
+ .fsheet .filters .bar:nth-child(2),.fsheet .filters .bar:nth-child(3),.fsheet .filters .bar:nth-child(4){flex:1 1 90px;width:auto;min-width:0}
 }}
 
 /* ===== Prochain match ===== */

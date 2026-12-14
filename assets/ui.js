@@ -1,5 +1,5 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { CAT_ORDER, rankTeam, CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today, nowMin, enCours, rang, aVenir } from './model.js';
+import { CAT_ORDER, TEAM_CAT_ORDER, sortTeams, rankTeam, CATS, esc, shade, sty, acc, fds, hm, stOf, add, monOf, fd, wkOf, wkLabel, dow, D, JOURS_L, MOIS, rue, ville, today, nowMin, enCours, rang, aVenir } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { h: SV('M2 8 8 2.5 14 8M3.5 7v6.5h9V7'), a: SV('M2 8h11M9 4l4 4-4 4'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
@@ -201,8 +201,8 @@ const short2 = t => t.replace(' · équipe ', ' · ').replace(' (Entente)', '').
 const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" style="${sty(sh)}">${esc(short2(m.team))}</span>`; };
 
 export function legendHtml(up) {
-  const cs = Object.keys(CATS).filter(k => k !== 'AUT' && up.some(m => m.k === k));
+  const cs = TEAM_CAT_ORDER.filter(k => k !== 'AUT' && up.some(m => m.k === k));
   return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span><span class="dx h">DOM</span> à domicile</span><span><span class="dx a">EXT</span> à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i><b>provisoire</b> : horaire prévu par le club, pas encore validé</span></div><div class="lgrow"><b class="lgt"></b><span><i class="sw w"></i><b>à venir</b> : date fixée par l'adversaire</span></div></div>`
-    + `<div class="lgrow lgteams"><b class="lgt">Équipes</b>` + cs.map(k => { const tn = [...new Set(up.filter(m => m.k === k).map(m => m.team))].sort();
+    + `<div class="lgrow lgteams"><b class="lgt">Équipes</b>` + cs.map(k => { const tn = sortTeams(up.filter(m => m.k === k)).map(t => t.team);
       return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${acc(shade(k, t))}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('') + `</div>`;
 }
