@@ -28,7 +28,7 @@ export function demandes() {
   fin.sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
   $('#nDm').textContent = af.length || '';
   $('#dem').innerHTML = `<div class="al"><h3>En cours<small>${ouv.length}</small></h3>${ouv.map(ligne).join('') || '<p class="empty">Aucune demande en cours.</p>'}</div>`
-    + (fin.length ? `<div class="al"><h3>Terminées<small>${fin.length}</small></h3><p class="note">Gardées 90 jours pour mémoire.</p>${fin.map(ligne).join('')}</div>` : '');
+    + (fin.length ? `<div class="al"><h3>Demandes terminées<small>${fin.length}</small></h3><p class="note">Gardées 90 jours pour mémoire.</p>${fin.map(ligne).join('')}</div>` : '');
 }
 
 /* ---------- formulaire : ajout et modification ---------- */
@@ -37,7 +37,7 @@ const QUI = { mairie: 'Service des sports (mairie)', juilliottes: 'Service des s
 function remplir(d) {
   $('#demTy').value = d.ty || 'inversion'; $('#demQui').value = d.qui || ''; $('#demObj').value = d.obj || ''; $('#demCodes').value = (d.codes || []).join(' ');
   $('#demEnv').value = d.env || TODAY; $('#demNote').value = d.note || '';
-  $('#demT').textContent = edit ? 'Modifier la demande' : 'Nouvelle demande'; $('#demOk').textContent = edit ? 'Enregistrer' : 'Ajouter et publier'; $('#demNo').hidden = !edit;
+  $('#demT').textContent = edit ? 'Modifier la demande' : 'Nouvelle demande'; $('#demOk').textContent = edit ? 'Enregistrer' : 'Ajouter et publier'; $('#demNo').style.display = edit ? '' : 'none';
 }
 const vider = () => { edit = null; $('#demForm').reset(); remplir({}); };
 $('#demTy').addEventListener('change', () => { if (!$('#demQui').value && QUI[$('#demTy').value]) $('#demQui').value = QUI[$('#demTy').value]; });
