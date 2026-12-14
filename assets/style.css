@@ -950,7 +950,7 @@ body:not(.pub){--top:#a31016;--topmut:#ffd9d9;--topcard:rgba(0,0,0,.35)}
 body:not(.pub) .top .club .dot{background:#1f1f1f}
 body:not(.pub) .tab{color:#ffd0d0}
 body:not(.pub) .tab:hover{color:#fff}
-body:not(.pub) .tab[aria-current=page]{background:#c4161c;color:#fff;box-shadow:inset 0 -3px 0 #1f1f1f}
+body:not(.pub) .tab[aria-current=page]{background:#c4161c;color:#fff;box-shadow:inset 0 2px 0 #1f1f1f}
 body:not(.pub) .tab .n{background:#1f1f1f;color:#fff}
 body:not(.pub) .fresh{border-bottom-color:#1f1f1f}
 body:not(.pub) .top .btn{border-color:rgba(255,255,255,.45)}
