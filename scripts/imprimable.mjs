@@ -1,29 +1,15 @@
 // Version imprimable du planning, dans l'esprit du PDF de Gilles : une page A4 par mois,
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
-import { esc, add, monOf, wkOf, hm, D, MOIS, rue, ville, shade, acc, sty, rankTeam, pad } from '../assets/model.js';
+import { esc, add, monOf, wkOf, hm, D, MOIS, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 import { createHash } from 'node:crypto';
 
-// Vacances scolaires (zone C) et jours fériés de la saison, repris du PDF de Gilles.
-const CONGES = [
-  { du: '2026-10-17', au: '2026-11-01', m: 'Vacances de la Toussaint' },
-  { du: '2026-12-19', au: '2027-01-03', m: 'Vacances de Noël' },
-  { du: '2027-02-06', au: '2027-02-21', m: "Vacances d'hiver" },
-  { du: '2027-04-03', au: '2027-04-18', m: 'Vacances de printemps' },
-  { du: '2027-03-29', au: '2027-03-29', m: 'Lundi de Pâques' },
-  { du: '2027-05-01', au: '2027-05-01', m: 'Fête du travail' },
-  { du: '2027-05-06', au: '2027-05-06', m: 'Ascension' },
-  { du: '2027-05-08', au: '2027-05-08', m: 'Victoire 1945' },
-  { du: '2027-05-17', au: '2027-05-17', m: 'Pentecôte' }
-];
 const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-const ORDRE = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
 const jm = s => { const d = D(s); return d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 const periode = c => c.du === c.au ? `${J[D(c.du).getUTCDay()]} ${jm(c.du)}` : `du ${jm(c.du)} au ${jm(c.au)}`;
 
 function cellule(m) {
-  const r = m.scr != null && String(m.scr).trim() !== '' ? score(m) : {}, st = m.dated ? 'ok' : m.home ? 'todo' : 'wait';
+  const r = aScore(m) ? score(m) : {}, st = m.dated ? 'ok' : m.home ? 'todo' : 'wait';
   const quand = m.dated ? `${J[D(m.le).getUTCDay()]} ${jm(m.le)} · ${hm(m.t)}` : 'Date à fixer';
   const lieu = m.dated && (m.salleN || m.ville) ? [m.salleN, ville(m.ville)].filter(Boolean).join(', ') : '';
   const adr = m.dated && !m.home && m.adr ? rue(m.adr) : '';

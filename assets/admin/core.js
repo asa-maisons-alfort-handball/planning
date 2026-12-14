@@ -76,6 +76,8 @@ export const saved = t => say(Q.count() ? 'Enregistré sur cet appareil. Il sera
 export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.DEM && v.DEM.length ? { demandes: v.DEM } : {}), ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}) });
 // Archive des saisons à joindre à un enregistrement : { fichiers, BIL } ; rien si elle ne change pas. v : état S après l'enregistrement
 export function avecBilan(v = S) {
+  // hors ligne sans copie de l'archive sur cet appareil : ne rien écrire (on effacerait les saisons précédentes) ; le prochain enregistrement en ligne la complétera
+  if (!Q.has('data/bilans.json')) return { BIL: S.BIL, fichiers: {} };
   const BIL = majArchive(S.BIL, { past: v.ST.past, indispos: v.IND, prets: v.PRETS, demandes: v.DEM }, TODAY);
   return { BIL, fichiers: ser(BIL) === ser(S.BIL) ? {} : { 'data/bilans.json': BIL } };
 }

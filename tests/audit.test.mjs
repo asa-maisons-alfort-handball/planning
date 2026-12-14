@@ -75,3 +75,23 @@ test('enregistrement : envoi hors ligne (force) ou version inconnue → pas de c
   head.sha = 'lu'; let c = simule('ailleurs', ['data/settings.json']); await commitOnline(F, 'm', true); assert.ok(c.includes('PATCH /git/refs/heads/main'));
   head.sha = null; c = simule('ailleurs', ['data/settings.json']); await commitOnline(F, 'm'); assert.ok(c.includes('PATCH /git/refs/heads/main'));
 });
+
+/* ---------- audit 2 : archive des bilans, constantes communes ---------- */
+import { avecBilan, Q } from '../assets/admin/core.js';
+import { TEAM_CAT_ORDER, CONGES, saisonDe } from '../assets/model.js';
+test('archive : hors ligne sans copie sur cet appareil, rien n\'est écrit (les saisons précédentes seraient effacées)', () => {
+  const v = { ...S, ST: { up: [], past: [mk({ le: '2026-11-07', scr: '30', scv: '20' })] }, IND: [], PRETS: [], DEM: [], BIL: { saisons: { '2025-2026': { matchs: [{ code: 'X' }] } } } };
+  Object.assign(S, v);
+  const sans = avecBilan(v);
+  if (!Q.has('data/bilans.json')) { assert.deepEqual(sans.fichiers, {}); assert.equal(sans.BIL, S.BIL); }
+  Q.remember('data/bilans.json', JSON.stringify(S.BIL));
+  const avec = avecBilan(v);
+  assert.ok(avec.fichiers['data/bilans.json'], 'archive écrite une fois la copie présente');
+  assert.ok(avec.BIL.saisons['2025-2026'], 'saison précédente conservée');
+});
+test('PDF : mêmes constantes que le site (ordre des catégories, jours) et vacances de la saison en cours', () => {
+  const src = readFileSync(new URL('../scripts/imprimable.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /const (ORDRE|J|CONGES) = \[/);
+  assert.deepEqual(TEAM_CAT_ORDER, ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT']);
+  assert.ok(CONGES.some(c => saisonDe(c.du) === '2026-2027'));
+});

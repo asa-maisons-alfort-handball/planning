@@ -1,8 +1,7 @@
-import { aContacter, esc, add, monOf, fd, fds, hm } from '../model.js';
+import { aContacter, esc, add, monOf, fd, fds, hm, DEM_TY, DEM_ST } from '../model.js';
 import { chip, ha } from '../ui.js';
 import { $, TODAY, S, app, saveSettings, pretOf, sansPret } from './core.js';
 import { demDe } from './demandes.js';
-import { DEM_TY, DEM_ST } from '../model.js';
 
 export function figs() {
   const A = S.AN.A, C = conflitsOuverts(), nX = Object.values(C).reduce((n, l) => n + l.length, 0);

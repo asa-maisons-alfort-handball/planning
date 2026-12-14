@@ -1,4 +1,4 @@
-import { esc, fds, add, cleanCode, DEM_TY, DEM_ST, dernierContact, aRelancer, demEnCours, demChange, demGarder, etatMatch, etatLisible } from '../model.js';
+import { esc, fds, add, cleanCode, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, demEnCours, demChange, demGarder, etatMatch, etatLisible } from '../model.js';
 import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
 
@@ -15,7 +15,7 @@ export const demDe = code => S.DEM.find(d => demEnCours(d) && (d.codes || []).in
 function ligne(d) {
   const ch = demChange(d, S.UP), rel = aRelancer(d, TODAY), dc = dernierContact(d);
   const pills = (rel ? ' <span class="tag t-todo">À relancer</span>' : '') + (d.st === 'acceptee' && demEnCours(d) ? ' <span class="tag t-av">Acceptée : à saisir dans Gesthand</span>' : '');
-  const info = [d.env ? 'envoyée le ' + fds(d.env) : '', d.rel ? 'relancée le ' + fds(d.rel) : '', !demEnCours(d) ? esc(DEM_ST[d.st] || '') + (d.fin ? ' le ' + fds(d.fin) : '') : dc ? 'prochaine relance ' + (rel ? 'due' : 'le ' + fds(add(dc, 7))) : '', d.note ? esc(d.note) : ''].filter(Boolean).join(' · ');
+  const info = [d.env ? 'envoyée le ' + fds(d.env) : '', d.rel ? 'relancée le ' + fds(d.rel) : '', !demEnCours(d) ? esc(DEM_ST[d.st] || '') + (d.fin ? ' le ' + fds(d.fin) : '') : dc ? 'prochaine relance ' + (rel ? 'due' : 'le ' + fds(add(dc, RELANCE))) : '', d.note ? esc(d.note) : ''].filter(Boolean).join(' · ');
   const ms = (d.codes || []).map(c => { const m = matchOf(c), x = ch.find(y => y.c === c);
     return `<small class="dm">${m ? chip(m.k, m.team) + ' ' + (m.home ? 'contre' : 'à') + ' ' + esc(m.opp) + ' · ' : ''}${esc(etatLisible(m))} · code ${esc(c)}${x ? `<br><b style="color:#b4540f">Modifié dans Gesthand (avant : ${esc(avant(d.was[c]))})${d.st === 'saisie' ? '' : ' : la démarche a sans doute abouti'}</b>` : ''}</small>`; }).join('');
   const sel = `<select class="dst" data-st="${esc(d.id)}" aria-label="Statut">${Object.entries(DEM_ST).map(([k, v]) => `<option value="${k}"${k === d.st ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
@@ -28,7 +28,7 @@ export function demandes() {
   fin.sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
   $('#nDm').textContent = af.length || '';
   $('#dem').innerHTML = `<div class="al"><h3>En cours<small>${ouv.length}</small></h3>${ouv.map(ligne).join('') || '<p class="empty">Aucune démarche en cours.</p>'}</div>`
-    + (fin.length ? `<div class="al"><h3>Démarches terminées<small>${fin.length}</small></h3><p class="note">Gardées 90 jours pour mémoire.</p>${fin.map(ligne).join('')}</div>` : '');
+    + (fin.length ? `<div class="al"><h3>Démarches terminées<small>${fin.length}</small></h3><p class="note">Gardées jusqu'à la fin de la saison (31 juillet), pour le bilan.</p>${fin.map(ligne).join('')}</div>` : '');
 }
 
 /* ---------- formulaire : ajout et modification ---------- */

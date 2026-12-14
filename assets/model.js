@@ -413,7 +413,23 @@ export function bilan(s = {}) {
   };
 }
 
+/* ---------- Vacances scolaires (zone C) et jours fériés, affichés sur le PDF du calendrier (repris du PDF de Gilles) ----------
+   À compléter chaque saison : l'admin le rappelle à partir du 1er juillet (rappelConges). */
+export const CONGES = [
+  { du: '2026-10-17', au: '2026-11-01', m: 'Vacances de la Toussaint' },
+  { du: '2026-12-19', au: '2027-01-03', m: 'Vacances de Noël' },
+  { du: '2027-02-06', au: '2027-02-21', m: "Vacances d'hiver" },
+  { du: '2027-04-03', au: '2027-04-18', m: 'Vacances de printemps' },
+  { du: '2027-03-29', au: '2027-03-29', m: 'Lundi de Pâques' },
+  { du: '2027-05-01', au: '2027-05-01', m: 'Fête du travail' },
+  { du: '2027-05-06', au: '2027-05-06', m: 'Ascension' },
+  { du: '2027-05-08', au: '2027-05-08', m: 'Victoire 1945' },
+  { du: '2027-05-17', au: '2027-05-17', m: 'Pentecôte' }
+];
+
 /* ---------- rappels techniques (admin) ---------- */
+// vacances de la saison qui commence dans le mois (à partir du 1er juillet : la suivante) absentes de CONGES : nom de la saison, sinon null
+export const rappelConges = (jour, conges = CONGES) => { const s = saisonDe(add(jour, 31)); return conges.some(c => saisonDe(c.du) === s) ? null : s; };
 // null tant qu'on est à plus d'un mois de l'expiration (date ISO), sinon { debut, expire }
 export function rappelJeton(jour, expiration) {
   const [y, mo, d] = expiration.split('-').map(Number);
