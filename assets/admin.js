@@ -6,6 +6,7 @@ import { entrainements } from './admin/entrainements.js';
 import { mailN2, mairie, destinataires, message } from './admin/communication.js';
 import { indispos } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
+import { demandes } from './admin/demandes.js';
 import './admin/importer.js';
 import './admin/sauvegarde.js';
 import { banner } from './admin/hors-ligne.js';
@@ -46,14 +47,14 @@ async function load() {
   let [p, c, s, h] = await lire();
   if (enLigne && local()) [p, c, s, h] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
   if (!local()) Q.synced();
-  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.HIST = h.imports || [];
+  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.HIST = h.imports || [];
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); S.EXT = r.ok ? await r.json() : {}; } catch { S.EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); S.ENT = r.ok ? await r.json() : null; } catch { S.ENT = null; }
   say(''); render();
 }
 
-function render() { banner(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); message(); historique(); }
+function render() { banner(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); }
 app.render = render; app.reload = load;
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets
@@ -61,7 +62,7 @@ document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
 });
 
-const VIEWS = ['importer', 'a-conclure', 'conflits', 'palais', 'entrainements', 'indispos', 'communication', 'historique'];
+const VIEWS = ['importer', 'a-conclure', 'demandes', 'conflits', 'palais', 'entrainements', 'indispos', 'communication', 'historique'];
 function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
 window.addEventListener('hashchange', route); route();
 // page restée ouverte au-delà de minuit : conflits et propositions sont calculés avec la date du chargement

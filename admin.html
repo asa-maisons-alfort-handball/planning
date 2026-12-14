@@ -96,6 +96,7 @@
 .s-PDS{background:#fdd9b0}.s-DEL{background:#b9dc8a}.s-PEG{background:#cdbfe0}.s-BRO{background:#9bbbe6}.trl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .trt tbody th .tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}.trt .trs{width:84px;text-align:center;box-sizing:border-box}.trl .trs{min-width:190px;text-align:center;box-sizing:border-box}
 .rap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 22px;padding:12px 16px;border-radius:12px;background:#fff3e6;border:1px solid #ffb877;color:#7a3b00}.rap span{flex:1 1 320px;font-size:14px}.rap .btn{flex:none}
+.tag.t-ty{background:#eef0f3;color:#2b3d55}.it .what small.dm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}.cp.dml{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.dst{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;background:var(--bg)}
 .dest{font-size:13.5px;line-height:1.9;margin:12px 0 0}.dest .da,.dest .dc{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.dest .dl{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}.dest .ccin{display:block;width:100%;max-width:520px;min-height:36px;margin-top:3px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
 </style>
 </head>
@@ -128,6 +129,7 @@
    <a class="tab" href="#palais" data-v="palais">Salles</a>
    <a class="tab" href="#entrainements" data-v="entrainements">Entraînements</a>
    <a class="tab" href="#a-conclure" data-v="a-conclure">À conclure<span class="n" id="nAl"></span></a>
+   <a class="tab" href="#demandes" data-v="demandes">Demandes<span class="n" id="nDm"></span></a>
    <a class="tab" href="#indispos" data-v="indispos">Disponibilités</a>
    <a class="tab" href="#communication" data-v="communication">Communication</a>
    <a class="tab" href="#historique" data-v="historique">Historique</a>
@@ -144,6 +146,23 @@
   <div id="prev"></div>
  </section>
  <section id="v-a-conclure" hidden><div id="alerts"></div></section>
+ <section id="v-demandes" hidden>
+  <h2 style="font-size:28px">Demandes en cours</h2>
+  <p class="how">Inversions, reports, demandes du gymnase des Juilliottes et relances de la mairie. Sans réponse, on relance chaque semaine : « À relancer » apparaît sept jours après l'envoi ou la dernière relance. Une inversion ou un report accepté reste en cours jusqu'à sa saisie dans Gesthand ; si un match de la demande change dans Gesthand (date, heure ou lieu), c'est signalé ici. Les données du site sont publiques : indique le club ou le service, jamais un nom de personne ni une adresse mail.</p>
+  <div id="dem"></div>
+  <h3 style="margin:28px 0 4px;font-size:18px" id="demT">Nouvelle demande</h3>
+  <form class="indf" id="demForm">
+   <label class="fld">Type<select id="demTy"><option value="inversion">Inversion</option><option value="report">Report</option><option value="juilliottes">Juilliottes</option><option value="mairie">Mairie (autre)</option><option value="autre">Autre</option></select></label>
+   <label class="fld" style="flex:1 1 200px">Interlocuteur<input id="demQui" required maxlength="80" placeholder="HBC Choisy-le-Roi, COC Comité 94…"></label>
+   <label class="fld" style="flex:2 1 280px">Objet<input id="demObj" required maxlength="160" placeholder="Report de 3 matchs…"></label>
+   <label class="fld" style="flex:1 1 200px">Codes des matchs (facultatif)<input id="demCodes" maxlength="200" placeholder="WAGTVXK WAHBPHO"></label>
+   <label class="fld">Envoyée le<input type="date" id="demEnv" required></label>
+   <label class="fld" style="flex:1 1 240px">Note (facultatif)<input id="demNote" maxlength="200" placeholder="COC en copie, réponse attendue avant…"></label>
+   <button class="btn pri" type="submit" id="demOk">Ajouter et publier</button>
+   <button class="btn" type="button" id="demNo" hidden>Annuler</button>
+  </form>
+  <p class="note" id="demMsg" role="status"></p>
+ </section>
  <section id="v-conflits" hidden><div id="conflits"></div></section>
  <section id="v-palais" hidden>
   <h2 style="font-size:28px">Occupation des salles</h2>
