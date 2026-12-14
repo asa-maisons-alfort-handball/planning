@@ -27,7 +27,7 @@ export function statusTag(m, past, clash) {
   if (past) return '';
   if (enCours(m)) return LIVE;
   if (clash && clash.has(m.code)) return '<span class="tag t-bad">Chevauchement</span>';
-  if (!m.dated) return ours(m) ? (m.sug ? '<span class="tag t-prov">Provisoire</span>' : '<span class="tag t-todo">À fixer</span>') : `<span class="tag t-av">${HG}À venir</span>`;
+  if (!m.dated) return ours(m) ? (m.sug ? '<span class="tag t-prov" title="Provisoire"><span class="pl">Provisoire</span><span class="ps">Prov.</span></span>' : '<span class="tag t-todo">À fixer</span>') : `<span class="tag t-av">${HG}À venir</span>`;
   return `<span class="tag t-ok">${ICO.ok}Fixé</span>`;
 }
 export function score(m) {
