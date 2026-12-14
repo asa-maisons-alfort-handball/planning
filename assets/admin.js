@@ -7,6 +7,7 @@ import { mailN2, mairie, destinataires, message } from './admin/communication.js
 import { indispos } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
 import { demandes } from './admin/demandes.js';
+import { bilanAdmin } from './admin/bilan.js';
 import { rappels } from './admin/rappels.js';
 import './admin/importer.js';
 import './admin/sauvegarde.js';
@@ -22,7 +23,7 @@ async function login(tok, remember) {
   } catch (e) {
     if (!unreachable(e)) throw e;
     // GitHub injoignable : on travaille sur la copie gardée sur cet appareil, s'il y en a une
-    if (!Q.complete(DATA)) { const x = new Error('Pas de connexion, et aucune copie des données sur cet appareil. Connecte-toi une première fois avec internet.'); x.local = true; throw x; }
+    if (!Q.complete(DATA.filter(f => f !== 'data/bilans.json'))) { const x = new Error('Pas de connexion, et aucune copie des données sur cet appareil. Connecte-toi une première fois avec internet.'); x.local = true; throw x; }
     net.off = true;
   }
   if (remember) store.set(tok);
@@ -43,19 +44,19 @@ async function load() {
   head.sha = null;
   if (!local()) { try { head.sha = (await gh('/git/ref/heads/' + BRANCH)).object.sha; } catch (e) { if (!unreachable(e)) throw e; net.off = true; } }
   const r = head.sha || BRANCH;
-  const lire = () => Promise.all([readJson('data/planning.json', { up: [], past: [] }, r), readJson('data/changes.json', { at: '', items: [], results: [] }, r), readJson('data/settings.json', { indispos: [] }, r), readJson('data/imports.json', { imports: [] }, r)]);
+  const lire = () => Promise.all([readJson('data/planning.json', { up: [], past: [] }, r), readJson('data/changes.json', { at: '', items: [], results: [] }, r), readJson('data/settings.json', { indispos: [] }, r), readJson('data/imports.json', { imports: [] }, r), readJson('data/bilans.json', { saisons: {} }, r)]);
   const enLigne = !local();
-  let [p, c, s, h] = await lire();
-  if (enLigne && local()) [p, c, s, h] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
+  let [p, c, s, h, b] = await lire();
+  if (enLigne && local()) [p, c, s, h, b] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
   if (!local()) Q.synced();
-  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.HIST = h.imports || [];
+  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.HIST = h.imports || []; S.BIL = b;
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); S.EXT = r.ok ? await r.json() : {}; } catch { S.EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); S.ENT = r.ok ? await r.json() : null; } catch { S.ENT = null; }
   say(''); render();
 }
 
-function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); }
+function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); bilanAdmin(); }
 app.render = render; app.reload = load;
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets
@@ -63,7 +64,7 @@ document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
 });
 
-const VIEWS = ['importer', 'a-conclure', 'demarches', 'conflits', 'palais', 'entrainements', 'indispos', 'communication', 'historique'];
+const VIEWS = ['importer', 'a-conclure', 'demarches', 'conflits', 'palais', 'entrainements', 'indispos', 'communication', 'bilan', 'historique'];
 function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#demandes') history.replaceState(null, '', '#demarches'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
 window.addEventListener('hashchange', route); route();
 // page restée ouverte au-delà de minuit : conflits et propositions sont calculés avec la date du chargement

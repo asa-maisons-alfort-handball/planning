@@ -1,0 +1,52 @@
+import { esc, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArchive, prochains, monOf } from '../model.js';
+import { $, TODAY, S, say } from './core.js';
+
+/* ---------- bilan de saison ---------- */
+let choix = null; // saison choisie dans la liste
+const COURANTE = saisonDe(TODAY);
+// saisons archivées, la saison en cours étant complétée par ce qui est affiché (même pas encore enregistré)
+const saisons = () => majArchive(S.BIL, { past: S.ST.past, indispos: S.IND, prets: S.PRETS, demandes: S.DEM }, TODAY).saisons;
+const nb = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
+const table = (tete, lignes) => `<div class="scroll"><table class="hist"><thead><tr>${tete.map(([t, num]) => `<th${num ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${lignes.map(l => `<tr>${l.map((c, i) => `<td${tete[i][1] ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const jour = d => esc(fd(d)) + ' ' + d.slice(0, 4);
+
+// Corps du bilan, commun à l'écran et au document imprimé
+function corps(nom) {
+  const B = bilan(saisons()[nom]), courante = nom === COURANTE, L = Object.keys(LIEUX).filter(k => B.lieux[k]);
+  const aVenir = courante ? prochains(S.UP.filter(m => m.home && !m.ext), TODAY).filter(m => saisonDe(m.le || monOf(m.wk)) === nom).length : 0;
+  let h = `<p><b>${nb(B.total, 'match')} à domicile ${B.total > 1 ? 'joués' : 'joué'}</b>${L.length ? ' : ' + L.map(k => B.lieux[k] + ' ' + (k === 'pds' ? 'au Palais des Sports' : k === 'jui' ? 'au gymnase des Juilliottes' : 'dans une autre salle')).join(', ') : ''}.${aVenir ? ` Il en reste ${aVenir} à jouer d'après Gesthand, horaires non fixés compris.` : ''}</p>`;
+  if (B.sansSalle) h += `<p class="note">Gesthand n'indique pas la salle de ${nb(B.sansSalle, 'match')} : ${B.sansSalle > 1 ? 'ils sont comptés' : 'il est compté'} au Palais des Sports.</p>`;
+  if (B.equipes.length) h += '<h3>Matchs à domicile par équipe et par salle</h3>' + table([['Équipe'], ...L.map(k => [LIEUX[k], 1]), ['Total', 1]], B.equipes.map(e => [esc(e.team), ...L.map(k => e[k] || 0), e.total]));
+  if (B.creneaux.length) {
+    const J = [6, 0, ...new Set(B.creneaux.map(c => c.j).filter(j => j !== 6 && j !== 0))].filter(j => B.creneaux.some(c => c.j === j));
+    const H = [...new Set(B.creneaux.map(c => c.h))].sort();
+    h += '<h3>Occupation par créneau</h3>' + table([['Début du match'], ...J.map(j => [JOURS_L[j][0].toUpperCase() + JOURS_L[j].slice(1), 1])], H.map(x => [fh(mins(x)), ...J.map(j => (B.creneaux.find(c => c.j === j && c.h === x) || { n: '' }).n)]));
+  }
+  h += `<h3>Palais des Sports indisponible : ${nb(B.weekends.length, 'week-end')}</h3>`;
+  h += B.weekends.length ? table([['Week-end du'], ['Jours'], ['Motif']], B.weekends.map(w => [jour(w.sam), w.jours.map(d => esc(fd(d))).join(', '), esc(w.motifs.join(' ; '))])) : '<p class="note">Aucune indisponibilité notée.</p>';
+  if (B.semaine.length) h += `<p>Autres jours : ${B.semaine.map(i => esc(fd(i.d) + (i.m ? ' (' + i.m + ')' : ''))).join(', ')}.</p>`;
+  if (B.prets.length) h += `<p>Gymnase des Juilliottes prêté par la mairie : ${nb(B.prets.length, 'jour')}.</p>`;
+  h += '<h3>Inversions, reports et autres démarches</h3>';
+  h += B.demandes.length ? table([['Démarche'], ['Nombre', 1], ['Acceptées', 1], ['Refusées', 1], ['En attente', 1]], B.demandes.map(d => [esc(DEM_TY[d.ty]), d.total, d.ok, d.non, d.attente])) : '<p class="note">Aucune démarche notée.</p>';
+  // le suivi a commencé en cours de saison 2026-2027
+  if (nom === '2026-2027') h += '<p class="note">Les démarches et les indisponibilités sont suivies depuis décembre 2026 : celles d\'avant n\'y figurent pas.</p>';
+  return h;
+}
+function documentHtml(nom) {
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><title>Bilan ${esc(nom)} - ASA Handball</title><style>
+@font-face{font-family:Roboto;font-weight:400;src:url(assets/fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Roboto;font-weight:700;src:url(assets/fonts/roboto-latin-700-normal.woff2) format('woff2')}
+@page{size:A4 portrait;margin:14mm}body{font:12px/1.4 Roboto,Arial,sans-serif;color:#111;margin:0}h1{font-size:19px;margin:0 0 2px}h3{font-size:14px;margin:18px 0 5px;break-after:avoid}p{margin:3px 0 8px}.note{color:#555;font-size:11px}
+table{width:100%;border-collapse:collapse}tr{break-inside:avoid}th{text-align:left;background:#eee;padding:4px 6px;border-bottom:2px solid #999}td{padding:3px 6px;border-bottom:1px solid #ddd}th.num,td.num{text-align:right}</style></head><body>
+<h1>ASA Maisons-Alfort Handball : bilan de la saison ${esc(nom)}</h1><p class="note">Matchs à domicile programmés par le club · ${nom === COURANTE ? 'situation au ' + jour(TODAY) : 'saison terminée'}</p>${corps(nom)}</body></html>`;
+}
+export function bilanAdmin() {
+  const noms = [...new Set([COURANTE, ...Object.keys(saisons())])].sort().reverse();
+  if (!noms.includes(choix)) choix = noms[0];
+  $('#bilS').innerHTML = noms.map(n => `<option${n === choix ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('#bil').innerHTML = corps(choix);
+}
+$('#bilS').addEventListener('change', e => { choix = e.target.value; bilanAdmin(); });
+$('#bilPrint').addEventListener('click', () => {
+  const w = window.open('', '_blank'); if (!w) { say('Le navigateur a bloqué la fenêtre : autorise-la puis recommence.'); return; }
+  w.document.write(documentHtml(choix)); w.document.close(); setTimeout(() => w.print(), 500);
+});

@@ -1,10 +1,10 @@
-import { esc, fd } from '../model.js';
+import { esc, fd, debutSaison } from '../model.js';
 import { $, TODAY, S, saveSettings } from './core.js';
 
 /* ---------- indisponibilités ---------- */
-// Disponibilités des salles : indisponibilités du Palais (indispos) et créneaux prêtés aux Juilliottes (prets). Les dates passées sont retirées à chaque enregistrement.
+// Disponibilités des salles : indisponibilités du Palais (indispos) et créneaux prêtés aux Juilliottes (prets). Les dates passées sont gardées jusqu'à la fin de la saison (bilan), puis retirées.
 async function saveDisp(ind, prets, what) {
-  ind = ind.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d)); prets = prets.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d));
+  ind = ind.filter(i => i.d >= debutSaison(TODAY)).sort((a, b) => a.d.localeCompare(b.d)); prets = prets.filter(i => i.d >= debutSaison(TODAY)).sort((a, b) => a.d.localeCompare(b.d));
   return saveSettings({ IND: ind, PRETS: prets }, 'Disponibilités des salles : ' + what, 'Enregistré. Le site sera à jour d\'ici une à deux minutes.');
 }
 const juiF = () => { const j = $('#indS').value === 'jui'; $('#indDe').value = j ? ($('#indDe').value || '13:00') : ''; document.querySelectorAll('.fld.jo').forEach(x => { x.hidden = false; }); $('#lDe').textContent = j ? 'De' : 'De (facultatif)'; };

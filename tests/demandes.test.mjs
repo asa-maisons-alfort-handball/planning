@@ -35,8 +35,8 @@ test('demandes : match modifié dans Gesthand (report fixé, inversion, match di
   // code ajouté après coup sans état connu : rien à signaler
   assert.deepEqual(demChange(dem({ codes: ['R1'] }), UP), []);
 });
-test('demandes : les terminées sont gardées 90 jours', () => {
-  const l = [dem({ id: '1' }), dem({ id: '2', st: 'refusee', fin: '2026-09-14' }), dem({ id: '3', st: 'saisie', fin: '2026-09-15' }), dem({ id: '4', st: 'acceptee', fin: '2026-01-01' })];
+test('demandes : les terminées sont gardées jusqu\'à la fin de la saison', () => {
+  const l = [dem({ id: '1' }), dem({ id: '2', st: 'refusee', fin: '2026-07-31' }), dem({ id: '3', st: 'saisie', fin: '2026-08-01' }), dem({ id: '4', st: 'acceptee', fin: '2026-01-01' })];
   assert.deepEqual(demGarder(l, '2026-12-14').map(d => d.id), ['1', '3', '4']);
 });
 test('demandes : enregistrées dans settings.json seulement s\'il y en a', () => {

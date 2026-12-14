@@ -1,0 +1,360 @@
+{
+ "saisons": {
+  "2026-2027": {
+   "matchs": [
+    {
+     "code": "WAGRNSC",
+     "le": "2026-09-12",
+     "h": "19:00",
+     "comp": "nationale 2 masculine 2026-2027",
+     "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
+     "vis": "RUEIL AC",
+     "salle": ""
+    },
+    {
+     "code": "WAGQYFJ",
+     "le": "2026-09-19",
+     "h": "19:00",
+     "comp": "+16 ans masculins departemental 1",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "CA L'HAY-LES-ROSES HB 2",
+     "salle": ""
+    },
+    {
+     "code": "WAGTVVR",
+     "le": "2026-09-19",
+     "h": "21:00",
+     "comp": "+16 ans masculins departemental 3",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "HBC CHOISY-LE-ROI 2",
+     "salle": ""
+    },
+    {
+     "code": "WAGWEXG",
+     "le": "2026-09-26",
+     "h": "14:00",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "US VILLEJUIF HB",
+     "salle": ""
+    },
+    {
+     "code": "WAGWEXR",
+     "le": "2026-09-26",
+     "h": "15:00",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB 3",
+     "vis": "US IVRY HB 2",
+     "salle": ""
+    },
+    {
+     "code": "WAGWEYE",
+     "le": "2026-09-26",
+     "h": "16:00",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "US IVRY HB 4",
+     "salle": ""
+    },
+    {
+     "code": "WAGWEHA",
+     "le": "2026-09-26",
+     "h": "17:00",
+     "comp": "delayages -13 masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "US CRETEIL HB",
+     "salle": ""
+    },
+    {
+     "code": "WAGWEYG",
+     "le": "2026-10-03",
+     "h": "14:00",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "CA L'HAY-LES-ROSES HB 2",
+     "salle": ""
+    },
+    {
+     "code": "WAGWEXI",
+     "le": "2026-10-03",
+     "h": "15:30",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "THIAIS HBC",
+     "salle": ""
+    },
+    {
+     "code": "WAGWRUH",
+     "le": "2026-10-03",
+     "h": "16:30",
+     "comp": "delayages -18 ans masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "US FONTENAY HB",
+     "salle": ""
+    },
+    {
+     "code": "WAGRNSM",
+     "le": "2026-10-03",
+     "h": "18:30",
+     "comp": "nationale 2 masculine 2026-2027",
+     "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
+     "vis": "ST PRYVE OLIVET HANDBALL",
+     "salle": ""
+    },
+    {
+     "code": "WAGQYFX",
+     "le": "2026-10-03",
+     "h": "20:30",
+     "comp": "+16 ans masculins departemental 1",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "CA BOISSY HB",
+     "salle": ""
+    },
+    {
+     "code": "WAGTVWC",
+     "le": "2026-10-04",
+     "h": "11:00",
+     "comp": "+16 ans masculins departemental 3",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "CS VALENTON 3",
+     "salle": ""
+    },
+    {
+     "code": "WAGWEJN",
+     "le": "2026-10-10",
+     "h": "15:00",
+     "comp": "delayages -13 masculins",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "HBC CHOISY-LE-ROI",
+     "salle": ""
+    },
+    {
+     "code": "WAGWRUJ",
+     "le": "2026-10-10",
+     "h": "16:30",
+     "comp": "delayages -18 ans masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "HBC ARCUEIL",
+     "salle": ""
+    },
+    {
+     "code": "WAGTVWH",
+     "le": "2026-10-10",
+     "h": "20:30",
+     "comp": "+16 ans masculins departemental 3",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "ES VITRY 3",
+     "salle": ""
+    },
+    {
+     "code": "WAGYOQO",
+     "le": "2026-11-07",
+     "h": "16:30",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "HBC CACHAN",
+     "salle": ""
+    },
+    {
+     "code": "WAGWEMY",
+     "le": "2026-11-07",
+     "h": "18:30",
+     "comp": "coupe de france caisse d'epargne federale masculine 2026-2027",
+     "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
+     "vis": "HANDBALL AGGLOMERATION ROISSY PAYS-DE-FRANCE 95",
+     "salle": ""
+    },
+    {
+     "code": "WAGQYGK",
+     "le": "2026-11-07",
+     "h": "20:30",
+     "comp": "+16 ans masculins departemental 1",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "CSA KREMLIN-BICETRE 3",
+     "salle": ""
+    },
+    {
+     "code": "WAGYOSR",
+     "le": "2026-11-14",
+     "h": "14:00",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "JOINVILLE HB AS 2",
+     "salle": ""
+    },
+    {
+     "code": "WAGYOQQ",
+     "le": "2026-11-14",
+     "h": "15:15",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "HBC CHOISY-LE-ROI",
+     "salle": ""
+    },
+    {
+     "code": "WAGYPES",
+     "le": "2026-11-14",
+     "h": "16:30",
+     "comp": "delayages -13 masculins",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "ENTENTE PLESSEENNE HB 2",
+     "salle": ""
+    },
+    {
+     "code": "WAGYBBF",
+     "le": "2026-11-14",
+     "h": "20:30",
+     "comp": "nationale 2 masculine 2026-2027",
+     "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
+     "vis": "GUINGAMP HB",
+     "salle": ""
+    },
+    {
+     "code": "WAGYOSY",
+     "le": "2026-11-15",
+     "h": "14:30",
+     "comp": "delayages -11 masculins",
+     "rec": "ASA MAISONS ALFORT HB 3",
+     "vis": "CHB BRY",
+     "salle": ""
+    },
+    {
+     "code": "WAGVRII",
+     "le": "2026-11-15",
+     "h": "16:00",
+     "comp": "+16 ans masculins departemental 3",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "VILLENEUVE ABLON HB 2",
+     "salle": ""
+    },
+    {
+     "code": "WAHAMVB",
+     "le": "2026-11-28",
+     "h": "15:30",
+     "comp": "coupe du val-de-marne -11 ans masculine",
+     "rec": "ASA MAISONS-ALFORT HB",
+     "vis": "US IVRY HB",
+     "salle": ""
+    },
+    {
+     "code": "WAHAMKG",
+     "le": "2026-11-28",
+     "h": "17:00",
+     "comp": "coupe du val-de-marne -18 ans masculine",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "US IVRY HB",
+     "salle": ""
+    },
+    {
+     "code": "WAGVRQE",
+     "le": "2026-11-28",
+     "h": "20:30",
+     "comp": "nationale 2 masculine 2026-2027",
+     "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
+     "vis": "ST NAZAIRE HANDBALL",
+     "salle": ""
+    },
+    {
+     "code": "WAHBOPL",
+     "le": "2026-12-05",
+     "h": "16:30",
+     "comp": "championnat -18 ans masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "CHENNEVIERES HBC",
+     "salle": ""
+    },
+    {
+     "code": "WAGTVXB",
+     "le": "2026-12-05",
+     "h": "18:30",
+     "comp": "+16 ans masculins departemental 3",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "CA BOISSY HB 2",
+     "salle": ""
+    },
+    {
+     "code": "WAHBPUM",
+     "le": "2026-12-06",
+     "h": "09:30",
+     "comp": "championnat -11 ans masculins",
+     "rec": "ASA MAISONS ALFORT HB 3",
+     "vis": "US ORMESSON",
+     "salle": ""
+    },
+    {
+     "code": "WAHBPTK",
+     "le": "2026-12-12",
+     "h": "14:00",
+     "comp": "championnat -11 ans masculins",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "LA CAUDACIENNE HB",
+     "salle": "PALAIS DES SPORTS"
+    },
+    {
+     "code": "WAHBPMK",
+     "le": "2026-12-12",
+     "h": "15:00",
+     "comp": "championnat -11 ans masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "ENTENTE PLESSEENNE HB",
+     "salle": "PALAIS DES SPORTS"
+    },
+    {
+     "code": "WAHBPGY",
+     "le": "2026-12-12",
+     "h": "16:00",
+     "comp": "championnat -13 ans masculins",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "US FONTENAY HB",
+     "salle": "PALAIS DES SPORTS"
+    },
+    {
+     "code": "WAHBPFU",
+     "le": "2026-12-12",
+     "h": "17:15",
+     "comp": "championnat -13 ans masculins",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "US CRETEIL HB 3",
+     "salle": "PALAIS DES SPORTS"
+    },
+    {
+     "code": "WAGQYHE",
+     "le": "2026-12-12",
+     "h": "19:00",
+     "comp": "+16 ans masculins departemental 1",
+     "rec": "ASA MAISONS ALFORT HB 2",
+     "vis": "HBC CHOISY-LE-ROI",
+     "salle": "PALAIS DES SPORTS"
+    }
+   ],
+   "indispos": [
+    {
+     "d": "2026-12-11",
+     "m": "Téléthon (18h-22h)"
+    },
+    {
+     "d": "2027-01-16",
+     "m": "Tournoi national de badminton"
+    },
+    {
+     "d": "2027-01-17",
+     "m": "Tournoi national de badminton"
+    },
+    {
+     "d": "2027-02-28",
+     "m": "Athlétisme"
+    }
+   ],
+   "prets": [
+    {
+     "d": "2027-01-16",
+     "s": "Juilliottes",
+     "de": "13:00",
+     "a": "21:30",
+     "m": "Courrier de la mairie du 08/12/2026 (reçu le 11/12) : samedi 16 janvier de 13h à 21h30"
+    }
+   ],
+   "demandes": []
+  }
+ }
+}

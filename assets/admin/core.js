@@ -1,4 +1,4 @@
-import { today, mins } from '../model.js';
+import { today, mins, majArchive } from '../model.js';
 import { createQueue, ser } from '../queue.js';
 
 export const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning';
@@ -9,7 +9,7 @@ export const SITE = 'https://asa-maisons-alfort-handball.github.io/planning/';
 export const $ = s => document.querySelector(s);
 export const TODAY = today();
 // état partagé entre les onglets (un module ne peut pas réaffecter une variable importée : tout passe par cet objet)
-export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null };
+export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null };
 // render() est branchée par admin.js au démarrage (évite les imports circulaires)
 export const app = { render() { }, banner() { }, reload() { } };
 
@@ -21,7 +21,7 @@ export const Q = createQueue((() => { try { localStorage.getItem('x'); return lo
 export const net = { off: false };                     // vrai dès qu'un appel à GitHub échoue faute de connexion
 export const local = () => net.off || Q.count() > 0;
 export const unreachable = e => !e.status || e.status >= 500;
-export const DATA = ['data/planning.json', 'data/changes.json', 'data/settings.json', 'data/imports.json'];
+export const DATA = ['data/planning.json', 'data/changes.json', 'data/settings.json', 'data/imports.json', 'data/bilans.json'];
 
 /* ---------- GitHub ---------- */
 export async function gh(path, opt = {}) {
@@ -74,11 +74,17 @@ export const saved = t => say(Q.count() ? 'Enregistré sur cet appareil. Il sera
 
 // contenu complet de data/settings.json (chaque enregistrement le réécrit en entier) ; v : état S, avec les changements à enregistrer
 export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.DEM && v.DEM.length ? { demandes: v.DEM } : {}), ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}) });
+// Archive des saisons à joindre à un enregistrement : { fichiers, BIL } ; rien si elle ne change pas. v : état S après l'enregistrement
+export function avecBilan(v = S) {
+  const BIL = majArchive(S.BIL, { past: v.ST.past, indispos: v.IND, prets: v.PRETS, demandes: v.DEM }, TODAY);
+  return { BIL, fichiers: ser(BIL) === ser(S.BIL) ? {} : { 'data/bilans.json': BIL } };
+}
 // Enregistre un changement des réglages (ex. { RES: [...] }) : l'état S n'est modifié qu'une fois l'enregistrement accepté (GitHub ou file d'attente)
 export async function saveSettings(patch, message, ok) {
-  try { await commit({ 'data/settings.json': stOut({ ...S, ...patch }) }, message); }
+  const v = { ...S, ...patch }, a = avecBilan(v);
+  try { await commit({ 'data/settings.json': stOut(v), ...a.fichiers }, message); }
   catch (err) { say(err.status === 409 ? err.message : (err.status ? 'Enregistrement refusé par GitHub (' : 'Enregistrement impossible (') + err.message + ').'); return false; }
-  Object.assign(S, patch); app.render(); saved(ok); return true;
+  Object.assign(S, patch, { BIL: a.BIL }); app.render(); saved(ok); return true;
 }
 export const atJ = m => m.home && !m.pds && /juilliott/i.test(m.salle || '');
 export { mins };

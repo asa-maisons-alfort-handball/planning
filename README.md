@@ -58,6 +58,7 @@ Les indisponibilités du Palais des Sports se gèrent depuis la page d'administr
 - `index.html`, `admin.html` et `assets/` : les pages, sans dépendance à installer.
 - `data/planning.json` : les rencontres à venir et passées, écrites par la page d'administration.
 - `data/changes.json` : les changements du dernier import (message WhatsApp).
+- `data/bilans.json` : l'archive des saisons de l'onglet « Bilan » (matchs à domicile joués, indisponibilités, démarches), complétée à chaque import et enregistrement. Indisponibilités et démarches sont gardées jusqu'au 31 juillet.
 - `data/google.json` : identifiants des agendas Google du club, utilisés par les boutons « Ajouter à Google Agenda ».
 - `sw.js`, `manifest-admin.webmanifest`, `assets/pwa.js`, `assets/queue.js`, `assets/admin/hors-ligne.js` : fonctionnement hors connexion (voir plus haut). `tests/hors-ligne.test.mjs` en teste la file d'attente.
 - `scripts/build.mjs` : construit le site, un fichier `.ics` par équipe et `data/events.json` (lu par le script Google) dans `_site/`.

@@ -1,5 +1,5 @@
 import { keepPlaces, esc, hm, mn, pad, diff, cleanCode } from '../model.js';
-import { $, S, app, say, commit, local } from './core.js';
+import { $, S, app, say, commit, local, avecBilan } from './core.js';
 
 /* ---------- import ---------- */
 let XL = null;
@@ -51,8 +51,9 @@ async function publish() {
   try {
     const entry = { at: S.PENDING.changes.at, source: 'fichiers', up: S.PENDING.planning.up.length, past: S.PENDING.planning.past.length, changes: S.PENDING.changes.items.length, results: S.PENDING.changes.results.length };
     const hist = [entry, ...S.HIST].slice(0, 100);
-    const r = await commit({ 'data/planning.json': S.PENDING.planning, 'data/changes.json': S.PENDING.changes, 'data/imports.json': { imports: hist } }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + S.PENDING.names.join(', '));
-    S.ST = S.PENDING.planning; S.CH = S.PENDING.changes; S.HIST = hist; S.PENDING = null; app.render();
+    const a = avecBilan({ ...S, ST: S.PENDING.planning });
+    const r = await commit({ ...a.fichiers, 'data/planning.json': S.PENDING.planning, 'data/changes.json': S.PENDING.changes, 'data/imports.json': { imports: hist } }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + S.PENDING.names.join(', '));
+    S.ST = S.PENDING.planning; S.CH = S.PENDING.changes; S.HIST = hist; S.BIL = a.BIL; S.PENDING = null; app.render();
     if (r === 'queued') { $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Enregistré sur cet appareil</h3><p>Pas de connexion avec GitHub : l'import est gardé ici, et le site public n'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue. Le message pour les coachs est déjà prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`; return; }
     $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Publié</h3><p>Le site et les agendas seront à jour d'ici une à deux minutes. Le message pour les coachs est prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`;
   } catch (err) { b.disabled = false; b.textContent = local() ? 'Enregistrer sur cet appareil' : 'Publier sur le site'; say(err.status === 409 ? err.message : err.status ? 'Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.' : 'Enregistrement impossible (' + err.message + ').'); }
