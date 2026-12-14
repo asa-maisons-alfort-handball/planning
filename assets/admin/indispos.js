@@ -1,11 +1,11 @@
 import { esc, fd } from '../model.js';
-import { $, TODAY, S, app, say, commit, stOut } from './core.js';
+import { $, TODAY, S, app, say, saved, commit, stOut } from './core.js';
 
 /* ---------- indisponibilités ---------- */
 // Disponibilités des salles : indisponibilités du Palais (indispos) et créneaux prêtés aux Juilliottes (prets). Les dates passées sont retirées à chaque enregistrement.
 async function saveDisp(ind, prets, what) {
   ind = ind.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d)); prets = prets.filter(i => i.d >= TODAY).sort((a, b) => a.d.localeCompare(b.d));
-  try { await commit({ 'data/settings.json': stOut({ indispos: ind, prets }) }, 'Disponibilités des salles : ' + what); S.IND = ind; S.PRETS = prets; app.render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  try { await commit({ 'data/settings.json': stOut({ indispos: ind, prets }) }, 'Disponibilités des salles : ' + what); S.IND = ind; S.PRETS = prets; app.render(); saved('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
   catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
 }
 const juiF = () => { const j = $('#indS').value === 'jui'; $('#indDe').value = j ? ($('#indDe').value || '13:00') : ''; document.querySelectorAll('.fld.jo').forEach(x => { x.hidden = false; }); $('#lDe').textContent = j ? 'De' : 'De (facultatif)'; };

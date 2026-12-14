@@ -1,6 +1,6 @@
 import { aContacter, esc, add, monOf, fd, fds, hm } from '../model.js';
 import { chip, ha } from '../ui.js';
-import { $, TODAY, S, app, say, commit, stOut, pretOf, sansPret } from './core.js';
+import { $, TODAY, S, app, say, saved, commit, stOut, pretOf, sansPret } from './core.js';
 
 export function figs() {
   const A = S.AN.A, C = conflitsOuverts(), nX = Object.values(C).reduce((n, l) => n + l.length, 0);
@@ -45,7 +45,7 @@ function conflitsOuverts() {
   return C;
 }
 async function saveRes(res, what) {
-  try { await commit({ 'data/settings.json': stOut({ resolus: res }) }, 'Conflits : ' + what); S.RES = res; app.render(); say('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
+  try { await commit({ 'data/settings.json': stOut({ resolus: res }) }, 'Conflits : ' + what); S.RES = res; app.render(); saved('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
   catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
 }
 document.addEventListener('click', e => {

@@ -13,6 +13,6 @@ $('#saveData').addEventListener('click', async () => {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     say('');
-  } catch (err) { say('Sauvegarde impossible : ' + err.message); }
+  } catch (err) { say('Sauvegarde impossible : ' + (err.status ? err.message : 'pas de connexion avec GitHub.')); }
   b.disabled = false;
 });

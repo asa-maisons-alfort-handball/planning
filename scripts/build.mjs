@@ -1,5 +1,5 @@
 // Construit le site dans _site/ : copie les pages et les données, et génère un agenda .ics par équipe.
-import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { imprimable } from './imprimable.mjs';
 import { calendrierN2 } from './calendrier-n2.mjs';
 import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc } from '../assets/model.js';
@@ -7,7 +7,7 @@ import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTi
 const out = '_site';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + '/ics', { recursive: true });
-for (const f of ['index.html', 'admin.html', 'assets', 'data']) cpSync(f, out + '/' + f, { recursive: true });
+for (const f of ['index.html', 'admin.html', 'manifest-admin.webmanifest', 'assets', 'data']) cpSync(f, out + '/' + f, { recursive: true });
 writeFileSync(out + '/.nojekyll', '');
 
 // Version dans les adresses des fichiers : chaque publication est chargée tout de suite par les navigateurs
@@ -50,4 +50,10 @@ const fmt = d => { const o = Object.fromEntries(paris.formatToParts(d).map(x => 
 const settings = existsSync('data/settings.json') ? JSON.parse(readFileSync('data/settings.json', 'utf8')) : {};
 writeFileSync(`${out}/calendrier-imprimable.html`, imprimable(all, settings, fmt(new Date(p.importedAt || Date.now())).txt, fmt(new Date()).iso));
 writeFileSync(`${out}/calendrier-n2.html`, calendrierN2(all, fmt(new Date()).txt.split(' à ')[0]));
+// Service worker : liste des fichiers à garder sur l'appareil pour l'utilisation hors connexion (les PDF sont ajoutés après coup par la publication)
+const fichiers = [];
+const parcourir = d => { for (const e of readdirSync(`${out}/${d}`, { withFileTypes: true })) { const f = `${d}/${e.name}`; if (e.isDirectory()) parcourir(f); else if (!/LICENSE/.test(f)) fichiers.push(f); } };
+parcourir('assets'); parcourir('data');
+fichiers.push('./', 'index.html', 'admin.html', 'manifest-admin.webmanifest', 'calendrier.pdf', 'calendrier-n2.pdf', 'calendrier-imprimable.html', 'calendrier-n2.html');
+writeFileSync(`${out}/sw.js`, readFileSync('sw.js', 'utf8').replace('/*V*/', v).replace(/\/\*FILES\*\/\[\]\/\*FILES\*\//, JSON.stringify(fichiers)));
 console.log(`${up.length} rencontres à venir, ${all.length} dans les agendas, ${teams.length} agendas d'équipe + agenda du club`);

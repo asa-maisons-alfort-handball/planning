@@ -29,6 +29,16 @@ Si GitHub indique que le jeton attend une approbation, un propriétaire de l'org
 
 Quand le jeton expire, la page le signale : il suffit d'en créer un nouveau.
 
+## Travailler quand GitHub ou internet ne répond pas
+
+L'administration garde une copie d'elle-même et des données sur l'appareil (service worker `sw.js` + copie locale dans le navigateur). **Condition : l'avoir ouverte et s'y être connecté au moins une fois sur cet appareil, avec « Se souvenir de moi ».** Pour l'avoir aussi comme une application : Chrome et Edge proposent « Installer » dans la barre d'adresse, Safari sur iPhone « Sur l'écran d'accueil » (facultatif, la copie hors ligne marche aussi dans un onglet normal).
+
+Quand GitHub est injoignable, l'administration s'ouvre quand même, avec un bandeau orange « Hors ligne ». Tout fonctionne sur les données de la dernière connexion : import des fichiers Gesthand, créneaux proposés, salles, conflits, indisponibilités, messages pour les coachs et la mairie. Les modifications sont gardées sur l'appareil et listées dans le bandeau ; le site public n'est pas mis à jour tant qu'elles ne sont pas envoyées.
+
+Au retour de la connexion : rouvrir l'administration, puis **« Envoyer à GitHub »** dans le bandeau. Si quelqu'un a modifié les mêmes fichiers en ligne entre-temps, rien n'est écrasé : le bandeau propose d'envoyer quand même ou d'abandonner les modifications locales.
+
+À savoir : travailler sur un seul appareil pendant la coupure ; les données Gesthand restent celles de la dernière connexion ; les PDF (calendrier, N2) ne se régénèrent qu'à la publication, mais « Ouvrir le document (enregistrer en PDF) » de l'onglet Communication marche hors ligne ; effacer les données de navigation efface aussi les modifications non envoyées ; si le site change d'adresse (sous-domaine du club), rouvrir l'administration une fois en ligne à la nouvelle adresse.
+
 ## Ajouter ou retirer un gestionnaire
 
 Sur la page de l'organisation, onglet **People**, inviter la personne avec son compte GitHub. Pour lui retirer l'accès, la retirer de l'organisation : son jeton cessera de fonctionner.
@@ -49,6 +59,7 @@ Les indisponibilités du Palais des Sports se gèrent depuis la page d'administr
 - `data/planning.json` : les rencontres à venir et passées, écrites par la page d'administration.
 - `data/changes.json` : les changements du dernier import (message WhatsApp).
 - `data/google.json` : identifiants des agendas Google du club, utilisés par les boutons « Ajouter à Google Agenda ».
+- `sw.js`, `manifest-admin.webmanifest`, `assets/pwa.js`, `assets/queue.js`, `assets/admin/hors-ligne.js` : fonctionnement hors connexion (voir plus haut). `tests/hors-ligne.test.mjs` en teste la file d'attente.
 - `scripts/build.mjs` : construit le site, un fichier `.ics` par équipe et `data/events.json` (lu par le script Google) dans `_site/`.
 - `google/` : le script qui met à jour les agendas Google du club, et sa procédure d'installation.
 - `.github/workflows/publier.yml` : à chaque modification, reconstruit et publie le site sur GitHub Pages.
