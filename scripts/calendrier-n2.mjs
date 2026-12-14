@@ -1,6 +1,6 @@
 // Calendrier de la saison de l'Entente (Nationale 2) pour la mairie : même présentation que le tableau de la fédération,
 // les matchs au Palais des Sports en évidence. La page est tirée en PDF par la publication (calendrier-n2.pdf).
-import { esc, D, MOIS } from '../assets/model.js';
+import { esc, D } from '../assets/model.js';
 
 const J = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const jl = s => { const d = D(s); return `${J[d.getUTCDay()]} ${d.getUTCDate() === 1 ? '1er' : d.getUTCDate()} ${MOIS_L[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
@@ -12,7 +12,6 @@ export function calendrierN2(all, maj) {
   n2.sort((a, b) => /coupe/i.test(a.comp || '') - /coupe/i.test(b.comp || '') || (+a.j || 0) - (+b.j || 0) || cle(a).localeCompare(cle(b)));
   const d0 = (n2.map(m => m.le).filter(Boolean).sort()[0]) || maj.split('/').reverse().join('-'), y0 = +d0.slice(0, 4), a0 = +d0.slice(5, 7) >= 7 ? y0 : y0 - 1, saison = `${a0} - ${a0 + 1}`;
   const champ = n2.filter(m => !/coupe/i.test(m.comp || '')), coupes = n2.filter(m => /coupe/i.test(m.comp || ''));
-  const semaine = m => String(m.wk || '').slice(5);
   const ligne = m => { const pds = m.home && (m.pds || !m.dated), nom = x => x.toUpperCase(), who = m.home ? `${E} contre ${nom(m.opp)}` : `${nom(m.opp)} contre ${E}`;
     return `<tr class="${pds ? 'pds' : 'ext'}"><td>${/coupe/i.test(m.comp || '') ? '' : esc(m.j || '')}</td><td>${m.le ? esc(jl(m.le)) : 'date à venir'}</td><td class="mt">${esc(who)}</td><td>${m.home ? (m.pds || !m.dated ? 'PALAIS DES SPORTS' : esc(nom(m.salleN || 'À DOMICILE'))) : 'EXTÉRIEUR'}</td></tr>`; };
   const table = (l, cols = true) => `<table>${cols ? '<thead><tr><th>JOURNÉES</th><th>DATES</th><th>MATCHS</th><th>LIEU</th></tr></thead>' : ''}<tbody>${l.map(ligne).join('')}</tbody></table>`;

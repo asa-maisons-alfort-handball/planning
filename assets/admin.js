@@ -1,5 +1,5 @@
-import { withExt, enrich, analyse } from './model.js';
-import { $, TODAY, S, app, say, gh, readJson, Q, net, local, unreachable, DATA } from './admin/core.js';
+import { withExt, enrich, analyse, today } from './model.js';
+import { $, TODAY, S, app, say, gh, readJson, Q, net, local, unreachable, DATA, head, BRANCH } from './admin/core.js';
 import { figs, alertes } from './admin/alertes.js';
 import { palais } from './admin/palais.js';
 import { entrainements } from './admin/entrainements.js';
@@ -37,7 +37,11 @@ document.querySelectorAll('.logout').forEach(b => b.addEventListener('click', e 
 
 async function load() {
   say('Chargement des données…');
-  const lire = () => Promise.all([readJson('data/planning.json', { up: [], past: [] }), readJson('data/changes.json', { at: '', items: [], results: [] }), readJson('data/settings.json', { indispos: [] }), readJson('data/imports.json', { imports: [] })]);
+  // version de main lue en premier : les fichiers sont lus à cette version précise (voir head dans core.js)
+  head.sha = null;
+  if (!local()) { try { head.sha = (await gh('/git/ref/heads/' + BRANCH)).object.sha; } catch (e) { if (!unreachable(e)) throw e; net.off = true; } }
+  const r = head.sha || BRANCH;
+  const lire = () => Promise.all([readJson('data/planning.json', { up: [], past: [] }, r), readJson('data/changes.json', { at: '', items: [], results: [] }, r), readJson('data/settings.json', { indispos: [] }, r), readJson('data/imports.json', { imports: [] }, r)]);
   const enLigne = !local();
   let [p, c, s, h] = await lire();
   if (enLigne && local()) [p, c, s, h] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
@@ -60,6 +64,9 @@ document.addEventListener('click', async e => {
 const VIEWS = ['importer', 'a-conclure', 'conflits', 'palais', 'entrainements', 'indispos', 'communication', 'historique'];
 function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); }
 window.addEventListener('hashchange', route); route();
+// page restée ouverte au-delà de minuit : conflits et propositions sont calculés avec la date du chargement
+const jour = () => { if (today() !== TODAY && !$('#app').hidden) say('La date a changé depuis l\'ouverture de la page : recharge-la pour mettre à jour les conflits et les créneaux proposés.'); };
+addEventListener('focus', jour); document.addEventListener('visibilitychange', () => { if (!document.hidden) jour(); });
 
 (async () => {
   const t = store.get();

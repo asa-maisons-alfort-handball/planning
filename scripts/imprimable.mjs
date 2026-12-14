@@ -1,6 +1,6 @@
 // Version imprimable du planning, dans l'esprit du PDF de Gilles : une page A4 par mois,
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
-import { esc, add, monOf, wkOf, hm, D, MOIS, rue, ville, CATS, shade, acc, sty, rankTeam, pad } from '../assets/model.js';
+import { esc, add, monOf, wkOf, hm, D, MOIS, rue, ville, shade, acc, sty, rankTeam, pad } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 import { createHash } from 'node:crypto';
 

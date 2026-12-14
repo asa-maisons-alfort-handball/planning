@@ -1,5 +1,5 @@
 import { withExt, esc, fd, hm, diff, waText } from '../model.js';
-import { $, TODAY, S, app, say, saved, commit, stOut, atJ, SITE } from './core.js';
+import { $, TODAY, S, say, saveSettings, atJ, SITE } from './core.js';
 
 /* ---------- Planning pour la mairie (envoi hebdomadaire) ----------
    Matchs à domicile au Palais des Sports et aux Juilliottes. Les matchs ajoutés ou modifiés depuis le dernier envoi sont en rouge
@@ -51,8 +51,8 @@ export function mairie() {
 document.addEventListener('click', async e => {
   if (e.target.id === 'mairiePrint') { const w = window.open('', '_blank'); if (!w) { say('Le navigateur a bloqué la fenêtre : autorise-la puis recommence.'); return; } w.document.write(mairieHtml(mairieEtat())); w.document.close(); setTimeout(() => w.print(), 500); }
   if (e.target.id === 'mairieDone') {
-    const L = mairieMatchs(), old = S.MAIR; S.MAIR = { le: TODAY, m: Object.fromEntries(L.map(m => [m.code, { k: cleM(m), team: m.team, opp: m.opp }])) };
-    try { await commit({ 'data/settings.json': stOut() }, 'Calendrier envoyé à la mairie (' + TODAY + ')'); app.render(); saved('Enregistré : les prochains changements seront comptés à partir d\'aujourd\'hui.'); } catch (err) { S.MAIR = old; say('Enregistrement refusé par GitHub (' + err.message + ').'); }
+    const L = mairieMatchs(), snap = { le: TODAY, m: Object.fromEntries(L.map(m => [m.code, { k: cleM(m), team: m.team, opp: m.opp }])) };
+    await saveSettings({ MAIR: snap }, 'Calendrier envoyé à la mairie (' + TODAY + ')', 'Enregistré : les prochains changements seront comptés à partir d\'aujourd\'hui.');
   }
 });
 // Saison du calendrier N2 : celle des matchs N2 connus (de juillet à juin)
@@ -81,11 +81,10 @@ export function message() {
 }
 document.addEventListener('click', async e => {
   if (e.target.id === 'waDone') {
-    const W = coachsEtat(), old = S.COA;
-    S.COA = { le: TODAY, up: Object.fromEntries(W.up.filter(m => m.code).map(m => [m.code, [m.le || '', m.h || '']])), past: W.past.map(m => m.code).filter(Boolean) };
-    try { await commit({ 'data/settings.json': stOut() }, 'Message WhatsApp aux coachs envoyé (' + TODAY + ')'); app.render(); saved('Enregistré : le prochain message ne contiendra que les changements à partir d\'aujourd\'hui.'); } catch (err) { S.COA = old; say('Enregistrement refusé par GitHub (' + err.message + ').'); }
+    const W = coachsEtat(), etat = { le: TODAY, up: Object.fromEntries(W.up.filter(m => m.code).map(m => [m.code, [m.le || '', m.h || '']])), past: W.past.map(m => m.code).filter(Boolean) };
+    await saveSettings({ COA: etat }, 'Message WhatsApp aux coachs envoyé (' + TODAY + ')', 'Enregistré : le prochain message ne contiendra que les changements à partir d\'aujourd\'hui.');
     return;
   }
-  if (e.target.id === 'n2Done') { const y = +e.target.dataset.y; try { S.N2S = { saison: y, le: TODAY }; await commit({ 'data/settings.json': stOut() }, 'Calendrier N2 envoyé à la mairie (' + y + '-' + (y + 1) + ')'); app.render(); saved('Enregistré : le rappel ne s\'affichera plus.'); } catch (err) { S.N2S = null; say('Enregistrement refusé par GitHub (' + err.message + ').'); } return; }
+  if (e.target.id === 'n2Done') { const y = +e.target.dataset.y; await saveSettings({ N2S: { saison: y, le: TODAY } }, 'Calendrier N2 envoyé à la mairie (' + y + '-' + (y + 1) + ')', 'Enregistré : le rappel ne s\'affichera plus.'); return; }
 });
 $('#waCopy').addEventListener('click', async e => { try { await navigator.clipboard.writeText($('#wa').textContent); e.target.textContent = 'Message copié'; } catch { e.target.textContent = 'Copie refusée : sélectionne le texte'; } });

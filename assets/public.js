@@ -1,4 +1,4 @@
-import { prochains, enCours, analyse, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, hm, D, JOURS_L, MOIS, shade, catShade } from './model.js';
+import { prochains, enCours, analyse, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, shade, catShade } from './model.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -54,7 +54,6 @@ function bars() {
   const n = { done: 0, todo: 0, wait: 0 }; for (const m of base) n[stOf(m, 0)]++;
   const b = (a, v, l) => `<button class="chip" data-${a}="${v}" aria-pressed="${F[a] === v}">${l}</button>`;
   $('#locBar').innerHTML = b('loc', 'ALL', 'Tous') + b('loc', 'H', 'Domicile') + b('loc', 'A', 'Extérieur');
-  const lb = (l, c) => `<span class="lg">${l}</span><span class="sh">${c}</span>`;
   $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', 'Provisoire (' + n.todo + ')') + b('st', 'wait', 'À venir (' + n.wait + ')');
   const o = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
   $('#locSel').innerHTML = o('ALL', 'Tous', F.loc) + o('H', 'Domicile', F.loc) + o('A', 'Extérieur', F.loc);
@@ -101,8 +100,8 @@ function weekend() {
   $('#wTitle').textContent = L.big; $('#wSub').textContent = L.small + (W.wk === CUR ? ' · cette semaine' : '');
   $('#wPrev').innerHTML = ICO.l; $('#wNext').innerHTML = ICO.r;
   $('#wPrev').disabled = i <= 0; $('#wNext').disabled = i >= ws.length - 1;
-  const lab = d => { const x = D(d), j = JOURS_L[x.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + x.getUTCDate() + ' ' + MOIS[x.getUTCMonth()]; };
-  const sh = DAYS.length > 2, labS = d => { const x = D(d); return ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'][x.getUTCDay()] + ' ' + x.getUTCDate(); };
+  const lab = fdc;
+  const sh = DAYS.length > 2, labS = d => { const x = D(d); return JOURS_C[x.getUTCDay()] + ' ' + x.getUTCDate(); };
   $('#wDays').classList.toggle('many', sh); $('#wDays').style.gridTemplateColumns = sh ? `repeat(${DAYS.length},minmax(0,1fr))` : '';
   $('#wDays').innerHTML = DAYS.map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${sh ? labS(d) : lab(d)}<span class="n2">${nTxt(dayList(d), sh)}</span></button>`).join('');
   // Sur ordinateur, samedi et dimanche côte à côte ; sur téléphone, le jour choisi
@@ -122,7 +121,7 @@ function equipe() {
   $('#tcount').textContent = MY.length ? `${MY.length} sur 2 choisie${MY.length > 1 ? 's' : ''}` : 'touche une équipe';
   const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 64;
   pillArrows();
-  $('#teamv').innerHTML = MY.length ? teamHtml(MY, UP, PAST, TODAY, links(slug(MY[0]))) : '<p class="empty">Choisis ton équipe, ou deux si tu joues et coaches : cet appareil s\'en souviendra pour tes prochaines visites.</p>';
+  $('#teamv').innerHTML = MY.length ? teamHtml(MY, UP, PAST, TODAY) : '<p class="empty">Choisis ton équipe, ou deux si tu joues et coaches : cet appareil s\'en souviendra pour tes prochaines visites.</p>';
 }
 // Flèches de défilement de la rangée d'équipes (téléphone)
 function pillArrows() {
@@ -226,10 +225,10 @@ route();
     try { const A = analyse(UP, s.indispos || [], TODAY); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
     head(); bars(); planning(); weekend(); equipe(); agendas();
-    // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant
+    // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant ; après minuit, la page se recharge (tout dépend de la date du jour)
     const etat = () => prochains(UP, TODAY)[0]?.code + '|' + UP.filter(m => enCours(m)).map(m => m.code).join(',');
     let vu = etat();
-    setInterval(() => { const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); equipe(); }, 30000);
+    setInterval(() => { if (today() !== TODAY) { location.reload(); return; } const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); equipe(); }, 30000);
   } catch (err) {
     $('#weeks').innerHTML = '<p class="empty">Le calendrier n\'a pas pu être chargé. Réessaie dans un instant.</p>';
   }

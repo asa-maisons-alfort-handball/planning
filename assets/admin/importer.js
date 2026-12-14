@@ -55,7 +55,7 @@ async function publish() {
     S.ST = S.PENDING.planning; S.CH = S.PENDING.changes; S.HIST = hist; S.PENDING = null; app.render();
     if (r === 'queued') { $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Enregistré sur cet appareil</h3><p>Pas de connexion avec GitHub : l'import est gardé ici, et le site public n'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue. Le message pour les coachs est déjà prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`; return; }
     $('#prev').innerHTML = `<div class="prev"><h3 style="font-size:20px">Publié</h3><p>Le site et les agendas seront à jour d'ici une à deux minutes. Le message pour les coachs est prêt dans l'onglet « Communication ».</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div></div>`;
-  } catch (err) { b.disabled = false; b.textContent = 'Publier sur le site'; say('Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.'); }
+  } catch (err) { b.disabled = false; b.textContent = local() ? 'Enregistrer sur cet appareil' : 'Publier sur le site'; say(err.status === 409 ? err.message : err.status ? 'Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.' : 'Enregistrement impossible (' + err.message + ').'); }
 }
 const drop = $('#drop');
 $('#file').addEventListener('change', e => { onFiles([...e.target.files]); e.target.value = ''; });

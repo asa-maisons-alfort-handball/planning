@@ -44,12 +44,17 @@ export const wkOf = s => { const d = D(s); const day = d.getUTCDay() || 7; d.set
 export const monOf = k => { const [y, w] = k.split('-').map(Number); const j = new Date(Date.UTC(y, 0, 4)); const day = j.getUTCDay() || 7; j.setUTCDate(j.getUTCDate() - (day - 1) + (w - 1) * 7); return S(j); };
 export const normWk = s => { const m = String(s || '').match(/(\d{4})\D+(\d{1,2})/); return m ? m[1] + '-' + pad(+m[2]) : ''; };
 export const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+export const JOURS_C = JOURS.map(j => j[0].toUpperCase() + j.slice(1)); // « Sam. »
 export const JOURS_L = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 export const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const fd = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export const fdl = s => { const d = D(s); return JOURS_L[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
+// « Samedi 16 janv. »
+export const fdc = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export const fds = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1); };
 export const mn = h => { const m = String(h || '').match(/(\d{1,2})[:h](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+// « 14:30 » -> 870 (minutes) ; « 14 » -> 840
+export const mins = s => { const [h, mi] = String(s).split(':').map(Number); return h * 60 + (mi || 0); };
 export const hm = t => pad(Math.floor(t / 60)) + ':' + pad(t % 60);
 // Date du week-end en grand, numéro de semaine en petit : « 16-17 janv. » et « sem. 2 »
 const dn = d => d === 1 ? '1er' : String(d);
@@ -76,7 +81,7 @@ export function ville(s) {
   if (!ws.length) return '';
   if ((ws[0] === 'l' || ws[0] === 'd') && ws.length > 1) ws.splice(0, 2, ws[0] + "'" + ws[1]);
   const art = /^(le|la|les)$/.test(ws[0]) && ws.length > 1 ? mot(ws.shift()) + ' ' : '';
-  return art + ws.map((w, i) => i > 0 && PETITS.has(w) ? w : w.replace(/^(l'|d')?(.+)$/, (m0, ap, r) => (ap ? ap.toUpperCase().replace("'", "'").charAt(0) + "'" : '') + mot(r))).join('-');
+  return art + ws.map((w, i) => i > 0 && PETITS.has(w) ? w : w.replace(/^(l'|d')?(.+)$/, (m0, ap, r) => (ap ? ap[0].toUpperCase() + "'" : '') + mot(r))).join('-');
 }
 export function nice(s) {
   s = String(s || '').replace(/\s+/g, ' ').trim();
@@ -150,8 +155,6 @@ export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team =>
 export function ruleOk(m) { if (!m.dated || !RULES[dow(m.le)]) return true; const r = RULES[dow(m.le)][m.k]; return !!r && m.t >= r[0] && m.t <= r[1]; }
 export function plageOk(m) { const p = PLAGES[dow(m.le)]; if (!p) return true; return m.t >= p[0] && (m.t + m.dur <= p[1] || (dow(m.le) === 6 && LATE(m.k) && m.t === 1260)); }
 
-// Repère conflits, horaires hors règles, matchs sur indisponibilités, et propose un créneau
-// au Palais des Sports pour chaque match à domicile sans date.
 /* ---------- Contraintes des entraîneurs ----------
    eviter  : ne pas programmer l'équipe à domicile en même temps que les matchs d'une autre équipe
              (avant/apres : marge en minutes ; un déplacement de l'autre équipe bloque toute la journée)
@@ -182,12 +185,12 @@ const prefOk = (c, d, t) => dow(d) === c.jour && t >= c.de && t <= c.a;
 export const hh = s => s.replace(':00', 'h').replace(':', 'h');
 export const crTxt = (c, ENT) => JOURS[c.j] + ' ' + hh(c.de) + '-' + hh(c.a) + ' · ' + ((ENT && ENT.salles) || {})[c.s];
 export function entConflits(UP, ENT, TODAY) {
-  const out = [], eq = (ENT && ENT.equipes) || [], t2 = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const out = [], eq = (ENT && ENT.equipes) || [];
   for (const m of UP) {
     if (!m.dated || m.le < TODAY || dow(m.le) === 0) continue;
     const j = dow(m.le), a0 = m.t - (m.home ? 0 : 60), a1 = m.t + m.dur, mine = eq.find(e => e.team === m.team), cs = (mine && mine.coachs) || [];
     for (const e of eq) for (const c of e.cr) {
-      if (c.j !== j || !(a0 < t2(c.a) && a1 > t2(c.de))) continue;
+      if (c.j !== j || !(a0 < mins(c.a) && a1 > mins(c.de))) continue;
       const nm = e.label + ' (' + (e.coachs.join(', ') || '—') + ')';
       if (e === mine) out.push([m, 'pendant son entraînement : ' + crTxt(c, ENT)]);
       else if (cs.length && e.coachs.some(x => cs.includes(x))) out.push([m, 'pendant l\'entraînement ' + nm + ', même entraîneur : ' + crTxt(c, ENT)]);
@@ -198,8 +201,7 @@ export function entConflits(UP, ENT, TODAY) {
 }
 export function analyse(UP, IND, TODAY, ENT) {
   // indisponibilité sur toute la journée (sans heures) ou sur un créneau (de / à, « à » facultatif = jusqu'au soir)
-  const hm2 = s => { const [h, mi] = String(s).split(':').map(Number); return h * 60 + (mi || 0); };
-  const ind = new Set(IND.filter(i => !i.de).map(i => i.d)), part = IND.filter(i => i.de).map(i => [i.d, hm2(i.de), i.a ? hm2(i.a) : 24 * 60]);
+  const ind = new Set(IND.filter(i => !i.de).map(i => i.d)), part = IND.filter(i => i.de).map(i => [i.d, mins(i.de), i.a ? mins(i.a) : 24 * 60]);
   const horsPart = (d, t, dur) => !part.some(([pd, a, b]) => pd === d && t < b && t + dur > a);
   const booked = {}, clash = new Set(), A = { todo: [], wait: [], clash: [], rule: [], plage: [], ind: [], coach: [] };
   const C = team => CONTRAINTES.filter(c => c.team === team);
@@ -271,7 +273,7 @@ export function diff(oldUp, newUp, oldPast, newPast) {
     else if (o.le && (o.le !== n.le || o.h !== n.h)) items.push({ ty: 'modif', ...base, txt: n.dated ? when + ` (avant : ${fds(o.le)} à ${o.h})` : 'date retirée, à reconclure' });
   }
   const P = new Set(oldPast.map(m => m.code)), results = [];
-  if (newPast) for (const n of newPast.map(enrich)) if (n.code && !P.has(n.code) && String(n.scr).trim() !== '' && String(n.scv).trim() !== '') {
+  if (newPast) for (const n of newPast.map(enrich)) if (n.code && !P.has(n.code) && aScore(n)) {
     const a = n.home ? n.scr : n.scv, b = n.home ? n.scv : n.scr;
     results.push({ k: n.k, team: n.team, opp: n.opp, home: n.home, txt: `${a} – ${b}` });
   }
@@ -291,8 +293,10 @@ export function waText(CH, url) {
 
 /* ---------- Agendas (.ics et Google) ---------- */
 // Score du point de vue du club : « Victoire 38–34 »
+// score connu : les deux valeurs renseignées (un match reporté peut être « passé » sans score)
+export const aScore = m => String(m.scr ?? '').trim() !== '' && String(m.scv ?? '').trim() !== '';
 export function resultat(m) {
-  if (String(m.scr ?? '').trim() === '' || String(m.scv ?? '').trim() === '') return '';
+  if (!aScore(m)) return '';
   const a = +(m.home ? m.scr : m.scv), b = +(m.home ? m.scv : m.scr);
   return `${a > b ? 'Victoire' : a < b ? 'Défaite' : 'Nul'} ${a}–${b}`;
 }

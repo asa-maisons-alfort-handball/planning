@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { imprimable } from './imprimable.mjs';
 import { calendrierN2 } from './calendrier-n2.mjs';
+import { versionImports } from './versions.mjs';
 import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc } from '../assets/model.js';
 
 const out = '_site';
@@ -16,10 +17,10 @@ for (const f of ['index.html', 'admin.html']) {
   const p = out + '/' + f;
   writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`).replace(/href="calendrier\.pdf"/g, `href="calendrier.pdf?v=${Date.now().toString(36)}"`));
 }
-for (const f of ['public.js', 'admin.js', 'ui.js']) {
-  const p = out + '/assets/' + f;
-  writeFileSync(p, readFileSync(p, 'utf8').replace(/from '\.\/(model|ui)\.js'/g, `from './$1.js?v=${v}'`));
-}
+// …et dans tous les imports entre modules (admin/*.js compris) : sinon un module resté dans le cache du navigateur
+// peut être chargé avec un autre à jour, et une même bibliothèque l'être deux fois (avec et sans « ?v= »)
+const modules = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? (e.name === 'vendor' ? [] : modules(d + '/' + e.name)) : /\.js$/.test(e.name) ? [d + '/' + e.name] : []);
+for (const p of modules(out + '/assets')) writeFileSync(p, versionImports(readFileSync(p, 'utf8'), v));
 
 const p = withExt(JSON.parse(readFileSync('data/planning.json', 'utf8')), existsSync('data/ffhb.json') ? JSON.parse(readFileSync('data/ffhb.json', 'utf8')) : {});
 const up = (p.up || []).map(enrich);
@@ -39,7 +40,8 @@ const events = all.filter(m => m.code && m.wk).map(m => {
   if (m.dated) return { ...base, allDay: false, start: `${m.le}T${hm(m.t)}:00`, end: `${m.le}T${hm(Math.min(m.t + m.dur, 1439))}:00` };
   const sat = add(monOf(m.wk), 5); return { ...base, allDay: true, start: sat, end: add(sat, 2) };
 });
-const days = events.map(e => e.start.slice(0, 10)).sort();
+const days = events.map(e => e.start.slice(0, 10)).sort(), now = new Date().toISOString().slice(0, 10);
+if (!days.length) days.push(now); // aucune rencontre (début de saison) : plage autour d'aujourd'hui
 writeFileSync(`${out}/data/events.json`, JSON.stringify({
   updated: p.importedAt || '', from: add(days[0], -60), to: add(days[days.length - 1], 60),
   calendars: [...teams.map(t => ({ slug: slug(t.team), name: t.team })), { slug: 'club', name: 'Tous les matchs' }], events

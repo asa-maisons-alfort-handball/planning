@@ -36,7 +36,7 @@ export async function envoyer(force) {
       if (bad.length) { conflit = bad; banner(); return; }
     }
     const n = Q.count();
-    await commitOnline(A.files, 'Modifications faites hors ligne (' + n + ')\n\n- ' + A.msgs.join('\n- '));
+    await commitOnline(A.files, 'Modifications faites hors ligne (' + n + ')\n\n- ' + A.msgs.join('\n- '), true);
     Q.sent(); conflit = null; net.off = false;
     await app.reload();
     say('Envoyé : le site sera à jour d\'ici une à deux minutes.');

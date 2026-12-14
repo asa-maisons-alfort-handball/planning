@@ -1,6 +1,6 @@
 import { aContacter, esc, add, monOf, fd, fds, hm } from '../model.js';
 import { chip, ha } from '../ui.js';
-import { $, TODAY, S, app, say, saved, commit, stOut, pretOf, sansPret } from './core.js';
+import { $, TODAY, S, app, saveSettings, pretOf, sansPret } from './core.js';
 
 export function figs() {
   const A = S.AN.A, C = conflitsOuverts(), nX = Object.values(C).reduce((n, l) => n + l.length, 0);
@@ -44,10 +44,7 @@ function conflitsOuverts() {
   for (const t in C) C[t] = C[t].filter(c => !S.RES.some(r => r.k === c.k));
   return C;
 }
-async function saveRes(res, what) {
-  try { await commit({ 'data/settings.json': stOut({ resolus: res }) }, 'Conflits : ' + what); S.RES = res; app.render(); saved('Enregistré. Le site sera à jour d\'ici une à deux minutes.'); }
-  catch (err) { say('Enregistrement refusé par GitHub (' + err.message + ').'); }
-}
+const saveRes = (res, what) => saveSettings({ RES: res }, 'Conflits : ' + what, 'Enregistré. Le site sera à jour d\'ici une à deux minutes.');
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-res],[data-resok],[data-resno],[data-reopen]'); if (!t) return;
   if (t.dataset.res) { const act = t.closest('.act'); act.innerHTML = `<input class="rc" type="text" maxlength="200" placeholder="Commentaire (facultatif)" style="min-height:36px;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:var(--bg);color:var(--ink)"><button class="cp" data-resok="${esc(t.dataset.res)}" data-d="${esc(t.dataset.d)}" data-ty="${esc(t.dataset.ty)}">Valider</button><button class="cp" data-resno="1">Annuler</button>`; act.style.flexWrap = 'wrap'; act.querySelector('input').focus(); }

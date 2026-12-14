@@ -1,4 +1,4 @@
-import { today } from '../model.js';
+import { today, mins } from '../model.js';
 import { createQueue, ser } from '../queue.js';
 
 export const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning';
@@ -32,9 +32,13 @@ export async function gh(path, opt = {}) {
   if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
   return opt.raw ? r.text() : r.json();
 }
-export async function readJson(p, dflt) {
+// Version de main (commit) sur laquelle reposent les données affichées. Avant d'enregistrer, on vérifie qu'aucun autre
+// enregistrement (autre appareil, autre personne) n'a modifié les données depuis : sinon il serait écrasé sans le savoir.
+export const head = { sha: null };
+export const CONFLIT = 'Les données ont été modifiées ailleurs depuis l\'ouverture de la page (autre appareil ou autre personne) : rien n\'a été enregistré. Recharge la page, puis refais la modification.';
+export async function readJson(p, dflt, ref = BRANCH) {
   if (!local()) {
-    try { const t = await gh('/contents/' + p + '?ref=' + BRANCH, { raw: true }); Q.remember(p, t); return JSON.parse(t); }
+    try { const t = await gh('/contents/' + p + '?ref=' + ref, { raw: true }); Q.remember(p, t); return JSON.parse(t); }
     catch (e) {
       if (e.status === 404) { Q.remember(p, null); return dflt; }
       if (!unreachable(e)) throw e;
@@ -43,12 +47,18 @@ export async function readJson(p, dflt) {
   }
   const o = Q.read(p); return o === undefined ? dflt : o;
 }
-export async function commitOnline(files, message) { // un seul commit pour plusieurs fichiers
+// un seul commit pour plusieurs fichiers ; force : sans contrôle des modifications faites ailleurs (envoi hors ligne, qui a le sien)
+export async function commitOnline(files, message, force = false) {
   const ref = await gh('/git/ref/heads/' + BRANCH), base = ref.object.sha;
+  if (!force && head.sha && base !== head.sha) {
+    const cmp = await gh('/compare/' + head.sha + '...' + base);
+    if ((cmp.files || []).some(f => DATA.includes(f.filename) || f.filename in files)) { const e = new Error(CONFLIT); e.status = 409; throw e; }
+  }
   const c = await gh('/git/commits/' + base);
   const tree = await gh('/git/trees', { method: 'POST', body: { base_tree: c.tree.sha, tree: Object.entries(files).map(([path, o]) => ({ path, mode: '100644', type: 'blob', content: ser(o) })) } });
   const nc = await gh('/git/commits', { method: 'POST', body: { message, tree: tree.sha, parents: [base] } });
   await gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: nc.sha } });
+  head.sha = nc.sha;
 }
 // Enregistre sur GitHub, ou dans la file d'attente de cet appareil s'il est injoignable. Renvoie 'ok' ou 'queued'.
 export async function commit(files, message) {
@@ -60,10 +70,16 @@ export async function commit(files, message) {
 }
 export const saved = t => say(Q.count() ? 'Enregistré sur cet appareil. Il sera envoyé à GitHub quand tu cliqueras sur « Envoyer à GitHub », en haut de la page.' : t);
 
-// contenu complet de data/settings.json (chaque enregistrement le réécrit en entier)
-export const stOut = (o = {}) => ({ indispos: S.IND, prets: S.PRETS, resolus: S.RES, ...(S.N2S ? { n2Envoye: S.N2S } : {}), ...(S.MAIR ? { mairie: S.MAIR } : {}), ...(S.COA ? { coachs: S.COA } : {}), ...o });
+// contenu complet de data/settings.json (chaque enregistrement le réécrit en entier) ; v : état S, avec les changements à enregistrer
+export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}) });
+// Enregistre un changement des réglages (ex. { RES: [...] }) : l'état S n'est modifié qu'une fois l'enregistrement accepté (GitHub ou file d'attente)
+export async function saveSettings(patch, message, ok) {
+  try { await commit({ 'data/settings.json': stOut({ ...S, ...patch }) }, message); }
+  catch (err) { say(err.status === 409 ? err.message : (err.status ? 'Enregistrement refusé par GitHub (' : 'Enregistrement impossible (') + err.message + ').'); return false; }
+  Object.assign(S, patch); app.render(); saved(ok); return true;
+}
 export const atJ = m => m.home && !m.pds && /juilliott/i.test(m.salle || '');
-export const mins = s => { const [h, mi] = String(s).split(':').map(Number); return h * 60 + (mi || 0); };
+export { mins };
 export const pretOf = d => S.PRETS.find(p => p.d === d);
 export const couvre = m => { const p = pretOf(m.le); return !!p && m.t >= mins(p.de) && (!p.a || m.t + m.dur <= mins(p.a)); };
 export function say(t) { const m = $('#msg'); m.textContent = t; m.classList.toggle('on', !!t); }
