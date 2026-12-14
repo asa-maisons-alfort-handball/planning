@@ -963,3 +963,50 @@ body:not(.pub) .top .btn{border-color:rgba(255,255,255,.45)}
 @media (min-width:700px){
  body{min-height:calc(100vh + var(--stickoff,0px))}
 }
+
+/* ===== Admin : barre latérale sur ordinateur (maquette « version 4 », 14/12/2026) ===== */
+.side,.vt{display:none}
+/* coins droits partout dans l'admin (les ronds restent ronds) */
+body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1,.cp,.drop,.prev,.track,.dbox,.blk,.wa,.rap,.demnew,.dst,.login,.login input,.indf input,.indf select,.clash,.puis,.trs,.blk .xb,#msg,.tab .n){border-radius:2px!important}
+@media (min-width:1000px){
+ body:not(.pub){--side:184px;background:#f4f4f2;min-height:0}
+ body:not(.pub) #app{padding-left:var(--side)}
+ body:not(.pub) .astrip{display:none}
+ /* colonne noire : identité en haut, onglets, liens en bas */
+ body:not(.pub) .side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--side);z-index:110;background:#1f1f1f;color:#fff}
+ .side .sbrand{height:96px;box-sizing:border-box;padding:20px 14px 0;border-bottom:4px solid #c4161c}
+ .side .sbrand p{margin:0 0 6px;font-size:11px;font-weight:600;color:#bdbdbd}
+ .side .sbrand .sname{margin:0;font:600 18px/1.1 Oswald,sans-serif;text-transform:uppercase;color:#fff}
+ .side .sfoot{margin-top:auto;padding:14px;border-top:1px solid #333;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.35;color:#bdbdbd}
+ .side .sfoot a{color:#bdbdbd;text-decoration:none}
+ .side .sfoot a:hover{color:#fff;text-decoration:underline}
+ body:not(.pub) .top .tabs{position:fixed;left:0;top:96px;width:var(--side);z-index:111;max-height:calc(100vh - 96px - 150px);overflow-y:auto;display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;margin:0;padding:12px 0}
+ body:not(.pub) .tab,body:not(.pub) .tab[aria-current=page]{height:42px;min-height:42px;padding:0 14px;justify-content:flex-start;font-size:15px;letter-spacing:.04em;color:#c9c9c9;background:transparent;box-shadow:none;white-space:nowrap}
+ body:not(.pub) .tab:hover{color:#fff;background:#2a2a2a}
+ body:not(.pub) .tab[aria-current=page]{background:#c4161c;color:#fff}
+ body:not(.pub) .tab .n{margin-left:auto;background:#c4161c;color:#fff;padding:0 6px;line-height:20px}
+ body:not(.pub) .tab[aria-current=page] .n{background:#1f1f1f}
+ /* en-tête du contenu : nom de l'onglet à gauche, chiffres clés à droite */
+ body:not(.pub) header.top{position:static;height:auto;min-height:0;padding:28px 40px 0;background:transparent;color:var(--ink)}
+ body:not(.pub) .top>.wrap{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;max-width:1240px;margin:0 auto}
+ body:not(.pub) .top .head{height:auto;padding:0;flex:none}
+ body:not(.pub) .top .club,body:not(.pub) .top h1{display:none}
+ body:not(.pub) .vt{display:block;margin:0;font:500 34px/1 Oswald,sans-serif;text-transform:uppercase;color:#111;white-space:nowrap}
+ body:not(.pub) .top .figs{position:static;display:flex;gap:8px;height:auto;margin:0;top:auto}
+ body:not(.pub) .top .fig1{display:flex;align-items:center;gap:12px;height:auto;padding:8px 14px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+ body:not(.pub) .top .fig1 b{font:600 28px/1 Oswald,sans-serif;color:#111}
+ body:not(.pub) .top .fig1.hot b{color:#c4161c}
+ body:not(.pub) .top .fig1 span{font-size:12px;line-height:1.25;color:var(--mut)}
+ body:not(.pub) main.wrap{box-sizing:border-box;max-width:1320px;padding:22px 40px 56px;min-height:0}
+ /* titres des onglets : un cran sous le nom de l'onglet */
+ body:not(.pub) main section>h2{font:500 22px/1.1 Oswald,sans-serif!important;text-transform:uppercase;color:#111;margin:0 0 10px}
+ body:not(.pub) main h3{font-family:Oswald,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.02em}
+ body:not(.pub) .drop,body:not(.pub) .demnew,body:not(.pub) .prev,body:not(.pub) .login{background:#fff}
+ #v-communication>h2:first-child{display:none}
+ body:not(.pub) .hist,body:not(.pub) .trt{background:transparent}
+ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+}
+@media (min-width:1000px) and (max-width:1279px){
+ body:not(.pub) .top .fig1{white-space:normal;padding:8px 10px;gap:8px}
+ body:not(.pub) .top .fig1 span{max-width:130px}
+}
