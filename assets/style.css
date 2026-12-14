@@ -196,7 +196,7 @@ body:not(.pub) .top .club{display:none}
 .legend:has(.lgrow){flex-direction:column;gap:8px}
 .lgrow{display:flex;flex-wrap:wrap;gap:6px 16px}
 .fsheet{display:contents}
-.fgrab,.fhead,.fgo,.fab,.fscrim{display:none}
+.fgrab,.fhead,.fgo,.fab,.fscrim,.fresetd{display:none}
 .dsel,.filters .opts.dsel,.tgl,.lgic,.nhero{display:none}
 /* Téléphone : case « semaines passées » sur une ligne, croix de fermeture de la légende */
 .lgx{display:none}
@@ -269,8 +269,8 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .fsheet #locBar,.fsheet #dateBar{display:none}
  .fsheet .filters select{display:block;width:100%;min-height:0;height:22px;border:0;padding:0 22px 0 0;background-color:transparent;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;background-position:right 0 center;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
  .fsheet .filters .bar:nth-child(2){width:140px}
- .fsheet .filters .bar:nth-child(3){width:76px}
- .fsheet .filters .bar:nth-child(4){width:126px}
+ .fsheet .filters .bar:nth-child(3){width:112px}
+ .fsheet .filters .bar:nth-child(4){width:150px}
  .fsheet .filters .bpast{margin-left:auto;flex:none;padding:0 9px}
  .fsheet .bpast label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
  .fsheet .bpast input{position:absolute;opacity:0;width:1px;height:1px}
@@ -298,8 +298,13 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .fsheet .filters .bar{justify-content:flex-start;padding-top:9px;padding-bottom:7px}
  .fsheet .filters .bar .opts{flex:1;align-items:center}
  .fsheet .filters .opts.dsel{display:flex}
+ /* Filtre actif : valeur sur fond blanc, comme la catégorie choisie ; bouton pour tout réinitialiser */
+ .fsheet .filters .bar.on select{background-color:#fff;height:30px;margin:-4px 0;padding:0 26px 0 8px;border-radius:9px;background-position:right 9px center}
+ .fsheet .fresetd{display:flex;align-items:center;gap:6px;position:absolute;right:2px;top:calc(100% + 4px);height:18px;padding:0;border:0;background:transparent;color:#1f1f1f;font:600 13px Roboto,sans-serif;cursor:pointer;white-space:nowrap}
+ .fsheet .fresetd[hidden]{display:none}
+ .fsheet .fresetd:hover{text-decoration:underline}
 }
-@media (min-width:700px){@container fs (max-width:1025px){
+@media (min-width:700px){@container fs (max-width:1100px){
  /* Barre trop étroite pour une seule ligne : catégories en haut, le reste dessous */
  .fsheet .filters{flex-wrap:wrap}
  .fsheet .filters .bar:first-child{flex-basis:100%}

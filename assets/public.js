@@ -76,6 +76,9 @@ function planning() {
   for (const g of gs) g.open = !MOB.matches || ouv.includes(g);
   const nf = (F.cat !== 'ALL') + (F.team !== 'ALL') + (F.loc !== 'ALL') + (F.st !== 'ALL') + F.past;
   $('#fn').textContent = nf || ''; $('#fn').hidden = !nf;
+  // Ordinateur : tuile d'un filtre actif mise en évidence, bouton « Réinitialiser » visible dès qu'un filtre est appliqué
+  [['#team', F.team], ['#locSel', F.loc], ['#stSel', F.st], ['#fPast', F.past ? 'x' : 'ALL']].forEach(([s, v]) => $(s).closest('.bar').classList.toggle('on', v !== 'ALL'));
+  $('#fresetd').hidden = !nf;
   const nm = UP.filter(m => okf(m, 0) && (!m.dated || m.le >= TODAY)).length;
   $('#fgo').textContent = `Voir ${nm} match${nm > 1 ? 's' : ''}`;
 }
@@ -169,7 +172,9 @@ $('#fscrim').addEventListener('click', closeSheet);
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
 }
 $('#fgo').addEventListener('click', () => { closeSheet(); window.scrollTo({ top: 0 }); });
-$('#freset').addEventListener('click', () => { Object.assign(F, { cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }); save(); bars(); planning(); });
+const resetF = () => { Object.assign(F, { cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }); save(); bars(); planning(); };
+$('#freset').addEventListener('click', resetF);
+$('#fresetd').addEventListener('click', () => { resetF(); $('#catBar .chip').focus({ preventScroll: true }); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); $('#fab').focus({ preventScroll: true }); } });
 const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open = !MOB.matches; });
 (MOB.addEventListener ? MOB.addEventListener.bind(MOB) : MOB.addListener.bind(MOB))('change', () => { closeSheet(); folds(); planning(); weekend(); });
