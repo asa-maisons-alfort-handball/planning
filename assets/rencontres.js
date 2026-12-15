@@ -31,7 +31,7 @@ export function enrich(m) {
   // Coupes : c'est toujours l'équipe 1 de la catégorie qui joue (Gilles, 09/12/2026) ; chez les seniors, c'est la D1
   // R1 (ex-Pré-Nat) : équipe de l'Entente programmée par Saint-Maur, lue sur ffhandball.fr (m.ext)
   else if (k === 'SEN') team = /regionale 1/i.test(m.comp) ? 'Seniors R1' : /departemental 3/i.test(m.comp) ? 'Seniors D3' : 'Seniors D1';
-  else team = CATS[k][0] + ' · équipe ' + ((String(mine).match(/HB\s*(\d)\s*$/) || [0, '1'])[1]);
+  else team = CATS[k][0] + String.fromCharCode(64 + +(String(mine).match(/HB\s*(\d)\s*$/) || [0, '1'])[1]);
   const t = mn(m.h), dated = !!(m.le && t != null);
   const wk = m.le ? wkOf(m.le) : normWk(m.sem);
   const pds = home && (/palais des sports/i.test(m.salle || '') || (!m.salle && !m.ext));
@@ -41,7 +41,7 @@ export function enrich(m) {
 // Ajoute les matchs lus sur ffhandball.fr (data/ffhb.json) à ceux de Gesthand, sans doublon
 export const withExt = (p, x) => { const have = new Set([...(p.up || []), ...(p.past || [])].map(m => m.code)), add2 = l => (l || []).filter(m => !have.has(m.code));
   return { ...p, up: [...(p.up || []), ...add2(x && x.up)], past: [...(p.past || []), ...add2(x && x.past)] }; };
-export const tnOf = team => { const n = String(team).match(/équipe (\d)/); return n ? +n[1] : (/D3/.test(team) ? 2 : /R1/.test(team) ? 3 : 1); };
+export const tnOf = team => { const n = String(team).match(/^U\d+([A-Z])$/); return n ? n[1].charCodeAt(0) - 64 : (/D3/.test(team) ? 2 : /R1/.test(team) ? 3 : 1); };
 export const rankTeam = team => /R1/.test(team) ? 0 : /D1/.test(team) ? 1 : /D3/.test(team) ? 2 : 0;
 // [fond, texte] : texte blanc pour toutes les équipes à partir des U13
 export function shade(k, team) {
@@ -50,12 +50,12 @@ export function shade(k, team) {
   const fond = PALETTE[k][3 - Math.min(Math.max(n, 1), 3)];
   return [fond, k === 'U11' ? '#230508' : '#fff'];
 }
-export const catShade = k => shade(k, k === 'SEN' ? 'Seniors D1' : k === 'N2' ? 'N2 (Entente)' : CATS[k][0] + ' · équipe 1');
+export const catShade = k => shade(k, k === 'SEN' ? 'Seniors D1' : k === 'N2' ? 'N2 (Entente)' : CATS[k][0] + 'A');
 // style d'une pastille ou d'un bloc d'équipe (fond, texte) ; acc : couleur d'accent (barres, points)
 export const sty = s => `background:${s[0]};color:${s[1]}`;
 export const acc = s => s[0];
-// Adresse stable des agendas : « U11 · équipe 1 » donne toujours moins-11-ans-equipe-1
-export const slug = team => team.replace(/^U(\d+)\b/, '-$1 ans').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Adresse stable des agendas (des abonnés l'utilisent) : « U11A » donne toujours moins-11-ans-equipe-1
+export const slug = team => team.replace(/^(U\d+)([A-Z])$/, (_, c, l) => `${c} équipe ${l.charCodeAt(0) - 64}`).replace(/^U(\d+)\b/, '-$1 ans').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^-/, 'moins-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const stOf = (m, past) => past ? 'done' : !m.dated ? (m.home && !m.ext ? 'todo' : 'wait') : 'done';
 export const sortTeams = list => [...new Set(list.map(m => m.team))].map(team => ({ team, k: list.find(m => m.team === team).k }))
   .sort((a, b) => TEAM_CAT_ORDER.indexOf(a.k) - TEAM_CAT_ORDER.indexOf(b.k) || rankTeam(a.team) - rankTeam(b.team) || a.team.localeCompare(b.team));

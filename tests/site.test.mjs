@@ -41,7 +41,7 @@ test('textes d\'explication : aucune largeur limitée, justification générale'
 });
 
 /* ---------- données ---------- */
-const TEAM = /^(N2 \(Entente\)|Seniors (D1|D3|R1)|U(11|13|15|18) · équipe [123])$/;
+const TEAM = /^(N2 \(Entente\)|Seniors (D1|D3|R1)|U(11|13|15|18)[ABC])$/;
 test('données : fichiers JSON valides', () => {
   for (const f of readdirSync(new URL('../data', import.meta.url))) JSON.parse(read('data/' + f));
 });

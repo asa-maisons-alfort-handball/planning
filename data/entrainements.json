@@ -122,7 +122,7 @@
    ]
   },
   {
-   "team": "U18 · équipe 1",
+   "team": "U18A",
    "label": "U18",
    "coachs": [
     "Julien M."
@@ -143,8 +143,8 @@
    ]
   },
   {
-   "team": "U13 · équipe 1",
-   "label": "U13 A",
+   "team": "U13A",
+   "label": "U13A",
    "coachs": [
     "Thomas M."
    ],
@@ -164,8 +164,8 @@
    ]
   },
   {
-   "team": "U13 · équipe 2",
-   "label": "U13 B",
+   "team": "U13B",
+   "label": "U13B",
    "coachs": [
     "Noah M."
    ],
@@ -185,8 +185,8 @@
    ]
   },
   {
-   "team": "U11 · équipe 1",
-   "label": "U11 A",
+   "team": "U11A",
+   "label": "U11A",
    "coachs": [
     "Gabriel S."
    ],
@@ -206,8 +206,8 @@
    ]
   },
   {
-   "team": "U11 · équipe 2",
-   "label": "U11 B",
+   "team": "U11B",
+   "label": "U11B",
    "coachs": [
     "Raphael C."
    ],
@@ -227,7 +227,7 @@
    ]
   },
   {
-   "team": "U11 · équipe 3",
+   "team": "U11C",
    "label": "U9/U11 C",
    "coachs": [
     "Vincent R."

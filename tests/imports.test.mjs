@@ -25,9 +25,9 @@ test('diff : rien ne change', () => {
   assert.deepEqual(diff([m], [m], [], []), { items: [], results: [] });
 });
 test('message WhatsApp', () => {
-  const CH = { at: '2026-12-12T10:00:00Z', items: [{ ty: 'nouveau', team: 'U11 · équipe 1', home: true, opp: 'X', txt: 'sam. 09/01 à 14:00' }, { ty: 'modif', team: 'Seniors D1', home: false, opp: 'Y', txt: 'sam. 16/01 à 20:00 (avant : sam. 16/01 à 19:00)' }], results: [] };
+  const CH = { at: '2026-12-12T10:00:00Z', items: [{ ty: 'nouveau', team: 'U11A', home: true, opp: 'X', txt: 'sam. 09/01 à 14:00' }, { ty: 'modif', team: 'Seniors D1', home: false, opp: 'Y', txt: 'sam. 16/01 à 20:00 (avant : sam. 16/01 à 19:00)' }], results: [] };
   const t = waText(CH, 'https://site/');
-  assert.match(t, /\*Nouveaux matchs\*/); assert.match(t, /\*Changements\*/); assert.match(t, /U11 · équipe 1 contre X/); assert.match(t, /Seniors D1 à Y/); assert.match(t, /https:\/\/site\/$/);
+  assert.match(t, /\*Nouveaux matchs\*/); assert.match(t, /\*Changements\*/); assert.match(t, /U11A contre X/); assert.match(t, /Seniors D1 à Y/); assert.match(t, /https:\/\/site\/$/);
   assert.match(waText({ at: CH.at, items: [], results: [] }, 'u'), /Pas de changement/);
   assert.match(waText({ at: '', items: [], results: [] }), /prêt après le prochain import/);
 });

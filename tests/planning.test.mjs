@@ -5,9 +5,9 @@ import { ruleOk, plageOk, analyse, dow, wkOf, add, monOf, entConflits, aContacte
 import { mk, TODAY, away, undated, t } from './helpers.mjs';
 
 const ENT = { salles: { PDS: 'Palais des Sports', DEL: 'Delacroix' }, equipes: [
-  { team: 'U11 · équipe 1', label: 'U11 A', coachs: ['Gabriel S.'], cr: [{ j: 2, de: '18:00', a: '20:00', s: 'DEL' }] },
-  { team: 'U18 · équipe 1', label: 'U18', coachs: ['Julien M.'], cr: [{ j: 2, de: '19:00', a: '20:15', s: 'PDS' }] },
-  { team: 'U11 · équipe 3', label: 'U11 C', coachs: ['Vincent R.'], cr: [{ j: 1, de: '18:00', a: '19:15', s: 'PDS' }] },
+  { team: 'U11A', label: 'U11A', coachs: ['Gabriel S.'], cr: [{ j: 2, de: '18:00', a: '20:00', s: 'DEL' }] },
+  { team: 'U18A', label: 'U18', coachs: ['Julien M.'], cr: [{ j: 2, de: '19:00', a: '20:15', s: 'PDS' }] },
+  { team: 'U11C', label: 'U11C', coachs: ['Vincent R.'], cr: [{ j: 1, de: '18:00', a: '19:15', s: 'PDS' }] },
   { team: 'Seniors D3', label: 'D3', coachs: ['Vincent R.'], cr: [] },
   { team: null, label: 'École', coachs: ['Christophe V.'], cr: [{ j: 6, de: '09:00', a: '11:00', s: 'PDS' }] }] };
 
@@ -82,12 +82,12 @@ test('une proposition évite les matchs déjà fixés et les indisponibilités',
   assert.equal(s3, null, 'rien de possible');
 });
 test('contraintes des entraîneurs', () => {
-  // U11 équipe 1 : pas en même temps qu'un match N2 (l'entraîneur joue en N2)
+  // U11A : pas en même temps qu'un match N2 (l'entraîneur joue en N2)
   const n2 = mk({ comp: 'championnat nationale 2', rec: 'MAISONS-ALFORT / SAINT-MAUR 94 (N2)', vis: 'RUEIL', le: '2027-01-09', h: '18:30' });
   const u11 = mk({ rec: 'ASA MAISONS ALFORT HB', h: '17:30' });
   assert.equal(analyse([n2, u11], [], TODAY).A.coach.length, 1, 'U11 à 17h30-18h30 juste avant le N2 de 18h30 (marge 90 min)');
   assert.equal(analyse([n2, mk({ h: '14:00' })], [], TODAY).A.coach.length, 0);
-  // U11 équipe 3 : préfère le dimanche matin
+  // U11C : préfère le dimanche matin
   const e3 = h => mk({ rec: 'ASA MAISONS ALFORT HB 3', le: '2027-01-10', h });
   assert.equal(analyse([e3('10:00')], [], TODAY).A.coach.length, 0);
   assert.equal(analyse([mk({ rec: 'ASA MAISONS ALFORT HB 3', h: '14:00' })], [], TODAY).A.coach.length, 1, 'samedi 14h : contre la préférence');
@@ -125,5 +125,5 @@ test('entraînements : trajet avant un match à l\'extérieur', () => {
 test('coach à consulter avant de conclure : U18 et entraîneurs qui jouent en senior (COACHS_JOUEURS)', () => {
   assert.match(aContacter(mk({ comp: 'championnat -18 ans masculins' })), /contraintes de ses joueurs/);
   for (const team of COACHS_JOUEURS) assert.match(aContacter({ k: 'U11', team }), /WhatsApp/, team);
-  assert.equal(aContacter({ k: 'U11', team: 'U11 · équipe 2' }), '');
+  assert.equal(aContacter({ k: 'U11', team: 'U11B' }), '');
 });
