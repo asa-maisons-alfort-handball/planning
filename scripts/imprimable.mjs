@@ -66,7 +66,7 @@ export function imprimable(all, settings, importedAt, today) {
 body{margin:0;font-family:Roboto,sans-serif;color:#10223a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{page-break-after:always;break-after:page;display:flex;flex-direction:column;gap:3mm;min-height:277mm}
 .page:last-child{page-break-after:auto;break-after:auto}
-header{background:#161616;color:#fff;border-radius:.8mm;padding:4mm 5mm}
+header{background:#1f1f1f;color:#fff;border-radius:.8mm;padding:4mm 5mm}
 .club{font-size:8pt;font-weight:600;color:#bdbdbd;display:flex;align-items:center;gap:2mm}.club i{width:2.4mm;height:2.4mm;border-radius:50%;background:#c4161c}
 h1{margin:1.5mm 0 1mm;font:500 22pt/1 Oswald,sans-serif;text-transform:uppercase}
 header p{margin:0;font-size:8pt;color:#bdbdbd}
