@@ -5,10 +5,13 @@ export const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning';
 export const BRANCH = 'main';
 // adresse du site et expiration du jeton : réglées dans assets/reglages.js
 export { SITE, JETON_EXPIRE };
+// Les deux sauvegardes automatiques : chacune écrit la date de sa dernière réussite dans un petit dépôt public
+export const ETAT = 'vwarckol/planning-sauvegarde-etat';
+export const SAUVEGARDES = [{ f: 'lundi.txt', nom: 'du lundi', depot: 'vwarckol/planning-sauvegarde' }, { f: 'jeudi.txt', nom: 'du jeudi', depot: 'asa-maisonsalfort-handball/planning-sauvegarde' }];
 export const $ = s => document.querySelector(s);
 export const TODAY = today();
 // état partagé entre les onglets (un module ne peut pas réaffecter une variable importée : tout passe par cet objet)
-export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null };
+export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, SAUV: null };
 // render() est branchée par admin.js au démarrage (évite les imports circulaires)
 export const app = { render() { }, banner() { }, reload() { } };
 

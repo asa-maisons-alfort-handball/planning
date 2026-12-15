@@ -8,7 +8,7 @@ import { indispos } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
 import { demandes } from './admin/demandes.js';
 import { bilanAdmin } from './admin/bilan.js';
-import { rappels } from './admin/rappels.js';
+import { rappels, lireSauvegardes } from './admin/rappels.js';
 import './admin/importer.js';
 import './admin/sauvegarde.js';
 import { banner } from './admin/hors-ligne.js';
@@ -54,6 +54,7 @@ async function load() {
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); S.EXT = r.ok ? await r.json() : {}; } catch { S.EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); S.ENT = r.ok ? await r.json() : null; } catch { S.ENT = null; }
   say(''); render();
+  if (!local()) lireSauvegardes(); // sans attendre : l'admin ne dépend pas de cette lecture
 }
 
 function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); bilanAdmin(); }

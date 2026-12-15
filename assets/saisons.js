@@ -66,3 +66,5 @@ export function rappelJeton(jour, expiration) {
   const debut = new Date(Date.UTC(y, mo - 2, q)).toISOString().slice(0, 10);
   return jour < debut ? null : { debut, expire: jour > expiration };
 }
+// date (ISO) de la dernière sauvegarde réussie, ou null si elle n'a jamais été signalée : en retard au-delà de 8 jours
+export const sauvegardeEnRetard = (jour, date) => !date || (Date.parse(jour) - Date.parse(date)) / 86400000 > 8;
