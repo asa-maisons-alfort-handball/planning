@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mk, away, t, undated } from './helpers.mjs';
-import { aScore, resultat, cat, DUR, esc, slug, nice, notStarted, shade } from '../assets/model.js';
+import { aScore, resultat, cat, DUR, esc, slug, nice, nomCourt, notStarted, shade } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 
 test('match passé sans score (reporté) : ni « Nul », ni NaN', () => {
@@ -63,4 +63,13 @@ test('ordre des équipes : de la N2 aux U11, puis numéros croissants', async ()
   const { sortTeams } = await import('../assets/model.js');
   const list = [['U11 · équipe 2', 'U11'], ['Seniors D3', 'SEN'], ['U13 · équipe 1', 'U13'], ['N2 (Entente)', 'N2'], ['Seniors R1', 'SEN'], ['U11 · équipe 1', 'U11'], ['U18 · équipe 1', 'U18'], ['Seniors D1', 'SEN']].map(([team, k]) => ({ team, k }));
   assert.deepEqual(sortTeams(list).map(t => t.team), ['N2 (Entente)', 'Seniors R1', 'Seniors D1', 'Seniors D3', 'U18 · équipe 1', 'U13 · équipe 1', 'U11 · équipe 1', 'U11 · équipe 2']);
+});
+
+test('nomCourt : une seule forme courte, avec « · », sans « équipe » ni « (Entente) »', () => {
+  assert.equal(nomCourt('U11 · équipe 1'), 'U11 · 1');
+  assert.equal(nomCourt('U18 · équipe 3'), 'U18 · 3');
+  assert.equal(nomCourt('N2 (Entente)'), 'N2');
+  assert.equal(nomCourt('Seniors R1'), 'Seniors R1');
+  assert.equal(nomCourt('Seniors D3', { seniors: false }), 'D3');
+  assert.equal(nomCourt('U13 · équipe 2', { seniors: false }), 'U13 · 2');
 });

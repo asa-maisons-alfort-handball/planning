@@ -1,4 +1,4 @@
-import { prochains, enCours, analyse, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, shade, catShade } from './model.js';
+import { prochains, enCours, analyse, nomCourt, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, shade, catShade } from './model.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -109,7 +109,7 @@ function weekend() {
   $('#wCal').innerHTML = `<div class="wd2">${DAYS.map((d, i) => `${i === DAYS.length - 2 && i % 2 ? '<div class="wfill"></div>' : ''}<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${weekendHtml(dayList(d), d, IND, MOB.matches ? 47 : 64)}</div>`).join('')}</div>`;
   const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated), nP = todo.filter(m => m.sug).length, rest = sortPending(todo.filter(m => !m.sug));
   $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? (nP ? `<span class="o"><b>${nP}</b> provisoire${nP > 1 ? 's' : ''}</span>` : '') + (rest.length ? `<span class="av"><b>${rest.length}</b> ${rest.some(m => m.home && !m.ext) ? 'pas encore fixé' + (rest.length > 1 ? 's' : '') : 'à venir'}</span>` : '') : '<span class="g">Tout est fixé</span>'}`;
-  $('#wTodo').innerHTML = rest.length ? `<h3 class="day">Match du week-end pas encore fixés</h3>` + rest.map(m => `<div class="up wtr"><span class="wtc">${chip(m.k, m.team.replace(' · équipe ', ' éq. '))}<span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span></span><span class="wto">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>${statusTag(m, 0)}</div>`).join('') : '';
+  $('#wTodo').innerHTML = rest.length ? `<h3 class="day">Match du week-end pas encore fixés</h3>` + rest.map(m => `<div class="up wtr"><span class="wtc">${chip(m.k, m.team, nomCourt(m.team))}<span class="dx ${m.home ? 'h' : 'a'}">${m.home ? 'DOM' : 'EXT'}</span></span><span class="wto">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>${statusTag(m, 0)}</div>`).join('') : '';
 }
 
 /* ---------- Mon équipe ---------- */
@@ -117,7 +117,7 @@ function equipe() {
   const ts = sortTeams([...UP, ...PAST]);
   MY = MY.filter(x => ts.some(t => t.team === x));
   const full = MY.length >= 2;
-  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${sh[0]};--f:${sh[1]}">${esc(t.team.replace(' · équipe ', ' · ').replace(' (Entente)', ''))}</button>`; }).join('');
+  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${sh[0]};--f:${sh[1]}">${esc(nomCourt(t.team))}</button>`; }).join('');
   $('#tcount').textContent = MY.length ? `${MY.length} sur 2 choisie${MY.length > 1 ? 's' : ''}` : 'touche une équipe';
   const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 64;
   pillArrows();
@@ -138,7 +138,7 @@ function agendas() {
     const nx = prochains(list, TODAY)[0], L = links(s);
     const d = nx && (nx.dated ? nx.le : nx.sug?.d), q = nx && quand(nx, TODAY);
     const qd = !nx ? '' : d ? `${fds(d)} à ${q.heure}${nx.dated ? '' : ' (provisoire)'}` : `week-end ${q.big}`;
-    return `<div class="card"><h3 style="font-size:19px">${k ? (team.includes(' · équipe ') ? `<span class="lg">${chip(k, team)}</span><span class="sh">${chip(k, team).replace(' · équipe ', ' · ')}</span>` : chip(k, team)) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${qd} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
+    return `<div class="card"><h3 style="font-size:19px">${k ? (team.includes(' · équipe ') ? `<span class="lg">${chip(k, team)}</span><span class="sh">${chip(k, team, nomCourt(team))}</span>` : chip(k, team)) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${qd} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
     <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}"><span class="lg">S'abonner sur iPhone</span><span class="sh">＋ Agenda</span></a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener"><span class="lg">Ajouter à Google Agenda</span><span class="sh">＋ Agenda</span></a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
   };
   // L'agenda de tout le club en premier, puis une catégorie par ligne, de la N2 aux U11
