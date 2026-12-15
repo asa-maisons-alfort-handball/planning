@@ -805,6 +805,9 @@ main p.vertous{text-align:center;margin-top:18px}
 .tip{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--ld13);font-size:14px;line-height:1.5}
 /* boutons d'agenda selon l'appareil */
 .android .b-ios,.android .b-desk,.ios .b-desk{display:none!important}
+/* Android : sans boutons, la place suffit pour le nom complet (« Seniors R1 ») */
+.android .card h3 .lg{display:inline}
+.android .card h3 .sh{display:none}
 .foot{padding:8px clamp(16px,5vw,64px) 40px;font-size:13px;color:var(--mut)}
 .foot summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
 .foot p{line-height:1.5}
