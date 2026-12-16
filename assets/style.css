@@ -1183,13 +1183,15 @@ body:not(.pub){--avert:#b4540f}
 :where(body:not(.pub)) .evn{font-size:12px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--soft);color:var(--ink)}
 :where(body:not(.pub)) .evstat{margin:0 0 12px;font-size:14px}
 :where(body:not(.pub)) .evstat b{font:500 22px var(--disp)}
-:where(body:not(.pub)) .evw{overflow-x:auto}
+:where(body:not(.pub)) .evw{overflow-x:auto;overflow-y:hidden}
 :where(body:not(.pub)) .evgrid{display:flex;min-width:680px}
 :where(body:not(.pub)) .evgrid.evg4{min-width:520px}
 :where(body:not(.pub)) .evax{width:40px;flex:none}
 :where(body:not(.pub)) .evcol{flex:1;min-width:0}
 :where(body:not(.pub)) .evch{height:34px;box-sizing:border-box;padding:7px 10px;font:500 16px var(--disp);background:#fff;border-bottom:2px solid #1f1f1f;white-space:nowrap}
 :where(body:not(.pub)) .evch.evsal{height:44px;display:flex;align-items:center;font:700 13px/1.2 Roboto,sans-serif;white-space:normal;border-bottom-color:#1f1f1f}
+:where(body:not(.pub)) .evax .evch{border-bottom-color:transparent}
+:where(body:not(.pub)) .evg4 .evax .evch{height:44px}
 :where(body:not(.pub)) .evcb{position:relative;background:#fff;border-left:1px solid var(--line)}
 :where(body:not(.pub)) .evax .evcb{background:transparent;border-left:0}
 :where(body:not(.pub)) .evl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
