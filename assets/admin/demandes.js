@@ -68,7 +68,7 @@ document.addEventListener('click', e => {
     const m = matchOf(t.dataset.suivre); if (!m) return;
     const jui = m.le < add(TODAY, 30); edit = null; $('#demForm').reset();
     remplir({ ty: jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + m.team + ' contre ' + m.opp + ' (' + fds(m.le) + ')', codes: [m.code] });
-    location.hash = '#demarches'; setTimeout(() => { $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }, 0);
+    location.hash = '#demarches'; setTimeout(() => { $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }, 60); /* après le retour en haut de page du changement d'onglet */
   }
 });
 document.addEventListener('change', e => {

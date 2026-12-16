@@ -149,8 +149,11 @@ function agendas() {
 
 /* ---------- navigation ---------- */
 const VIEWS = ['calendrier', 'week-end', 'mon-equipe', 'agendas'];
+let vuePrec = null;
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'calendrier';
+  if (vuePrec !== null && v !== vuePrec) window.scrollTo(0, 0); /* nouvel onglet : retour en haut de page */
+  vuePrec = v;
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
   document.body.dataset.view = v; closeSheet();
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false'));
