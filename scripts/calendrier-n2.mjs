@@ -22,7 +22,7 @@ export function calendrierN2(all, maj) {
 @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{margin:0;font:11.5px/1.3 Roboto,Arial,sans-serif;color:#111}
 h1{font:500 22px Oswald,sans-serif;text-transform:uppercase;text-align:center;margin:0}h2{font:500 17px Oswald,sans-serif;text-transform:uppercase;text-align:center;margin:2px 0 14px;letter-spacing:.5px}
 table{width:100%;border-collapse:collapse}th{background:#470c20;color:#fff;padding:5px 6px;font-size:12px;border:1px solid #fff}td{padding:2px 8px;white-space:nowrap;border:1px solid #fff;text-align:center}td.mt{text-align:left;white-space:normal}
-tr.pds td{background:#fbd5b0;font-weight:700}tr.ext td{background:#f4f4f4;color:#777}
+tr.pds td{background:#fce094;font-weight:700}tr.ext td{background:#f4f4f4;color:#777}
 .cp{margin-top:14px}.cp h3{font:500 14px Oswald,sans-serif;text-transform:uppercase;margin:0 0 4px}.note{margin-top:10px;font-size:11px;color:#444}
 .fin{margin-top:6px;background:#c4161c;color:#fff;font-weight:700;display:flex;justify-content:space-around;padding:3px}</style></head><body>
 <h1>${E}</h1><h2>Saison ${saison} · Seniors masculins 1 · Nationale 2</h2>
