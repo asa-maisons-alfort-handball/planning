@@ -1196,7 +1196,6 @@ body:not(.pub){--avert:#b4540f}
 :where(body:not(.pub)) .evcol.k-DEL{--sc:#b9dc8a}
 :where(body:not(.pub)) .evcol.k-PEG{--sc:#cdbfe0}
 :where(body:not(.pub)) .evcol.k-BRO{--sc:#9bbbe6}
-:where(body:not(.pub)) .evg4 .evcol .evcb{background:color-mix(in srgb,var(--sc,#fff) 28%,#fff)}
 :where(body:not(.pub)) .evcb{position:relative;background:#fff;border-left:1px solid var(--line)}
 :where(body:not(.pub)) .evax .evcb{background:transparent;border-left:0}
 :where(body:not(.pub)) .evl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
