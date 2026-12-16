@@ -100,28 +100,6 @@
    ]
   },
   {
-   "team": null,
-   "label": "Loisir",
-   "coachs": [
-    "Olivier M."
-   ],
-   "cr": [
-    {
-     "j": 4,
-     "de": "20:30",
-     "a": "22:00",
-     "s": "DEL",
-     "n": "selon dispo"
-    },
-    {
-     "j": 6,
-     "de": "11:00",
-     "a": "12:30",
-     "s": "PDS"
-    }
-   ]
-  },
-  {
    "team": "U18A",
    "label": "U18",
    "coachs": [
@@ -279,6 +257,28 @@
      "j": 6,
      "de": "09:00",
      "a": "11:00",
+     "s": "PDS"
+    }
+   ]
+  },
+  {
+   "team": null,
+   "label": "Loisir",
+   "coachs": [
+    "Olivier M."
+   ],
+   "cr": [
+    {
+     "j": 4,
+     "de": "20:30",
+     "a": "22:00",
+     "s": "DEL",
+     "n": "selon dispo"
+    },
+    {
+     "j": 6,
+     "de": "11:00",
+     "a": "12:30",
      "s": "PDS"
     }
    ]
