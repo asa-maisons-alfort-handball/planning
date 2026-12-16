@@ -1134,6 +1134,7 @@ body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1
 :where(body:not(.pub)) .trl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 :where(body:not(.pub)) .trt tbody th .tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}
 :where(body:not(.pub)) .trt .trs{width:84px;text-align:center;box-sizing:border-box}
+:where(body:not(.pub)) .trt tbody tr.trsep td{padding:0;height:0;line-height:0;font-size:0;background:transparent;border-top:1px solid #c9d1da}
 :where(body:not(.pub)) .trl .trs{min-width:190px;text-align:center;box-sizing:border-box}
 :where(body:not(.pub)) .rap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 22px;padding:12px 16px;border-radius:12px;background:#fff3e6;border:1px solid #ffb877;color:#7a3b00}
 :where(body:not(.pub)) .rap span{flex:1 1 320px;font-size:14px}
