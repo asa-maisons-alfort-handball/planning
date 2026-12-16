@@ -127,13 +127,6 @@ export function crColonnes(list) {
   clore();
   return out;
 }
-// Plages libres (en minutes) entre de et a, une fois les créneaux déduits
-export function crLibres(list, de, a) {
-  const libres = []; let cur = de;
-  for (const c of [...list].sort((x, y) => x.t0 - y.t0)) { if (c.t0 > cur) libres.push([cur, Math.min(c.t0, a)]); cur = Math.max(cur, c.t1); if (cur >= a) break; }
-  if (cur < a) libres.push([cur, a]);
-  return libres.filter(([x, y]) => y > x);
-}
 // Fenêtre d'heures entières [début, fin] (en minutes) qui contient tous les créneaux, ou null s'il n'y en a pas
 export function crFenetre(list) {
   if (!list.length) return null;

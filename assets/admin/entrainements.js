@@ -1,4 +1,4 @@
-import { esc, JOURS, JOURS_L, hh, hm, dow, shade, sty, nomCourt, crPlat, crColonnes, crLibres, crFenetre, crSimultanes } from '../model.js';
+import { esc, JOURS, JOURS_L, hh, hm, dow, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, crSimultanes } from '../model.js';
 import { chip } from '../ui.js';
 import { $, S, TODAY } from './core.js';
 
@@ -69,11 +69,9 @@ function vueJour(plat, sl) {
   const w = fenetre(plat, jour), E = echelle([w], 1.5), day = plat.filter(c => c.j === jour);
   const cols = Object.entries(sl).map(([k, nom]) => `<div class="evcol k-${k}"><div class="evch evsal">${esc(nom)}</div><div class="evcb" style="height:${E.haut}px">${E.lignes}${colonnesV(day.filter(c => c.s === k), E, sl)}</div></div>`).join('');
   const sim = Object.entries(sl).flatMap(([k, nom]) => crSimultanes(day.filter(c => c.s === k)).map(([a, b, x, y]) => `<li>${esc(nom)}, ${h(x)}-${h(y)} : <b>${esc(nomT(a))}</b> et <b>${esc(nomT(b))}</b></li>`)).join('');
-  const libres = sl.PDS ? crLibres(day.filter(c => c.s === 'PDS'), w[0], w[1]).map(([x, y]) => h(x) + '-' + h(y)).join(' · ') : '';
   const side = day.length ? `<aside class="evside"><h3 class="t3">${jourL(jour)} en un coup d'œil</h3>
     <p><b class="evbig">${day.length}</b> ${day.length > 1 ? 'créneaux' : 'créneau'} dans <b>${new Set(day.map(c => c.s)).size}</b> ${new Set(day.map(c => c.s)).size > 1 ? 'salles' : 'salle'}</p>
-    <h4>Créneaux simultanés</h4>${sim ? `<ul>${sim}</ul>` : '<p>Aucun</p>'}
-    ${sl.PDS ? `<h4>Palais libre (${h(w[0])}-${h(w[1])})</h4><p>${libres || 'aucune plage'}</p>` : ''}</aside>` : '<aside class="evside"><p>Aucun entraînement ce jour-là.</p></aside>';
+    <h4>Créneaux simultanés</h4>${sim ? `<ul>${sim}</ul>` : '<p>Aucun</p>'}</aside>` : '<aside class="evside"><p>Aucun entraînement ce jour-là.</p></aside>';
   return `${tabs}<div class="evjour"><div class="evw"><div class="evgrid evg4"><div class="evax"><div class="evch"></div><div class="evcb" style="height:${E.haut}px">${E.axe}</div></div>${cols}</div></div>${side}</div>`;
 }
 
