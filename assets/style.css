@@ -1189,9 +1189,14 @@ body:not(.pub){--avert:#b4540f}
 :where(body:not(.pub)) .evax{width:40px;flex:none}
 :where(body:not(.pub)) .evcol{flex:1;min-width:0}
 :where(body:not(.pub)) .evch{height:34px;box-sizing:border-box;padding:7px 10px;font:500 16px var(--disp);background:#fff;border-bottom:2px solid #1f1f1f;white-space:nowrap}
-:where(body:not(.pub)) .evch.evsal{height:44px;display:flex;align-items:center;font:700 13px/1.2 Roboto,sans-serif;white-space:normal;border-bottom-color:#1f1f1f}
+:where(body:not(.pub)) .evch.evsal{height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--sc,#fff);font:700 13px/1.2 Roboto,sans-serif;white-space:normal;border-bottom-color:#1f1f1f}
 :where(body:not(.pub)) .evax .evch{border-bottom-color:transparent}
 :where(body:not(.pub)) .evg4 .evax .evch{height:44px}
+:where(body:not(.pub)) .evcol.k-PDS{--sc:#fdd9b0}
+:where(body:not(.pub)) .evcol.k-DEL{--sc:#b9dc8a}
+:where(body:not(.pub)) .evcol.k-PEG{--sc:#cdbfe0}
+:where(body:not(.pub)) .evcol.k-BRO{--sc:#9bbbe6}
+:where(body:not(.pub)) .evg4 .evcol .evcb{background:color-mix(in srgb,var(--sc,#fff) 28%,#fff)}
 :where(body:not(.pub)) .evcb{position:relative;background:#fff;border-left:1px solid var(--line)}
 :where(body:not(.pub)) .evax .evcb{background:transparent;border-left:0}
 :where(body:not(.pub)) .evl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}

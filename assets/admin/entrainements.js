@@ -67,7 +67,7 @@ function vueSalle(plat, sl) {
 function vueJour(plat, sl) {
   const tabs = onglets(JS6.map(j => [j, jourL(j), plat.filter(c => c.j === j).length]), 'jour', jour);
   const w = fenetre(plat, jour), E = echelle([w], 1.5), day = plat.filter(c => c.j === jour);
-  const cols = Object.entries(sl).map(([k, nom]) => `<div class="evcol"><div class="evch evsal s-${k}">${esc(nom)}</div><div class="evcb" style="height:${E.haut}px">${E.lignes}${colonnesV(day.filter(c => c.s === k), E, sl)}</div></div>`).join('');
+  const cols = Object.entries(sl).map(([k, nom]) => `<div class="evcol k-${k}"><div class="evch evsal">${esc(nom)}</div><div class="evcb" style="height:${E.haut}px">${E.lignes}${colonnesV(day.filter(c => c.s === k), E, sl)}</div></div>`).join('');
   const sim = Object.entries(sl).flatMap(([k, nom]) => crSimultanes(day.filter(c => c.s === k)).map(([a, b, x, y]) => `<li>${esc(nom)}, ${h(x)}-${h(y)} : <b>${esc(nomT(a))}</b> et <b>${esc(nomT(b))}</b></li>`)).join('');
   const libres = sl.PDS ? crLibres(day.filter(c => c.s === 'PDS'), w[0], w[1]).map(([x, y]) => h(x) + '-' + h(y)).join(' · ') : '';
   const side = day.length ? `<aside class="evside"><h3 class="t3">${jourL(jour)} en un coup d'œil</h3>
