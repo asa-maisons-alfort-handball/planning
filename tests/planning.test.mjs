@@ -127,3 +127,35 @@ test('coach à consulter avant de conclure : U18 et entraîneurs qui jouent en s
   for (const team of COACHS_JOUEURS) assert.match(aContacter({ k: 'U11', team }), /WhatsApp/, team);
   assert.equal(aContacter({ k: 'U11', team: 'U11B' }), '');
 });
+
+// ---- Entraînements : vues Par salle, Par jour et Vue globale (crPlat, crColonnes, crLibres, crFenetre, crSimultanes)
+import { crPlat, crColonnes, crLibres, crFenetre, crSimultanes } from '../assets/model.js';
+const ENT2 = { salles: { PDS: 'Palais', DEL: 'Delacroix' }, equipes: [
+  { team: 'Seniors D1', label: 'SM1 D1', coachs: ['Nicolas T.'], cr: [{ j: 1, de: '20:00', a: '22:00', s: 'PDS' }] },
+  { team: 'Seniors D3', label: 'SM2 D3', coachs: ['Vincent R.'], cr: [{ j: 1, de: '20:00', a: '22:00', s: 'PDS' }, { j: 4, de: '20:30', a: '22:00', s: 'DEL' }] },
+  { team: 'U11C', label: 'U11C', coachs: ['Vincent R.'], cr: [{ j: 1, de: '18:00', a: '19:15', s: 'PDS' }] },
+  { team: null, label: 'Loisir', coachs: [], cr: [{ j: 4, de: '20:30', a: '22:00', s: 'DEL', n: 'selon dispo' }] }] };
+test('entraînements : mise à plat triée par jour puis heure, avec la note', () => {
+  const p = crPlat(ENT2);
+  assert.equal(p.length, 5);
+  assert.deepEqual(p.map(c => c.j), [1, 1, 1, 4, 4]);
+  assert.equal(p[0].label, 'U11C');
+  assert.equal(p.find(c => c.label === 'Loisir').n, 'selon dispo');
+  assert.deepEqual(crPlat(null), []);
+});
+test('entraînements : deux créneaux simultanés se placent côte à côte, les autres restent seuls', () => {
+  const lun = crPlat(ENT2).filter(c => c.j === 1 && c.s === 'PDS'), col = crColonnes(lun);
+  const u11 = col.find(c => c.label === 'U11C'), d1 = col.find(c => c.label === 'SM1 D1'), d3 = col.find(c => c.label === 'SM2 D3');
+  assert.equal(u11.cols, 1); assert.equal(d1.cols, 2); assert.equal(d3.cols, 2);
+  assert.notEqual(d1.col, d3.col);
+});
+test('entraînements : plages libres, fenêtre d\'heures et créneaux simultanés', () => {
+  const lun = crPlat(ENT2).filter(c => c.j === 1);
+  assert.deepEqual(crLibres(lun, 17 * 60, 22 * 60 + 30), [[17 * 60, 18 * 60], [19 * 60 + 15, 20 * 60], [22 * 60, 22 * 60 + 30]]);
+  assert.deepEqual(crLibres([], 600, 700), [[600, 700]]);
+  assert.deepEqual(crFenetre(lun), [18 * 60, 22 * 60]);
+  assert.equal(crFenetre([]), null);
+  const s = crSimultanes(lun);
+  assert.equal(s.length, 1); assert.deepEqual([s[0][2], s[0][3]], [20 * 60, 22 * 60]);
+  assert.equal(crSimultanes(crPlat(ENT2).filter(c => c.j === 4 && c.s === 'DEL')).length, 1);
+});

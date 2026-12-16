@@ -1169,3 +1169,56 @@ body:not(.pub){--avert:#b4540f}
 :where(body:not(.pub)) .fld.l200{flex:1 1 200px}:where(body:not(.pub)) .fld.l240{flex:1 1 240px}:where(body:not(.pub)) .fld.l280{flex:2 1 280px}
 :where(body:not(.pub)) .avert{color:var(--avert)}:where(body:not(.pub)) .fort{font-weight:700}
 :where(body:not(.pub)) .rcom{min-height:36px;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;background:var(--bg);color:var(--ink)}
+
+/* Admin : entraînements en quatre vues (sélecteur, par jour, par salle, vue globale) */
+:where(body:not(.pub)) .evsel{display:flex;flex-wrap:wrap;margin:0 0 14px}
+:where(body:not(.pub)) .evsel button{flex:0 1 auto;min-height:44px;padding:0 18px;margin:0 -1px -1px 0;border:1px solid #b9c3cf;border-radius:2px;background:#fff;color:var(--ink);font:700 14px/1 Roboto,sans-serif;cursor:pointer}
+:where(body:not(.pub)) .evsel button[aria-pressed="true"]{background:#1f1f1f;border-color:#1f1f1f;color:#fff}
+:where(body:not(.pub)) .evtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+:where(body:not(.pub)) .evtab{min-height:44px;padding:0 14px;border:1px solid #b9c3cf;border-radius:2px;background:#fff;color:var(--ink);font:14px/1 Roboto,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+:where(body:not(.pub)) .evtab[aria-pressed="true"]{border:2px solid #1f1f1f;font-weight:700}
+:where(body:not(.pub)) .evtab:not([class*="s-"])[aria-pressed="true"]{background:#1f1f1f;color:#fff}
+:where(body:not(.pub)) .evtab:not([class*="s-"])[aria-pressed="true"] .evn{background:#fff;color:var(--ink)}
+:where(body:not(.pub)) .evn{font-size:12px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--soft);color:var(--ink)}
+:where(body:not(.pub)) .evstat{margin:0 0 12px;font-size:14px}
+:where(body:not(.pub)) .evstat b{font:500 22px var(--disp)}
+:where(body:not(.pub)) .evw{overflow-x:auto}
+:where(body:not(.pub)) .evgrid{display:flex;min-width:680px}
+:where(body:not(.pub)) .evgrid.evg4{min-width:520px}
+:where(body:not(.pub)) .evax{width:40px;flex:none}
+:where(body:not(.pub)) .evcol{flex:1;min-width:0}
+:where(body:not(.pub)) .evch{height:34px;box-sizing:border-box;padding:7px 10px;font:500 16px var(--disp);background:#fff;border-bottom:2px solid #1f1f1f;white-space:nowrap}
+:where(body:not(.pub)) .evch.evsal{height:44px;display:flex;align-items:center;font:700 13px/1.2 Roboto,sans-serif;white-space:normal;border-bottom-color:#1f1f1f}
+:where(body:not(.pub)) .evcb{position:relative;background:#fff;border-left:1px solid var(--line)}
+:where(body:not(.pub)) .evax .evcb{background:transparent;border-left:0}
+:where(body:not(.pub)) .evl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+:where(body:not(.pub)) .evh{position:absolute;right:6px;font-size:12px;color:var(--mut)}
+:where(body:not(.pub)) .evbr{position:absolute;left:0;right:0;z-index:1;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,#eceae4 0 6px,#f4f4f2 6px 12px);font-size:11px;color:var(--mut);overflow:hidden;white-space:nowrap}
+:where(body:not(.pub)) .evt{position:absolute;box-sizing:border-box;border-radius:2px;padding:5px 7px;overflow:hidden;line-height:1.25;font-size:12px;z-index:2}
+:where(body:not(.pub)) .evt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;overflow:hidden;overflow-wrap:anywhere}
+:where(body:not(.pub)) .evt i{display:block;font-style:normal;font-size:12px}
+:where(body:not(.pub)) .evt i+i{font-size:11px}
+:where(body:not(.pub)) .evt.h{height:26px;padding:0 7px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+:where(body:not(.pub)) .evt.h b{display:inline;font-size:13px;overflow:visible;overflow-wrap:normal}
+:where(body:not(.pub)) .evt.h i{display:inline}
+:where(body:not(.pub)) .evjour{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+:where(body:not(.pub)) .evjour .evw{flex:1 1 520px;min-width:0}
+:where(body:not(.pub)) .evside{flex:0 1 260px;min-width:220px;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:2px;padding:14px 16px;font-size:13px;line-height:1.45}
+:where(body:not(.pub)) .evside h3{margin:0 0 8px}
+:where(body:not(.pub)) .evside h4{margin:14px 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--avert,#b4540f)}
+:where(body:not(.pub)) .evside p{margin:0 0 6px}
+:where(body:not(.pub)) .evside ul{margin:0;padding:0;list-style:none}
+:where(body:not(.pub)) .evside li{margin-bottom:6px}
+:where(body:not(.pub)) .evbig{font:500 24px var(--disp)}
+:where(body:not(.pub)) .evglob{min-width:700px}
+:where(body:not(.pub)) .evday{background:#fff;border:1px solid var(--line);margin-bottom:10px}
+:where(body:not(.pub)) .evdh{display:flex;height:34px;align-items:flex-end}
+:where(body:not(.pub)) .evdl{width:190px;flex:none;box-sizing:border-box;padding:0 10px 6px;font:500 17px var(--disp)}
+:where(body:not(.pub)) .evax2{position:relative;flex:1;height:22px;margin-bottom:4px}
+:where(body:not(.pub)) .evah{position:absolute;font-size:12px;color:var(--mut);padding-left:3px}
+:where(body:not(.pub)) .evlane{display:flex;border-top:1px solid var(--line)}
+:where(body:not(.pub)) .evlb{width:190px;flex:none;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;font-size:12px;line-height:1.2}
+:where(body:not(.pub)) .evtr{position:relative;flex:1;background:#fff}
+:where(body:not(.pub)) .evlh{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+:where(body:not(.pub)) .evlibre{position:absolute;left:10px;top:8px;font-size:12px;color:var(--mut)}
+@media (max-width:699px){:where(body:not(.pub)) .evsel button{flex:1 1 40%}:where(body:not(.pub)) .evdl,:where(body:not(.pub)) .evlb{width:120px}:where(body:not(.pub)) .evglob{min-width:560px}}
