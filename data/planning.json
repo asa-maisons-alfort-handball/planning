@@ -96,14 +96,14 @@
    "comp": "championnat -11 ans masculins",
    "poule": "DEPARTEMENTALE 4 POULE B",
    "j": "3",
-   "le": "",
-   "h": "",
+   "le": "2027-01-09",
+   "h": "16:30",
    "rec": "ASA MAISONS ALFORT HB 2",
    "vis": "US ALFORTVILLE HB 2",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "PALAIS DES SPORTS",
+   "adr": "4  rue edouard herriot",
+   "cp": "94700",
+   "ville": "MAISONS ALFORT"
   },
   {
    "code": "WAHBPFW",
@@ -546,14 +546,14 @@
    "comp": "nationale 2 masculine 2026-2027",
    "poule": "POULE 2",
    "j": "15",
-   "le": "",
-   "h": "",
+   "le": "2027-02-27",
+   "h": "19:30",
    "rec": "ST PRYVE OLIVET HANDBALL",
    "vis": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "GYMNASE BELLE ARCHE",
+   "adr": "rue de belle arche",
+   "cp": "45750",
+   "ville": "ST PRYVE ST MESMIN"
   },
   {
    "code": "WAGQYIL",
@@ -846,14 +846,14 @@
    "comp": "championnat -11 ans masculins",
    "poule": "DEPARTEMENTALE 5",
    "j": "8",
-   "le": "",
-   "h": "",
+   "le": "2027-03-20",
+   "h": "14:00",
    "rec": "US ORMESSON",
    "vis": "ASA MAISONS ALFORT HB 3",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "AMBOILE",
+   "adr": "32  rue de l ancien moulin",
+   "cp": "94490",
+   "ville": "ORMESSON SUR MARNE"
   },
   {
    "code": "WAHBPGQ",
@@ -2405,5 +2405,5 @@
    "ville": "ANGERS"
   }
  ],
- "importedAt": "2026-12-14T13:53:25.665Z"
+ "importedAt": "2026-12-16T16:09:20.378Z"
 }

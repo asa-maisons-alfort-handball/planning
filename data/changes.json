@@ -1,20 +1,30 @@
 {
- "at": "2026-12-14T13:53:25.665Z",
- "items": [],
- "results": [
+ "at": "2026-12-16T16:09:20.378Z",
+ "items": [
   {
+   "ty": "conclu",
    "k": "U11",
-   "team": "U11C",
-   "opp": "CSA Kremlin-Bicetre 2",
-   "home": false,
-   "txt": "11 – 9"
+   "team": "U11B",
+   "opp": "US Alfortville HB 2",
+   "home": true,
+   "txt": "sam. 09/01 à 16:30 · PALAIS DES SPORTS"
   },
   {
+   "ty": "conclu",
    "k": "N2",
    "team": "N2 (Entente)",
-   "opp": "Angers SCO Handball",
+   "opp": "St Pryve Olivet Handball",
    "home": false,
-   "txt": "29 – 29"
+   "txt": "sam. 27/02 à 19:30"
+  },
+  {
+   "ty": "conclu",
+   "k": "U11",
+   "team": "U11C",
+   "opp": "US Ormesson",
+   "home": false,
+   "txt": "sam. 20/03 à 14:00"
   }
- ]
+ ],
+ "results": []
 }
