@@ -179,3 +179,12 @@ test('réglages de saison : adresse du site, jeton et vacances écrits seulement
     assert.doesNotMatch(src, /JETON_EXPIRE\s*=|CONGES\s*=\s*\[/, f.replace(root, '') + ' : réglage de saison hors de reglages.js');
   }
 });
+
+test('code couleur domicile / extérieur : LIEU (reglages.js) identique aux variables de style.css, PDF sans couleur en dur', async () => {
+  const { LIEU } = await import('../assets/model.js');
+  const css = read('assets/style.css');
+  const v = n => (css.match(new RegExp('--' + n + ':(#[0-9a-f]{6})', 'i')) || [])[1];
+  assert.equal(v('dom-fond'), LIEU.dom.fond); assert.equal(v('dom-encre'), LIEU.dom.encre); assert.equal(v('dom-pastille'), LIEU.dom.pastille);
+  assert.equal(v('ext-fond'), LIEU.ext.fond); assert.equal(v('ext-encre'), LIEU.ext.encre); assert.equal(v('ext-trait'), LIEU.ext.trait);
+  for (const f of ['scripts/imprimable.mjs', 'scripts/calendrier-n2.mjs']) for (const c of ['#fdebdc', '#ececea', '#f4f4f4']) assert.ok(!read(f).includes(c), f + ' : ' + c + ' en dur');
+});

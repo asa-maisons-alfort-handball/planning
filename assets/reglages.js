@@ -24,6 +24,14 @@ export const CAT_ORDER = Object.keys(CATS);
 // ordre d'affichage des équipes, partout : de la N2 aux U11 (seniors : R1, D1, D3 ; puis équipes 1, 2, 3)
 export const TEAM_CAT_ORDER = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
 
+// Code couleur Domicile / Extérieur (décidé le 17/12/2026), le même partout : pastilles DOM / EXT du site et de l'admin,
+// lignes des PDF. Domicile = or du blason de la ville (fond jaune doré, pastille or foncé) ; extérieur = gris-bleu discret.
+// Doublé en variables CSS (`:root` de style.css) : un test vérifie que les deux listes sont identiques.
+export const LIEU = {
+  dom: { fond: '#fce094', encre: '#3d2f00', pastille: '#b8860b' },
+  ext: { fond: '#e3e8ef', encre: '#2b3d55', trait: '#9aa6b6' }
+};
+
 // Palette du club, validée le 14/12/2026 : un type de rouge par catégorie (corail → lie-de-vin),
 // plus clair pour l'équipe 3, plus foncé pour l'équipe 1. Seniors : D3, D1 puis R1.
 export const PALETTE = {

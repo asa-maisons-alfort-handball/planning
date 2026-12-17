@@ -1,6 +1,6 @@
 // Version imprimable du planning, dans l'esprit du PDF de Gilles : une page A4 par mois,
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
-import { esc, add, monOf, wkOf, hm, D, MOIS, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES, SITE } from '../assets/model.js';
+import { esc, add, monOf, wkOf, hm, D, MOIS, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES, SITE, LIEU } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 import { createHash } from 'node:crypto';
 
@@ -83,7 +83,7 @@ th:first-child{width:27mm}
 td{background:#fafaf8;border-radius:.8mm;padding:0;height:17mm}
 .m{display:flex;flex-direction:column;gap:.3mm;padding:1.3mm 1.6mm 1.6mm;border-radius:.8mm;font-size:6.6pt;line-height:1.2;border-bottom:1.1mm solid transparent;height:100%}
 .m+.m{margin-top:1mm}
-.m.dom{background:#fdebdc}.m.ext{background:#ececea}
+.m.dom{background:${LIEU.dom.fond}}.m.ext{background:${LIEU.ext.fond}}
 .m.ok{border-bottom-color:#0f7a4a}.m.todo{border-bottom-color:#ff7a1a}.m.wait{border-bottom-color:#ffc9a0}
 .m .q{font-size:6.8pt;display:flex;align-items:flex-start;justify-content:space-between;gap:1mm}
 .cup{flex:none;font:700 6.5pt/1 Roboto,sans-serif;border:.35mm solid #10223a;border-radius:.8mm;padding:.3mm .7mm;color:#10223a;background:#fff}
@@ -92,7 +92,7 @@ td{background:#fafaf8;border-radius:.8mm;padding:0;height:17mm}
 .m .s{font-weight:700;font-size:6.6pt}.m .s.v{color:#0f7a4a}.m .s.d{color:#5a6b80}
 footer{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:1.5mm 4mm;font-size:6.8pt;color:#5a6b80}
 .lg{display:flex;align-items:center;gap:1.2mm}.lg i{width:4mm;height:2.6mm;border-radius:.6mm}
-.lg .dom{background:#fdebdc}.lg .ext{background:#ececea}.lg .bar{height:1.1mm}.lg .ok{background:#0f7a4a}.lg .todo{background:#ff7a1a}.lg .wait{background:#ffc9a0}
+.lg .dom{background:${LIEU.dom.fond}}.lg .ext{background:${LIEU.ext.fond}}.lg .bar{height:1.1mm}.lg .ok{background:#0f7a4a}.lg .todo{background:#ff7a1a}.lg .wait{background:#ffc9a0}
 .url{margin-left:auto;font-weight:600;color:#10223a}
 @media screen{body{background:#e9e9e5}.page{width:210mm;margin:8mm auto;background:#fff;padding:9mm;min-height:297mm;box-shadow:0 2px 12px rgba(0,0,0,.12)}}
 </style></head><body>
