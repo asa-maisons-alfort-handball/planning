@@ -1229,3 +1229,33 @@ body:not(.pub){--avert:#b4540f}
 :where(body:not(.pub)) .evlh{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
 :where(body:not(.pub)) .evlibre{position:absolute;left:10px;top:8px;font-size:12px;color:var(--mut)}
 @media (max-width:699px){:where(body:not(.pub)) .evsel button{flex:1 1 40%}:where(body:not(.pub)) .evdl,:where(body:not(.pub)) .evlb{width:120px}:where(body:not(.pub)) .evglob{min-width:560px}}
+
+/* Planification : créneaux proposés libres ou à surveiller (« seul l'orange parle » : anneau vide = libre, point plein avec « ! » = à surveiller) */
+:where(body:not(.pub)) .sgd{display:inline-grid;place-items:center;box-sizing:border-box;width:12px;height:12px;border:2.2px solid var(--or);border-radius:50%;flex:none;margin-right:6px;vertical-align:-2px;font:900 10.5px/1 Roboto,sans-serif;font-style:normal;color:#fff}
+:where(body:not(.pub)) .sgd.sv{width:15px;height:15px;border:0;background:var(--or);vertical-align:-3px}
+:where(body:not(.pub)) .sgd.sc{width:15px;height:15px;border:0;background:var(--red);vertical-align:-3px}
+:where(body:not(.pub)) .blk.sug.sv{background:color-mix(in srgb,var(--or) 16%,var(--bg))!important}
+:where(body:not(.pub)) .blk>b .sgd{margin-right:5px}
+:where(body:not(.pub)) .sgl2{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:10px 0 0;padding:8px 12px;background:var(--soft);border-radius:8px;font-size:13px;color:var(--mut)}
+:where(body:not(.pub)) .sgl2 span{display:inline-flex;align-items:center}
+:where(body:not(.pub)) .week h2 .sgs{margin-left:auto;display:inline-flex;flex-wrap:wrap;gap:8px;font:700 13px Roboto,sans-serif}
+:where(body:not(.pub)) .sgc{display:inline-flex;align-items:center;padding:4px 12px 4px 10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,var(--bg));color:var(--mut)}
+:where(body:not(.pub)) .sgc.sv{background:color-mix(in srgb,var(--or) 16%,var(--bg));color:var(--provink)}
+:where(body:not(.pub)) .sgc.sc{background:color-mix(in srgb,var(--red) 12%,var(--bg));color:var(--red)}
+:where(body:not(.pub)) .sgc .sgd,:where(body:not(.pub)) .sgp .sgd{margin-right:7px;vertical-align:0}
+:where(body:not(.pub)) .sgw{overflow-x:auto;margin-top:14px}
+:where(body:not(.pub)) .sgt{width:100%;min-width:640px;border-collapse:collapse;font-size:14px}
+:where(body:not(.pub)) .sgt th{font:700 11.5px Roboto,sans-serif;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);text-align:left;padding:4px 8px;border-bottom:2px solid var(--ink)}
+:where(body:not(.pub)) .sgt td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+:where(body:not(.pub)) .sgt td:nth-child(3){white-space:nowrap}
+:where(body:not(.pub)) .sgt tr.sv td{background:color-mix(in srgb,var(--or) 7%,var(--bg))}
+:where(body:not(.pub)) .sgp{display:inline-flex;align-items:center;padding:2px 10px 2px 8px;border-radius:99px;white-space:nowrap;font:700 11.5px Roboto,sans-serif;letter-spacing:.3px;text-transform:uppercase;background:color-mix(in srgb,var(--ink) 7%,var(--bg));color:var(--mut)}
+:where(body:not(.pub)) .sgp.sv{background:color-mix(in srgb,var(--or) 16%,var(--bg));color:var(--provink)}
+:where(body:not(.pub)) .sgp.sc{background:color-mix(in srgb,var(--red) 12%,var(--bg));color:var(--red)}
+:where(body:not(.pub)) .sgk{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;white-space:nowrap;font:600 11.5px Roboto,sans-serif;background:var(--soft);color:var(--ink)}
+:where(body:not(.pub)) .track .hors.unk{left:0;right:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 22%,var(--bg)) 0 8px,var(--bg) 8px 16px)}
+:where(body:not(.pub)) .lane.co .hors.unk::after{content:'À éviter : horaire du match inconnu';background:color-mix(in srgb,var(--or) 30%,var(--bg));color:var(--provink)}
+:where(body:not(.pub)) .unkl{z-index:2;position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);max-width:92%;overflow:hidden;text-overflow:ellipsis;background:var(--bg);border:1px solid color-mix(in srgb,var(--or) 40%,var(--bg));border-radius:6px;padding:2px 10px;font:600 12.5px Roboto,sans-serif;color:var(--provink);white-space:nowrap}
+/* créneau étroit (1 h) : le point passe dans le coin pour laisser la place au nom de l'équipe */
+:where(body:not(.pub)) .blk.sug{container-type:inline-size}
+@container (max-width:52px){:where(body:not(.pub)) .blk.sug>b .sgd{position:absolute;top:3px;right:3px;margin:0}}

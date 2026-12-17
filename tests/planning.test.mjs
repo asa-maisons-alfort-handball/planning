@@ -157,3 +157,41 @@ test('entraînements : fenêtre d\'heures et créneaux simultanés', () => {
   assert.equal(s.length, 1); assert.deepEqual([s[0][2], s[0][3]], [20 * 60, 22 * 60]);
   assert.equal(crSimultanes(crPlat(ENT2).filter(c => c.j === 4 && c.s === 'DEL')).length, 1);
 });
+
+// Niveau d'un créneau proposé : libre (sv faux) ou à surveiller (sv vrai), avec les équipes dont l'horaire est inconnu (inc)
+const SAT = '2027-01-09'; // samedi
+const u13a = o => mk({ comp: 'championnat -13 ans masculins', rec: 'ASA MAISONS ALFORT HB', le: '', h: '', salle: '', sem: '2027-01', ...o });
+const r1 = o => mk({ comp: '+16 ans masculins regionale 1', rec: 'ASA MAISONS ALFORT HB', ...o });
+test('créneau proposé sans contrainte : libre', () => {
+  const s = analyse([undated({ rec: 'ASA MAISONS ALFORT HB 2' })], [], TODAY).sug; // U11B : aucune contrainte
+  const x = Object.values(s)[0];
+  assert.equal(x.sv, false); assert.deepEqual(x.inc, []);
+});
+test('créneau proposé : à surveiller quand le calendrier de l\'équipe de l\'entraîneur n\'est pas publié', () => {
+  const m = u13a({ sem: '2027-02' }); // U13A évite la R1 ; aucun match R1 connu pour cette semaine
+  const x = analyse([m], [], TODAY).sug[m.code];
+  assert.equal(x.sv, true); assert.deepEqual(x.inc, ['Seniors R1']); assert.equal(x.team, 'U13A');
+  assert.match(x.note, /pas encore publié/);
+});
+test('créneau proposé : à surveiller quand le match de l\'autre équipe n\'est pas fixé, libre quand il est connu', () => {
+  const m = u13a({ sem: '2027-01' });
+  const nonFixe = r1({ le: '', h: '', salle: '', sem: '2027-01' });
+  const x = analyse([m, nonFixe], [], TODAY).sug[m.code];
+  assert.equal(x.sv, true); assert.deepEqual(x.inc, ['Seniors R1']);
+  const fixe = r1({ le: SAT, h: '20:00', sem: '2027-01' });
+  const y = analyse([m, fixe], [], TODAY).sug[m.code];
+  assert.equal(y.sv, false, 'match R1 connu et compatible : libre'); assert.deepEqual(y.inc, []);
+});
+test('créneau proposé : à surveiller quand on doit se replier sur un autre jour que la préférence', () => {
+  const m = undated({ rec: 'ASA MAISONS ALFORT HB 3', sem: '2027-01' }); // U11C préfère le dimanche matin
+  const libre = analyse([m], [], TODAY).sug[m.code];
+  assert.equal(libre.sv, false); assert.match(libre.note, /comme le préfère/);
+  const plein = [mk({ le: '2027-01-10', h: '10:00' }), mk({ le: '2027-01-10', h: '10:30' })]; // dimanche 10h-11h complet
+  const repli = analyse([m, ...plein], [], TODAY).sug[m.code];
+  assert.equal(repli.sv, true); assert.match(repli.note, /complet ou impossible/);
+});
+test('les créneaux proposés portent leur niveau dans la frise (booked)', () => {
+  const m = u13a({ sem: '2027-02' }), x = analyse([m], [], TODAY);
+  const b = Object.values(x.booked).flat().find(([, , o]) => o.code === m.code);
+  assert.equal(b[2].sv, true);
+});
