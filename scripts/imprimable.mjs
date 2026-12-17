@@ -1,6 +1,6 @@
 // Version imprimable du planning, dans l'esprit du PDF de Gilles : une page A4 par mois,
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
-import { esc, add, monOf, wkOf, hm, D, MOIS, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES, SITE, LIEU } from '../assets/model.js';
+import { esc, add, monOf, wkOf, hm, D, MOIS, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES, SITE, LIEU, pictoSvg } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 import { createHash } from 'node:crypto';
 
@@ -15,7 +15,7 @@ function cellule(m) {
   const adr = m.dated && !m.home && m.adr ? rue(m.adr) : '';
   const cup = /coupe/i.test(m.comp || '');
   return `<div class="m ${m.home ? 'dom' : 'ext'} ${st}">
-  <b class="q">${esc(quand)}${cup ? '<span class="cup" title="Coupe">C</span>' : ''}</b>
+  <b class="q"><span>${esc(quand)}</span>${cup ? '<span class="cup" title="Coupe">C</span>' : ''}${pictoSvg(m.home, '3.6mm')}</b>
   <span class="o">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>
   ${lieu ? `<span class="l">${esc(lieu)}</span>` : ''}${adr ? `<span class="l">${esc(adr)}</span>` : ''}
   ${r.r ? `<span class="s ${r.r}">${r.r === 'v' ? 'Victoire' : r.r === 'd' ? 'Défaite' : 'Nul'} ${r.txt}</span>` : ''}
@@ -53,7 +53,7 @@ export function imprimable(all, settings, importedAt, today) {
   <thead><tr><th></th>${bans}</tr><tr><th class="h0">Équipe</th>${wks.map(w => { const s = add(monOf(w), 5); return `<th class="wk">Semaine ${+w.slice(5)}<small>${jm(s)} – ${jm(add(s, 1))}</small></th>`; }).join('')}</tr></thead>
   <tbody>${rows}</tbody>
  </table>
- <footer><span class="lg"><i class="dom"></i>à domicile</span><span class="lg"><i class="ext"></i>à l'extérieur</span><span class="lg"><span class="cup">C</span>match de coupe</span><span class="lg"><i class="bar ok"></i>date fixée</span><span class="lg"><i class="bar todo"></i>à fixer (domicile)</span><span class="lg"><i class="bar wait"></i>attente adversaire</span><span class="url">Toujours à jour sur ${esc(SITE.replace(/^https:\/\/|\/$/g, ''))}</span></footer>
+ <footer><span class="lg"><i class="dom">${pictoSvg(true, '2.4mm')}</i>à domicile</span><span class="lg"><i class="ext">${pictoSvg(false, '2.4mm')}</i>à l'extérieur</span><span class="lg"><span class="cup">C</span>match de coupe</span><span class="lg"><i class="bar ok"></i>date fixée</span><span class="lg"><i class="bar todo"></i>à fixer (domicile)</span><span class="lg"><i class="bar wait"></i>attente adversaire</span><span class="url">Toujours à jour sur ${esc(SITE.replace(/^https:\/\/|\/$/g, ''))}</span></footer>
 </section>`);
   }
   const ff = [[400, 'roboto-latin-400'], [600, 'roboto-latin-600'], [700, 'roboto-latin-700']].map(([w, f]) => `@font-face{font-family:Roboto;font-weight:${w};src:url(assets/fonts/${f}-normal.woff2) format('woff2')}`).join('')
@@ -92,7 +92,7 @@ td{background:#fafaf8;border-radius:.8mm;padding:0;height:17mm}
 .m .s{font-weight:700;font-size:6.6pt}.m .s.v{color:#0f7a4a}.m .s.d{color:#5a6b80}
 footer{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:1.5mm 4mm;font-size:6.8pt;color:#5a6b80}
 .lg{display:flex;align-items:center;gap:1.2mm}.lg i{width:4mm;height:2.6mm;border-radius:.6mm}
-.lg .dom{background:${LIEU.dom.fond}}.lg .ext{background:${LIEU.ext.fond}}.lg .bar{height:1.1mm}.lg .ok{background:#0f7a4a}.lg .todo{background:#ff7a1a}.lg .wait{background:#ffc9a0}
+.lg .dom{background:${LIEU.dom.fond};color:${LIEU.dom.encre}}.lg .ext{background:${LIEU.ext.fond};color:${LIEU.ext.encre}}.lg i{display:flex;align-items:center;justify-content:center}.pic{display:block;flex:none}.m .q .pic{margin-left:auto}.m.dom .q .pic{color:${LIEU.dom.encre}}.m.ext .q .pic{color:${LIEU.ext.encre}}.lg .bar{height:1.1mm}.lg .ok{background:#0f7a4a}.lg .todo{background:#ff7a1a}.lg .wait{background:#ffc9a0}
 .url{margin-left:auto;font-weight:600;color:#10223a}
 @media screen{body{background:#e9e9e5}.page{width:210mm;margin:8mm auto;background:#fff;padding:9mm;min-height:297mm;box-shadow:0 2px 12px rgba(0,0,0,.12)}}
 </style></head><body>

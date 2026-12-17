@@ -1,4 +1,4 @@
-import { sty, nomCourt, aContacter, CONTRAINTES, nice, PLAGES, shade, esc, add, monOf, wkOf, wkLabel, dow, fds, hm, fh } from '../model.js';
+import { sty, nomCourt, aContacter, CONTRAINTES, nice, PLAGES, shade, esc, add, monOf, wkOf, wkLabel, dow, fds, hm, fh, pictoSvg } from '../model.js';
 import { $, TODAY, S, atJ, mins, pretOf, couvre } from './core.js';
 
 const AVEC = Object.entries(CONTRAINTES.filter(c => c.type === 'eviter').reduce((o, c) => ((o[c.avec] = o[c.avec] || []).push(c), o), {}));
@@ -20,7 +20,7 @@ export function palais() {
   const blk = (s, e, m, p, span, extra = '') => { const l = Math.max(0, (s - p[0]) / span * 100), w = Math.max(2, (Math.min(e, p[1]) - Math.max(s, p[0])) / span * 100), sh = shade(m.k, m.team);
     const tn = nomCourt(m.team), who = (m.home ? '' : 'à ') + m.opp;
     const lv = m.sug ? (m.sv ? 'sv' : 'lb') : '';
-    return `<span class="blk ${extra}${lv ? ' ' + lv : ''}${m.home ? '' : ' ext'}" style="left:${l}%;width:${w}%;${sty(sh)}" title="${esc(hm(s) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp + (lv ? ' (' + NIV[lv].toLowerCase() + ')' : ''))}"><b>${lv ? dot(lv) : ''}${esc(tn)}</b> <span class="bt">${esc(hm(s))}</span><span class="bo">${m.sug ? 'proposé · ' : ''}${esc(who)}</span>${m.home ? '' : '<i class="xb">EXT</i>'}</span>`; };
+    return `<span class="blk ${extra}${lv ? ' ' + lv : ''}${m.home ? '' : ' ext'}" style="left:${l}%;width:${w}%;${sty(sh)}" title="${esc(hm(s) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp + (lv ? ' (' + NIV[lv].toLowerCase() + ')' : ''))}"><b>${lv ? dot(lv) : ''}${esc(tn)}</b> <span class="bt">${esc(hm(s))}</span><span class="bo">${m.sug ? 'proposé · ' : ''}${esc(who)}</span>${m.home ? '' : `<i class="xb" title="Extérieur">${pictoSvg(false, 13)}</i>`}</span>`; };
   // une couleur pastel par salle (le Palais garde l'orangé) ; rayures de même largeur partout
   const SALLES = { Juilliottes: '#3b82f6' }, AUTRES = ['#8b5cf6', '#10b981', '#ec4899', '#14b8a6', '#a16207', '#6366f1'];
   const salleC = n => SALLES[n] || AUTRES[[...n].reduce((h, c) => h + c.charCodeAt(0), 0) % AUTRES.length]; // couleur stable pour une salle donnée

@@ -2,6 +2,7 @@
 // Aucune dépendance au navigateur. Chaque thème a son fichier ; ce fichier les réexporte tous :
 // les autres fichiers continuent d'importer depuis model.js.
 //   reglages.js   réglages du club et de la saison (horaires, durées, contraintes, couleurs, vacances, adresse du site)
+//   pictos.js     pictogrammes Domicile / Extérieur (SVG) et émojis des agendas
 //   dates.js      dates, heures, semaines, saisons
 //   texte.js      échappement, codes, noms de clubs et adresses
 //   rencontres.js équipes, catégories, couleurs, matchs à venir et en cours, scores
@@ -11,6 +12,7 @@
 //   demarches.js  démarches (inversions, reports, Juilliottes, mairie)
 //   saisons.js    archive des saisons, bilan, rappels
 export * from './reglages.js';
+export * from './pictos.js';
 export * from './dates.js';
 export * from './texte.js';
 export * from './rencontres.js';

@@ -1,8 +1,9 @@
 import { add, monOf, hm } from './dates.js';
 import { resultat } from './rencontres.js';
+import { EMOJI } from './pictos.js';
 // Agendas (.ics et Google)
 
-export const evTitle = m => `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp}` + (resultat(m) ? ' · ' + resultat(m) : m.dated ? '' : ' (date à confirmer)');
+export const evTitle = m => `${m.home ? EMOJI.dom : EMOJI.ext} ${m.team} ${m.home ? 'contre' : 'à'} ${m.opp}` + (resultat(m) ? ' · ' + resultat(m) : m.dated ? '' : ' (date à confirmer)');
 export const evDesc = (m, site) => `${resultat(m) ? resultat(m) + '\n' : ''}${m.home ? 'Domicile' : 'Extérieur'} · ${m.kind} · ${m.comp} · ${m.poule}\nCode rencontre : ${m.code}${site ? '\n\nCalendrier complet : ' + site : ''}`;
 // Rencontres à mettre dans les agendas : à venir et passées (les passées gardent leur score)
 export function agendaList(up, past) {

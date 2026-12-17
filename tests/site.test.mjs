@@ -188,3 +188,19 @@ test('code couleur domicile / extérieur : LIEU (reglages.js) identique aux vari
   assert.equal(v('ext-fond'), LIEU.ext.fond); assert.equal(v('ext-encre'), LIEU.ext.encre); assert.equal(v('ext-trait'), LIEU.ext.trait);
   for (const f of ['scripts/imprimable.mjs', 'scripts/calendrier-n2.mjs']) for (const c of ['#fdebdc', '#ececea', '#f4f4f4']) assert.ok(!read(f).includes(c), f + ' : ' + c + ' en dur');
 });
+
+/* ---------- pictogrammes Domicile / Extérieur : une seule source (pictos.js), partout ---------- */
+test('pictogrammes : maison et bus définis une fois (pictos.js), repris par le site, les PDF et les agendas', async () => {
+  const { PICTO, EMOJI, pictoSvg, evTitle } = await import('../assets/model.js');
+  assert.match(pictoSvg(true), /^<svg [^>]*viewBox="0 0 24 24"[^>]*fill="currentColor"/); assert.ok(pictoSvg(true).includes(PICTO.dom)); assert.ok(pictoSvg(false).includes(PICTO.ext));
+  assert.notEqual(PICTO.dom, PICTO.ext);
+  // site public et admin : plus de pastille de texte DOM / EXT
+  for (const f of ['assets/ui.js', 'assets/public.js', 'assets/admin/palais.js', 'assets/admin/alertes.js']) assert.doesNotMatch(read(f), />(DOM|EXT)<\//, f + ' : pastille de texte DOM / EXT');
+  // PDF : le dessin figure dans chaque cellule et dans la légende
+  const l = all(), pdf = imprimable(l, json('data/settings.json'), '12/12/2026 à 10:00', '2026-12-12'), n2 = calendrierN2(l, '12/12/2026');
+  assert.ok(pdf.includes(PICTO.dom) && pdf.includes(PICTO.ext), 'calendrier imprimable : pictogrammes absents');
+  assert.ok(n2.includes(PICTO.ext) && n2.includes(PICTO.dom), 'calendrier N2 : pictogrammes absents');
+  // agendas : émoji en tête du titre
+  const m = { team: 'U11', opp: 'X', dated: true };
+  assert.ok(evTitle({ ...m, home: true }).startsWith(EMOJI.dom + ' U11 contre')); assert.ok(evTitle({ ...m, home: false }).startsWith(EMOJI.ext + ' U11 à'));
+});

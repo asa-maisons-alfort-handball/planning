@@ -385,8 +385,9 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .mid{display:flex;flex-direction:column;min-width:0;flex:1}
 .vs2{font-size:15px;line-height:1.3}
 .meta{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-/* DOM / EXT : code couleur unique (variables --dom-* et --ext-*, voir LIEU dans reglages.js) : DOM en or foncé plein, EXT en contour gris-bleu */
-.dx{font-size:11px;font-weight:700;padding:1px 6px;border:1.5px solid var(--ink);line-height:1.4;border-radius:4px;letter-spacing:.3px}
+/* Domicile / Extérieur : code couleur unique (variables --dom-* et --ext-*, voir LIEU dans reglages.js) et pictogrammes (pictos.js) : maison sur or foncé plein, bus en contour gris-bleu */
+.pic{display:block;flex:none}
+.dx{display:inline-flex;align-items:center;justify-content:center;padding:2px 5px;border:1.5px solid var(--ink);line-height:1;border-radius:4px}
 .dx.a{background:transparent;border-color:var(--ext-trait);color:var(--ext-encre)}
 .rt{display:flex;align-items:center;gap:6px;flex:none}
 /* scores alignés : largeur fixe, chiffres de même largeur */
@@ -503,8 +504,8 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .wsum .g{color:var(--ok);font-weight:600}
 /* week-end : déplacements rainurés, deux jours côte à côte sur ordinateur */
 .blk2.away{background:color-mix(in srgb,var(--bc) 26%,#fff);color:#10223a;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bc) 55%,#fff)}
-.blk2 .xb{position:absolute;top:5px;right:5px;font-size:10.5px;font-weight:800;line-height:1.35;border:1.3px solid currentColor;border-radius:4px;padding:0 4px;letter-spacing:.3px}
-.xb.xl{position:static;display:inline-block;margin-right:6px;font-size:10.5px;font-weight:800;border:1.3px solid currentColor;border-radius:4px;padding:0 4px}
+.blk2 .xb{position:absolute;top:5px;right:5px;display:flex;line-height:1;border:1.3px solid currentColor;border-radius:4px;padding:1px 3px}
+.xb.xl{position:static;display:inline-flex;margin-right:6px;border:1.3px solid currentColor;border-radius:4px;padding:1px 3px}
 .wdc:not(.sel){display:none}
 .wdc .day{display:none}
 .wkn .ibtn{border:0;background:var(--ld15)}
@@ -578,9 +579,9 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .tpa.r::before{right:8px}
  .tpa.l::before{left:8px}
  .tpa span{position:relative;z-index:1;width:28px;text-align:center;margin-top:-2px}
- .blk2 .xb{position:static;align-self:flex-start;font-size:9.5px;padding:0 3px;margin-bottom:1px;order:-1}
+ .blk2 .xb{position:static;align-self:flex-start;padding:1px 2px;margin-bottom:1px;order:-1}
  .blk2 .xd{display:none}
- .blk2 .xm{display:inline-block;position:static;font-style:normal;font-size:9px;font-weight:800;line-height:1.3;border:1.2px solid currentColor;border-radius:3px;padding:0 3px;margin-right:4px;vertical-align:1px}
+ .blk2 .xm{display:inline-flex;position:static;font-style:normal;line-height:1;border:1.2px solid currentColor;border-radius:3px;padding:1px 2px;margin-right:4px;vertical-align:-1px}
  .blk2.away>b{padding-right:0}
  .blk2.away .vl{display:none}
 }
@@ -1093,7 +1094,7 @@ body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1
 :where(body:not(.pub)) .blk .bt{font-size:11.5px;font-weight:500;opacity:.9;white-space:nowrap}
 :where(body:not(.pub)) .blk .bo{display:block;font-size:11.5px;font-weight:500;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :where(body:not(.pub)) .blk.ext{padding-right:34px}
-:where(body:not(.pub)) .blk .xb{position:absolute;top:4px;right:4px;font:700 9.5px/1 Roboto,sans-serif;font-style:normal;letter-spacing:.3px;padding:2px 4px;border-radius:4px;background:rgba(255,255,255,.92);color:#2b3d55}
+:where(body:not(.pub)) .blk .xb{position:absolute;top:4px;right:4px;display:flex;font-style:normal;padding:2px 3px;border-radius:4px;background:rgba(255,255,255,.92);color:#2b3d55}
 @media(max-width:600px){
  :where(body:not(.pub)) .dayh,:where(body:not(.pub)) .dbox .lane{grid-template-columns:minmax(0,1fr)}
  :where(body:not(.pub)) .axis{display:none}
