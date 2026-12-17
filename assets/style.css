@@ -420,7 +420,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .fxa .hg{width:18px;height:18px}
 /* DOM / EXT toujours à l'extrême droite des lignes, alignés d'une ligne à l'autre */
 .rt .dxr{order:2;min-width:44px;text-align:center}
-.mrow .rt .dxr{display:inline-block}
+.mrow .rt .dxr{display:inline-flex}
 /* Match en cours : pastille rouge avec point clignotant (sans animation si le système la réduit) */
 .tag.t-live{background:#d10000;color:#fff}
 .ld{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;flex:none;animation:ldp 1.4s ease-in-out infinite}
@@ -453,7 +453,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 @media (max-width:699px){
  .dgrp .mrow.pds .meta{display:none}
  .dgrp .rt{gap:5px}
- .dgrp .dxr{display:inline-block}
+ .dgrp .dxr{display:inline-flex}
  .dgrp .rt .t-ok{display:none}
  .dgrp .rt .tag{font-size:11px;padding:1px 7px}
  .dgrp .rt .wres{width:4.6em}
@@ -505,7 +505,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 /* week-end : déplacements rainurés, deux jours côte à côte sur ordinateur */
 .blk2.away{background:color-mix(in srgb,var(--bc) 26%,#fff);color:#10223a;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bc) 55%,#fff)}
 .blk2 .xb{position:absolute;top:5px;right:5px;display:flex;line-height:1;border:1.3px solid currentColor;border-radius:4px;padding:1px 3px}
-.xb.xl{position:static;display:inline-flex;margin-right:6px;border:1.3px solid currentColor;border-radius:4px;padding:1px 3px}
+.blk2>b{padding-right:24px}
 .wdc:not(.sel){display:none}
 .wdc .day{display:none}
 .wkn .ibtn{border:0;background:var(--ld15)}
@@ -522,7 +522,6 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .tp.off{opacity:.4;cursor:default}
 .tpa{display:none}
 /* EXT : en coin sur ordinateur ; sur téléphone, devant l'adversaire (pas de ligne en plus) */
-.blk2 .xm{display:none}
 .blk2.away.n2{background:color-mix(in srgb,var(--bc) 42%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bc) 75%,#fff)}
 .blk2.away,.blk2.away.n2{padding-right:7px}
 .blk2.away>b{padding-right:34px}
@@ -539,7 +538,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .wtr .tag{flex:none}
 #wWarn:empty{display:none}
 #wWarn .wwarn{margin:0 0 10px}
-.wtc .dx{display:inline-block}
+.wtc .dx{display:inline-flex}
 /* Bandeau noir compact (ordinateur) : titre à gauche, trois pastilles à droite, onglets dessous ; même hauteur en public et en admin */
 .dbr{display:none}
 @media (max-width:899px){
@@ -579,10 +578,8 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .tpa.r::before{right:8px}
  .tpa.l::before{left:8px}
  .tpa span{position:relative;z-index:1;width:28px;text-align:center;margin-top:-2px}
- .blk2 .xb{position:static;align-self:flex-start;padding:1px 2px;margin-bottom:1px;order:-1}
- .blk2 .xd{display:none}
- .blk2 .xm{display:inline-flex;position:static;font-style:normal;line-height:1;border:1.2px solid currentColor;border-radius:3px;padding:1px 2px;margin-right:4px;vertical-align:-1px}
- .blk2.away>b{padding-right:0}
+ .blk2 .xb{top:3px;right:3px;padding:1px 2px}
+ .blk2>b{padding-right:20px}
  .blk2.away .vl{display:none}
 }
 @media (min-width:700px){

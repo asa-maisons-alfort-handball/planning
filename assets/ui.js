@@ -2,7 +2,7 @@
 import { pictoSvg, CAT_ORDER, TEAM_CAT_ORDER, sortTeams, rankTeam, CATS, esc, nomCourt, shade, sty, acc, hm, stOf, add, monOf, fd, wkOf, wkLabel, D, JOURS, JOURS_C, JOURS_L, fdc, MOIS, rue, ville, today, nowMin, enCours, rang, aVenir, aScore } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-export const ICO = { p: SV('M2 6.5 8 2.5l6 4M3.5 7v5.5M6.5 7v5.5M9.5 7v5.5M12.5 7v5.5M2 13.5h12'), ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
+export const ICO = { ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
 
 export const chip = (k, team, texte = team) => { const s = shade(k, team); return `<span class="tm" style="${sty(s)}">${esc(texte)}</span>`; };
 export const ha = m => `<span class="ha ${m.home ? 'h' : 'a'}">${pictoSvg(m.home, 15)}${m.home ? 'Domicile' : 'Extérieur'}</span>`;
@@ -126,9 +126,9 @@ export function weekendHtml(list, day, ind, PX = 64) {
   const y = t => (t - lo) / 60 * PX;
   let grid = ''; for (let h = lo; h <= hi; h += 60) grid += `<div class="hr" style="top:${y(h)}px"><span>${h / 60}h</span></div>`;
   const lane = (ms, side) => pack(ms).map(m => { const s = shade(m.k, m.team), w = 100 / m._n;
-    return `<div class="blk2${m.home ? '' : ' away'}${m.k === 'N2' ? ' n2' : ''}${m.prop ? ' prov' : ''}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;--bc:${acc(s)};background-color:${s[0]};color:${s[1]}" title="${esc(hm(m.t) + (m.prop ? ' (provisoire) ' : ' ') + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}">${m.home ? '' : `<span class="xb xd" title="Extérieur">${pictoSvg(false, 13)}</span>`}${m.prop ? '<span class="pb">provisoire</span>' : ''}<b>${hm(m.t)} · ${esc(nomCourt(m.team))}</b><span>${m.home ? '' : `<i class="xb xm" title="Extérieur">${pictoSvg(false, 11)}</i>à `}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span>${!m.home && m.villeN ? `<em class="vl">${esc(ville(m.ville) || m.villeN)}</em>` : ''}</div>`; }).join('');
+    return `<div class="blk2${m.home ? '' : ' away'}${m.k === 'N2' ? ' n2' : ''}${m.prop ? ' prov' : ''}" style="top:${y(m.t) + 1}px;height:${m.dur / 60 * PX - 2}px;left:${m._c * w}%;width:${w}%;--bc:${acc(s)};background-color:${s[0]};color:${s[1]}" title="${esc(hm(m.t) + (m.prop ? ' (provisoire) ' : ' ') + m.team + (m.home ? ' contre ' : ' à ') + m.opp)}"><span class="xb xd" title="${m.home ? 'Domicile' : 'Extérieur'}">${pictoSvg(m.home, 13)}</span>${m.prop ? '<span class="pb">provisoire</span>' : ''}<b>${hm(m.t)} · ${esc(nomCourt(m.team))}</b><span>${m.home ? '' : 'à '}${esc(m.opp)}${m.home && !m.pds && atP ? ' · ' + esc(salleN2(m)) : ''}</span>${!m.home && m.villeN ? `<em class="vl">${esc(ville(m.ville) || m.villeN)}</em>` : ''}</div>`; }).join('');
   const H = list.filter(m => m.home), A = list.filter(m => !m.home);
-  return `<div class="cal2"><div class="lanes"><span></span><span class="ln">${ICO.p}<span class="lnt">${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0].replace(/^Gymnase des /, 'Les ') : 'À domicile')}</span></span><span class="ln"><span class="xb xl">${pictoSvg(false, 14)}</span>En déplacement</span></div>
+  return `<div class="cal2"><div class="lanes"><span></span><span class="ln"><span class="lnt">${esc(!ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0].replace(/^Gymnase des /, 'Les ') : 'À domicile')}</span>${pictoSvg(true, 16)}</span><span class="ln">En déplacement${pictoSvg(false, 16)}</span></div>
   <div class="tl" style="height:${y(hi) + 8}px">${grid}<div class="lane l1">${lane(H)}</div><div class="lane l2">${lane(A)}</div></div></div>`;
 }
 
