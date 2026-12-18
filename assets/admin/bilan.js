@@ -1,4 +1,4 @@
-import { esc, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArchive, prochains, monOf } from '../model.js';
+import { esc, maj, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArchive, prochains, monOf } from '../model.js';
 import { $, TODAY, S, say } from './core.js';
 
 /* ---------- bilan de saison ---------- */
@@ -8,7 +8,7 @@ const COURANTE = saisonDe(TODAY);
 const saisons = () => majArchive(S.BIL, { past: S.ST.past, indispos: S.IND, prets: S.PRETS, demandes: S.DEM }, TODAY).saisons;
 const nb = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 // cales : tableaux aux colonnes de chiffres de même largeur (classe nm), la première prend le reste, pour les aligner entre eux
-const table = (tete, lignes, cales) => `<div class="scroll"><table class="hist"${cales ? ' style="table-layout:fixed"' : ''}>${cales ? '<colgroup><col>' + '<col class="nm">'.repeat(tete.length - 1) + '</colgroup>' : ''}<thead><tr>${tete.map(([t, num]) => `<th${num ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${lignes.map(l => `<tr>${l.map((c, i) => `<td${tete[i][1] ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const table = (tete, lignes, cales) => `<div class="scroll"><table class="hist${cales ? ' fixe' : ''}">${cales ? '<colgroup><col>' + '<col class="nm">'.repeat(tete.length - 1) + '</colgroup>' : ''}<thead><tr>${tete.map(([t, num]) => `<th${num ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${lignes.map(l => `<tr>${l.map((c, i) => `<td${tete[i][1] ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const jour = d => esc(fd(d)) + ' ' + d.slice(0, 4);
 
 // Corps du bilan, commun à l'écran et au document imprimé
@@ -24,7 +24,7 @@ function corps(nom) {
   if (B.equipes.length) h += '<h3>Matchs à domicile par équipe et par salle</h3>' + table([['Équipe'], ...cale([...L.map(k => [LIEUX[k], 1]), ['Total', 1]], ['', 1])], B.equipes.map(e => [esc(e.team), ...cale([...L.map(k => e[k] || 0), e.total], '')]), true);
   if (B.creneaux.length) {
     const H = [...new Set(B.creneaux.map(c => c.h))].sort();
-    h += '<h3>Occupation par créneau</h3>' + table([['Début du match'], ...cale(J.map(j => [JOURS_L[j][0].toUpperCase() + JOURS_L[j].slice(1), 1]), ['', 1])], H.map(x => [fh(mins(x)), ...cale(J.map(j => (B.creneaux.find(c => c.j === j && c.h === x) || { n: '' }).n), '')]), true);
+    h += '<h3>Occupation par créneau</h3>' + table([['Début du match'], ...cale(J.map(j => [maj(JOURS_L[j]), 1]), ['', 1])], H.map(x => [fh(mins(x)), ...cale(J.map(j => (B.creneaux.find(c => c.j === j && c.h === x) || { n: '' }).n), '')]), true);
   }
   h += `<h3>Palais des Sports indisponible : ${nb(B.weekends.length, 'week-end')}${B.semaine.length ? ' et ' + nb(B.semaine.length, 'jour') + ' en semaine' : ''}</h3>`;
   const indispos = [
@@ -43,7 +43,7 @@ function documentHtml(nom) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><title>Bilan ${esc(nom)} - ASA Handball</title><style>
 @font-face{font-family:Roboto;font-weight:400;src:url(assets/fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Roboto;font-weight:700;src:url(assets/fonts/roboto-latin-700-normal.woff2) format('woff2')}
 @page{size:A4 portrait;margin:14mm}body{font:12px/1.4 Roboto,Arial,sans-serif;color:#111;margin:0}h1{font-size:19px;margin:0 0 2px}h3{font-size:14px;margin:18px 0 5px;break-after:avoid}p{margin:3px 0 8px}.note{color:#555;font-size:11px}
-table{width:100%;border-collapse:collapse}tr{break-inside:avoid}th{text-align:left;background:#eee;padding:4px 6px;border-bottom:2px solid #999}td{padding:3px 6px;border-bottom:1px solid #ddd}th.num,td.num{text-align:right}col.nm{width:110px}</style></head><body>
+table{width:100%;border-collapse:collapse}tr{break-inside:avoid}th{text-align:left;background:#eee;padding:4px 6px;border-bottom:2px solid #999}td{padding:3px 6px;border-bottom:1px solid #ddd}th.num,td.num{text-align:right}col.nm{width:110px}table.fixe{table-layout:fixed}</style></head><body>
 <h1>ASA Maisons-Alfort Handball : bilan de la saison ${esc(nom)}</h1><p class="note">Matchs à domicile programmés par le club · ${nom === COURANTE ? 'situation au ' + jour(TODAY) : 'saison terminée'}</p>${corps(nom)}</body></html>`;
 }
 export function bilanAdmin() {

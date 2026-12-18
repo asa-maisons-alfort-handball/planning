@@ -1038,6 +1038,10 @@ body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1
 :where(body:not(.pub)) .lane b{font:600 15px Roboto,sans-serif}
 :where(body:not(.pub)) .lane b .sl{display:block;font:700 11px Roboto,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin-top:1px}
 :where(body:not(.pub)) .lane.sub b>span.d0{visibility:hidden}
+:where(body:not(.pub)) :is(.track .hors,.blk,.tick){left:var(--l,0);width:var(--w,auto)}
+:where(body:not(.pub)) .axis i{left:var(--l)}
+:where(body:not(.pub)) .track .hors.fin{right:0}
+:where(body:not(.pub)) table.fixe{table-layout:fixed}
 :where(body:not(.pub)) .track .hors{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--hc,var(--ld21)) 0 8px,var(--soft) 8px 16px)}
 :where(body:not(.pub)) .lane b small{display:block;font:400 13px Roboto,sans-serif;color:var(--mut)}
 :where(body:not(.pub)) .track{position:relative;height:58px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden}

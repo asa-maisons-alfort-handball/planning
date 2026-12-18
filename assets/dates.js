@@ -11,13 +11,14 @@ export const wkOf = s => { const d = D(s); const day = d.getUTCDay() || 7; d.set
 export const monOf = k => { const [y, w] = k.split('-').map(Number); const j = new Date(Date.UTC(y, 0, 4)); const day = j.getUTCDay() || 7; j.setUTCDate(j.getUTCDate() - (day - 1) + (w - 1) * 7); return S(j); };
 export const normWk = s => { const m = String(s || '').match(/(\d{4})\D+(\d{1,2})/); return m ? m[1] + '-' + pad(+m[2]) : ''; };
 export const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-export const JOURS_C = JOURS.map(j => j[0].toUpperCase() + j.slice(1)); // « Sam. »
+export const maj = s => s[0].toUpperCase() + s.slice(1); // première lettre en majuscule
+export const JOURS_C = JOURS.map(maj); // « Sam. »
 export const JOURS_L = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 export const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const fd = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export const fdl = s => { const d = D(s); return JOURS_L[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 // « Samedi 16 janv. »
-export const fdc = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return j[0].toUpperCase() + j.slice(1) + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
+export const fdc = s => { const d = D(s), j = JOURS_L[d.getUTCDay()]; return maj(j) + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 export const fds = s => { const d = D(s); return JOURS[d.getUTCDay()] + ' ' + pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1); };
 export const mn = h => { const m = String(h || '').match(/(\d{1,2})[:h](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
 // « 14:30 » -> 870 (minutes) ; « 14 » -> 840

@@ -1,4 +1,4 @@
-import { esc, JOURS, JOURS_L, hh, hm, dow, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, crSimultanes } from '../model.js';
+import { esc, maj, JOURS, JOURS_L, hh, hm, dow, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, crSimultanes } from '../model.js';
 import { chip } from '../ui.js';
 import { $, S, TODAY } from './core.js';
 
@@ -10,7 +10,7 @@ let vue = VUES.includes(lue()) ? lue() : matchMedia('(max-width:699px)').matches
 let jour = dow(TODAY) >= 1 ? dow(TODAY) : 1, salle = '';
 
 const JS6 = [1, 2, 3, 4, 5, 6];
-const jourL = j => JOURS_L[j][0].toUpperCase() + JOURS_L[j].slice(1);
+const jourL = j => maj(JOURS_L[j]);
 const h = t => hh(hm(t));
 const pl = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 const duree = m => Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
