@@ -87,6 +87,15 @@ test('contraintes des entraîneurs', () => {
   const u11 = mk({ rec: 'ASA MAISONS ALFORT HB', h: '17:30' });
   assert.equal(analyse([n2, u11], [], TODAY).A.coach.length, 1, 'U11 à 17h30-18h30 juste avant le N2 de 18h30 (marge 90 min)');
   assert.equal(analyse([n2, mk({ h: '14:00' })], [], TODAY).A.coach.length, 0);
+  // Pas de marge « après » (décision du 18/12/2026) : les jeunes ne jouent jamais après les seniors
+  const n2d = mk({ comp: 'championnat nationale 2', rec: 'MAISONS-ALFORT / SAINT-MAUR 94 (N2)', vis: 'RUEIL', le: '2027-01-10', h: '14:00' }); // dimanche 14h-16h
+  assert.equal(analyse([n2d, mk({ le: '2027-01-10', h: '16:00' })], [], TODAY).A.coach.length, 0, 'U11A juste après la fin du N2 : aucune marge');
+  assert.equal(analyse([n2d, mk({ le: '2027-01-10', h: '12:30' })], [], TODAY).A.coach.length, 1, 'U11A finissant moins de 90 min avant le N2 : gêne');
+  // U13A et R1 jouée ailleurs : 2 h avant, rien après
+  const r1d = away({ comp: '+16 ans masculins regionale 1', le: '2027-01-10', h: '14:00' }); // dimanche 14h-16h, ailleurs
+  const u13 = h => mk({ comp: 'championnat -13 ans masculins', le: '2027-01-10', h });
+  assert.equal(analyse([r1d, u13('16:30')], [], TODAY).A.coach.length, 0, 'U13A après la R1 ailleurs : aucune marge');
+  assert.equal(analyse([r1d, u13('11:30')], [], TODAY).A.coach.length, 1, 'U13A finissant moins de 2 h avant la R1 ailleurs : gêne');
   // U11C : préfère le dimanche matin
   const e3 = h => mk({ rec: 'ASA MAISONS ALFORT HB 3', le: '2027-01-10', h });
   assert.equal(analyse([e3('10:00')], [], TODAY).A.coach.length, 0);

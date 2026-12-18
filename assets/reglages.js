@@ -44,9 +44,9 @@ export const PALETTE = {
              (avant/apres : marge en minutes ; un déplacement de l'autre équipe bloque toute la journée)
    prefere : jour et plage d'heures de début préférés pour les matchs à domicile de l'équipe */
 export const CONTRAINTES = [
-  { team: 'U11A', type: 'eviter', avec: 'N2 (Entente)', avant: 90, apres: 30, raison: "l'entraîneur des U11A joue en N2" },
+  { team: 'U11A', type: 'eviter', avec: 'N2 (Entente)', avant: 90, apres: 0, raison: "l'entraîneur des U11A joue en N2" },
   // avantExt / apresExt : marge autour d'un déplacement de l'autre équipe (trajet compris) ; sans elles, le déplacement bloque toute la journée
-  { team: 'U13A', type: 'eviter', avec: 'Seniors R1', avant: 90, apres: 30, avantExt: 120, apresExt: 90, raison: "l'entraîneur des U13A joue en R1" },
+  { team: 'U13A', type: 'eviter', avec: 'Seniors R1', avant: 90, apres: 0, avantExt: 120, apresExt: 0, raison: "l'entraîneur des U13A joue en R1" },
   { team: 'U11C', type: 'prefere', jour: 0, de: 600, a: 660, libelle: 'dimanche matin', raison: "l'entraîneur des U11C préfère le dimanche matin" }
 ];
 // Équipes dont l'entraîneur peut jouer en senior : à consulter par WhatsApp avant de conclure (conseil de Gilles, 10/12/2026).
