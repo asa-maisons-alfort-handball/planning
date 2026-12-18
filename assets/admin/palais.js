@@ -25,7 +25,7 @@ export function palais() {
     const lv = m.sug ? (m.sv ? 'sv' : 'lb') : '';
     return `<span class="blk ${extra}${lv ? ' ' + lv : ''}${m.home ? '' : ' ext'}" style="--l:${l}%;--w:${w}%;${sty(sh)}" title="${esc(hm(s) + ' ' + m.team + (m.home ? ' contre ' : ' à ') + m.opp + (lv ? ' (' + NIV[lv].toLowerCase() + ')' : ''))}"><b>${lv ? dot(lv) : ''}${esc(tn)}</b> <span class="bt">${esc(hm(s))}</span><span class="bo">${m.sug ? 'proposé · ' : ''}${esc(who)}</span>${m.home ? '' : `<i class="xb" title="Extérieur">${pictoSvg(false, 13)}</i>`}</span>`; };
   // une couleur pastel par salle (le Palais garde l'orangé) ; rayures de même largeur partout
-  const SALLES = { Juilliottes: '#3b82f6' }, AUTRES = ['#8b5cf6', '#10b981', '#ec4899', '#14b8a6', '#a16207', '#6366f1'];
+  const SALLES = { Juilliottes: '#a16207' }, AUTRES = ['#8b5cf6', '#14b8a6']; // ni bleu (information), ni vert (validation), ni rouge ou rose (équipes), ni gris-bleu (extérieur)
   const salleC = n => SALLES[n] || AUTRES[[...n].reduce((h, c) => h + c.charCodeAt(0), 0) % AUTRES.length]; // couleur stable pour une salle donnée
   const pastel = c => `color-mix(in srgb, ${c} 28%, var(--soft))`;
   const frame = d => { const p0 = PLAGES[dow(d)] || [18 * 60, 22 * 60 + 30], p = [p0[0], dow(d) === 6 ? 23 * 60 : p0[1]]; let ticks = ''; for (let h = Math.ceil(p[0] / 60) * 60; h < p[1]; h += 60) ticks += `<span class="tick" style="--l:${(h - p[0]) / (p[1] - p[0]) * 100}%"><i>${h / 60}h</i></span>`; return { p0, p, span: p[1] - p[0], ticks }; };

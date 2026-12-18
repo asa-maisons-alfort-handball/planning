@@ -1130,9 +1130,9 @@ body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1
 :where(body:not(.pub)) .trt tbody th,:where(body:not(.pub)) .trt tbody td:last-child{background:transparent}
 :where(body:not(.pub)) .trs{display:inline-block;margin:1px;padding:3px 8px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap;color:#1b2430}
 :where(body:not(.pub)) .s-PDS{background:#fce094}
-:where(body:not(.pub)) .s-DEL{background:#b9dc8a}
+:where(body:not(.pub)) .s-DEL{background:#d9c9ad}
 :where(body:not(.pub)) .s-PEG{background:#cdbfe0}
-:where(body:not(.pub)) .s-BRO{background:#9bbbe6}
+:where(body:not(.pub)) .s-BRO{background:#86d1c4}
 :where(body:not(.pub)) .trl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 :where(body:not(.pub)) .trt tbody th .tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}
 :where(body:not(.pub)) .trt .trs{width:84px;text-align:center;box-sizing:border-box}
@@ -1195,9 +1195,9 @@ body:not(.pub){--avert:#b4540f}
 :where(body:not(.pub)) .evax .evch{border-bottom-color:transparent}
 :where(body:not(.pub)) .evg4 .evax .evch{height:44px}
 :where(body:not(.pub)) .evcol.k-PDS{--sc:#fce094}
-:where(body:not(.pub)) .evcol.k-DEL{--sc:#b9dc8a}
+:where(body:not(.pub)) .evcol.k-DEL{--sc:#d9c9ad}
 :where(body:not(.pub)) .evcol.k-PEG{--sc:#cdbfe0}
-:where(body:not(.pub)) .evcol.k-BRO{--sc:#9bbbe6}
+:where(body:not(.pub)) .evcol.k-BRO{--sc:#86d1c4}
 :where(body:not(.pub)) .evcb{position:relative;background:#fff;border-left:1px solid var(--line)}
 :where(body:not(.pub)) .evax .evcb{background:transparent;border-left:0}
 :where(body:not(.pub)) .evl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
