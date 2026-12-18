@@ -196,7 +196,7 @@ export function teamHtml(teams, up, past, TODAY, now = nowMin()) {
     const grp = []; for (const k of wks) { const mo = add(monOf(k), 5).slice(0, 7); if (!grp.length || grp[grp.length - 1][0] !== mo) grp.push([mo, []]); grp[grp.length - 1][1].push(k); }
     return grp.map(([mo, kk]) => { const n = kk.reduce((t, k) => t + (byWk.get(k) || []).length, 0);
       return `<div class="mois"><span class="mn">${MOISL[+mo.slice(5, 7) - 1]}</span><span class="mc">${n ? n + ' match' + (n > 1 ? 's' : '') : 'pas de match'}</span><i></i></div>`
-        + kk.map(k => { const ms = byWk.get(k); return `<div class="wkg${ms ? '' : ' e'}"><div class="wn" title="Semaine ${+k.slice(5)}"><b>${+k.slice(5)}</b><i></i></div><div class="wl">${ms ? ms.map(row).join('') : `<div class="we"><b>${esc(wkLabel(k).big)}</b><span class="sep">·</span><i>pas de match</i></div>`}</div></div>`; }).join(''); }).join('');
+        + kk.map(k => { const ms = byWk.get(k); return `<div class="wkg${ms ? '' : ' e'}"><div class="wn" title="Semaine ${+k.slice(5)}"><b>${+k.slice(5)}</b><i></i></div><div class="wl">${ms ? `<div class="wh"><b>${esc(wkLabel(k).big)}</b><span>${ms.length} match${ms.length > 1 ? 's' : ''}</span></div>` + ms.map(row).join('') : `<div class="we"><b>${esc(wkLabel(k).big)}</b><span class="sep">·</span><i>pas de match</i></div>`}</div></div>`; }).join(''); }).join('');
   })() || '<p class="empty">Aucun match à venir.</p>'}</div>`;
 }
 const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" style="${sty(sh)}">${esc(nomCourt(m.team, { seniors: false }))}</span>`; };

@@ -682,10 +682,15 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 #teamv .dsk .next{display:none}
 #teamv>.hero,#teamv>.puis{display:none}
 /* Calendrier Mon équipe : regroupé par week-end, n° de semaine + filet dans la marge */
-.upbox .wkg{display:flex;gap:6px;margin:0 0 10px -22px}
+.upbox .wkg{display:flex;gap:6px;margin:0 0 26px -22px}
+.upbox .wkg:last-child{margin-bottom:10px}
+.upbox .mois+.wkg{margin-top:14px}
+.upbox .wh{display:flex;align-items:baseline;gap:8px;margin:0 2px 1px}
+.upbox .wh b{font:500 15px/1.2 var(--disp);letter-spacing:.7px;text-transform:uppercase;color:#3d4d63}
+.upbox .wh span{font-size:12px;color:var(--mut)}
 .upbox .wn{flex:none;width:16px;display:flex;flex-direction:column;align-items:center;padding:4px 0}
-.upbox .wn b{font:500 14px/1 var(--disp);color:#8a96a6}
-.upbox .wn i{flex:1;width:2px;border-radius:2px;background:#d6dbe1;margin-top:5px}
+.upbox .wn b{font:500 14px/1 var(--disp);color:#fff;background:#8a96a6;border-radius:9px;min-width:18px;box-sizing:border-box;padding:3px 2px;text-align:center}
+.upbox .wn i{flex:1;width:3px;border-radius:2px;background:#b9c1cc;margin-top:5px}
 .upbox .wl{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .upbox .wl .up{margin-bottom:0}
 .upbox .we{box-sizing:border-box;border:1.5px dashed #d0d5dc;border-radius:12px;display:flex;align-items:center;padding:0 14px;color:var(--mut);font-size:12.5px;min-height:60px}
@@ -754,7 +759,8 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  #teamv .dsk .nhp b{display:inline-block;background:rgba(255,255,255,.6);color:#10223a;font-weight:700;padding:0 7px;border-radius:6px;margin-right:7px}
  #teamv .dsk .nhp a{color:inherit;font-weight:700;text-decoration:underline}
  .upbox .wkg{margin-left:-6px}
- .upbox .wn b{font-size:13px}
+ .upbox .wn b{font-size:12px}
+ .upbox .wkg{margin-bottom:20px}
  .upbox .we{min-height:52px}
 }
 @media (max-width:600px){
