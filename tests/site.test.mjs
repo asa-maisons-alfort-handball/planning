@@ -204,3 +204,15 @@ test('pictogrammes : maison et bus définis une fois (pictos.js), repris par le 
   const m = { team: 'U11', opp: 'X', dated: true };
   assert.ok(evTitle({ ...m, home: true }).startsWith(EMOJI.dom + ' U11 contre')); assert.ok(evTitle({ ...m, home: false }).startsWith(EMOJI.ext + ' U11 à'));
 });
+
+/* ---------- tuiles de match : même hauteur partout ---------- */
+test('tuiles de match du calendrier : hauteur fixe, deux lignes sur une seule ligne chacune', () => {
+  const css = read('assets/style.css'), ui = read('assets/ui.js');
+  assert.match(css, /\.mrow\{[^}]*\bheight:\d+px/, 'hauteur fixe sur ordinateur');
+  assert.match(css, /\.dgrp \.mrow\{[^}]*\bheight:\d+px/, 'hauteur fixe sur téléphone');
+  assert.doesNotMatch(css, /\.mrow\{[^}]*min-height/, 'une hauteur minimale laisserait grandir les tuiles');
+  assert.match(css, /\.mrow \.vs2\{[^}]*white-space:nowrap/, 'ligne 1 : une seule ligne');
+  assert.match(css, /\.mrow \.meta>span\{[^}]*white-space:nowrap/, 'ligne 2 : une seule ligne');
+  assert.doesNotMatch(css, /\.mrow\.pds \.meta\{display:none/, 'le lieu s\'affiche aussi à domicile');
+  assert.match(ui, /const l2 = [\s\S]*lieuDe\(m\)/, 'ligne 2 : salle et ville, même à domicile');
+});

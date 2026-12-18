@@ -45,9 +45,12 @@ function mrow(m, past, clash) {
   const right = past ? (sc.r ? resHtml(sc) : '<span class="note">score à venir</span>') : statusTag(m, past, clash);
   const dx = dxp(m.home);
   const pv = !past && !m.dated && m.sug, sd = pv ? D(m.sug.d) : null;
+  // Ligne du bas : toujours « salle, ville » (même à domicile), sur une seule ligne, pour que toutes les tuiles aient la même hauteur
+  const l2 = pv ? `provisoire · ${JOURS[sd.getUTCDay()]} ${sd.getUTCDate()} ${MOIS[sd.getUTCMonth()]} · Palais des Sports, Maisons-Alfort`
+    : m.dated || ours(m) ? (past && !m.salleN && !m.home ? '' : lieuDe(m)) : 'date à venir, ' + byWho(m);
   return `<div class="mrow s-${clash && clash.has(m.code) && !past ? 'clash' : stOf(m, past)}${m.home && m.pds ? ' pds' : ''}${pv ? ' prov' : ''}"><span class="bar" style="background:${barC(m)}"></span>
   <span class="tm2">${m.dated ? hm(m.t) : pv ? `<span class="pt">${hm(m.sug.t)}</span>` : ours(m) ? '<span class="fx">À fixer</span>' : `<span class="fxa">${HG}</span>`}</span>
-  <div class="mid"><span class="vs2"><b class="mt2">${esc(nomCourt(m.team))}</b> ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta">${dx}<span><span class="mt3">${esc(nomCourt(m.team))}</span>${past && !m.salleN && !m.home ? '' : '<span class="sep"> · </span>' + (pv ? `provisoire · ${JOURS[sd.getUTCDay()]} ${sd.getUTCDate()} ${MOIS[sd.getUTCMonth()]} · Palais des Sports` : esc(m.dated || ours(m) ? place(m) : 'date à venir, ' + byWho(m)))}</span></span></div>
+  <div class="mid"><span class="vs2"><b class="mt2">${esc(nomCourt(m.team))}</b> ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span><span class="meta">${dx}<span>${esc(l2)}</span></span></div>
   <span class="rt">${dx.replace('class="dx', 'class="dxr dx')}${right}</span></div>`;
 }
 export function weekHead(k, cur, counts, tag = 'h2') {
