@@ -16,7 +16,7 @@
    "ville": "L HAY LES ROSES"
   },
   {
-   "code": "WAHBZHJ",
+   "code": "WAHCPEI",
    "sem": "2026-51",
    "comp": "coupe du val-de-marne -18 ans masculine",
    "poule": "1/8 DE FINALES",
@@ -261,14 +261,14 @@
    "comp": "+16 ans masculins departemental 1",
    "poule": "DEPARTEMENTALE 1",
    "j": "12",
-   "le": "",
-   "h": "",
+   "le": "2027-01-23",
+   "h": "21:00",
    "rec": "CA L'HAY-LES-ROSES HB 2",
    "vis": "ASA MAISONS ALFORT HB 2",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "CHEVREUL",
+   "adr": "139  bvd paul vaillant couturier",
+   "cp": "94240",
+   "ville": "L HAY LES ROSES"
   },
   {
    "code": "WAGTVXV",
@@ -2405,5 +2405,5 @@
    "ville": "ANGERS"
   }
  ],
- "importedAt": "2026-12-16T16:09:20.378Z"
+ "importedAt": "2026-12-18T14:55:49.942Z"
 }

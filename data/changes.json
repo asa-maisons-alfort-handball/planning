@@ -1,29 +1,21 @@
 {
- "at": "2026-12-16T16:09:20.378Z",
+ "at": "2026-12-18T14:55:49.942Z",
  "items": [
   {
-   "ty": "conclu",
-   "k": "U11",
-   "team": "U11B",
-   "opp": "US Alfortville HB 2",
-   "home": true,
-   "txt": "sam. 09/01 à 16:30 · PALAIS DES SPORTS"
+   "ty": "nouveau",
+   "k": "U18",
+   "team": "U18A",
+   "opp": "Reveil de Nogent HB",
+   "home": false,
+   "txt": "sam. 19/12 à 15:45"
   },
   {
    "ty": "conclu",
-   "k": "N2",
-   "team": "N2 (Entente)",
-   "opp": "St Pryve Olivet Handball",
+   "k": "SEN",
+   "team": "Seniors D1",
+   "opp": "CA L'Hay-les-Roses HB 2",
    "home": false,
-   "txt": "sam. 27/02 à 19:30"
-  },
-  {
-   "ty": "conclu",
-   "k": "U11",
-   "team": "U11C",
-   "opp": "US Ormesson",
-   "home": false,
-   "txt": "sam. 20/03 à 14:00"
+   "txt": "sam. 23/01 à 21:00"
   }
  ],
  "results": []
