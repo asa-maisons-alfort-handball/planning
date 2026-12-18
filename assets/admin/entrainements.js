@@ -1,4 +1,4 @@
-import { esc, maj, JOURS, JOURS_L, hh, hm, dow, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, crSimultanes } from '../model.js';
+import { esc, maj, catEquipe, JOURS, JOURS_L, hh, hm, dow, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, crSimultanes } from '../model.js';
 import { chip } from '../ui.js';
 import { $, S, TODAY } from './core.js';
 
@@ -14,9 +14,8 @@ const jourL = j => maj(JOURS_L[j]);
 const h = t => hh(hm(t));
 const pl = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 const duree = m => Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
-const cat = team => !team ? 'AUT' : /^N2/.test(team) ? 'N2' : /^Seniors/.test(team) ? 'SEN' : team.slice(0, 3);
 const nomT = c => c.team ? nomCourt(c.team, { seniors: false }) : c.label;
-const styC = c => sty(shade(cat(c.team), c.team || ''));
+const styC = c => sty(shade(catEquipe(c.team), c.team || ''));
 const info = (c, sl) => [c.team || c.label, h(c.t0) + '-' + h(c.t1) + (c.n ? ' (' + c.n + ')' : ''), sl[c.s], c.coachs.join(', ')].filter(Boolean).join(' · ');
 // Fenêtre d'heures d'un jour : commune à tous les jours de la semaine (les entraînements du soir), propre au samedi
 const fenetre = (plat, j) => crFenetre(plat.filter(c => j === 6 ? c.j === 6 : c.j <= 5)) || (j === 6 ? [540, 780] : [1020, 1320]);
@@ -36,18 +35,18 @@ function echelle(segs, px) {
 const tuileV = (c, E, sl) => { const top = E.y(c.t0), ht = E.y(c.t1) - top;
   return `<div class="evt" style="${styC(c)};top:${top + 1}px;height:${ht - 2}px;left:calc(${c.col * 100 / c.cols}% + 2px);width:calc(${100 / c.cols}% - 4px)" title="${esc(info(c, sl))}"><b>${esc(nomT(c))}</b><i>${esc(h(c.t0) + '-' + h(c.t1))}${c.n ? '*' : ''}</i>${ht >= 66 && c.cols === 1 && c.coachs.length ? `<i>${esc(c.coachs.slice(0, 2).join(', '))}</i>` : ''}</div>`; };
 const colonnesV = (list, E, sl) => crColonnes(list).map(c => tuileV(c, E, sl)).join('');
-const onglets = (items, attr, actif) => `<div class="evtabs">${items.map(([v, nom, n, cl]) => `<button type="button" class="evtab${cl ? ' ' + cl : ''}" data-${attr}="${v}" aria-pressed="${String(v) === String(actif)}">${esc(nom)}<span class="evn">${n}</span></button>`).join('')}</div>`;
+const onglets = (items, attr, actif) => `<div class="evtabs">${items.map(([v, nom, n, cl]) => `<button type="button" class="evtab${cl ? ' ' + esc(cl) : ''}" data-${attr}="${esc(v)}" aria-pressed="${String(v) === String(actif)}">${esc(nom)}<span class="evn">${n}</span></button>`).join('')}</div>`;
 
 /* ---------- Par équipe ---------- */
 function vueEquipe(sl) {
   const order = Object.keys(sl);
   let prec = null; // ligne fine entre deux catégories (N2, Seniors, U18, U13, U11, autres groupes)
-  const rows = S.ENT.equipes.map(e => { const kk = e.team && (/^N2/.test(e.team) ? 'N2' : /^Seniors/.test(e.team) ? 'SEN' : e.team.slice(0, 3)), sep = prec !== null && prec !== cat(e.team) ? '<tr class="trsep" aria-hidden="true"><td colspan="8"></td></tr>' : ''; prec = cat(e.team);
-    const lab = e.team ? chip(kk, e.team) : `<span class="tm" style="background:var(--soft);color:var(--ink)">${esc(e.label)}</span>`;
-    const cells = [1, 2, 3, 4, 5, 6].map(j => `<td>${e.cr.filter(c => c.j === j).map(c => `<span class="trs s-${c.s}" title="${esc(sl[c.s])}${c.n ? ' · ' + esc(c.n) : ''}">${esc(hh(c.de) + '-' + hh(c.a))}${c.n ? '*' : ''}</span>`).join('')}</td>`).join('');
+  const rows = S.ENT.equipes.map(e => { const k = catEquipe(e.team), sep = prec !== null && prec !== k ? '<tr class="trsep" aria-hidden="true"><td colspan="8"></td></tr>' : ''; prec = k;
+    const lab = e.team ? chip(k, e.team) : `<span class="tm" style="background:var(--soft);color:var(--ink)">${esc(e.label)}</span>`;
+    const cells = JS6.map(j => `<td>${e.cr.filter(c => c.j === j).map(c => `<span class="trs s-${esc(c.s)}" title="${esc(sl[c.s])}${c.n ? ' · ' + esc(c.n) : ''}">${esc(hh(c.de) + '-' + hh(c.a))}${c.n ? '*' : ''}</span>`).join('')}</td>`).join('');
     return `${sep}<tr><th>${lab}<small>${esc(e.label)}</small></th>${cells}<td class="co">${esc(e.coachs.join(', ') || '')}</td></tr>`; }).join('');
   return `<div class="trw"><table class="trt"><thead><tr><th></th>${JOURS.slice(1, 7).map(j => `<th>${j.replace('.', '')}</th>`).join('')}<th>Entraîneurs</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="trl">${order.map(c => `<span class="trs s-${c}">${esc(sl[c])}</span>`).join('')}</div>`;
+  <div class="trl">${order.map(c => `<span class="trs s-${esc(c)}">${esc(sl[c])}</span>`).join('')}</div>`;
 }
 
 /* ---------- Par salle : la semaine d'une salle ---------- */
@@ -67,7 +66,7 @@ function vueSalle(plat, sl) {
 function vueJour(plat, sl) {
   const tabs = onglets(JS6.map(j => [j, jourL(j), plat.filter(c => c.j === j).length]), 'jour', jour);
   const w = fenetre(plat, jour), E = echelle([w], 1.5), day = plat.filter(c => c.j === jour);
-  const cols = Object.entries(sl).map(([k, nom]) => `<div class="evcol k-${k}"><div class="evch evsal">${esc(nom)}</div><div class="evcb" style="height:${E.haut}px">${E.lignes}${colonnesV(day.filter(c => c.s === k), E, sl)}</div></div>`).join('');
+  const cols = Object.entries(sl).map(([k, nom]) => `<div class="evcol k-${esc(k)}"><div class="evch evsal">${esc(nom)}</div><div class="evcb" style="height:${E.haut}px">${E.lignes}${colonnesV(day.filter(c => c.s === k), E, sl)}</div></div>`).join('');
   const sim = Object.entries(sl).flatMap(([k, nom]) => crSimultanes(day.filter(c => c.s === k)).map(([a, b, x, y]) => `<li>${esc(nom)}, ${h(x)}-${h(y)} : <b>${esc(nomT(a))}</b> et <b>${esc(nomT(b))}</b></li>`)).join('');
   const side = day.length ? `<aside class="evside"><h3 class="t3">${jourL(jour)} en un coup d'œil</h3>
     <p><b class="evbig">${day.length}</b> ${day.length > 1 ? 'créneaux' : 'créneau'} dans <b>${new Set(day.map(c => c.s)).size}</b> ${new Set(day.map(c => c.s)).size > 1 ? 'salles' : 'salle'}</p>
@@ -83,7 +82,7 @@ function vueGlobale(plat, sl) {
     const lanes = Object.entries(sl).map(([k, nom]) => {
       const items = crColonnes(plat.filter(c => c.j === j && c.s === k)), rows = Math.max(1, ...items.map(c => c.col + 1));
       const tuiles = items.map(c => `<div class="evt h" style="${styC(c)};left:calc(${x(c.t0)}% + 1px);width:calc(${x(c.t1) - x(c.t0)}% - 2px);top:${3 + c.col * 30}px" title="${esc(info(c, sl))}"><b>${esc(nomT(c))}</b><i>${esc(h(c.t0))}${c.n ? '*' : ''}</i></div>`).join('');
-      return `<div class="evlane"><div class="evlb s-${k}">${esc(nom)}</div><div class="evtr" style="height:${rows * 30 + 6}px">${lignes}${tuiles || '<span class="evlibre">libre</span>'}</div></div>`;
+      return `<div class="evlane"><div class="evlb s-${esc(k)}">${esc(nom)}</div><div class="evtr" style="height:${rows * 30 + 6}px">${lignes}${tuiles || '<span class="evlibre">libre</span>'}</div></div>`;
     }).join('');
     return `<div class="evday"><div class="evdh"><div class="evdl">${jourL(j)}</div><div class="evax2">${axe}</div></div>${lanes}</div>`;
   }).join('');
@@ -106,5 +105,5 @@ document.addEventListener('click', e => {
   else if (b.dataset.jour) jour = +b.dataset.jour;
   else salle = b.dataset.salle;
   entrainements();
-  const att = b.dataset.vue ? 'data-vue' : b.dataset.jour ? 'data-jour' : 'data-salle', n = document.querySelector('#v-entrainements [' + att + '="' + b.getAttribute(att) + '"]'); if (n) n.focus();
+  const att = b.dataset.vue ? 'data-vue' : b.dataset.jour ? 'data-jour' : 'data-salle', n = document.querySelector('#v-entrainements [' + att + '="' + CSS.escape(b.getAttribute(att)) + '"]'); if (n) n.focus();
 });

@@ -1,4 +1,4 @@
-import { sty, nomCourt, aContacter, CONTRAINTES, nice, PLAGES, shade, esc, add, monOf, wkOf, wkLabel, dow, fds, hm, fh, pictoSvg } from '../model.js';
+import { sty, nomCourt, catEquipe, aContacter, CONTRAINTES, nice, PLAGES, shade, esc, add, monOf, wkOf, wkLabel, dow, fds, hm, fh, pictoSvg } from '../model.js';
 import { $, TODAY, S, atJ, mins, pretOf, couvre } from './core.js';
 
 const AVEC = Object.entries(CONTRAINTES.filter(c => c.type === 'eviter').reduce((o, c) => ((o[c.avec] = o[c.avec] || []).push(c), o), {}));
@@ -15,8 +15,7 @@ const tableau = todo => { const ordre = { lb: 0, sv: 1, sc: 2 }, L = [...todo].s
   return `<div class="sgw"><table class="sgt"><thead><tr><th>Statut</th><th>Match</th><th>Créneau proposé</th><th>Motif</th>${avec ? '<th>Coach</th>' : ''}</tr></thead><tbody>${L.map(m => { const lv = niveau(m), s = S.AN.sug[m.code];
     return `<tr class="${lv}"><td><span class="sgp ${lv}">${dot(lv)}${NIV[lv]}</span></td><td><b>${esc(nomCourt(m.team))}</b> contre ${esc(m.opp)}</td><td>${s ? '<b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' : '—'}</td><td>${s ? esc(s.note || '—') : 'aucun créneau libre ce week-end'}</td>${avec ? '<td>' + coach(m) + '</td>' : ''}</tr>`; }).join('')}</tbody></table></div>`; };
 // Couleur d'équipe des hachures « horaire inconnu » (même teinte que ses blocs sur la frise)
-const catDe = team => /^N2/.test(team) ? 'N2' : /^Seniors/.test(team) ? 'SEN' : (String(team).match(/^U\d+/) || ['AUT'])[0];
-const hachure = team => { const k = (S.UP.find(m => m.team === team) || {}).k || catDe(team); return shade(k, team)[0]; };
+const hachure = team => { const k = (S.UP.find(m => m.team === team) || {}).k || catEquipe(team); return shade(k, team)[0]; };
 export function palais() {
   const ind = new Set(S.IND.filter(i => !i.de).map(i => i.d)), cur = wkOf(TODAY), J = S.UP.filter(m => atJ(m) && m.dated && m.le >= TODAY);
   const wks = [...new Set([...S.UP.filter(m => m.pds && (m.dated ? m.le >= TODAY : true)).map(m => m.wk), ...S.IND.filter(i => i.d >= TODAY).map(i => wkOf(i.d)), ...S.PRETS.filter(i => i.d >= TODAY).map(i => wkOf(i.d)), ...J.map(m => m.wk)])].filter(k => k >= cur).sort();
@@ -36,7 +35,7 @@ export function palais() {
     const { p0, p, span, ticks } = frame(d), lb = fh(p0[0]) + '-' + fh(p0[1]);
     const pds = ind.has(d) ? `<div class="lane"><b><span class="d0">${fds(d)}</span><span class="sl">Palais des Sports</span><small>${lb}</small></b><div class="track off"><span class="off-l">Indisponible : ${esc((S.IND.find(i => i.d === d) || {}).m)}</span></div></div>`
       : `<div class="lane"><b><span class="d0">${fds(d)}</span><span class="sl">Palais des Sports</span><small>${lb}${S.IND.some(i => i.d === d && i.de) ? '<br>indispo. ' + S.IND.filter(i => i.d === d && i.de).map(i => i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : '+')).join(', ') : ''}</small></b><div class="track">${S.IND.filter(i => i.d === d && i.de).map(i => { const a0 = mins(i.de), a1 = i.a ? mins(i.a) : p[1]; return `<span class="hors" style="--l:${Math.max(0, (a0 - p[0]) / span * 100)}%;--w:${Math.max(1, (Math.min(a1, p[1]) - Math.max(a0, p[0])) / span * 100)}%" title="Indisponible : ${esc(i.m)}"></span>`; }).join('')}${ticks}${(S.AN.booked[d] || []).map(([s, e, m]) => blk(s, e, m, p, span, (m.sug ? 'sug' : '') + (S.AN.clash.has(m.code) && !m.sug ? ' clash' : ''))).join('')}</div></div>`;
-    // matchs des équipes dont un entraîneur joue (ex. R1 pour le coach des U13 · 1) : le créneau et la marge de trajet, en hachuré
+    // matchs des équipes dont un entraîneur joue (ex. R1 pour le coach des U13A) : le créneau et la marge de trajet, en hachuré
     const oth = AVEC.flatMap(([team, cs]) => S.UP.filter(o => o.team === team && o.dated && o.le === d && !o.pds).map(o => [o, cs])).map(([o, cs]) => {
       const c = cs[0], whole = c.avantExt == null && !o.home, a0 = whole ? p[0] : o.t - (c.avantExt ?? c.avant), a1 = whole ? p[1] : o.t + o.dur + (c.apresExt ?? c.apres);
       const vc = salleC(nice(o.ville || o.salle || '?')), sh0 = shade(o.k, o.team), z = `<span class="hors" style="--hc:${pastel(vc)};--tc:${sh0[1] === '#fff' ? sh0[0] : '#a3121b'};--l:${Math.max(0, (a0 - p[0]) / span * 100)}%;--w:${Math.max(1, (Math.min(a1, p[1]) - Math.max(a0, p[0])) / span * 100)}%" title="${esc('Entraîneur indisponible : ' + c.raison)}"></span>`;

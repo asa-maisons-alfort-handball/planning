@@ -1,4 +1,4 @@
-import { prochains, enCours, analyse, nomCourt, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, shade, catShade } from './model.js';
+import { prochains, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, shade, catShade } from './model.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, dxp, ICO } from './ui.js';
 
 const $ = s => document.querySelector(s);
@@ -8,9 +8,10 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k
 const F = Object.assign({ cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }, store.get('filtres') || {});
 const W = { wk: null, day: null };
 const MOB = window.matchMedia('(max-width:699px)');
-// Mes équipes : deux au plus, retenues sur l'appareil (ancien réglage à une équipe repris)
-let MY = (() => { const v = store.get('equipes'); if (Array.isArray(v)) return v.slice(0, 2); const o = store.get('equipe'); return o ? [o] : []; })();
+// Mes équipes : deux au plus, retenues sur l'appareil (ancien réglage à une équipe et anciens noms « U13 · équipe 1 » repris)
+let MY = (() => { const v = store.get('equipes'); if (Array.isArray(v)) return v.slice(0, 2).map(nomActuel); const o = store.get('equipe'); return o ? [nomActuel(o)] : []; })();
 const saveMy = () => store.set('equipes', MY);
+if (JSON.stringify(MY) !== JSON.stringify(store.get('equipes'))) saveMy();
 
 /* ---------- liens d'agenda ---------- */
 function links(s) {
@@ -109,7 +110,7 @@ function weekend() {
   $('#wCal').innerHTML = `<div class="wd2">${DAYS.map((d, i) => `${i === DAYS.length - 2 && i % 2 ? '<div class="wfill"></div>' : ''}<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${weekendHtml(dayList(d), d, IND, MOB.matches ? 47 : 64)}</div>`).join('')}</div>`;
   const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated), nP = todo.filter(m => m.sug).length, rest = sortPending(todo.filter(m => !m.sug));
   $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? (nP ? `<span class="o"><b>${nP}</b> provisoire${nP > 1 ? 's' : ''}</span>` : '') + (rest.length ? `<span class="av"><b>${rest.length}</b> ${rest.some(m => m.home && !m.ext) ? 'pas encore fixé' + (rest.length > 1 ? 's' : '') : 'à venir'}</span>` : '') : '<span class="g">Tout est fixé</span>'}`;
-  $('#wTodo').innerHTML = rest.length ? `<h3 class="day">Match du week-end pas encore fixés</h3>` + rest.map(m => `<div class="up wtr"><span class="wtc">${chip(m.k, m.team, nomCourt(m.team))}${dxp(m.home)}</span><span class="wto">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>${statusTag(m, 0)}</div>`).join('') : '';
+  $('#wTodo').innerHTML = rest.length ? `<h3 class="day">${rest.length > 1 ? 'Matchs du week-end pas encore fixés' : 'Match du week-end pas encore fixé'}</h3>` + rest.map(m => `<div class="up wtr"><span class="wtc">${chip(m.k, m.team, nomCourt(m.team))}${dxp(m.home)}</span><span class="wto">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>${statusTag(m, 0)}</div>`).join('') : '';
 }
 
 /* ---------- Mon équipe ---------- */

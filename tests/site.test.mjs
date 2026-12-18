@@ -216,3 +216,25 @@ test('tuiles de match du calendrier : hauteur fixe, deux lignes sur une seule li
   assert.doesNotMatch(css, /\.mrow\.pds \.meta\{display:none/, 'le lieu s\'affiche aussi à domicile');
   assert.match(ui, /const l2 = [\s\S]*lieuDe\(m\)/, 'ligne 2 : salle et ville, même à domicile');
 });
+
+test('documentation : une constante citée avec son fichier (« CONGES dans assets/reglages.js ») y est bien définie', () => {
+  const fichiers = ['README.md', 'CLAUDE.md', ...readdirSync(new URL('../assets', import.meta.url)).filter(f => f.endsWith('.js')).map(f => 'assets/' + f),
+    ...readdirSync(new URL('../assets/admin', import.meta.url)).map(f => 'assets/admin/' + f), ...readdirSync(new URL('../scripts', import.meta.url)).map(f => 'scripts/' + f)];
+  const vus = [];
+  for (const f of fichiers) {
+    const t = read(f);
+    for (const m of t.matchAll(/\b([A-Z][A-Z_]{2,})`? (?:dans|de) `?(assets\/[\w\/.-]+\.js)|\(([A-Z][A-Z_]{2,}), (assets\/[\w\/.-]+\.js)\)/g)) {
+      const nom = m[1] || m[3], cible = m[2] || m[4];
+      vus.push(nom);
+      assert.ok(existsSync(new URL('../' + cible, import.meta.url)), `${f} : ${cible} n'existe pas`);
+      assert.match(read(cible), new RegExp('export const ' + nom + '\\b'), `${f} : ${nom} n'est pas défini dans ${cible}`);
+    }
+  }
+  assert.ok(vus.includes('CONGES') && vus.includes('JETON_EXPIRE'));
+});
+
+test('style.css : le préfixe des règles de l\'admin n\'est jamais collé à un commentaire', () => {
+  const css = read('assets/style.css');
+  assert.doesNotMatch(css, /:where\(body:not\(\.pub\)\)\s*\/\*/);
+  for (const c of css.match(/\/\*[\s\S]*?\*\//g)) assert.doesNotMatch(c, /,:where\(body/, c.slice(0, 60));
+});

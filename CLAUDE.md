@@ -8,10 +8,11 @@ Site statique sur GitHub Pages, sans serveur. `index.html` : calendrier public. 
 Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; « calendrier » = ce que voit le public (site, PDF, messages).
 
 ## Où est quoi
-- `assets/reglages.js` : **tout ce qui change d'une saison à l'autre** (adresse du site `SITE`, expiration du jeton, plages du Palais, durées, horaires autorisés, catégories, couleurs `PALETTE`, contraintes des entraîneurs, coachs à consulter, délai de relance, vacances `CONGES`). Aucune logique.
-- `assets/model.js` : point d'entrée qui réexporte les modules de logique (sans navigateur, testables) : `dates.js`, `texte.js`, `rencontres.js`, `planning.js`, `imports.js`, `agendas.js`, `demarches.js`, `saisons.js`. Importer depuis `model.js`.
+- `assets/reglages.js` : **tout ce qui change d'une saison à l'autre** (adresse du site `SITE`, expiration du jeton, plages du Palais, durées, horaires autorisés, catégories, couleurs `PALETTE`, code couleur domicile/extérieur `LIEU`, contraintes des entraîneurs, coachs à consulter, délai de relance, vacances `CONGES`). Aucune logique.
+- `assets/model.js` : point d'entrée qui réexporte les modules de logique (sans navigateur, testables) : `pictos.js` (maison et bus, émojis des agendas), `dates.js`, `texte.js`, `rencontres.js`, `planning.js`, `imports.js`, `agendas.js`, `demarches.js`, `saisons.js`. Importer depuis `model.js`.
 - `assets/ui.js`, `assets/public.js` : site public. `assets/admin.js` et `assets/admin/*.js` : admin (un module par onglet ; `core.js` = accès GitHub, copie locale, état partagé `S`, `saveSettings`, `avecBilan`).
 - `assets/style.css` : **tout le style des deux sites**, aucun `<style>` ni attribut `style` dans les pages (un test le refuse). Règles propres à l'admin limitées par `:where(body:not(.pub))` (sans effet sur les priorités), règles propres au public par `.pub`.
+- Sauvegardes : `ETAT` et `SAUVEGARDES` dans `assets/admin/core.js` (dépôts de sauvegarde et dépôt d'état lus par l'admin).
 - `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
 - `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe`, `site`, `zip`).
 
@@ -34,6 +35,9 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 ## Pièges connus
 - Seuils : téléphone jusqu'à 699 px, ordinateur à partir de 700 px ; admin en barre latérale à partir de 1000 px.
 - Les clés `U13:`, `U15:`… existent aussi dans `RULES` : pour les couleurs, ne toucher que `PALETTE`.
+- Noms d'équipe de jeunes en lettres (`U11A`, `U13B`) depuis le 16/12/2026 ; les adresses des agendas gardent l'ancienne forme (`moins-11-ans-equipe-1`, voir `slug`) et `nomActuel` reprend les anciens noms retenus sur les téléphones. Renommer une équipe : reprendre aussi `data/entrainements.json`, `CONTRAINTES`, `COACHS_JOUEURS` et les clés des conflits résolus (`settings.json`, `resolus[].k`, qui contiennent la raison en toutes lettres).
+- `LIEU` (reglages.js) est doublé en variables `--dom-*` / `--ext-*` de `style.css` (un test compare les deux).
+- Couleurs des salles d'entraînement : une ligne par salle dans `style.css` (`.s-XXX` / `.k-XXX`, clés de `data/entrainements.json`) : une nouvelle salle y prend sa couleur.
 - Contours des pastilles d'équipe : ombres internes, pas des bordures.
 - Classes partagées entre les deux sites (`.lane`, `.cp`, `.sep`, `.rc`…) : toute règle propre à l'admin doit être limitée à l'admin.
 - Boutons `.btn` : l'attribut `hidden` ne les masque pas, passer par `style.display`.

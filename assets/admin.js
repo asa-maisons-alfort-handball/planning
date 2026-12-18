@@ -28,7 +28,7 @@ async function login(tok, remember) {
   }
   if (remember) store.set(tok);
   if (/^ghp_/.test(tok)) setTimeout(() => say('Ce jeton est un jeton « classique » qui ouvre tous les dépôts du compte : mieux vaut un jeton « fine-grained » limité au dépôt planning, avec une date d\'expiration.'), 1500);
-  $('#login').hidden = true; $('#app').hidden = false;
+  $('#login').hidden = true; $('#app').hidden = false; centrerOnglet();
   await load();
 }
 $('#loginF').addEventListener('submit', async e => {
@@ -67,7 +67,9 @@ document.addEventListener('click', async e => {
 
 const VIEWS = ['importer', 'a-conclure', 'demarches', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'bilan', 'historique'];
 let vuePrec = null;
-function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#demandes') history.replaceState(null, '', '#demarches'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); if (location.hash === '#palais') history.replaceState(null, '', '#planification'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; if (vuePrec !== null && v !== vuePrec) window.scrollTo(0, 0); vuePrec = v; /* nouvel onglet : retour en haut de page */ for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); const vt = $('#vt'), ta = document.querySelector('.tab[data-v="' + v + '"]'); if (vt && ta) vt.textContent = ta.firstChild.textContent; }
+function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#demandes') history.replaceState(null, '', '#demarches'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); if (location.hash === '#palais') history.replaceState(null, '', '#planification'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; if (vuePrec !== null && v !== vuePrec) window.scrollTo(0, 0); vuePrec = v; /* nouvel onglet : retour en haut de page */ for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); const vt = $('#vt'), ta = document.querySelector('.tab[data-v="' + v + '"]'); if (vt && ta) vt.textContent = ta.firstChild.textContent; centrerOnglet(); }
+// téléphone : la barre d'onglets défile ; l'onglet actif y est centré (aussi à l'ouverture, une fois l'admin affichée)
+function centrerOnglet() { const ta = document.querySelector('.tab[aria-current="page"]'), nav = ta && ta.parentElement; if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += ta.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - ta.offsetWidth) / 2; }
 window.addEventListener('hashchange', route); route();
 // page restée ouverte au-delà de minuit : conflits et propositions sont calculés avec la date du chargement
 const jour = () => { if (today() !== TODAY && !$('#app').hidden) say('La date a changé depuis l\'ouverture de la page : recharge-la pour mettre à jour les conflits et les créneaux proposés.'); };

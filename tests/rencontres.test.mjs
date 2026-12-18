@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mk, away, t, undated } from './helpers.mjs';
-import { aScore, resultat, cat, DUR, esc, slug, nice, nomCourt, notStarted, shade } from '../assets/model.js';
+import { aScore, resultat, cat, DUR, esc, slug, nice, nomCourt, notStarted, shade, catEquipe, nomActuel } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 
 test('match passé sans score (reporté) : ni « Nul », ni NaN', () => {
@@ -76,4 +76,24 @@ test('nomCourt : « (Entente) » et « Seniors » retirés, les équipes de jeun
 test('nom d\'équipe de jeunes : une lettre collée (U11A, U11B, U11C), comme sur le site du club', () => {
   assert.equal(mk({ rec: 'ASA MAISONS ALFORT HB 3' }).team, 'U11C');
   assert.equal(slug('U13B'), 'moins-13-ans-equipe-2');
+});
+
+test('catEquipe : catégorie d\'après le seul nom d\'équipe (entraînements, Planification)', () => {
+  assert.equal(catEquipe('U18A'), 'U18');
+  assert.equal(catEquipe('U18'), 'U18');
+  assert.equal(catEquipe('U11C'), 'U11');
+  assert.equal(catEquipe('Seniors R1'), 'SEN');
+  assert.equal(catEquipe('N2 (Entente)'), 'N2');
+  assert.equal(catEquipe(''), 'AUT');
+  assert.equal(catEquipe(undefined), 'AUT');
+});
+
+test('nomActuel : équipes retenues sur un téléphone avant le 16/12/2026 (« U13 · équipe 1 ») reprises sous leur nom actuel', () => {
+  assert.equal(nomActuel('U13 · équipe 1'), 'U13A');
+  assert.equal(nomActuel('U11 · équipe 3'), 'U11C');
+  assert.equal(nomActuel('U13A'), 'U13A');
+  assert.equal(nomActuel('Seniors R1'), 'Seniors R1');
+  assert.equal(nomActuel('N2 (Entente)'), 'N2 (Entente)');
+  // l'ancien nom et le nouveau donnent le même agenda
+  assert.equal(slug(nomActuel('U11 · équipe 2')), 'moins-11-ans-equipe-2');
 });
