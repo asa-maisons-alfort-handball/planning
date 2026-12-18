@@ -1,0 +1,60 @@
+# Captures du site public et de l'admin (GitHub simulé), horloge figée, plusieurs largeurs.
+# Usage : python3 capture.py <dossier _site> <dossier de sortie>
+import sys, json, os, subprocess, time, pathlib
+from playwright.sync_api import sync_playwright
+
+site, out = sys.argv[1], sys.argv[2]
+os.makedirs(out, exist_ok=True)
+srv = subprocess.Popen(['python3', '-m', 'http.server', '8765', '-d', site], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(1)
+BASE = 'http://localhost:8765/'
+FIX = '2026-12-14T10:00:00+01:00'
+report = {}
+
+def gh(route):
+    u = route.request.url
+    if '/contents/data/' in u:
+        p = u.split('/contents/')[1].split('?')[0]
+        f = pathlib.Path(site, p)
+        return route.fulfill(status=200 if f.exists() else 404, body=f.read_text() if f.exists() else '{}')
+    if 'planning-sauvegarde-etat/contents/' in u:
+        return route.fulfill(status=200, body='2026-12-14')
+    if u.rstrip('/').endswith('/repos/asa-maisons-alfort-handball/planning'):
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps({'permissions': {'push': True}}))
+    if '/git/ref/heads' in u:
+        return route.fulfill(status=200, content_type='application/json', body='{"object":{"sha":"a"}}')
+    return route.fulfill(status=404, body='{}')
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    for w in [375, 800, 999, 1000, 1280, 1440]:
+        ctx = b.new_context(viewport={'width': w, 'height': 900}, service_workers='block')
+        ctx.add_init_script("localStorage.setItem('asa-equipes', JSON.stringify(['U13 · équipe 1','Seniors R1']));localStorage.setItem('asa-admin-token','github_pat_test')")
+        ctx.route('https://api.github.com/**', gh)
+        pg = ctx.new_page()
+        pg.clock.install(time=FIX)
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        for v in ['calendrier', 'week-end', 'mon-equipe', 'agendas']:
+            pg.goto(BASE + 'index.html#' + v); pg.wait_for_selector('#weeks .week, #weeks .empty', state='attached'); pg.wait_for_timeout(400)
+            pg.screenshot(path=f'{out}/pub-{v}-{w}.png', full_page=True)
+            report[f'pub-{v}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+        for v in ['importer', 'a-conclure', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'historique', 'demarches', 'bilan']:
+            pg.goto(BASE + 'admin.html#' + v); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
+            pg.screenshot(path=f'{out}/adm-{v}-{w}.png', full_page=True)
+            report[f'adm-{v}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+        for ev in ['jour', 'salle', 'globale']:
+            pg.evaluate(f"localStorage.setItem('asa-admin-vue-entr','{ev}')")
+            pg.goto(BASE + 'admin.html#entrainements'); pg.reload(); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
+            pg.screenshot(path=f'{out}/adm-entr-{ev}-{w}.png', full_page=True)
+            report[f'adm-entr-{ev}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+        pg.evaluate("localStorage.removeItem('asa-admin-vue-entr')")
+        tabs = pg.evaluate("(()=>{const n=document.querySelector('nav.tabs');return n?[n.scrollWidth,n.clientWidth]:null})()")
+        report[f'adm-tabs-{w}'] = tabs
+        report[f'errors-{w}'] = errs
+        ctx.close()
+    b.close()
+srv.terminate()
+json.dump(report, open(f'{out}/report.json', 'w'), indent=1, ensure_ascii=False)
+print(json.dumps(report, ensure_ascii=False))

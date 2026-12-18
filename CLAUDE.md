@@ -45,6 +45,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 
 ## Vérifier un changement
 - Casser volontairement le code une fois pour vérifier qu'un nouveau test le détecte.
+- Scripts prêts à l'emploi dans `outils/audit/` (captures, comparaison au pixel, scénarios de l'admin et hors ligne, ESLint) : mode d'emploi dans `outils/audit/LISEZMOI.md`.
 - Style ou structure : captures Playwright avant/après (Chrome `/usr/bin/google-chrome --no-sandbox`, `_site/` servi par `python3 -m http.server`, horloge figée, largeurs 375, 800, 999, 1000, 1280, 1440 px, toutes les vues) et comparaison au pixel. Arrêter le serveur même si le script échoue.
 - Admin dans Playwright : jeton factice dans `localStorage` (`asa-admin-token`) et API GitHub simulée par `context.route`, y compris `/git/ref/heads/main` (sinon l'admin se croit hors ligne) et `/compare/…` ; `wait_for_selector` avec `state='attached'` (pas `wait_for_function`, interdit par la politique de sécurité) ; attendre `#msg.on` entre deux enregistrements.
 - PDF : comparer `_site/calendrier-imprimable.html` et `_site/calendrier-n2.html` avant/après, sans les `?v=`.
