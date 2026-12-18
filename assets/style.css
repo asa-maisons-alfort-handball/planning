@@ -1251,7 +1251,7 @@ body:not(.pub){--avert:#b4540f}
 :where(body:not(.pub)) .sgp.sv{background:color-mix(in srgb,var(--or) 16%,var(--bg));color:var(--provink)}
 :where(body:not(.pub)) .sgp.sc{background:color-mix(in srgb,var(--red) 12%,var(--bg));color:var(--red)}
 :where(body:not(.pub)) .sgk{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;white-space:nowrap;font:600 11.5px Roboto,sans-serif;background:var(--soft);color:var(--ink)}
-:where(body:not(.pub)) .track .hors.unk{left:0;right:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 22%,var(--bg)) 0 8px,var(--bg) 8px 16px)}
+:where(body:not(.pub)) .track .hors.unk{left:0;right:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--hc,var(--or)) 28%,var(--bg)) 0 8px,var(--bg) 8px 16px)}
 :where(body:not(.pub)) .lane.co .hors.unk::after{content:'À éviter : horaire du match inconnu';background:color-mix(in srgb,var(--or) 30%,var(--bg));color:var(--provink)}
 :where(body:not(.pub)) .unkl{z-index:2;position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);max-width:92%;overflow:hidden;text-overflow:ellipsis;background:var(--bg);border:1px solid color-mix(in srgb,var(--or) 40%,var(--bg));border-radius:6px;padding:2px 10px;font:600 12.5px Roboto,sans-serif;color:var(--provink);white-space:nowrap}
 /* créneau étroit (1 h) : le point passe dans le coin pour laisser la place au nom de l'équipe */

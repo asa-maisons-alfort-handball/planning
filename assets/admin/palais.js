@@ -14,6 +14,9 @@ const tableau = todo => { const ordre = { lb: 0, sv: 1, sc: 2 }, L = [...todo].s
   const coach = m => niveau(m) === 'sv' && aContacter(m) ? `<span class="sgk" title="${esc(aContacter(m))}">${BULLE} coach à consulter</span>` : '', avec = L.some(m => coach(m));
   return `<div class="sgw"><table class="sgt"><thead><tr><th>Statut</th><th>Match</th><th>Créneau proposé</th><th>Motif</th>${avec ? '<th>Coach</th>' : ''}</tr></thead><tbody>${L.map(m => { const lv = niveau(m), s = S.AN.sug[m.code];
     return `<tr class="${lv}"><td><span class="sgp ${lv}">${dot(lv)}${NIV[lv]}</span></td><td><b>${esc(nomCourt(m.team))}</b> contre ${esc(m.opp)}</td><td>${s ? '<b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' : '—'}</td><td>${s ? esc(s.note || '—') : 'aucun créneau libre ce week-end'}</td>${avec ? '<td>' + coach(m) + '</td>' : ''}</tr>`; }).join('')}</tbody></table></div>`; };
+// Couleur d'équipe des hachures « horaire inconnu » (même teinte que ses blocs sur la frise)
+const catDe = team => /^N2/.test(team) ? 'N2' : /^Seniors/.test(team) ? 'SEN' : (String(team).match(/^U\d+/) || ['AUT'])[0];
+const hachure = team => { const k = (S.UP.find(m => m.team === team) || {}).k || catDe(team); return shade(k, team)[0]; };
 export function palais() {
   const ind = new Set(S.IND.filter(i => !i.de).map(i => i.d)), cur = wkOf(TODAY), J = S.UP.filter(m => atJ(m) && m.dated && m.le >= TODAY);
   const wks = [...new Set([...S.UP.filter(m => m.pds && (m.dated ? m.le >= TODAY : true)).map(m => m.wk), ...S.IND.filter(i => i.d >= TODAY).map(i => wkOf(i.d)), ...S.PRETS.filter(i => i.d >= TODAY).map(i => wkOf(i.d)), ...J.map(m => m.wk)])].filter(k => k >= cur).sort();
@@ -40,7 +43,7 @@ export function palais() {
       return `<div class="lane sub co"><b style="background:color-mix(in srgb, ${vc} 10%, var(--bg))"><span class="d0">${fds(d)}</span><span class="sl">${esc(o.team)}</span><small>${o.home ? 'domicile' : 'à ' + esc(nice(o.ville || o.salle || '?'))} · coach ${esc(cs.map(x => nomCourt(x.team)).join(', '))}</small></b><div class="track">${z}${ticks}${o.t < p[1] ? blk(o.t, o.t + o.dur, o, p, span) : ''}</div></div>`; }).join('');
     // équipes dont l'entraîneur doit être libre et dont l'horaire est encore inconnu (calendrier non publié, match pas fixé) : toute la journée est à surveiller
     const incs = Object.values(S.AN.sug).filter(x => x && x.d === d && x.inc && x.inc.length);
-    const inconnu = [...new Set(incs.flatMap(x => x.inc))].map(av => `<div class="lane sub co"><b><span class="d0">${fds(d)}</span><span class="sl">${esc(nomCourt(av))}</span><small>horaire inconnu · coach ${esc([...new Set(incs.filter(x => x.inc.includes(av)).map(x => nomCourt(x.team)))].join(', '))}</small></b><div class="track"><span class="hors unk" title="Horaire du match inconnu"></span>${ticks}<span class="unkl">match pas encore programmé : il peut tomber à tout moment</span></div></div>`).join('');
+    const inconnu = [...new Set(incs.flatMap(x => x.inc))].map(av => `<div class="lane sub co"><b><span class="d0">${fds(d)}</span><span class="sl">${esc(nomCourt(av))}</span><small>horaire inconnu · coach ${esc([...new Set(incs.filter(x => x.inc.includes(av)).map(x => nomCourt(x.team)))].join(', '))}</small></b><div class="track"><span class="hors unk" style="--hc:${hachure(av)}" title="Horaire du match inconnu"></span>${ticks}<span class="unkl">match pas encore programmé : il peut tomber à tout moment</span></div></div>`).join('');
     const pr = pretOf(d), jm = J.filter(m => m.le === d);
     if (!pr && !jm.length) return pds + oth + inconnu;
     const a0 = pr ? mins(pr.de) : p[1], a1 = pr && pr.a ? mins(pr.a) : p[1];
