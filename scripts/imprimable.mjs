@@ -14,11 +14,12 @@ function cellule(m) {
   const lieu = m.dated && (m.salleN || m.ville) ? [m.salleN, ville(m.ville)].filter(Boolean).join(', ') : '';
   const adr = m.dated && !m.home && m.adr ? rue(m.adr) : '';
   const cup = /coupe/i.test(m.comp || '');
-  return `<div class="m ${m.home ? 'dom' : 'ext'} ${st}">
-  <b class="q"><span>${esc(quand)}</span>${cup ? '<span class="cup" title="Coupe">C</span>' : ''}${pictoSvg(m.home, '3.6mm')}</b>
+  return `<div class="m ${m.home ? 'dom' : 'ext'} ${st}${cup ? ' c' : ''}">
+  <b class="q"><span>${esc(quand)}</span>${pictoSvg(m.home, '3.6mm')}</b>
   <span class="o">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>
   ${lieu ? `<span class="l">${esc(lieu)}</span>` : ''}${adr ? `<span class="l">${esc(adr)}</span>` : ''}
   ${r.r ? `<span class="s ${r.r}">${r.r === 'v' ? 'Victoire' : r.r === 'd' ? 'Défaite' : 'Nul'} ${r.txt}</span>` : ''}
+  ${cup ? '<span class="cup" title="Coupe">C</span>' : ''}
  </div>`;
 }
 
@@ -85,8 +86,8 @@ td{background:#fafaf8;border-radius:.8mm;padding:0;height:17mm}
 .m+.m{margin-top:1mm}
 .m.dom{background:${LIEU.dom.fond}}.m.ext{background:${LIEU.ext.fond}}
 .m.ok{border-bottom-color:#0f7a4a}.m.todo{border-bottom-color:#ff7a1a}.m.wait{border-bottom-color:#ffc9a0}
-.m .q{font-size:6.8pt;display:flex;align-items:flex-start;justify-content:space-between;gap:1mm}
-.cup{flex:none;font:700 6.5pt/1 Roboto,sans-serif;border:.35mm solid #10223a;border-radius:.8mm;padding:.3mm .7mm;color:#10223a;background:#fff}
+.m .q{font-size:6.8pt;min-height:3.6mm;margin:-.3mm 0 -.1mm;display:flex;align-items:center;justify-content:space-between;gap:1mm}
+.m{position:relative}.m.c .o,.m.c .l,.m.c .s{padding-right:6mm}.m .cup{position:absolute;right:1.6mm;bottom:1.3mm}.cup{flex:none;font:700 6.5pt/1 Roboto,sans-serif;border:.35mm solid #10223a;border-radius:.8mm;padding:.3mm .7mm;color:#10223a;background:#fff}
 .lg .cup{display:inline-block}.m.todo .q,.m.wait .q{color:#a34a00}
 .m .o b{font-weight:700}.m .l{color:#5a6b80;font-size:6pt}
 .m .s{font-weight:700;font-size:6.6pt}.m .s.v{color:#0f7a4a}.m .s.d{color:#5a6b80}
