@@ -1,21 +1,21 @@
 {
- "at": "2026-12-18T14:55:49.942Z",
+ "at": "2026-12-19T12:18:12.283Z",
  "items": [
   {
    "ty": "nouveau",
    "k": "U18",
    "team": "U18A",
    "opp": "Reveil de Nogent HB",
-   "home": false,
-   "txt": "sam. 19/12 à 15:45"
+   "home": true,
+   "txt": "sam. 19/12 à 17:00 · PALAIS DES SPORTS"
   },
   {
    "ty": "conclu",
-   "k": "SEN",
-   "team": "Seniors D1",
-   "opp": "CA L'Hay-les-Roses HB 2",
+   "k": "U18",
+   "team": "U18A",
+   "opp": "Stella Saint-Maur HB 3",
    "home": false,
-   "txt": "sam. 23/01 à 21:00"
+   "txt": "sam. 09/01 à 14:30"
   }
  ],
  "results": []

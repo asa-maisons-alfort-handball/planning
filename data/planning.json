@@ -16,19 +16,19 @@
    "ville": "L HAY LES ROSES"
   },
   {
-   "code": "WAHCPEI",
+   "code": "WAHCYFU",
    "sem": "2026-51",
    "comp": "coupe du val-de-marne -18 ans masculine",
    "poule": "1/8 DE FINALES",
    "j": "1",
    "le": "2026-12-19",
-   "h": "15:45",
-   "rec": "REVEIL DE NOGENT HB",
-   "vis": "ASA MAISONS ALFORT HB",
-   "salle": "STADIUM MAUDRY",
-   "adr": "4 rue jean monnet",
-   "cp": "94130",
-   "ville": "NOGENT SUR MARNE"
+   "h": "17:00",
+   "rec": "ASA MAISONS ALFORT HB",
+   "vis": "REVEIL DE NOGENT HB",
+   "salle": "PALAIS DES SPORTS",
+   "adr": "4  rue edouard herriot",
+   "cp": "94700",
+   "ville": "MAISONS ALFORT"
   },
   {
    "code": "WAGRNUG",
@@ -126,14 +126,14 @@
    "comp": "championnat -18 ans masculins",
    "poule": "DEPARTEMENTALE 2 POULE A",
    "j": "3",
-   "le": "",
-   "h": "",
+   "le": "2027-01-09",
+   "h": "14:30",
    "rec": "STELLA SAINT-MAUR HB 3",
    "vis": "ASA MAISONS ALFORT HB",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "GYMNASE RABELAIS",
+   "adr": "10 , rue du pont de creteil",
+   "cp": "94100",
+   "ville": "ST MAUR DES FOSSES"
   },
   {
    "code": "WAHBJFQ",
@@ -2403,7 +2403,54 @@
    "adr": "6 allee du haras",
    "cp": "49000",
    "ville": "ANGERS"
+  },
+  {
+   "code": "WAHBZGX",
+   "sem": "2026-51",
+   "comp": "coupe du val-de-marne +16 ans masculine",
+   "poule": "1/8 DE FINALES",
+   "j": "1",
+   "le": "2026-12-19",
+   "h": "18:00",
+   "rec": "CA L'HAY-LES-ROSES HB 2",
+   "vis": "ASA MAISONS-ALFORT HB",
+   "scr": "",
+   "scv": "",
+   "salle": "complexe sportif caroline aigle",
+   "adr": "138 rue de bicetre",
+   "cp": "94240",
+   "ville": "L HAY LES ROSES"
+  },
+  {
+   "code": "WAHCYFU",
+   "sem": "2026-51",
+   "comp": "coupe du val-de-marne -18 ans masculine",
+   "poule": "1/8 DE FINALES",
+   "j": "1",
+   "le": "2026-12-19",
+   "h": "17:00",
+   "rec": "ASA MAISONS ALFORT HB",
+   "vis": "REVEIL DE NOGENT HB",
+   "scr": "",
+   "scv": ""
+  },
+  {
+   "code": "WAGRNUG",
+   "sem": "2026-51",
+   "comp": "nationale 2 masculine 2026-2027",
+   "poule": "POULE 2",
+   "j": "11",
+   "le": "2026-12-19",
+   "h": "19:00",
+   "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
+   "vis": "AS ST-MANDE",
+   "scr": "",
+   "scv": "",
+   "salle": "PALAIS DES SPORTS",
+   "adr": "4  rue edouard herriot",
+   "cp": "94700",
+   "ville": "MAISONS ALFORT"
   }
  ],
- "importedAt": "2026-12-18T14:55:49.942Z"
+ "importedAt": "2026-12-19T12:18:12.283Z"
 }

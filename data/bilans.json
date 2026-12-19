@@ -325,6 +325,24 @@
      "rec": "ASA MAISONS ALFORT HB 2",
      "vis": "HBC CHOISY-LE-ROI",
      "salle": "PALAIS DES SPORTS"
+    },
+    {
+     "code": "WAHCYFU",
+     "le": "2026-12-19",
+     "h": "17:00",
+     "comp": "coupe du val-de-marne -18 ans masculine",
+     "rec": "ASA MAISONS ALFORT HB",
+     "vis": "REVEIL DE NOGENT HB",
+     "salle": ""
+    },
+    {
+     "code": "WAGRNUG",
+     "le": "2026-12-19",
+     "h": "19:00",
+     "comp": "nationale 2 masculine 2026-2027",
+     "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
+     "vis": "AS ST-MANDE",
+     "salle": "PALAIS DES SPORTS"
     }
    ],
    "indispos": [
