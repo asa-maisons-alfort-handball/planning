@@ -161,6 +161,7 @@ function equipe() {
   $('#eqband').innerHTML = bandHtml(teams, nx, TODAY, { cats, k: cats[teams[0]], bilan: multi ? '' : bilanTxt(teams[0], CLS.equipes, PAST) });
   $('#eqalerts').innerHTML = alertesEq(teams);
   document.querySelectorAll('#eqsub [data-sub]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.sub === SUB)));
+  $('#eqband').hidden = SUB !== 'matchs'; $('#eqalerts').hidden = SUB === 'classement';
   $('#eqm').hidden = SUB !== 'matchs'; $('#eqc').hidden = SUB !== 'classement'; $('#eqi').hidden = SUB !== 'infos';
   if (SUB === 'matchs') $('#eqm').innerHTML = teamHtml(teams, UP, PAST, TODAY, nowMin(), { band: false });
   if (SUB === 'classement') $('#eqc').innerHTML = teams.map(t => classementHtml(t, cats[t], (CLS.equipes || {})[t], CLS.at)).join('');

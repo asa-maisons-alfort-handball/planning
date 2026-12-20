@@ -11,12 +11,12 @@ import { mk, away, TODAY } from './helpers.mjs';
 globalThis.window = {};
 const json = f => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 
-test('bandeau : nom, bilan, prochain match et compte à rebours ; noir pour deux équipes', () => {
+test('bandeau : bilan, prochain match et compte à rebours ; noir pour deux équipes', () => {
   const m = mk({ le: '2027-01-09', sem: '2027-01' });
   const h = bandHtml([m.team], m, TODAY, { bilan: '1er sur 6 · 2 V 0 N 0 D' });
-  assert.match(h, /U11A/); assert.match(h, /1er sur 6 · 2 V 0 N 0 D/); assert.match(h, /samedi 9 janv\./); assert.match(h, /14:00/); assert.match(h, /J-28/);
+  assert.match(h, /1er sur 6 · 2 V 0 N 0 D/); assert.match(h, /samedi 9 janv\./); assert.match(h, /14:00/); assert.match(h, /J-28/);
   const h2 = bandHtml(['U11A', 'U13A'], m, TODAY, { cats: { U11A: 'U11', U13A: 'U13' } });
-  assert.match(h2, /Mes équipes/); assert.match(h2, /eqb mult/); assert.match(h2, /background:#1f1f1f/);
+  assert.doesNotMatch(h2, /Mes équipes/); assert.match(h2, /eqb mult/); assert.match(h2, /background:#1f1f1f/);
 });
 
 test('bilan : place lue dans le classement, sinon victoires / nuls / défaites des scores', () => {

@@ -210,12 +210,11 @@ export function bilanTxt(team, cls, past) {
 export function bandHtml(teams, nx, TODAY, opts = {}) {
   const multi = teams.length > 1, k = opts.k || (nx && nx.k), s = multi || !k ? ['#1f1f1f', '#fff'] : shade(k, teams[0]);
   const q = nx && quand(nx, TODAY);
-  const nom = multi ? `<h2 class="eqn">Mes équipes</h2><span class="eqtags">${teams.map(t => chip(opts.cats?.[t] || 'AUT', t, nomCourt(t, { seniors: false }))).join('')}</span>` : `<h2 class="eqn">${esc(nomCourt(teams[0], { seniors: false }))}</h2>`;
   const bil = !multi && opts.bilan ? `<span class="eqbil">${esc(opts.bilan)}</span>` : '';
   const prochain = nx ? `<div class="eqnx"><span class="lbl">Prochain match · ${mention(nx)}</span><b class="eqd">${q.jour}${q.heure ? ' · ' + q.heure : ''}</b>
-   <span class="eqv">${multi ? chipS(nx) + ' ' : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="eqp">${esc(lieuTuile(nx))}${itinLien(nx) ? ' · ' + itinLien(nx) : ''}</span></div><span class="jcount">${q.cpt}</span>`
+   <span class="eqv">${multi ? chipS(nx) + ' ' : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="eqp">${esc(lieuTuile(nx))}${itinLien(nx) ? ' · ' + itinLien(nx) : ''}</span>${bil}</div><span class="jcount">${q.cpt}</span>`
     : '<div class="eqnx"><span class="lbl">Prochain match</span><b class="eqd">Aucun match à venir</b></div>';
-  return `<div class="eqb${multi ? ' mult' : ''}" style="${sty(s)}${multi && nx ? ';--bc:' + acc(shade(nx.k, nx.team)) : ''}"><div class="eqid">${nom}${bil}</div>${prochain}</div>`;
+  return `<div class="eqb${multi ? ' mult' : ''}" style="${sty(s)}${multi && nx ? ';--bc:' + acc(shade(nx.k, nx.team)) : ''}">${prochain}</div>`;
 }
 // Matchs joués, du plus récent au plus ancien, avec le résultat
 export function jouesHtml(done, multi) {
