@@ -15,7 +15,7 @@
    LAYOUT: black club band with key figures, tab row, one wide working column */
 /* polices hébergées sur le site (aucun appel à Google) */
 /* couleurs claires / sombres compatibles avec tous les navigateurs */
-:root{--dom-fond:#fce094;--dom-encre:#3d2f00;--dom-pastille:#b8860b;--ext-fond:#e3e8ef;--ext-encre:#2b3d55;--ext-trait:#9aa6b6;--ld1:#ffffff;--ld2:#10223a;--ld3:#5a6b80;--ld4:#dfe7ef;--ld5:#f2f7fb;--ld6:#1f1f1f;--ld7:#2a2a2a;--ld8:#a34a00;--ld9:#0f7a4a;--ld10:#e3f5ec;--ld11:#eef5fb;--ld12:rgba(0,0,0,.15);--ld13:#fff1e6;--ld14:#ffc9a0;--ld15:#f4f4f2;--ld16:#3a3a3a;--ld17:#8a8a86;--ld18:#e9e9e5;--ld19:#efefec;--ld20:#3a3a3a;color-scheme:light;--bg:var(--ld1);--ink:var(--ld2);--mut:var(--ld3);--line:var(--ld4);--soft:var(--ld5);--top:var(--ld6);--topink:#ffffff;--topmut:#bdbdbd;--topcard:var(--ld7);--club:#c4161c;--focus:#3b6ff0;--or:#ff7a1a;--orink:var(--ld8);--red:#e6261f;--ok:var(--ld9);--okbg:var(--ld10);--home:var(--ld11);--prov:#f2a66a;--provink:#b85e17}
+:root{--tuile-h:85px;--dom-fond:#fce094;--dom-encre:#3d2f00;--dom-pastille:#b8860b;--ext-fond:#e3e8ef;--ext-encre:#2b3d55;--ext-trait:#9aa6b6;--ld1:#ffffff;--ld2:#10223a;--ld3:#5a6b80;--ld4:#dfe7ef;--ld5:#f2f7fb;--ld6:#1f1f1f;--ld7:#2a2a2a;--ld8:#a34a00;--ld9:#0f7a4a;--ld10:#e3f5ec;--ld11:#eef5fb;--ld12:rgba(0,0,0,.15);--ld13:#fff1e6;--ld14:#ffc9a0;--ld15:#f4f4f2;--ld16:#3a3a3a;--ld17:#8a8a86;--ld18:#e9e9e5;--ld19:#efefec;--ld20:#3a3a3a;color-scheme:light;--bg:var(--ld1);--ink:var(--ld2);--mut:var(--ld3);--line:var(--ld4);--soft:var(--ld5);--top:var(--ld6);--topink:#ffffff;--topmut:#bdbdbd;--topcard:var(--ld7);--club:#c4161c;--focus:#3b6ff0;--or:#ff7a1a;--orink:var(--ld8);--red:#e6261f;--ok:var(--ld9);--okbg:var(--ld10);--home:var(--ld11);--prov:#f2a66a;--provink:#b85e17}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -260,7 +260,8 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 @media (min-width:700px){
  .legend:has(.lgrow){width:fit-content;max-width:100%}
  .lgrow+.lgrow{justify-content:space-between}
- .fsheet{container:fs/inline-size;display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;background:var(--bg);border-radius:14px;padding:8px;margin-bottom:24px;position:relative}
+ .fsheet{container:fs/inline-size;display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;background:var(--bg);border-radius:14px;padding:6px 8px;margin-bottom:18px;position:relative;box-sizing:border-box;min-height:var(--tuile-h)}
+ .fsheet:has(.fresetd:not([hidden])){margin-bottom:28px}
  .fsheet .filters{display:flex;align-items:stretch;gap:5px;flex:1;min-width:0;margin:0}
  .fsheet .filters .bar{display:flex;flex-direction:column;gap:2px;background:var(--ld18);border-radius:12px;min-height:62px;padding:0 10px;box-sizing:border-box;flex:none;align-items:stretch}
  .fsheet .lgdbox{flex:none;margin:0;padding:0;border:0;border-radius:12px;background:var(--ld18);position:static}
@@ -480,7 +481,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 /* ===== Week-end ===== */
 /* week-end */
 /* week-end : date encadrée avec les flèches */
-.wkn{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:18px;padding:10px;margin-bottom:18px}
+.wkn{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:18px;padding:10px;margin-bottom:18px;box-sizing:border-box;min-height:var(--tuile-h)}
 .wkt{text-align:center}
 .wkt h2{font:500 40px/1 var(--disp);text-transform:uppercase}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--ld18);padding:4px;border-radius:12px;margin-bottom:16px}
@@ -1307,8 +1308,11 @@ body:not(.pub){--avert:#b4540f}
 }
 
 /* équipes suivies : « Mes équipes » (les deux), chaque équipe, « + Suivre une équipe » / « Modifier » */
-.eqs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
-.eqc{height:40px;padding:0 14px;border:0;border-radius:3px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px #c9d1da;font:600 15px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;flex:none}
+/* haut de page « Mon équipe » : une seule tuile, de la hauteur de la tuile de date du Week-end */
+.eqtop{display:flex;flex-direction:column;background:var(--bg);border-radius:3px;height:var(--tuile-h);margin-bottom:18px;overflow:hidden}
+.eqs{display:flex;gap:6px;align-items:center;flex:1;min-height:0;padding:0 10px;margin:0;overflow-x:auto;scrollbar-width:none}
+.eqs::-webkit-scrollbar{display:none}
+.eqc{height:32px;padding:0 14px;border:0;border-radius:3px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px #c9d1da;font:600 15px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;flex:none}
 .eqc[aria-pressed=true]{box-shadow:none}
 .eqc[data-scope=all][aria-pressed=true]{background:#1f1f1f;color:#fff}
 .eqc .dd2{display:inline-flex}
@@ -1316,13 +1320,9 @@ body:not(.pub){--avert:#b4540f}
 .eqc[aria-pressed=true] .dd2 i{box-shadow:0 0 0 2px #1f1f1f}
 .eqc .dd2 i+i{margin-left:-4px}
 .eqc.eqadd{font:500 14px/1 Roboto,sans-serif;text-transform:none;letter-spacing:0;background:transparent;box-shadow:inset 0 0 0 1px #9aa6b6;border:0;outline:1px dashed transparent}
-@media (max-width:699px){
- .eqs{flex-wrap:nowrap;overflow-x:auto;margin:2px -12px 10px;padding:2px 12px;scrollbar-width:none}
- .eqs::-webkit-scrollbar{display:none}
-}
 
 /* bandeau de l'équipe : nom et bilan à gauche, prochain match à droite ; noir avec liseré de couleur pour deux équipes */
-.eqb{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px 28px;padding:14px 20px;border-radius:3px;margin-top:10px}
+.eqb{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px 28px;padding:14px 20px;border-radius:3px;margin-top:0}
 .eqb.mult{box-shadow:inset 0 -5px 0 var(--bc,var(--club))}
 .eqbil{font-size:12.5px;margin-top:4px;opacity:.9}
 .eqnx{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1334,7 +1334,7 @@ body:not(.pub){--avert:#b4540f}
 .eqp a{color:inherit}
 .eqb .jcount{min-height:0;padding:0;background:none;color:inherit;font:600 36px/1 var(--disp);border-radius:0}
 @media (max-width:699px){
- .eqb{padding:10px 14px 12px;gap:8px;margin-top:8px}
+ .eqb{padding:10px 14px 12px;gap:8px}
  .eqb .jcount{position:absolute;right:14px;top:10px;font-size:26px}
  .eqd{font-size:19px}
  .eqnx .lbl{font-size:10.5px}
@@ -1344,11 +1344,10 @@ body:not(.pub){--avert:#b4540f}
 #eqalerts .info,#eqalerts .warn{margin:10px 0 0}
 
 /* sous-onglets de l'équipe */
-.eqsub{display:flex;background:var(--bg);margin:6px 0 0;box-shadow:inset 0 -1px 0 var(--line);border-radius:3px 3px 0 0}
-.eqsub button{flex:none;min-height:48px;padding:0 26px;border:0;background:none;color:var(--mut);font:500 16px var(--disp);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.eqsub{display:flex;flex:none;height:45px;box-shadow:inset 0 1px 0 var(--line)}
+.eqsub button{flex:none;height:100%;padding:0 26px;border:0;background:none;color:var(--mut);font:500 16px var(--disp);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
 .eqsub button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--club)}
 @media (max-width:699px){
- .eqsub{margin:4px -12px 0;border-radius:0}
  .eqsub button{flex:1 1 0;padding:0 4px}
 }
 

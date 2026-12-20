@@ -53,7 +53,6 @@
 </header>
 <main class="wrap">
  <section id="v-calendrier" hidden>
-  <div id="nextc"></div>
   <div class="fsheet" id="fsheet">
    <div class="fgrab"></div>
    <div class="fhead"><h2>Filtres</h2><button class="freset" id="freset" type="button">Réinitialiser</button></div>
@@ -68,6 +67,7 @@
   <details class="lgdbox"><summary><span class="lg"><i class="lgic" aria-hidden="true"><i></i><i></i><i></i><i></i></i>Légende</span><span class="sh">Légende des couleurs <span class="lgdhint">· cliquer pour afficher</span></span><span class="lgx" aria-label="Fermer la légende">✕</span></summary><div class="legend" id="lgd"></div></details>
    <button class="btn fgo" id="fgo" type="button">Voir les matchs</button>
   </div>
+  <div id="nextc"></div>
   <div id="weeks"><p class="empty">Chargement du calendrier des matchs…</p></div>
   <div class="clubag"><h2 class="ptitle">Tout le club dans son agenda</h2><p class="note">Un seul agenda avec les matchs de toutes les équipes, à jour tout seul. Pour une équipe seulement : Mon équipe, Infos.</p><div class="cards" id="clubag"></div>
    <div class="pdfbox"><div><b>Version PDF</b><span>Tout le calendrier des matchs, un mois par page, à imprimer ou à partager. Toujours à jour.</span></div><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></div></div>
@@ -91,11 +91,13 @@
  <section id="v-mon-equipe" hidden>
   <div id="eqpick" hidden></div>
   <div id="eqpage" hidden>
-   <div class="eqs" id="eqscope"></div>
-   <div class="eqsub" id="eqsub" role="tablist" aria-label="Rubriques de l'équipe">
-    <button type="button" role="tab" data-sub="matchs" aria-selected="true">Matchs</button>
-    <button type="button" role="tab" data-sub="classement" aria-selected="false">Classement</button>
-    <button type="button" role="tab" data-sub="infos" aria-selected="false">Infos</button>
+   <div class="eqtop">
+    <div class="eqs" id="eqscope"></div>
+    <div class="eqsub" id="eqsub" role="tablist" aria-label="Rubriques de l'équipe">
+     <button type="button" role="tab" data-sub="matchs" aria-selected="true">Matchs</button>
+     <button type="button" role="tab" data-sub="classement" aria-selected="false">Classement</button>
+     <button type="button" role="tab" data-sub="infos" aria-selected="false">Infos</button>
+    </div>
    </div>
    <div id="eqband"></div>
    <div id="eqalerts"></div>
