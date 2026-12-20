@@ -1358,7 +1358,7 @@ body:not(.pub){--avert:#b4540f}
 }
 
 /* Matchs : à venir, derniers résultats, puis tous les matchs joués */
-#eqm{display:flex;flex-direction:column}
+#eqm:not([hidden]){display:flex;flex-direction:column}
 #eqm>.upbox{order:1}
 #eqm>.resbox{order:2;margin-top:6px}
 #eqm>.jobox{order:3}

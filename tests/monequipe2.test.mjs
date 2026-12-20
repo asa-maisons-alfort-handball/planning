@@ -90,3 +90,8 @@ test('site public : quatre onglets (Mon équipe en tête), plus d\'onglet Agenda
   assert.equal(CONTACT, 'asa.maisonsalfort.handball@gmail.com');
   assert.doesNotMatch(html, /mailto:/, 'adresse mise par le script depuis CONTACT (reglages.js)');
 });
+
+test('sous-onglets : un panneau masqué par hidden ne garde pas un display fixe', () => {
+  const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8');
+  for (const id of ['eqm', 'eqc', 'eqi']) assert.ok(!new RegExp('(^|\\n)#' + id + '\\{[^}]*display:').test(css), '#' + id + ' : display écrase hidden');
+});
