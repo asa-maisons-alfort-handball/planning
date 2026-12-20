@@ -1,5 +1,5 @@
 import { prochains, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, sty, dow, nowMin, aVenir, rang, hh } from './model.js';
-import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, dxp, ICO, bandHtml, bilanTxt, classementHtml } from './ui.js';
+import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, bandHtml, bilanTxt, classementHtml } from './ui.js';
 import { vuesEntr } from './entrainements-vues.js';
 import { CONGES, CONTACT, SITE } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
@@ -110,7 +110,7 @@ function weekend() {
   $('#wDays').innerHTML = DAYS.map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${sh ? labS(d) : lab(d)}<span class="n2">${nTxt(dayList(d), sh)}</span></button>`).join('');
   // Sur ordinateur, samedi et dimanche côte à côte ; sur téléphone, le jour choisi
   $('#wWarn').innerHTML = DAYS.map(d => weekendWarn(dayList(d), d, IND, DAYS.filter(x => IND.has(x)).length > 1 ? lab(d) : '')).join('');
-  $('#wCal').innerHTML = `<div class="wd2">${DAYS.map((d, i) => `${i === DAYS.length - 2 && i % 2 ? '<div class="wfill"></div>' : ''}<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${weekendHtml(dayList(d), d, IND, MOB.matches ? 47 : 64)}</div>`).join('')}</div>`;
+  $('#wCal').innerHTML = `<div class="wd2">${DAYS.map((d, i) => `${i === DAYS.length - 2 && i % 2 ? '<div class="wfill"></div>' : ''}<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${MOB.matches ? weekendListeHtml(dayList(d)) : weekendHtml(dayList(d), d, IND, 64)}</div>`).join('')}</div>`;
   const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated), nP = todo.filter(m => m.sug).length, rest = sortPending(todo.filter(m => !m.sug));
   $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? (nP ? `<span class="o"><b>${nP}</b> provisoire${nP > 1 ? 's' : ''}</span>` : '') + (rest.length ? `<span class="av"><b>${rest.length}</b> ${rest.some(m => m.home && !m.ext) ? 'pas encore fixé' + (rest.length > 1 ? 's' : '') : 'à venir'}</span>` : '') : '<span class="g">Tout est fixé</span>'}`;
   $('#wTodo').innerHTML = rest.length ? `<h3 class="day">${rest.length > 1 ? 'Matchs du week-end pas encore fixés' : 'Match du week-end pas encore fixé'}</h3>` + rest.map(m => `<div class="up wtr"><span class="wtc">${chip(m.k, m.team, nomCourt(m.team))}${dxp(m.home)}</span><span class="wto">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>${statusTag(m, 0)}</div>`).join('') : '';

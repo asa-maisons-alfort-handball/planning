@@ -135,6 +135,17 @@ export function weekendHtml(list, day, ind, PX = 64) {
   <div class="tl" style="height:${y(hi) + 8}px">${grid}<div class="lane l1">${lane(H)}</div><div class="lane l2">${lane(A)}</div></div></div>`;
 }
 
+// Téléphone : le jour en liste de tuiles colorées, groupées par lieu (domicile, puis déplacement), au lieu de la frise horaire
+export function weekendListeHtml(list) {
+  if (!list.length) return '<p class="empty">Aucun match ce jour-là.</p>';
+  const Hh = list.filter(m => m.home), atP = Hh.some(m => m.pds), ail = [...new Set(Hh.filter(m => !m.pds).map(salleN2))];
+  const titreH = !ail.length ? 'Palais des Sports' : !atP && ail.length === 1 ? ail[0].replace(/^Gymnase des /, 'Les ') : 'À domicile';
+  const tuile = m => { const s = shade(m.k, m.team), lieu = m.home ? (!m.pds && atP ? ' · ' + salleN2(m) : '') : (m.villeN ? ' · ' + (ville(m.ville) || m.villeN) : '');
+    return `<div class="wl${m.k === 'N2' ? ' n2' : ''}" style="background:${s[0]};color:${s[1]}"><b><span${m.prop ? ' class="wlp"' : ''}>${hm(m.t)}</span> · ${esc(nomCourt(m.team, { seniors: false }))}</b><span class="wlo">${m.home ? 'contre' : 'à'} ${esc(m.opp)}${esc(lieu)}</span><small>${m.prop ? 'Provisoire' : '✓ Fixé'}</small></div>`; };
+  const grp = (titre, ms, home) => ms.length ? `<div class="wlg"><h4 class="wlh">${esc(titre)}${pictoSvg(home, 15)}</h4>${ms.slice().sort((a, b) => a.t - b.t).map(tuile).join('')}</div>` : '';
+  return `<div class="wlist">${grp(titreH, list.filter(m => m.home), true)}${grp('En déplacement', list.filter(m => !m.home), false)}</div>`;
+}
+
 /* ---------- Mon équipe ---------- */
 const FRISE = ['#b9b9b3', '#f2a7ab', '#e5585e', '#c4161c'];
 // Deux matchs du même jour à surveiller : à domicile, seulement s'ils se chevauchent (même salle, rien à faire sinon) ;
