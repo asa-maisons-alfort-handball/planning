@@ -1,5 +1,5 @@
 import { prochains, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, sty, dow, nowMin, aVenir, rang, hh } from './model.js';
-import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, bandHtml, classementHtml } from './ui.js';
+import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, bandHtml, itinLien, classementHtml } from './ui.js';
 import { vuesEntr } from './entrainements-vues.js';
 import { CONGES, CONTACT, SITE } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
@@ -159,7 +159,7 @@ function equipe() {
     + `<button type="button" class="eqc eqadd" data-edit>${MY.length < 2 ? '+ Suivre une équipe' : 'Modifier'}</button>`;
   const nx = prochainEq(teams);
   // même tuile « Prochain match » que l'onglet Calendrier ; sans match à venir, l'ancien bandeau l'annonce
-  $('#eqband').innerHTML = nx ? nextCard(nx, multi ? 'Prochain match de mes équipes' : 'Prochain match de l\'équipe') : bandHtml(teams, nx, TODAY, { cats, k: cats[teams[0]] });
+  $('#eqband').innerHTML = nx ? nextCard(nx, multi ? 'Prochain match de mes équipes' : 'Prochain match de l\'équipe', itinLien(nx) ? ' · ' + itinLien(nx) : '') : bandHtml(teams, nx, TODAY, { cats, k: cats[teams[0]] });
   $('#eqalerts').innerHTML = alertesEq(teams);
   document.querySelectorAll('#eqsub [data-sub]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.sub === SUB)));
   $('#eqband').hidden = SUB !== 'matchs'; $('#eqalerts').hidden = SUB === 'classement';

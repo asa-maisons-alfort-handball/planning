@@ -101,7 +101,7 @@ export function nextCard(m, label, extra = '') {
   const s = shade(m.k, m.team), { jour, heure, big, cpt } = quand(m), flou = !m.dated && !m.sug;
   // Téléphone : carte blanche existante ; ordinateur : tuile aux couleurs de l'équipe, comme « Mon équipe »
   return `<div class="next" style="border-top-color:${acc(s)}"><div class="nwhen"><span>${flou ? 'week-end' : jour}</span><b>${flou ? big : heure}</b></div>
-  <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(flou ? lieuTuile(m) : !m.dated ? 'horaire provisoire' : place(m))}</span></span></div></div>
+  <div class="nwhat"><span class="lbl">${esc(label || 'Prochain match')}</span><span class="nvs">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nmeta">${chip(m.k, m.team)} ${ha(m)} <span class="note">${esc(flou ? lieuTuile(m) : !m.dated ? 'horaire provisoire' : place(m))}${extra}</span></span></div></div>
   <div class="nhero" style="${sty(s)}"><div class="nh1"><span class="lbl">${esc(label || 'Prochain match')} · ${mention(m)}</span><span class="nhd"><b>${jour}</b><span>${heure}</span></span></div>
   <div class="nh2"><span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieuTuile(m))}${extra}</span></div><span class="jcount">${cpt}</span></div>
 `;
@@ -208,7 +208,7 @@ export function legendHtml(up) {
 /* ---------- Mon équipe : bandeau, matchs joués, classement ---------- */
 // Adresse d'un match à l'extérieur (lien Itinéraire) ; vide à domicile
 export const adresseExt = m => m.home && (m.pds || !m.ext) ? '' : [m.salleN, rue(m.adr), [m.cp, ville(m.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-const itinLien = m => { const a = adresseExt(m); return a ? `<a class="eqit" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a))}" target="_blank" rel="noopener">Itinéraire</a>` : ''; };
+export const itinLien = m => { const a = adresseExt(m); return a ? `<a class="eqit" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a))}" target="_blank" rel="noopener">Itinéraire</a>` : ''; };
 const ordinal = n => n === 1 ? '1er' : n + 'e';
 // Bilan d'une équipe : place dans la poule (classement de la fédération) et victoires / nuls / défaites
 export function bilanTxt(team, cls, past) {
