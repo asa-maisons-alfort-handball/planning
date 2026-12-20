@@ -107,6 +107,14 @@ export function nextCard(m, label, extra = '') {
 `;
 }
 
+// Téléphone, page Mon équipe : tuile colorée (libellé, compte à rebours, date et heure en grand, adversaire, pastille + lieu + itinéraire) ; la deuxième équipe suivie a la sienne, « Puis »
+export function nextMobile(m, label, extra = '') {
+  if (!m) return '';
+  const s = shade(m.k, m.team), { jour, heure, cpt } = quand(m);
+  return `<div class="nhm" style="${sty(s)}"><span class="lbl">${esc(label)} · ${mention(m)}</span><span class="jcount">${cpt}</span><span class="nhd"><b>${jour}</b><span>${heure}</span></span>
+  <span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieuTuile(m))}${extra}</span></div>`;
+}
+
 /* ---------- Week-end : agenda par colonnes ---------- */
 function pack(list) { // place les matchs simultanés côte à côte dans une colonne
   const L = list.slice().sort((a, b) => a.t - b.t), out = []; let group = [], end = -1;
