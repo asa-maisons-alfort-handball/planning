@@ -1,5 +1,5 @@
-import { prochains, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, sty, dow, nowMin, aVenir, rang, hh } from './model.js';
-import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, nextMobile, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, bandHtml, itinLien, classementHtml } from './ui.js';
+import { prochains, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, sty, dow, nowMin, hh } from './model.js';
+import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, enteteHtml, statsEquipes, prochainEq, classementHtml } from './ui.js';
 import { vuesEntr } from './entrainements-vues.js';
 import { CONGES, CONTACT, SITE } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
@@ -120,16 +120,22 @@ function weekend() {
 // Code court d'une équipe, pour l'onglet, les pastilles et le lien partagé (…/#U13A, #R1, #N2)
 const code = t => nomCourt(t, { seniors: false });
 const teamsAll = () => sortTeams([...UP, ...PAST]);
-let EDIT = false, SC = store.get('portee') || 'all', SUB = ['matchs', 'classement', 'infos'].includes(store.get('sous')) ? store.get('sous') : 'matchs';
-const scopeTeams = () => MY.length > 1 && SC === 'all' ? MY : [MY.includes(SC) ? SC : MY[0]];
+let MENU = false, SUB = ['matchs', 'classement', 'infos'].includes(store.get('sous')) ? store.get('sous') : 'matchs';
 function tabLabel() { $('#tabEq').textContent = MY.length > 1 ? 'Mes équipes' : MY.length ? code(MY[0]) : 'Mon équipe'; }
+// Première visite : tuiles pleines aux couleurs des équipes
 function pickerHtml(ts) {
-  const full = MY.length >= 2, grp = (titre, l) => l.length ? `<h3 class="pkh">${titre}</h3><div class="pkg">${l.map(t => { const on = MY.includes(t.team), off = !on && full;
-    return `<button type="button" class="pk${off ? ' off' : ''}" data-pick="${esc(t.team)}" aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''} style="${sty(shade(t.k, t.team))}">${esc(code(t.team))}</button>`; }).join('')}</div>` : '';
-  return `<h2 class="pkt">${EDIT ? 'Mes équipes' : 'Quelle équipe suivez-vous ?'}</h2>
-  <p class="pkp">${EDIT ? 'Deux équipes au plus (par exemple si vous jouez dans une équipe et en coachez une autre, ou pour deux enfants). Touchez une équipe pour l\'ajouter ou la retirer.' : 'Le site s\'ouvrira ensuite directement sur elle, sur cet appareil. Vous pourrez en suivre deux.'}</p>
+  const grp = (titre, l) => l.length ? `<h3 class="pkh">${titre}</h3><div class="pkg">${l.map(t => `<button type="button" class="pk" data-pick="${esc(t.team)}" aria-pressed="false" style="${sty(shade(t.k, t.team))}">${esc(code(t.team))}</button>`).join('')}</div>` : '';
+  return `<h2 class="pkt">Quelle équipe suivez-vous ?</h2>
+  <p class="pkp">Le site s'ouvrira ensuite directement sur elle, sur cet appareil. Vous pourrez en suivre deux.</p>
   ${grp('Seniors', ts.filter(t => t.k === 'N2' || t.k === 'SEN'))}${grp('Jeunes', ts.filter(t => t.k !== 'N2' && t.k !== 'SEN'))}
-  <div class="pka">${EDIT && MY.length ? '<button type="button" class="btn pri" data-done>Terminé</button>' : ''}<a class="btn" href="#calendrier">Voir tout le club</a></div>`;
+  <div class="pka"><a class="btn" href="#calendrier">Voir tout le club</a></div>`;
+}
+// Ensuite : liste à cocher sous le nom de l'équipe (feuille qui monte du bas sur téléphone), Seniors puis Jeunes, deux équipes au plus
+const CK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+function menuHtml(ts) {
+  const full = MY.length >= 2, grp = (titre, l) => l.length ? `<p class="eqmg">${titre}</p>` + l.map(t => { const on = MY.includes(t.team), off = !on && full;
+    return `<button type="button" class="eqmi${off ? ' off' : ''}" data-pick="${esc(t.team)}" aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''}><span class="eqcb" aria-hidden="true">${on ? CK : ''}</span><span class="eqdot" style="background:${acc(shade(t.k, t.team))}"></span>${esc(code(t.team))}</button>`; }).join('') : '';
+  return `<p class="eqmt">Mes équipes <span>deux au plus</span></p>${grp('Seniors', ts.filter(t => t.k === 'N2' || t.k === 'SEN'))}${grp('Jeunes', ts.filter(t => t.k !== 'N2' && t.k !== 'SEN'))}<a class="eqmi eqall" href="#calendrier">Voir tout le club</a>`;
 }
 const VACS = CONGES.filter(c => /^Vacances/.test(c.m));
 function alertesEq(teams) {
@@ -142,30 +148,34 @@ function alertesEq(teams) {
     out.push(`<p class="info"><b>${esc(TY[c.ty] || 'changement')}</b>${teams.length > 1 ? ' · ' + esc(code(c.team)) : ''} ${c.home ? 'contre' : 'à'} ${esc(c.opp)} : ${esc(String(c.txt || '').replace(/ · .*$/, ''))} <span class="note">(${d.getUTCDate()} ${MOIS[d.getUTCMonth()]})</span></p>`); }
   return out.join('');
 }
-function prochainEq(teams) {
-  const now = nowMin(); return UP.filter(m => teams.includes(m.team) && (!m.dated || m.le >= TODAY)).sort((a, b) => rang(a).localeCompare(rang(b))).find(m => aVenir(m, TODAY, now));
+// Après un changement de sous-onglet, la page repart du haut de l'équipe si les sous-onglets étaient collés en haut (44 px : barre d'onglets figée sur ordinateur)
+const haut = () => { const r = $('#eqpage').getBoundingClientRect(), h = MOB.matches ? 0 : 44; if (r.top < h) window.scrollTo({ top: scrollY + r.top - h }); };
+// Équipes suivies dans l'ordre d'affichage (N2, Seniors, U18, U13, U11 ; A puis B puis C)
+const suivies = ts => MY.slice().sort((a, b) => ts.findIndex(t => t.team === a) - ts.findIndex(t => t.team === b));
+// Bandeau (couleur de l'équipe, noir pour deux équipes), liste à cocher et sous-onglets, qui prennent les mêmes couleurs
+function entete(ts) {
+  const teams = suivies(ts), multi = teams.length > 1, cats = Object.fromEntries(ts.map(t => [t.team, t.k]));
+  const s = multi ? ['#2a2a2a', '#fff'] : shade(cats[teams[0]], teams[0]);
+  $('#eqpage').style.setProperty('--eqbg', s[0]); $('#eqpage').style.setProperty('--eqfg', s[1]);
+  $('#eqb').className = 'eqb' + (multi ? ' mult' : '');
+  $('#eqb').innerHTML = enteteHtml(teams, multi ? null : prochainEq(teams, UP, TODAY), TODAY, { cats, code, open: MENU, stats: statsEquipes(teams, UP, TODAY) });
+  $('#eqmenu').innerHTML = menuHtml(ts); $('#eqmenu').hidden = !MENU; $('#eqscrim').hidden = !MENU;
+  return { teams, cats };
 }
 function equipe() {
   const ts = teamsAll();
   MY = MY.filter(x => ts.some(t => t.team === x));
   tabLabel();
-  const pick = !MY.length || EDIT;
+  const pick = !MY.length;
+  if (pick) { MENU = false; $('#eqmenu').hidden = true; $('#eqscrim').hidden = true; }
   $('#eqpick').hidden = !pick; $('#eqpage').hidden = pick;
   if (pick) { $('#eqpick').innerHTML = pickerHtml(ts); return; }
-  const teams = scopeTeams(), multi = teams.length > 1, cats = Object.fromEntries(ts.map(t => [t.team, t.k]));
-  const b = (v, txt, on, st = '') => `<button type="button" class="eqc" data-scope="${esc(v)}" aria-pressed="${on}"${st ? ` style="${st}"` : ''}>${txt}</button>`;
-  $('#eqscope').innerHTML = (MY.length > 1 ? b('all', '<i class="dd2">' + MY.map(t => `<i style="background:${acc(shade(cats[t], t))}"></i>`).join('') + '</i>Mes équipes', multi) : '')
-    + MY.map(t => b(t, esc(code(t)), !multi && teams[0] === t, !multi && teams[0] === t ? sty(shade(cats[t], t)) : '')).join('')
-    + `<button type="button" class="eqc eqadd" data-edit>${MY.length < 2 ? '+ Suivre une équipe' : 'Modifier'}</button>`;
-  const nx = prochainEq(teams);
-  // même tuile « Prochain match » que l'onglet Calendrier ; sans match à venir, l'ancien bandeau l'annonce
-  const it = m => itinLien(m) ? ' · ' + itinLien(m) : '', nx2 = multi && nx ? prochainEq(teams.filter(t => t !== nx.team)) : null;
-  $('#eqband').innerHTML = nx ? nextCard(nx, multi ? 'Prochain match de mes équipes' : 'Prochain match de l\'équipe', it(nx)) + nextMobile(nx, 'Prochain match', it(nx)) + nextMobile(nx2, 'Puis', nx2 ? it(nx2) : '') : bandHtml(teams, nx, TODAY, { cats, k: cats[teams[0]] });
+  const { teams, cats } = entete(ts);
   $('#eqalerts').innerHTML = alertesEq(teams);
   document.querySelectorAll('#eqsub [data-sub]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.sub === SUB)));
-  $('#eqband').hidden = SUB !== 'matchs'; $('#eqalerts').hidden = SUB === 'classement';
+  $('#eqalerts').hidden = SUB === 'classement';
   $('#eqm').hidden = SUB !== 'matchs'; $('#eqc').hidden = SUB !== 'classement'; $('#eqi').hidden = SUB !== 'infos';
-  if (SUB === 'matchs') $('#eqm').innerHTML = teamHtml(teams, UP, PAST, TODAY, nowMin(), { band: false });
+  if (SUB === 'matchs') $('#eqm').innerHTML = teamHtml(teams, UP, PAST, TODAY, nowMin());
   if (SUB === 'classement') $('#eqc').innerHTML = teams.map(t => classementHtml(t, cats[t], (CLS.equipes || {})[t], CLS.at)).join('');
   if (SUB === 'infos') $('#eqinfos').innerHTML = infosHtml(teams, cats);
 }
@@ -227,7 +237,7 @@ let vuePrec = null;
 function lienEquipe(h) {
   const t = teamsAll().find(x => code(x.team).toLowerCase() === h.toLowerCase() || slug(x.team) === h);
   if (!t) return false;
-  MY = [t.team, ...MY.filter(y => y !== t.team)].slice(0, 2); saveMy(); SC = t.team; store.set('portee', SC); EDIT = false; return true;
+  MY = [t.team, ...MY.filter(y => y !== t.team)].slice(0, 2); saveMy(); return true;
 }
 function route() {
   let h = decodeURIComponent(location.hash.slice(1));
@@ -257,21 +267,26 @@ $('#fgo').addEventListener('click', () => { closeSheet(); window.scrollTo({ top:
 const resetF = () => { Object.assign(F, { cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }); save(); bars(); planning(); };
 $('#freset').addEventListener('click', resetF);
 $('#fresetd').addEventListener('click', () => { resetF(); $('#catBar .chip').focus({ preventScroll: true }); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); $('#fab').focus({ preventScroll: true }); } });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (MENU) { MENU = false; entete(teamsAll()); $('#eqb [data-menu]').focus(); return; }
+  closeSheet(); $('#fab').focus({ preventScroll: true });
+});
 const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open = !MOB.matches; });
 (MOB.addEventListener ? MOB.addEventListener.bind(MOB) : MOB.addListener.bind(MOB))('change', () => { closeSheet(); folds(); planning(); weekend(); });
 folds();
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-pick],[data-scope],[data-edit],[data-done],[data-sub],[data-pvue],[data-printqr],[data-share]'); if (!t) return;
+  if (MENU && (!e.target.closest('#eqmenu,[data-menu]') || e.target.closest('.eqall'))) { MENU = false; if (!$('#eqpage').hidden) entete(teamsAll()); }
+  const t = e.target.closest('[data-pick],[data-menu],[data-sub],[data-pvue],[data-printqr],[data-share]'); if (!t) return;
+  if (t.dataset.menu !== undefined) { MENU = !MENU; entete(teamsAll()); $('#eqb [data-menu]').focus(); return; }
   if (t.dataset.pick !== undefined) {
-    const x = t.dataset.pick;
+    const x = t.dataset.pick, menu = !!t.closest('#eqmenu');
     if (MY.includes(x)) MY = MY.filter(y => y !== x); else if (MY.length < 2) MY = [...MY, x]; else return;
-    saveMy(); if (!EDIT) { SC = x; store.set('portee', SC); } equipe(); entrPub(); return;
+    saveMy(); equipe(); entrPub();
+    const n = menu && MY.length ? document.querySelector('#eqmenu [data-pick="' + CSS.escape(x) + '"]') : null; if (n) n.focus();
+    return;
   }
-  if (t.dataset.scope !== undefined) { SC = t.dataset.scope; store.set('portee', SC); equipe(); return; }
-  if (t.dataset.edit !== undefined) { EDIT = true; equipe(); window.scrollTo(0, 0); return; }
-  if (t.dataset.done !== undefined) { EDIT = false; SC = MY.length > 1 ? 'all' : MY[0]; store.set('portee', SC); equipe(); return; }
-  if (t.dataset.sub) { SUB = t.dataset.sub; store.set('sous', SUB); equipe(); t.focus(); return; }
+  if (t.dataset.sub) { SUB = t.dataset.sub; store.set('sous', SUB); equipe(); t.focus(); haut(); return; }
   if (t.dataset.pvue) { PE.vue = t.dataset.pvue; store.set('vue-entr', PE.vue); entrPub(); return; }
   if (t.dataset.printqr) { printQr(t.dataset.printqr); return; }
   if (t.dataset.share) { navigator.share({ title: 'Calendrier ' + code(t.dataset.share) + ' · ASA Maisons-Alfort Handball', url: lienEq(t.dataset.share) }).catch(() => { }); }
@@ -330,7 +345,7 @@ route();
     // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant ; après minuit, la page se recharge (tout dépend de la date du jour)
     const etat = () => prochains(UP, TODAY)[0]?.code + '|' + UP.filter(m => enCours(m)).map(m => m.code).join(',');
     let vu = etat();
-    setInterval(() => { if (today() !== TODAY) { location.reload(); return; } const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); if (!EDIT) equipe(); }, 30000);
+    setInterval(() => { if (today() !== TODAY) { location.reload(); return; } const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); equipe(); }, 30000);
   } catch (err) {
     $('#weeks').innerHTML = '<p class="empty">Le calendrier n\'a pas pu être chargé. Réessaie dans un instant.</p>';
   }

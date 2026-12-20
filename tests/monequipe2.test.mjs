@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bandHtml, bilanTxt, jouesHtml, classementHtml } from '../assets/ui.js';
+import { enteteHtml, bilanTxt, jouesHtml, classementHtml } from '../assets/ui.js';
 import { vuesEntr } from '../assets/entrainements-vues.js';
 import { ffhbClassement } from '../scripts/ffhb-core.js';
 import { FFHB_EQUIPES, CONTACT } from '../assets/reglages.js';
@@ -11,12 +11,15 @@ import { mk, away, TODAY } from './helpers.mjs';
 globalThis.window = {};
 const json = f => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 
-test('bandeau : bilan, prochain match et compte à rebours ; noir pour deux équipes', () => {
+test('en-tête : une équipe garde la ligne « Prochain match » et le compte à rebours, plusieurs équipes ne l\'ont plus', () => {
   const m = mk({ le: '2027-01-09', sem: '2027-01' });
-  const h = bandHtml([m.team], m, TODAY, { bilan: '1er sur 6 · 2 V 0 N 0 D' });
-  assert.match(h, /1er sur 6 · 2 V 0 N 0 D/); assert.match(h, /samedi 9 janv\./); assert.match(h, /14:00/); assert.match(h, /J-28/);
-  const h2 = bandHtml(['U11A', 'U13A'], m, TODAY, { cats: { U11A: 'U11', U13A: 'U13' } });
-  assert.doesNotMatch(h2, /Mes équipes/); assert.match(h2, /eqb mult/); assert.match(h2, /background:#1f1f1f/);
+  const h = enteteHtml([m.team], m, TODAY, { code: t => t });
+  assert.match(h, /Prochain match/); assert.match(h, /samedi 9 janv\./); assert.match(h, /14:00/); assert.match(h, /J-28/); assert.match(h, /data-menu/);
+  const h2 = enteteHtml(['U11A', 'U13A'], m, TODAY, { cats: { U11A: 'U11', U13A: 'U13' }, code: t => t, stats: { n: 12, serres: 1 } });
+  assert.doesNotMatch(h2, /Prochain match/); assert.doesNotMatch(h2, /J-28/); assert.doesNotMatch(h2, /Mes équipes/);
+  assert.match(h2, /U11A.*U13A/s); assert.match(h2, /12 matchs à venir · <b>1 enchaînement serré<\/b>/);
+  assert.equal((h2.match(/<i style="background:/g) || []).length, 2, 'un liseré par équipe');
+  assert.doesNotMatch(enteteHtml(['U11A', 'U13A'], null, TODAY, { stats: { n: 1, serres: 0 } }), /enchaînement/);
 });
 
 test('bilan : place lue dans le classement, sinon victoires / nuls / défaites des scores', () => {

@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { teamHtml } from '../assets/ui.js';
+import { enteteHtml, prochainEq } from '../assets/ui.js';
 import { mk, undated, TODAY } from './helpers.mjs';
 
 globalThis.window = {};
-const tuile = list => teamHtml([list[0].team], list, [], TODAY, {}).split('class="upbox"')[0];
+// ligne « Prochain match » de l'en-tête de la page d'équipe
+const tuile = list => { const t = list[0].team; return enteteHtml([t], prochainEq([t], list, TODAY), TODAY); };
 const flou = () => undated({ sem: '2027-02', vis: 'BOIS-COLOMBES' });
 const fixe = () => mk({ le: '2027-01-23', sem: '2027-03', vis: 'NOISY' });
 

@@ -1,5 +1,5 @@
 // Morceaux d'affichage communs au site public et à la page d'administration.
-import { pictoSvg, CAT_ORDER, TEAM_CAT_ORDER, sortTeams, rankTeam, CATS, esc, nomCourt, shade, sty, acc, hm, stOf, add, monOf, fd, wkOf, wkLabel, D, JOURS, JOURS_C, JOURS_L, fdc, MOIS, rue, ville, today, nowMin, enCours, rang, aVenir, aScore } from './model.js';
+import { pictoSvg, CAT_ORDER, TEAM_CAT_ORDER, sortTeams, rankTeam, CATS, esc, nomCourt, shade, sty, acc, hm, stOf, add, monOf, fd, wkOf, wkLabel, D, JOURS, JOURS_C, JOURS_L, fdc, MOIS, rue, ville, today, nowMin, enCours, rang, aVenir, aScore, ENCHAINEMENT } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
@@ -107,14 +107,6 @@ export function nextCard(m, label, extra = '') {
 `;
 }
 
-// Téléphone, page Mon équipe : tuile colorée (libellé, compte à rebours, date et heure en grand, adversaire, pastille + lieu + itinéraire) ; la deuxième équipe suivie a la sienne, « Puis »
-export function nextMobile(m, label, extra = '') {
-  if (!m) return '';
-  const s = shade(m.k, m.team), { jour, heure, cpt } = quand(m);
-  return `<div class="nhm" style="${sty(s)}"><span class="lbl">${esc(label)} · ${mention(m)}</span><span class="jcount">${cpt}</span><span class="nhd"><b>${jour}</b><span>${heure}</span></span>
-  <span class="nhv">${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span><span class="nhp"><b>${esc(m.team)}</b>${esc(lieuTuile(m))}${extra}</span></div>`;
-}
-
 /* ---------- Week-end : agenda par colonnes ---------- */
 function pack(list) { // place les matchs simultanés côte à côte dans une colonne
   const L = list.slice().sort((a, b) => a.t - b.t), out = []; let group = [], end = -1;
@@ -156,16 +148,26 @@ export function weekendListeHtml(list) {
 
 /* ---------- Mon équipe ---------- */
 const FRISE = ['#b9b9b3', '#f2a7ab', '#e5585e', '#c4161c'];
-// Deux matchs du même jour à surveiller : à domicile, seulement s'ils se chevauchent (même salle, rien à faire sinon) ;
-// si l'un est à l'extérieur, moins de 4 h 30 entre les débuts
+// Deux matchs d'équipes différentes le même jour, à surveiller (décidé le 20/12/2026) : le second commence avant la fin estimée du
+// premier (coup d'envoi + durée de la catégorie) plus une marge, `ENCHAINEMENT` (reglages.js) : 30 min si le premier est à domicile,
+// 1 h 30 s'il est à l'extérieur. Même heure : toujours signalé. Les matchs sans date ni heure ne comptent pas.
 export function clashes(list) {
   const d = list.filter(m => m.dated && m.t != null), out = [];
   for (let a = 0; a < d.length; a++) for (let b = a + 1; b < d.length; b++) {
     const [x, y] = [d[a], d[b]].sort((p, q) => p.t - q.t);
     if (x.team === y.team || x.le !== y.le) continue;
-    if (x.home && y.home ? y.t < x.t + (x.dur || 90) : y.t - x.t < 270) out.push([x, y]);
+    if (y.t < x.t + (x.dur || 90) + (x.home ? ENCHAINEMENT.dom : ENCHAINEMENT.ext)) out.push([x, y]);
   }
   return out;
+}
+// Matchs à venir des équipes suivies (fixés ou non) et nombre d'enchaînements serrés : chiffres de l'en-tête avec deux équipes
+export function statsEquipes(teams, up, TODAY) {
+  const fut = up.filter(m => teams.includes(m.team) && (!m.dated || m.le >= TODAY));
+  return { n: fut.length, serres: teams.length > 1 ? clashes(fut).length : 0 };
+}
+// Prochain match des équipes suivies, fixé ou non
+export function prochainEq(teams, up, TODAY, now = nowMin()) {
+  return up.filter(m => teams.includes(m.team) && (!m.dated || m.le >= TODAY)).sort((a, b) => rang(a).localeCompare(rang(b))).find(m => aVenir(m, TODAY, now));
 }
 export function teamHtml(teams, up, past, TODAY, now = nowMin(), opts = {}) {
   if (typeof teams === 'string') teams = [teams];
@@ -185,7 +187,7 @@ export function teamHtml(teams, up, past, TODAY, now = nowMin(), opts = {}) {
     : m.sug ? `<span class="tag t-prov">Provisoire</span><span class="sq q-prov" title="Horaire provisoire" aria-label="Horaire provisoire">${hm(m.sug.t).replace(':00', 'h').replace(':', 'h')}</span>`
     : ours(m) ? `<span class="tag t-todo">À fixer</span><span class="sq q-todo" title="À fixer" aria-label="À fixer">${QM}</span>`
     : `<span class="tag t-av">${HG}À venir</span><span class="sq q-av" title="Date à venir, ${byWho(m)}" aria-label="Date à venir">${HG.replace('class="hg', 'class="hg hgl')}</span>`;
-  return `${opts.band === false ? '' : bandHtml(teams, nx, TODAY, opts)}${alerts}
+  return `${alerts}
   ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${multi ? (sh => `<span class="tm rtm" style="${sty(sh)}">${esc(nomCourt(m.team, { seniors: false }))}</span>`)(shade(m.k, m.team)) : ''}${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
   <div class="upbox"><div class="sec"><h3>Calendrier</h3><span class="note">${suite.length} match${suite.length > 1 ? 's' : ''} à venir${multi ? ' · 2 équipes' : ''}</span></div>
   ${(() => { // regroupé par mois puis par week-end (numéro de semaine + filet) ; les week-ends sans match restent visibles
@@ -225,15 +227,23 @@ export function bilanTxt(team, cls, past) {
   const l = past.filter(m => m.team === team && score(m).r), n = k => l.filter(m => score(m).r === k).length;
   return l.length ? `${n('v')} V ${n('n')} N ${n('d')} D` : '';
 }
-// Bandeau de la page d'équipe : nom (ou « Mes équipes »), bilan, prochain match et compte à rebours ; couleur de l'équipe (noir pour deux équipes)
-export function bandHtml(teams, nx, TODAY, opts = {}) {
-  const multi = teams.length > 1, k = opts.k || (nx && nx.k), s = multi || !k ? ['#1f1f1f', '#fff'] : shade(k, teams[0]);
+// En-tête de la page d'équipe (décidé le 20/12/2026). Une équipe : bandeau à sa couleur, nom + flèche (sélecteur), compte à rebours
+// et ligne « Prochain match » (ou « Aucun match à venir »). Deux équipes ou plus : bandeau noir, liseré de la couleur de chaque équipe,
+// noms réunis (« R1 + U13A ») et chiffres clés à droite ; pas de ligne « Prochain match ». Les sous-onglets sont à part (index.html).
+// `teams` : équipes suivies dans l'ordre d'affichage ; `code` : nom court d'une équipe ; `cats` : catégorie de chaque équipe ; `open` : sélecteur ouvert.
+export function enteteHtml(teams, nx, TODAY, { cats = {}, code = t => t, open = false, stats = { n: 0, serres: 0 } } = {}) {
+  const multi = teams.length > 1, sh = t => shade(cats[t] || 'AUT', t);
+  const btn = inner => `<button type="button" class="eqname" data-menu aria-haspopup="true" aria-expanded="${open}" aria-controls="eqmenu">${inner}<svg class="eqchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  if (multi) {
+    const noms = teams.map(t => `<span class="eqdot" style="background:${acc(sh(t))}"></span>${esc(code(t))}`).join('<span class="eqplus">+</span>');
+    const n = stats.n, sr = stats.serres;
+    return `<div class="eqstripe" aria-hidden="true">${teams.map(t => `<i style="background:${acc(sh(t))}"></i>`).join('')}</div>
+    <div class="eqrow">${btn(noms)}<span class="eqstat">${n} match${n > 1 ? 's' : ''} à venir${sr ? ` · <b>${sr} enchaînement${sr > 1 ? 's' : ''} serré${sr > 1 ? 's' : ''}</b>` : ''}</span></div>`;
+  }
   const q = nx && quand(nx, TODAY);
-  const bil = !multi && opts.bilan ? `<span class="eqbil">${esc(opts.bilan)}</span>` : '';
-  const prochain = nx ? `<div class="eqnx"><span class="lbl">Prochain match · ${mention(nx)}</span><b class="eqd">${q.jour}${q.heure ? ' · ' + q.heure : ''}</b>
-   <span class="eqv">${multi ? chipS(nx) + ' ' : ''}${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span><span class="eqp">${esc(lieuTuile(nx))}${itinLien(nx) ? ' · ' + itinLien(nx) : ''}</span>${bil}</div><span class="jcount">${q.cpt}</span>`
-    : '<div class="eqnx"><span class="lbl">Prochain match</span><b class="eqd">Aucun match à venir</b></div>';
-  return `<div class="eqb${multi ? ' mult' : ''}" style="${sty(s)}${multi && nx ? ';--bc:' + acc(shade(nx.k, nx.team)) : ''}">${prochain}</div>`;
+  const ligne = nx ? `<p class="eqnx"><span class="lbl">Prochain match${mention(nx) === 'provisoire' ? ' · provisoire' : ''}</span> <b class="eqd">${q.jour}${q.heure ? ' · ' + q.heure : ''}</b><br class="eqbr"> <span class="eqv">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span> <span class="eqp">${esc(lieuTuile(nx))}${itinLien(nx) ? ' · ' + itinLien(nx) : ''}</span></p>`
+    : '<p class="eqnx"><span class="lbl">Prochain match</span> <b class="eqd">Aucun match à venir</b></p>';
+  return `<div class="eqrow">${btn(esc(code(teams[0])))}${nx ? `<span class="jcount">${q.cpt}</span>` : ''}</div>${ligne}`;
 }
 // Matchs joués, du plus récent au plus ancien, avec le résultat
 export function jouesHtml(done, multi) {
