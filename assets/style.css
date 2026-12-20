@@ -693,8 +693,8 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .upbox .wn{flex:none;width:16px;display:flex;flex-direction:column;align-items:center;padding:4px 0}
 .upbox .wn b{font:500 14px/1 var(--disp);color:#fff;background:#8a96a6;border-radius:9px;min-width:18px;box-sizing:border-box;padding:3px 2px;text-align:center}
 .upbox .wn i{flex:1;width:3px;border-radius:2px;background:#b9c1cc;margin-top:5px}
-.upbox .wl{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.upbox .wl .up{margin-bottom:0}
+.upbox .wkl{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.upbox .wkl .up{margin-bottom:0}
 .upbox .we{box-sizing:border-box;border:1.5px dashed #d0d5dc;border-radius:12px;display:flex;align-items:center;padding:0 14px;color:var(--mut);font-size:12.5px;min-height:60px}
 .upbox .we b{font-weight:600;color:#3d4d63}
 .upbox .we .sep{margin:0 6px}
