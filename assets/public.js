@@ -1,9 +1,12 @@
-import { prochains, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, shade, catShade } from './model.js';
-import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, dxp, ICO } from './ui.js';
+import { prochains, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, sty, dow, nowMin, aVenir, rang, hh } from './model.js';
+import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, teamHtml, statusTag, dxp, ICO, bandHtml, bilanTxt, classementHtml } from './ui.js';
+import { vuesEntr } from './entrainements-vues.js';
+import { CONGES, CONTACT, SITE } from './reglages.js';
+import qrcode from './vendor/qrcode.js';
 
 const $ = s => document.querySelector(s);
 const TODAY = today(), CUR = wkOf(TODAY);
-let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {};
+let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {}, ENT = null, CLS = {}, CHG = {};
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('asa-' + k, JSON.stringify(v)); } catch { } } };
 const F = Object.assign({ cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }, store.get('filtres') || {});
 const W = { wk: null, day: null };
@@ -113,46 +116,121 @@ function weekend() {
   $('#wTodo').innerHTML = rest.length ? `<h3 class="day">${rest.length > 1 ? 'Matchs du week-end pas encore fixés' : 'Match du week-end pas encore fixé'}</h3>` + rest.map(m => `<div class="up wtr"><span class="wtc">${chip(m.k, m.team, nomCourt(m.team))}${dxp(m.home)}</span><span class="wto">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>${statusTag(m, 0)}</div>`).join('') : '';
 }
 
-/* ---------- Mon équipe ---------- */
-function equipe() {
-  const ts = sortTeams([...UP, ...PAST]);
-  MY = MY.filter(x => ts.some(t => t.team === x));
-  const full = MY.length >= 2;
-  $('#tpills').innerHTML = ts.map(t => { const sh = shade(t.k, t.team), on = MY.includes(t.team); return `<button type="button" class="tp${!on && full ? ' off' : ''}" data-team="${esc(t.team)}" aria-pressed="${on}"${!on && full ? ' aria-disabled="true" title="Deux équipes au plus : retire d\'abord une équipe"' : ''} style="--b:${sh[0]};--f:${sh[1]}">${esc(nomCourt(t.team))}</button>`; }).join('');
-  $('#tcount').textContent = MY.length ? `${MY.length} sur 2 choisie${MY.length > 1 ? 's' : ''}` : 'touche une équipe';
-  const sel = $('#tpills .tp[aria-pressed=true]'); if (sel && MOB.matches) $('#tpills').scrollLeft = sel.offsetLeft - 64;
-  pillArrows();
-  $('#teamv').innerHTML = MY.length ? teamHtml(MY, UP, PAST, TODAY) : '<p class="empty">Choisis ton équipe, ou deux si tu joues et coaches : cet appareil s\'en souviendra pour tes prochaines visites.</p>';
+/* ---------- Mon équipe : page d'équipe (première visite : choix de l'équipe) ---------- */
+// Code court d'une équipe, pour l'onglet, les pastilles et le lien partagé (…/#U13A, #R1, #N2)
+const code = t => nomCourt(t, { seniors: false });
+const teamsAll = () => sortTeams([...UP, ...PAST]);
+let EDIT = false, SC = store.get('portee') || 'all', SUB = ['matchs', 'classement', 'infos'].includes(store.get('sous')) ? store.get('sous') : 'matchs';
+const scopeTeams = () => MY.length > 1 && SC === 'all' ? MY : [MY.includes(SC) ? SC : MY[0]];
+function tabLabel() { $('#tabEq').textContent = MY.length > 1 ? 'Mes équipes' : MY.length ? code(MY[0]) : 'Mon équipe'; }
+function pickerHtml(ts) {
+  const full = MY.length >= 2, grp = (titre, l) => l.length ? `<h3 class="pkh">${titre}</h3><div class="pkg">${l.map(t => { const on = MY.includes(t.team), off = !on && full;
+    return `<button type="button" class="pk${off ? ' off' : ''}" data-pick="${esc(t.team)}" aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''} style="${sty(shade(t.k, t.team))}">${esc(code(t.team))}</button>`; }).join('')}</div>` : '';
+  return `<h2 class="pkt">${EDIT ? 'Mes équipes' : 'Quelle équipe suivez-vous ?'}</h2>
+  <p class="pkp">${EDIT ? 'Deux équipes au plus (par exemple si vous jouez dans une équipe et en coachez une autre, ou pour deux enfants). Touchez une équipe pour l\'ajouter ou la retirer.' : 'Le site s\'ouvrira ensuite directement sur elle, sur cet appareil. Vous pourrez en suivre deux.'}</p>
+  ${grp('Seniors', ts.filter(t => t.k === 'N2' || t.k === 'SEN'))}${grp('Jeunes', ts.filter(t => t.k !== 'N2' && t.k !== 'SEN'))}
+  <div class="pka">${EDIT && MY.length ? '<button type="button" class="btn pri" data-done>Terminé</button>' : ''}<a class="btn" href="#calendrier">Voir tout le club</a></div>`;
 }
-// Flèches de défilement de la rangée d'équipes (téléphone)
-function pillArrows() {
-  const r = $('#tpills'); if (!r) return;
-  const max = r.scrollWidth - r.clientWidth - 2;
-  $('#tpR').hidden = !(max > 0 && r.scrollLeft < max);
-  $('#tpL').hidden = !(r.scrollLeft > 2);
+const VACS = CONGES.filter(c => /^Vacances/.test(c.m));
+function alertesEq(teams) {
+  const out = [], v = VACS.find(c => c.du <= TODAY && TODAY <= c.au);
+  if (v) { const d = D(v.au); out.push(`<p class="info">${esc(v.m)} jusqu'au ${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : vérifiez les entraînements auprès du coach.</p>`); }
+  // derniers changements du calendrier de l'équipe (import Gesthand de moins d'une semaine)
+  const at = CHG.at ? CHG.at.slice(0, 10) : '', recent = at && (D(TODAY) - D(at)) / 864e5 <= 7;
+  const TY = { nouveau: 'nouveau match', conclu: 'date fixée', modif: 'changement' };
+  if (recent) for (const c of (CHG.items || []).filter(c => teams.includes(c.team))) { const d = D(at);
+    out.push(`<p class="info"><b>${esc(TY[c.ty] || 'changement')}</b>${teams.length > 1 ? ' · ' + esc(code(c.team)) : ''} ${c.home ? 'contre' : 'à'} ${esc(c.opp)} : ${esc(String(c.txt || '').replace(/ · .*$/, ''))} <span class="note">(${d.getUTCDate()} ${MOIS[d.getUTCMonth()]})</span></p>`); }
+  return out.join('');
+}
+function prochainEq(teams) {
+  const now = nowMin(); return UP.filter(m => teams.includes(m.team) && (!m.dated || m.le >= TODAY)).sort((a, b) => rang(a).localeCompare(rang(b))).find(m => aVenir(m, TODAY, now));
+}
+function equipe() {
+  const ts = teamsAll();
+  MY = MY.filter(x => ts.some(t => t.team === x));
+  tabLabel();
+  const pick = !MY.length || EDIT;
+  $('#eqpick').hidden = !pick; $('#eqpage').hidden = pick;
+  if (pick) { $('#eqpick').innerHTML = pickerHtml(ts); return; }
+  const teams = scopeTeams(), multi = teams.length > 1, cats = Object.fromEntries(ts.map(t => [t.team, t.k]));
+  const b = (v, txt, on, st = '') => `<button type="button" class="eqc" data-scope="${esc(v)}" aria-pressed="${on}"${st ? ` style="${st}"` : ''}>${txt}</button>`;
+  $('#eqscope').innerHTML = (MY.length > 1 ? b('all', '<i class="dd2">' + MY.map(t => `<i style="background:${acc(shade(cats[t], t))}"></i>`).join('') + '</i>Mes équipes', multi) : '')
+    + MY.map(t => b(t, esc(code(t)), !multi && teams[0] === t, !multi && teams[0] === t ? sty(shade(cats[t], t)) : '')).join('')
+    + `<button type="button" class="eqc eqadd" data-edit>${MY.length < 2 ? '+ Suivre une équipe' : 'Modifier'}</button>`;
+  const nx = prochainEq(teams);
+  $('#eqband').innerHTML = bandHtml(teams, nx, TODAY, { cats, k: cats[teams[0]], bilan: multi ? '' : bilanTxt(teams[0], CLS.equipes, PAST) });
+  $('#eqalerts').innerHTML = alertesEq(teams);
+  document.querySelectorAll('#eqsub [data-sub]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.sub === SUB)));
+  $('#eqm').hidden = SUB !== 'matchs'; $('#eqc').hidden = SUB !== 'classement'; $('#eqi').hidden = SUB !== 'infos';
+  if (SUB === 'matchs') $('#eqm').innerHTML = teamHtml(teams, UP, PAST, TODAY, nowMin(), { band: false });
+  if (SUB === 'classement') $('#eqc').innerHTML = teams.map(t => classementHtml(t, cats[t], (CLS.equipes || {})[t], CLS.at)).join('');
+  if (SUB === 'infos') $('#eqinfos').innerHTML = infosHtml(teams, cats);
+}
+// Infos de l'équipe : entraînements, agenda, partage (lien et QR code)
+function creneauxHtml(team, k, multi) {
+  const e = ENT && ENT.equipes.find(x => x.team === team); if (!e || !e.cr.length) return '';
+  return `${multi ? `<div class="crt">${chip(k, team, code(team))}</div>` : ''}${e.cr.slice().sort((a, b) => a.j - b.j || a.de.localeCompare(b.de)).map(c => `<div class="crl"><b>${JOURS_C[c.j]}</b><span class="crh">${hh(c.de)}-${hh(c.a)}</span><span class="crs">${esc(ENT.salles[c.s] || c.s)}${c.n ? ' · ' + esc(c.n) : ''}</span></div>`).join('')}`;
+}
+const lienEq = t => SITE + '#' + encodeURIComponent(code(t));
+function qrSvg(text, px) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 2} ${r + 2}h1v1h-1z`;
+  return `<svg class="qr" width="${px}" height="${px}" viewBox="0 0 ${n + 4} ${n + 4}" role="img" aria-label="QR code"><rect width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#10223a"/></svg>`;
+}
+function infosHtml(teams, cats) {
+  const multi = teams.length > 1, cr = teams.map(t => creneauxHtml(t, cats[t], multi)).join('');
+  const ent = `<div class="ibox"><h3 class="ih">${TI.ent}Entraînements</h3>${cr || '<p class="note">Créneaux pas encore publiés pour cette équipe.</p>'}<p class="note">Créneaux habituels de la saison${ENT && ENT.maj ? ` (mis à jour le ${fds(ENT.maj).slice(5)})` : ''}. <a href="#entrainements">Tous les entraînements du club</a></p></div>`;
+  const ag = `<div class="ibox"><h3 class="ih">${TI.ag}Dans mon agenda</h3><p>Les matchs ${multi ? 'des deux équipes' : 'de l\'équipe'} s'ajoutent à l'agenda du téléphone et se mettent à jour tout seuls.</p><div class="cards">${teams.map(t => card(t, cats[t], UP.filter(m => m.team === t), slug(t))).join('')}</div></div>`;
+  const pt = teams.map(t => `<div class="ibox"><h3 class="ih">${TI.pa}Partager ${multi ? esc(code(t)) : 'l\'équipe'}</h3><p>Ce lien ouvre directement la page ${esc(code(t)).match(/^[AEIOUN]/) ? 'de l\'' : 'des '}${esc(code(t))} : à coller dans le groupe de l'équipe ou à imprimer en QR code.</p>
+   <div class="shr">${qrSvg(lienEq(t), 112)}<div class="shb"><span class="shl">${esc(lienEq(t).replace(/^https?:\/\//, ''))}</span><button type="button" class="btn pri" data-copy="${esc(lienEq(t))}">Copier le lien</button>${navigator.share ? `<button type="button" class="btn" data-share="${esc(t)}">Partager…</button>` : ''}<button type="button" class="btn" data-printqr="${esc(t)}">Imprimer le QR code</button></div></div></div>`).join('');
+  return `<div class="igrid">${ent}${ag}${pt}</div>`;
+}
+const SVGI = p => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const TI = { ent: SVGI('<path d="M10.2 3h3.6L18 18H6z"/><path d="M8.4 9.5h7.2M7.2 13.8h9.6M3 18h18v2.5H3z"/>'), ag: SVGI('<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/>'), pa: SVGI('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>') };
+// QR code imprimé seul (une page), pour l'entrée du gymnase ou le tableau d'affichage
+function printQr(t) {
+  let el = $('#pqr'); if (!el) { el = document.createElement('div'); el.id = 'pqr'; document.body.appendChild(el); }
+  el.innerHTML = `<p class="pqc">ASA Maisons-Alfort Handball</p><h2>${esc(code(t))}</h2><p>Matchs, classement et entraînements de l'équipe</p>${qrSvg(lienEq(t), 420)}<p class="pqu">${esc(lienEq(t).replace(/^https?:\/\//, ''))}</p>`;
+  document.body.classList.add('pqr'); const fin = () => { document.body.classList.remove('pqr'); removeEventListener('afterprint', fin); };
+  addEventListener('afterprint', fin); window.print(); setTimeout(fin, 1500);
 }
 
-/* ---------- Agendas ---------- */
-const COPY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-function agendas() {
-  const card = (team, k, list, s) => {
-    const nx = prochains(list, TODAY)[0], L = links(s);
-    const d = nx && (nx.dated ? nx.le : nx.sug?.d), q = nx && quand(nx, TODAY);
-    const qd = !nx ? '' : d ? `${fds(d)} à ${q.heure}${nx.dated ? '' : ' (provisoire)'}` : `week-end ${q.big}`;
-    return `<div class="card"><h3 style="font-size:19px">${k ? (nomCourt(team, { seniors: false }) === team ? chip(k, team) : `<span class="lg">${chip(k, team)}</span><span class="sh">${chip(k, team, nomCourt(team, { seniors: false }))}</span>`) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${qd} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
-    <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}"><span class="lg">S'abonner sur iPhone</span><span class="sh">＋ Agenda</span></a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener"><span class="lg">Ajouter à Google Agenda</span><span class="sh">＋ Agenda</span></a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
-  };
-  // L'agenda de tout le club en premier, puis une catégorie par ligne, de la N2 aux U11
-  const ts = sortTeams(UP);
-  $('#cals').innerHTML = `<div class="catrow"><h3>Tout le club</h3><p class="note" style="margin:8px 0 0">Un seul agenda avec les matchs de toutes les équipes : inutile d'ajouter ensuite chaque équipe.</p><div class="cards">${card('Tous les matchs du club', '', UP, 'club')}</div></div>`
-    + TEAM_CAT_ORDER.filter(k => ts.some(t => t.k === k)).map(k => `<div class="catrow"><h3>${esc(CATS[k][0])}</h3><div class="cards">${ts.filter(t => t.k === k).map(t => card(t.team, t.k, UP.filter(m => m.team === t.team), slug(t.team))).join('')}</div></div>`).join('');
+/* ---------- Entraînements (tout le club, équipes suivies en évidence) ---------- */
+const PE = { vue: ['equipe', 'jour', 'salle', 'globale'].includes(store.get('vue-entr')) ? store.get('vue-entr') : MOB.matches ? 'jour' : 'equipe', jour: dow(TODAY) >= 1 ? dow(TODAY) : 1, salle: '' };
+function entrPub() {
+  document.querySelectorAll('#pEntSel [data-pvue]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.pvue === PE.vue)));
+  $('#pEntMine').hidden = !MY.length; $('#pEntMineT').textContent = 'Mettre en évidence : ' + MY.map(code).join(' et ');
+  if (!ENT) { $('#pEntr').innerHTML = '<p class="empty">Planning des entraînements indisponible.</p>'; return; }
+  const mine = MY.length && $('#pEntMineC').checked ? new Set(MY) : null;
+  $('#pEntr').innerHTML = vuesEntr(ENT, PE, { coachs: false, mine }) + `<p class="note">Créneaux habituels de la saison. * selon disponibilité.</p>`;
 }
+
+/* ---------- Agendas : une carte par équipe (Mon équipe, Infos) et celle de tout le club (Calendrier) ---------- */
+const COPY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function card(team, k, list, s) {
+  const nx = prochains(list, TODAY)[0], L = links(s);
+  const d = nx && (nx.dated ? nx.le : nx.sug?.d), q = nx && quand(nx, TODAY);
+  const qd = !nx ? '' : d ? `${fds(d)} à ${q.heure}${nx.dated ? '' : ' (provisoire)'}` : `week-end ${q.big}`;
+  return `<div class="card"><h3>${k ? chip(k, team, code(team)) : esc(team)}</h3><p>${list.length} match${list.length > 1 ? 's' : ''}${nx ? ` · prochain ${qd} ${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}` : ''}</p>
+    <div class="acts"><a class="btn pri b-ios" href="${esc(L.webcal)}"><span class="lg">S'abonner sur iPhone</span><span class="sh">＋ Agenda</span></a><a class="btn b-desk" href="${esc(L.google)}" target="_blank" rel="noopener"><span class="lg">Ajouter à Google Agenda</span><span class="sh">＋ Agenda</span></a><button class="btn ico b-desk" data-copy="${esc(L.https)}" aria-label="Copier l'adresse de l'agenda (autres applications)" title="Copier l'adresse de l'agenda (autres applications)">${COPY}</button></div></div>`;
+}
+function agendaClub() { $('#clubag').innerHTML = card('Tous les matchs du club', '', UP, 'club'); }
 
 /* ---------- navigation ---------- */
-const VIEWS = ['calendrier', 'week-end', 'mon-equipe', 'agendas'];
+const VIEWS = ['mon-equipe', 'calendrier', 'week-end', 'entrainements'];
 let vuePrec = null;
+// Lien d'une équipe (…/#U13A) : l'équipe passe en tête des équipes suivies et s'affiche ; ancien onglet Agendas -> Mon équipe, Infos
+function lienEquipe(h) {
+  const t = teamsAll().find(x => code(x.team).toLowerCase() === h.toLowerCase() || slug(x.team) === h);
+  if (!t) return false;
+  MY = [t.team, ...MY.filter(y => y !== t.team)].slice(0, 2); saveMy(); SC = t.team; store.set('portee', SC); EDIT = false; return true;
+}
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'calendrier';
+  let h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'agendas') { SUB = 'infos'; h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); if (UP.length) equipe(); }
+  else if (h && !VIEWS.includes(h) && UP.length && lienEquipe(h)) { h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); equipe(); entrPub(); }
+  const v = VIEWS.includes(h) ? h : 'mon-equipe';
   if (vuePrec !== null && v !== vuePrec) window.scrollTo(0, 0); /* nouvel onglet : retour en haut de page */
   vuePrec = v;
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
@@ -181,18 +259,34 @@ const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open 
 (MOB.addEventListener ? MOB.addEventListener.bind(MOB) : MOB.addListener.bind(MOB))('change', () => { closeSheet(); folds(); planning(); weekend(); });
 folds();
 document.addEventListener('click', e => {
-  const t = e.target.closest('.tp'); if (!t) return;
-  const x = t.dataset.team;
-  if (MY.includes(x)) MY = MY.filter(y => y !== x); else if (MY.length < 2) MY = [...MY, x]; else return;
-  saveMy(); const keep = $('#tpills').scrollLeft; equipe(); $('#tpills').scrollLeft = keep; pillArrows();
+  const t = e.target.closest('[data-pick],[data-scope],[data-edit],[data-done],[data-sub],[data-pvue],[data-printqr],[data-share]'); if (!t) return;
+  if (t.dataset.pick !== undefined) {
+    const x = t.dataset.pick;
+    if (MY.includes(x)) MY = MY.filter(y => y !== x); else if (MY.length < 2) MY = [...MY, x]; else return;
+    saveMy(); if (!EDIT) { SC = x; store.set('portee', SC); } equipe(); entrPub(); return;
+  }
+  if (t.dataset.scope !== undefined) { SC = t.dataset.scope; store.set('portee', SC); equipe(); return; }
+  if (t.dataset.edit !== undefined) { EDIT = true; equipe(); window.scrollTo(0, 0); return; }
+  if (t.dataset.done !== undefined) { EDIT = false; SC = MY.length > 1 ? 'all' : MY[0]; store.set('portee', SC); equipe(); return; }
+  if (t.dataset.sub) { SUB = t.dataset.sub; store.set('sous', SUB); equipe(); t.focus(); return; }
+  if (t.dataset.pvue) { PE.vue = t.dataset.pvue; store.set('vue-entr', PE.vue); entrPub(); return; }
+  if (t.dataset.printqr) { printQr(t.dataset.printqr); return; }
+  if (t.dataset.share) { navigator.share({ title: 'Calendrier ' + code(t.dataset.share) + ' · ASA Maisons-Alfort Handball', url: lienEq(t.dataset.share) }).catch(() => { }); }
 });
-$('#tpills').addEventListener('scroll', pillArrows, { passive: true });
-$('#tpR').addEventListener('click', () => $('#tpills').scrollBy({ left: $('#tpills').clientWidth * .7, behavior: 'smooth' }));
-$('#tpL').addEventListener('click', () => $('#tpills').scrollBy({ left: -$('#tpills').clientWidth * .7, behavior: 'smooth' }));
+// jour et salle des vues d'entraînements (mêmes boutons que dans l'admin)
+document.addEventListener('click', e => {
+  const b = e.target.closest('#v-entrainements button[data-jour],#v-entrainements button[data-salle]'); if (!b) return;
+  if (b.dataset.jour) PE.jour = +b.dataset.jour; else PE.salle = b.dataset.salle;
+  entrPub();
+  const att = b.dataset.jour ? 'data-jour' : 'data-salle', n = document.querySelector('#v-entrainements [' + att + '="' + CSS.escape(b.getAttribute(att)) + '"]'); if (n) n.focus();
+});
+$('#pEntMineC').addEventListener('change', entrPub);
+// Écrire au club : messagerie de l'appareil (adresse dans reglages.js)
+document.querySelectorAll('[data-contact]').forEach(a => { a.href = 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Calendrier ASA Handball'); });
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy],[data-day]'); if (!t) return;
   if (t.dataset.copy) {
-    try { await navigator.clipboard.writeText(t.dataset.copy); if (t.classList.contains('ico')) { const h = t.innerHTML; t.innerHTML = ICO.ok; t.classList.add('done'); setTimeout(() => { t.innerHTML = h; t.classList.remove('done'); }, 1600); } else t.textContent = 'Adresse copiée'; }
+    try { await navigator.clipboard.writeText(t.dataset.copy); if (t.classList.contains('ico')) { const h = t.innerHTML; t.innerHTML = ICO.ok; t.classList.add('done'); setTimeout(() => { t.innerHTML = h; t.classList.remove('done'); }, 1600); } else t.textContent = t.dataset.copy.startsWith(SITE) ? 'Lien copié' : 'Adresse copiée'; }
     catch { prompt('Adresse de l\'agenda :', t.dataset.copy); }
     return;
   }
@@ -222,17 +316,18 @@ route();
   try {
     // les téléchargements sont lancés dès le <head> (voir index.html) pour ne pas attendre le chargement des scripts
     const pre = window.__pre || {}, j = (k, u) => (pre[k] || fetch(u, { cache: 'no-cache' })).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-    const [p0, s, gc, x] = await Promise.all([(pre.p || fetch('data/planning.json', { cache: 'no-cache' })).then(r => r.json()), j('s', 'data/settings.json'), j('g', 'data/google.json'), j('f', 'data/ffhb.json')]);
+    const [p0, s, gc, x, en, cl, ch] = await Promise.all([(pre.p || fetch('data/planning.json', { cache: 'no-cache' })).then(r => r.json()), j('s', 'data/settings.json'), j('g', 'data/google.json'), j('f', 'data/ffhb.json'), j('e', 'data/entrainements.json'), j('c', 'data/classements.json'), j('h', 'data/changes.json')]);
+    ENT = en && en.equipes ? en : null; CLS = cl || {}; CHG = ch || {};
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
     // Créneaux provisoires : les mêmes propositions que dans l'admin, pour les matchs à domicile pas encore fixés
     try { const A = analyse(UP, s.indispos || [], TODAY); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
-    head(); bars(); planning(); weekend(); equipe(); agendas();
+    head(); bars(); planning(); weekend(); route(); equipe(); entrPub(); agendaClub();
     // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant ; après minuit, la page se recharge (tout dépend de la date du jour)
     const etat = () => prochains(UP, TODAY)[0]?.code + '|' + UP.filter(m => enCours(m)).map(m => m.code).join(',');
     let vu = etat();
-    setInterval(() => { if (today() !== TODAY) { location.reload(); return; } const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); equipe(); }, 30000);
+    setInterval(() => { if (today() !== TODAY) { location.reload(); return; } const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); if (!EDIT) equipe(); }, 30000);
   } catch (err) {
     $('#weeks').innerHTML = '<p class="empty">Le calendrier n\'a pas pu être chargé. Réessaie dans un instant.</p>';
   }

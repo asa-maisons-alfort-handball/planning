@@ -1,1 +1,1 @@
-(function(){var f=function(u){return fetch(u,{cache:'no-cache'})};window.__pre={p:f('data/planning.json'),s:f('data/settings.json'),g:f('data/google.json'),f:f('data/ffhb.json')}})()
+(function(){var f=function(u){return fetch(u,{cache:'no-cache'})};window.__pre={p:f('data/planning.json'),s:f('data/settings.json'),g:f('data/google.json'),f:f('data/ffhb.json'),e:f('data/entrainements.json'),c:f('data/classements.json'),h:f('data/changes.json')}})()

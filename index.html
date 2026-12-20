@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Calendrier ASA Handball</title>
-<meta name="description" content="Calendrier des matchs de l'ASA Maisons-Alfort Handball, par catégorie et par équipe, avec les agendas à ajouter à son téléphone.">
+<meta name="description" content="Calendrier des matchs de l'ASA Maisons-Alfort Handball : la page de chaque équipe (matchs, classement, entraînements), le calendrier du club et les agendas à ajouter à son téléphone.">
 <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/favicon-180.png">
@@ -29,6 +29,8 @@
 <link rel="modulepreload" href="assets/demarches.js">
 <link rel="modulepreload" href="assets/saisons.js">
 <link rel="modulepreload" href="assets/ui.js">
+<link rel="modulepreload" href="assets/entrainements-vues.js">
+<link rel="modulepreload" href="assets/vendor/qrcode.js">
 <script src="assets/boot.js"></script>
 </head>
 <body class="pub">
@@ -37,14 +39,15 @@
  <div class="clubbar"><img src="assets/img/logo-club.png" width="355" height="165" alt="ASA Maisons-Alfort Handball"><a href="https://www.maisons-alfort-handball.com/">← Site du club</a></div>
  <div class="wrap">
   <div class="head">
-   <div><p class="club"><span class="dot"></span>ASA Maisons-Alfort Handball · saison 2026-2027</p><h1 id="ttl"><span class="lg">Calendrier des matchs</span><span class="sh">Calendrier ASA Handball</span></h1><span class="fresh2" id="fresh2" hidden></span><p class="sub" id="wkline"></p></div>
+   <div><p class="club"><span class="dot"></span>ASA Maisons-Alfort Handball · saison 2026-2027</p><h1 id="ttl"><span class="lg">Calendrier des matchs</span><span class="sh">Calendrier ASA Handball</span></h1><span class="fresh2" id="fresh2" hidden></span><a class="hcontact" data-contact href="#" aria-label="Écrire au club (ouvre la messagerie)"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a><p class="sub" id="wkline"></p></div>
   </div>
   <div class="figs" id="figs"></div>
-  <nav class="tabs">
-   <a class="tab" href="#calendrier" data-v="calendrier">Calendrier</a>
-   <a class="tab" href="#week-end" data-v="week-end">Week-end</a>
-   <a class="tab" href="#mon-equipe" data-v="mon-equipe">Mon équipe</a>
-   <a class="tab" href="#agendas" data-v="agendas">Agendas</a>
+  <nav class="tabs" aria-label="Rubriques">
+   <a class="tab" href="#mon-equipe" data-v="mon-equipe"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3 3.5 6l2 5L8 10v11h8V10l2.5 1 2-5L15 3c-.6 1.6-1.6 2.5-3 2.5S9.6 4.6 9 3z"/></svg><span id="tabEq">Mon équipe</span></a>
+   <a class="tab" href="#calendrier" data-v="calendrier"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendrier</span></a>
+   <a class="tab" href="#week-end" data-v="week-end"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg><span>Week-end</span></a>
+   <a class="tab" href="#entrainements" data-v="entrainements"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 3h3.6L18 18H6z"/><path d="M8.4 9.5h7.2M7.2 13.8h9.6M3 18h18v2.5H3z"/></svg><span>Entraînements</span></a>
+   <a class="tcontact" data-contact href="#"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Écrire au club</span></a>
   </nav>
  </div>
 </header>
@@ -66,6 +69,8 @@
    <button class="btn fgo" id="fgo" type="button">Voir les matchs</button>
   </div>
   <div id="weeks"><p class="empty">Chargement du calendrier des matchs…</p></div>
+  <div class="clubag"><h2 class="ptitle">Tout le club dans son agenda</h2><p class="note">Un seul agenda avec les matchs de toutes les équipes, à jour tout seul. Pour une équipe seulement : Mon équipe, Infos.</p><div class="cards" id="clubag"></div>
+   <div class="pdfbox"><div><b>Version PDF</b><span>Tout le calendrier des matchs, un mois par page, à imprimer ou à partager. Toujours à jour.</span></div><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></div></div>
   <div class="fscrim" id="fscrim" hidden></div>
   <button class="fab" id="fab" type="button" aria-expanded="false" aria-label="Ouvrir les filtres"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12l-4.6 5.6V13l-2.8-1.6V8.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Filtres<span class="fn" id="fn" hidden></span></button>
  </section>
@@ -84,26 +89,40 @@
  </section>
 
  <section id="v-mon-equipe" hidden>
-  <div class="thead"><span class="tl2">Mes équipes · 2 max</span><span class="tcount" id="tcount"></span></div>
-  <div class="twrap"><button type="button" class="tpa l" id="tpL" aria-label="Équipes précédentes" hidden><span>‹</span></button><div class="tpills" id="tpills"></div><button type="button" class="tpa r" id="tpR" aria-label="Autres équipes" hidden><span>›</span></button></div>
-  <div id="teamv"></div>
-  <p class="vertous"><a href="#calendrier">Voir le calendrier des matchs de tout le club</a></p>
+  <div id="eqpick" hidden></div>
+  <div id="eqpage" hidden>
+   <div class="eqs" id="eqscope"></div>
+   <div id="eqband"></div>
+   <div id="eqalerts"></div>
+   <div class="eqsub" id="eqsub" role="tablist" aria-label="Rubriques de l'équipe">
+    <button type="button" role="tab" data-sub="matchs" aria-selected="true">Matchs</button>
+    <button type="button" role="tab" data-sub="classement" aria-selected="false">Classement</button>
+    <button type="button" role="tab" data-sub="infos" aria-selected="false">Infos</button>
+   </div>
+   <div id="eqm" role="tabpanel"></div>
+   <div id="eqc" role="tabpanel" hidden></div>
+   <div id="eqi" role="tabpanel" hidden>
+    <div id="eqinfos"></div>
+    <p class="tip" id="androidTip" hidden><b>Sur téléphone Android</b>, l'abonnement à un agenda se fait depuis un ordinateur&nbsp;: ouvre cette page sur un ordinateur connecté au même compte Google que ton téléphone, puis clique sur «&nbsp;Ajouter à Google Agenda&nbsp;» pour ton équipe. L'agenda apparaîtra ensuite sur ton téléphone et se mettra à jour tout seul.</p>
+  <details class="foldbox fb2" open><summary>Comment faire</summary>
+    <ol class="how">
+     <li><b>iPhone</b>&nbsp;: touche «&nbsp;S'abonner sur iPhone&nbsp;», puis «&nbsp;S'abonner&nbsp;». Dans Réglages, Calendrier, Comptes, Calendriers avec abonnement, tu peux choisir «&nbsp;Toutes les heures&nbsp;» pour recevoir les changements plus vite.</li>
+     <li><b>Android</b>&nbsp;: l'ajout se fait une seule fois, depuis un ordinateur. Ouvre cette page sur un ordinateur, connecté au même compte Google que ton téléphone, clique sur «&nbsp;Ajouter à Google Agenda&nbsp;» puis confirme «&nbsp;Ajouter&nbsp;». L'agenda apparaît ensuite dans l'application d'agenda du téléphone (Google Agenda, aCalendar…), et les changements arrivent dans l'heure. S'il n'apparaît pas, active-le dans la liste des agendas de l'application (dans Google Agenda&nbsp;: menu ☰, Paramètres, nom de l'agenda, «&nbsp;Synchroniser&nbsp;»).</li>
+     <li><b>Autre application</b> (Outlook, Thunderbird…)&nbsp;: sur ordinateur, clique sur l'icône <span class="inl"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span> à côté du bouton Google pour copier l'adresse de l'agenda, puis colle-la dans l'option «&nbsp;S'abonner à un agenda&nbsp;» ou «&nbsp;Ajouter par URL&nbsp;» de l'application.</li>
+    </ol></details>
+   </div>
+   <p class="vertous"><a href="#calendrier">Voir le calendrier des matchs de tout le club</a></p>
+  </div>
  </section>
 
- <section id="v-agendas" hidden>
-  <h2 class="ptitle">Ajouter les matchs à son téléphone</h2>
-  <details class="foldbox fb1" open><summary>Comment ça marche ?</summary><p class="how">Chaque agenda contient les matchs d'une équipe, avec l'heure, la salle et l'adresse. Il se met à jour tout seul quand le calendrier change. Les matchs dont la date n'est pas encore fixée apparaissent sur toute la journée du samedi de leur semaine, avec la mention «&nbsp;date à confirmer&nbsp;».</p></details>
-  <p class="tip" id="androidTip" hidden><b>Sur téléphone Android</b>, l'abonnement à un agenda se fait depuis un ordinateur&nbsp;: ouvre cette page sur un ordinateur connecté au même compte Google que ton téléphone, puis clique sur «&nbsp;Ajouter à Google Agenda&nbsp;» pour ton équipe. L'agenda apparaîtra ensuite sur ton téléphone et se mettra à jour tout seul. En attendant, la page «&nbsp;Mon équipe&nbsp;» te donne toujours ton prochain match.</p>
-  <div id="cals"></div>
-  <details class="foldbox fb2" open><summary>Comment faire</summary>
-  <ol class="how">
-   <li><b>iPhone</b>&nbsp;: touche «&nbsp;S'abonner sur iPhone&nbsp;», puis «&nbsp;S'abonner&nbsp;». Dans Réglages, Calendrier, Comptes, Calendriers avec abonnement, tu peux choisir «&nbsp;Toutes les heures&nbsp;» pour recevoir les changements plus vite.</li>
-   <li><b>Android</b>&nbsp;: l'ajout se fait une seule fois, depuis un ordinateur. Ouvre cette page sur un ordinateur, connecté au même compte Google que ton téléphone, clique sur «&nbsp;Ajouter à Google Agenda&nbsp;» puis confirme «&nbsp;Ajouter&nbsp;». L'agenda apparaît ensuite dans l'application d'agenda du téléphone (Google Agenda, aCalendar…), et les changements arrivent dans l'heure. S'il n'apparaît pas, active-le dans la liste des agendas de l'application (dans Google Agenda&nbsp;: menu ☰, Paramètres, nom de l'agenda, «&nbsp;Synchroniser&nbsp;»).</li>
-   <li><b>Autre application</b> (Outlook, Thunderbird…)&nbsp;: sur ordinateur, clique sur l'icône <span class="inl"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span> à côté du bouton Google pour copier l'adresse de l'agenda, puis colle-la dans l'option «&nbsp;S'abonner à un agenda&nbsp;» ou «&nbsp;Ajouter par URL&nbsp;» de l'application.</li>
-  </ol></details>
-  <div class="catrow pdfrow"><h3>Version PDF</h3><div class="cards"><div class="card"><p>Tout le calendrier des matchs, un mois par page, à imprimer ou à partager. Toujours à jour.</p><div class="acts"><a class="btn pri" href="calendrier.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></div></div></div></div>
-  <div class="pdfbox"><div><b>Version PDF</b><span>Tout le calendrier des matchs, un mois par page, à imprimer ou à partager. Toujours à jour.</span></div><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></div>
+ <section id="v-entrainements" hidden>
+  <div class="evsel" id="pEntSel">
+   <button type="button" data-pvue="equipe">Par équipe</button><button type="button" data-pvue="jour">Par jour</button><button type="button" data-pvue="salle">Par salle</button><button type="button" data-pvue="globale">Vue globale</button>
+  </div>
+  <label class="evmine" id="pEntMine" hidden><input type="checkbox" id="pEntMineC" checked><i class="tgl" aria-hidden="true"></i> <span id="pEntMineT"></span></label>
+  <div id="pEntr"><p class="empty">Chargement des entraînements…</p></div>
  </section>
+
 </main>
 <footer class="foot wrap">
  <p class="pdflink"><a href="calendrier.pdf" target="_blank" rel="noopener">Calendrier des matchs en PDF</a></p>

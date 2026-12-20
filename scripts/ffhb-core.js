@@ -1,9 +1,10 @@
 // Lit le calendrier d'une équipe sur ffhandball.fr (équipes que nous ne programmons pas, ex. la R1 gérée par Saint-Maur).
 // Les pages de la FFHB contiennent leurs données en JSON dans les attributs de leurs composants : pas besoin d'API.
 // Renvoie des lignes au même format que les extractions Gesthand (code, sem, comp, le, h, rec, vis, salle…).
+const ent = s => s.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&');
+const props = html => [...html.matchAll(/attributes="([^"]*)"/g)].map(m => { try { return JSON.parse(ent(m[1])); } catch { return null; } }).filter(Boolean);
+
 export async function ffhbRows(getText, src) {
-  const ent = s => s.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&');
-  const props = html => [...html.matchAll(/attributes="([^"]*)"/g)].map(m => { try { return JSON.parse(ent(m[1])); } catch { return null; } }).filter(Boolean);
   const pad = n => String(n).padStart(2, '0');
   const wkOf = s => { const d = new Date(s + 'T00:00:00Z'); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y = d.getUTCFullYear(); return y + '-' + pad(Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)); };
   const H = await getText(src.url), P = props(H);
@@ -28,4 +29,17 @@ export async function ffhbRows(getText, src) {
     rows.push([past, row]);
   }
   return { up: rows.filter(x => !x[0]).map(x => x[1]), past: rows.filter(x => x[0]).map(x => x[1]) };
+}
+
+// Classement de la poule d'une équipe, lu sur sa page « équipe » de ffhandball.fr (composant « classements »).
+// Notre ligne est repérée par l'équipe de la page (selected_equipe), pas par son nom (« ASA MAISONS ALFORT HB 2 »…).
+export async function ffhbClassement(getText, url) {
+  const P = props(await getText(url));
+  const c = P.find(o => Array.isArray(o.classements) && o.classements.length);
+  if (!c) throw new Error('aucun classement sur ' + url);
+  const moi = String(P.find(o => o.selected_equipe)?.selected_equipe?.id || '');
+  const n = v => Number.isFinite(+v) ? +v : 0;
+  const rows = c.classements.map(r => ({ p: n(r.place), e: String(r.equipe_libelle || '').replace(/\s+/g, ' ').trim(), pts: n(r.point), j: n(r.joue), g: n(r.gagne), n: n(r.nul), d: n(r.perdu),
+    bp: n(r.butPlus), bc: n(r.butMoins), diff: n(r.diff), ...(moi && String(r.equipeId) === moi ? { nous: true } : {}) })).sort((a, b) => a.p - b.p);
+  return { url, poule: P.find(o => o.selected_poule)?.selected_poule?.libelle || '', rows };
 }

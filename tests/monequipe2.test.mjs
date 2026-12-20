@@ -1,0 +1,92 @@
+// Page d'équipe (20/12/2026) : bandeau, matchs joués, classement de la fédération, vues d'entraînements publiques
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { bandHtml, bilanTxt, jouesHtml, classementHtml } from '../assets/ui.js';
+import { vuesEntr } from '../assets/entrainements-vues.js';
+import { ffhbClassement } from '../scripts/ffhb-core.js';
+import { FFHB_EQUIPES, CONTACT } from '../assets/reglages.js';
+import { mk, away, TODAY } from './helpers.mjs';
+
+globalThis.window = {};
+const json = f => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
+
+test('bandeau : nom, bilan, prochain match et compte à rebours ; noir pour deux équipes', () => {
+  const m = mk({ le: '2027-01-09', sem: '2027-01' });
+  const h = bandHtml([m.team], m, TODAY, { bilan: '1er sur 6 · 2 V 0 N 0 D' });
+  assert.match(h, /U11A/); assert.match(h, /1er sur 6 · 2 V 0 N 0 D/); assert.match(h, /samedi 9 janv\./); assert.match(h, /14:00/); assert.match(h, /J-28/);
+  const h2 = bandHtml(['U11A', 'U13A'], m, TODAY, { cats: { U11A: 'U11', U13A: 'U13' } });
+  assert.match(h2, /Mes équipes/); assert.match(h2, /eqb mult/); assert.match(h2, /background:#1f1f1f/);
+});
+
+test('bilan : place lue dans le classement, sinon victoires / nuls / défaites des scores', () => {
+  const cls = { U11A: { rows: [{ p: 1, g: 5, n: 0, d: 0 }, { p: 2, g: 3, n: 1, d: 1, nous: true }] } };
+  assert.equal(bilanTxt('U11A', cls, []), '2e sur 2 · 3 V 1 N 1 D');
+  const past = [mk({ le: '2026-11-07', scr: '20', scv: '10' }), away({ le: '2026-11-14', scr: '15', scv: '9' }), mk({ le: '2026-11-21', scr: '12', scv: '12' })];
+  assert.equal(bilanTxt('U11A', {}, past), '1 V 1 N 1 D');
+});
+
+test('matchs joués : du plus récent au plus ancien, avec le bilan', () => {
+  const a = mk({ le: '2026-11-07', scr: '20', scv: '10', vis: 'PREMIER' }), b = mk({ le: '2026-11-21', scr: '8', scv: '12', vis: 'SECOND' });
+  const h = jouesHtml([b, a], false);
+  assert.match(h, /2 matchs · 1 V 0 N 1 D/);
+  assert.ok(h.indexOf('Second') < h.indexOf('Premier'), 'ordre conservé : le plus récent en premier');
+  assert.equal(jouesHtml([], false), '');
+});
+
+test('classement : notre ligne en évidence, lien vers la fédération, faute de données un message', () => {
+  const C = { url: 'https://www.ffhandball.fr/x/equipe-1/', poule: 'DEPARTEMENTALE 3 POULE B', rows: [{ p: 1, e: 'AUTRE', pts: 6, j: 2, g: 2, n: 0, d: 0, diff: 10 }, { p: 2, e: 'ASA MAISONS ALFORT HB', pts: 4, j: 2, g: 1, n: 0, d: 1, diff: -2, nous: true }] };
+  const h = classementHtml('U13A', 'U13', C, '2026-12-20T18:00:00Z');
+  assert.equal((h.match(/class="nous"/g) || []).length, 1);
+  assert.match(h, /Départementale 3 poule B/); assert.match(h, /href="https:\/\/www\.ffhandball\.fr\/x\/equipe-1\/"/); assert.match(h, /relevé le 20 déc\./); assert.match(h, /\+10/);
+  assert.match(classementHtml('U13A', 'U13', null, ''), /pas encore disponible/);
+});
+
+test('fédération : le classement est lu dans la page « équipe », notre ligne repérée par l\'équipe de la page', async () => {
+  const attr = o => `<smartfire-component attributes="${JSON.stringify(o).replace(/"/g, '&quot;')}"></smartfire-component>`;
+  const html = attr({ selected_equipe: { id: '42' }, selected_poule: { libelle: 'POULE 2' } }) + attr({ classements: [
+    { place: '2', equipe_libelle: 'ASA  MAISONS ALFORT HB 2', equipeId: '42', point: '4', joue: '2', gagne: '1', nul: '0', perdu: '1', butPlus: '30', butMoins: '28', diff: '2' },
+    { place: '1', equipe_libelle: 'L&#039;HAY', equipeId: '7', point: '6', joue: '2', gagne: '2', nul: '0', perdu: '0', butPlus: '40', butMoins: '20', diff: '20' }] });
+  const c = await ffhbClassement(async () => html, 'u');
+  assert.equal(c.poule, 'POULE 2');
+  assert.deepEqual(c.rows.map(r => r.p), [1, 2]);
+  assert.equal(c.rows[0].e, "L'HAY");
+  assert.equal(c.rows[1].e, 'ASA MAISONS ALFORT HB 2');
+  assert.equal(c.rows[1].nous, true); assert.equal(c.rows[0].nous, undefined);
+  assert.equal(c.rows[1].pts, 4); assert.equal(c.rows[1].diff, 2);
+  await assert.rejects(ffhbClassement(async () => attr({ autre: 1 }), 'u'), /aucun classement/);
+});
+
+test('fédération : adresses des équipes et classements publiés cohérents', () => {
+  for (const [t, u] of Object.entries(FFHB_EQUIPES)) assert.match(u, /^https:\/\/www\.ffhandball\.fr\/competitions\/saison-[\w-]+\/(national|regional|departemental)\/[\w-]+\/equipe-\d+\/$/, t);
+  const C = json('data/classements.json');
+  for (const [t, c] of Object.entries(C.equipes)) {
+    assert.ok(FFHB_EQUIPES[t], t + ' : équipe absente de FFHB_EQUIPES');
+    // relu chaque nuit sur la fédération avant les tests : on ne vérifie que la forme (pénalités et forfaits changent les points)
+    assert.ok(c.rows.filter(r => r.nous).length <= 1, t + ' : une seule ligne « nous » au plus');
+    for (const r of c.rows) for (const k of ['p', 'pts', 'j', 'g', 'n', 'd', 'diff']) assert.equal(typeof r[k], 'number', t + ' : ' + k);
+  }
+});
+
+test('entraînements publics : jamais les noms des entraîneurs, équipes non suivies en gris', () => {
+  const E = json('data/entrainements.json'), noms = E.equipes.flatMap(e => e.coachs);
+  for (const vue of ['equipe', 'jour', 'salle', 'globale']) for (const jour of [1, 2, 3, 4, 5, 6]) {
+    const h = vuesEntr(E, { vue, jour, salle: '' }, { coachs: false, mine: new Set(['U13A']) });
+    for (const n of noms) assert.ok(!h.includes(n), vue + ' : ' + n);
+  }
+  const g = vuesEntr(E, { vue: 'globale', jour: 1, salle: '' }, { coachs: false, mine: new Set(['U13A']) });
+  assert.match(g, /class="evt h off"/); assert.match(g, /class="evt h"/);
+  const adm = vuesEntr(E, { vue: 'equipe', jour: 1, salle: '' }, { coachs: true });
+  assert.match(adm, /Entraîneurs/);
+});
+
+test('site public : quatre onglets (Mon équipe en tête), plus d\'onglet Agendas, contact = boîte générique du club', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), js = readFileSync(new URL('../assets/public.js', import.meta.url), 'utf8');
+  const tabs = [...html.matchAll(/class="tab" href="#([\w-]+)" data-v="\1"/g)].map(m => m[1]);
+  assert.deepEqual(tabs, ['mon-equipe', 'calendrier', 'week-end', 'entrainements']);
+  assert.match(js, /const VIEWS = \['mon-equipe', 'calendrier', 'week-end', 'entrainements'\]/);
+  for (const v of tabs) assert.match(html, new RegExp(`<section id="v-${v}"`));
+  assert.doesNotMatch(html, /id="v-agendas"/);
+  assert.equal(CONTACT, 'asa.maisonsalfort.handball@gmail.com');
+  assert.doesNotMatch(html, /mailto:/, 'adresse mise par le script depuis CONTACT (reglages.js)');
+});

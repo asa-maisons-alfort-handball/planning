@@ -55,6 +55,28 @@ export const COACHS_JOUEURS = ['U11A', 'U11C', 'U13A'];
 // Démarches : délai de relance sans réponse, en jours (procédures, 09/12/2026)
 export const RELANCE = 7;
 
+/* ---------- Classements : page « équipe » de chaque équipe sur ffhandball.fr ----------
+   Lue à chaque publication et chaque nuit par scripts/ffhb.mjs (classement de la poule de l'équipe, data/classements.json),
+   affichée dans Mon équipe → Classement. À mettre à jour à chaque saison et à chaque changement de poule (seconde phase) :
+   ffhandball.fr → Compétitions → la compétition → la poule → l'équipe, copier l'adresse (…/equipe-NNNNNNN/).
+   Une équipe absente de la liste n'a pas de classement sur le site. Relevé le 20/12/2026. */
+const FFHB_SAISON = 'https://www.ffhandball.fr/competitions/saison-2026-2027-22/';
+export const FFHB_EQUIPES = {
+  'N2 (Entente)': FFHB_SAISON + 'national/nationale-2-masculine-2026-2027-32501/equipe-2121578/',
+  'Seniors R1': FFHB_SAISON + 'regional/regionale-1-masculine-32373/equipe-2119555/',
+  'Seniors D1': FFHB_SAISON + 'departemental/16-ans-masculins-departemental-1-32390/equipe-2119520/',
+  'Seniors D3': FFHB_SAISON + 'departemental/16-ans-masculins-departemental-3-32751/equipe-2142729/',
+  U18A: FFHB_SAISON + 'departemental/championnat-18-ans-masculins-33849/equipe-2240530/',
+  U13A: FFHB_SAISON + 'departemental/championnat-13-ans-masculins-33856/equipe-2240656/',
+  U13B: FFHB_SAISON + 'departemental/championnat-13-ans-masculins-33856/equipe-2240662/',
+  U11A: FFHB_SAISON + 'departemental/championnat-11-ans-masculins-33860/equipe-2240695/',
+  U11B: FFHB_SAISON + 'departemental/championnat-11-ans-masculins-33860/equipe-2240756/',
+  U11C: FFHB_SAISON + 'departemental/championnat-11-ans-masculins-33860/equipe-2240762/'
+};
+
+/* ---------- Contact public (« Écrire au club ») : boîte générique du club, jamais une adresse personnelle (dépôt public) ---------- */
+export const CONTACT = 'asa.maisonsalfort.handball@gmail.com';
+
 /* ---------- Vacances scolaires (zone C) et jours fériés, affichés sur le PDF du calendrier (repris du PDF de Gilles) ----------
    À compléter chaque saison : l'admin le rappelle à partir du 1er juillet (rappelConges). */
 export const CONGES = [
