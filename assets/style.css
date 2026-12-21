@@ -1378,6 +1378,7 @@ body:not(.pub){--avert:#b4540f}
 }
 #eqalerts .info,#eqalerts .warn{margin:10px 0 0}
 #eqalerts .info{position:relative;padding-right:40px}
+#eqalerts .info .infod{color:#5b6f86;font-size:12.5px;white-space:nowrap}
 .infox{position:absolute;top:0;right:0;width:36px;height:100%;min-height:36px;border:0;background:none;color:inherit;opacity:.45;font:inherit;font-size:20px;line-height:1;cursor:pointer}
 .infox:hover,.infox:focus-visible{opacity:1}
 
