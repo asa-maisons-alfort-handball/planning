@@ -10,11 +10,11 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 ## Où est quoi
 - `assets/reglages.js` : **tout ce qui change d'une saison à l'autre** (adresse du site `SITE`, expiration du jeton, plages du Palais, durées, horaires autorisés, catégories, couleurs `PALETTE`, code couleur domicile/extérieur `LIEU`, contraintes des entraîneurs, coachs à consulter, délai de relance, vacances `CONGES`). Aucune logique.
 - `assets/model.js` : point d'entrée qui réexporte les modules de logique (sans navigateur, testables) : `pictos.js` (maison et bus, émojis des agendas), `dates.js`, `texte.js`, `rencontres.js`, `planning.js`, `imports.js`, `agendas.js`, `demarches.js`, `saisons.js`. Importer depuis `model.js`.
-- `assets/ui.js`, `assets/public.js` : site public. `assets/admin.js` et `assets/admin/*.js` : admin (un module par onglet ; `core.js` = accès GitHub, copie locale, état partagé `S`, `saveSettings`, `avecBilan`).
+- `assets/ui.js`, `assets/public.js` : site public (quatre onglets ; Mon équipe = page d'équipe à sous-onglets Matchs, Classement, Infos). `assets/entrainements-vues.js` : vues des entraînements, partagées avec l'admin. `assets/admin.js` et `assets/admin/*.js` : admin (un module par onglet ; `core.js` = accès GitHub, copie locale, état partagé `S`, `saveSettings`, `avecBilan`).
 - `assets/style.css` : **tout le style des deux sites**, aucun `<style>` ni attribut `style` dans les pages (un test le refuse). Règles propres à l'admin limitées par `:where(body:not(.pub))` (sans effet sur les priorités), règles propres au public par `.pub`.
 - Sauvegardes : `ETAT` et `SAUVEGARDES` dans `assets/admin/core.js` (dépôts de sauvegarde et dépôt d'état lus par l'admin).
-- `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
-- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe`, `site`, `zip`).
+- `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération : R1 et `data/classements.json`, une date de lecture `at` par équipe), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
+- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe` à `monequipe3`, `audit4`, `site`, `zip`).
 
 ## Commandes
 - `npm test` : tous les tests (obligatoires : la publication s'arrête au premier échec).
@@ -42,6 +42,10 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - Classes partagées entre les deux sites (`.lane`, `.cp`, `.sep`, `.rc`…) : toute règle propre à l'admin doit être limitée à l'admin.
 - Boutons `.btn` : l'attribut `hidden` ne les masque pas, passer par `style.display`.
 - Le shell de travail ne joint pas github.io ni Gesthand : passer par le navigateur intégré pour lire le site en ligne. Ce navigateur n'enregistre pas de service worker : tester le hors ligne avec Chrome + Playwright.
+
+- Liste des équipes (téléphone) : elle coupe le défilement de la page ; la refermer uniquement par `fermerMenu()` (public.js).
+- Adresse après le `#` : la lire par `ancre()` (un lien abîmé arrêtait tout le site), jamais par `decodeURIComponent` directement.
+- Classe CSS retirée du code : retirer aussi sa règle dans `style.css` (un test refuse les classes sans usage).
 
 ## Vérifier un changement
 - Casser volontairement le code une fois pour vérifier qu'un nouveau test le détecte.

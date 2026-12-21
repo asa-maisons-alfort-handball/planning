@@ -2,11 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { enteteHtml, bilanTxt, jouesHtml, classementHtml } from '../assets/ui.js';
+import { enteteHtml, jouesHtml, classementHtml } from '../assets/ui.js';
 import { vuesEntr } from '../assets/entrainements-vues.js';
-import { ffhbClassement } from '../scripts/ffhb-core.js';
+import { ffhbClassement, lireClassements } from '../scripts/ffhb-core.js';
 import { FFHB_EQUIPES, CONTACT } from '../assets/reglages.js';
-import { mk, away, TODAY } from './helpers.mjs';
+import { mk, TODAY } from './helpers.mjs';
 
 globalThis.window = {};
 const json = f => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
@@ -22,13 +22,6 @@ test('en-tête : une équipe garde la ligne « Prochain match » et le compte à
   assert.doesNotMatch(enteteHtml(['U11A', 'U13A'], null, TODAY, { stats: { n: 1, serres: 0 } }), /enchaînement/);
 });
 
-test('bilan : place lue dans le classement, sinon victoires / nuls / défaites des scores', () => {
-  const cls = { U11A: { rows: [{ p: 1, g: 5, n: 0, d: 0 }, { p: 2, g: 3, n: 1, d: 1, nous: true }] } };
-  assert.equal(bilanTxt('U11A', cls, []), '2e sur 2 · 3 V 1 N 1 D');
-  const past = [mk({ le: '2026-11-07', scr: '20', scv: '10' }), away({ le: '2026-11-14', scr: '15', scv: '9' }), mk({ le: '2026-11-21', scr: '12', scv: '12' })];
-  assert.equal(bilanTxt('U11A', {}, past), '1 V 1 N 1 D');
-});
-
 test('matchs joués : du plus récent au plus ancien, avec le bilan', () => {
   const a = mk({ le: '2026-11-07', scr: '20', scv: '10', vis: 'PREMIER' }), b = mk({ le: '2026-11-21', scr: '8', scv: '12', vis: 'SECOND' });
   const h = jouesHtml([b, a], false);
@@ -38,11 +31,11 @@ test('matchs joués : du plus récent au plus ancien, avec le bilan', () => {
 });
 
 test('classement : notre ligne en évidence, lien vers la fédération, faute de données un message', () => {
-  const C = { url: 'https://www.ffhandball.fr/x/equipe-1/', poule: 'DEPARTEMENTALE 3 POULE B', rows: [{ p: 1, e: 'AUTRE', pts: 6, j: 2, g: 2, n: 0, d: 0, diff: 10 }, { p: 2, e: 'ASA MAISONS ALFORT HB', pts: 4, j: 2, g: 1, n: 0, d: 1, diff: -2, nous: true }] };
-  const h = classementHtml('U13A', 'U13', C, '2026-12-20T18:00:00Z');
+  const C = { at: '2026-12-20T18:00:00Z', url: 'https://www.ffhandball.fr/x/equipe-1/', poule: 'DEPARTEMENTALE 3 POULE B', rows: [{ p: 1, e: 'AUTRE', pts: 6, j: 2, g: 2, n: 0, d: 0, diff: 10 }, { p: 2, e: 'ASA MAISONS ALFORT HB', pts: 4, j: 2, g: 1, n: 0, d: 1, diff: -2, nous: true }] };
+  const h = classementHtml('U13A', 'U13', C);
   assert.equal((h.match(/class="nous"/g) || []).length, 1);
   assert.match(h, /Départementale 3 poule B/); assert.match(h, /href="https:\/\/www\.ffhandball\.fr\/x\/equipe-1\/"/); assert.match(h, /relevé le 20 déc\./); assert.match(h, /\+10/);
-  assert.match(classementHtml('U13A', 'U13', null, ''), /pas encore disponible/);
+  assert.match(classementHtml('U13A', 'U13', null), /pas encore disponible/);
 });
 
 test('fédération : le classement est lu dans la page « équipe », notre ligne repérée par l\'équipe de la page', async () => {
@@ -58,6 +51,16 @@ test('fédération : le classement est lu dans la page « équipe », notre lign
   assert.equal(c.rows[1].nous, true); assert.equal(c.rows[0].nous, undefined);
   assert.equal(c.rows[1].pts, 4); assert.equal(c.rows[1].diff, 2);
   await assert.rejects(ffhbClassement(async () => attr({ autre: 1 }), 'u'), /aucun classement/);
+});
+
+test('fédération : une lecture ratée garde l\'ancien classement avec son ancienne date', async () => {
+  const page = `<x attributes="${JSON.stringify({ classements: [{ place: '1', equipe_libelle: 'A', equipeId: '1' }] }).replace(/"/g, '&quot;')}"></x>`;
+  const lire = async u => { if (u !== 'ok') throw new Error('panne'); return page; };
+  const prev = { equipes: { B: { at: '2026-12-01', url: 'ko', rows: [] }, C: { at: '2026-12-01', url: 'ancienne poule', rows: [] } } };
+  const { equipes, ko } = await lireClassements(lire, { A: 'ok', B: 'ko', C: 'ko' }, prev, '2026-12-21');
+  assert.equal(equipes.A.at, '2026-12-21'); assert.equal(equipes.B.at, '2026-12-01');
+  assert.equal(equipes.C, undefined, 'poule changée : pas le classement d\'une autre poule');
+  assert.deepEqual(ko, ['B', 'C']);
 });
 
 test('fédération : adresses des équipes et classements publiés cohérents', () => {

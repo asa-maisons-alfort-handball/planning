@@ -29,17 +29,26 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     for w in [375, 800, 999, 1000, 1280, 1440]:
         ctx = b.new_context(viewport={'width': w, 'height': 900}, service_workers='block')
-        ctx.add_init_script("localStorage.setItem('asa-equipes', JSON.stringify(['U13 · équipe 1','Seniors R1']));localStorage.setItem('asa-admin-token','github_pat_test')")
+        ctx.add_init_script("localStorage.setItem('asa-admin-token','github_pat_test')")
         ctx.route('https://api.github.com/**', gh)
         pg = ctx.new_page()
         pg.clock.install(time=FIX)
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-        for v in ['calendrier', 'week-end', 'mon-equipe', 'agendas']:
-            pg.goto(BASE + 'index.html#' + v); pg.wait_for_selector('#weeks .week, #weeks .empty', state='attached'); pg.wait_for_timeout(400)
-            pg.screenshot(path=f'{out}/pub-{v}-{w}.png', full_page=True)
-            report[f'pub-{v}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+        # site public : (nom, onglet, préférences de l'appareil) ; None = préférence absente
+        DEUX, UNE = ['U13 · équipe 1', 'Seniors R1'], ['U11B']
+        for nom, v, pref in [('calendrier', 'calendrier', {}), ('week-end', 'week-end', {}),
+                             ('eq2-matchs', 'mon-equipe', {'equipes': DEUX, 'sous': 'matchs'}), ('eq2-classement', 'mon-equipe', {'equipes': DEUX, 'sous': 'classement'}), ('eq2-infos', 'mon-equipe', {'equipes': DEUX, 'sous': 'infos'}),
+                             ('eq1-matchs', 'mon-equipe', {'equipes': UNE, 'sous': 'matchs'}), ('eq1-classement', 'mon-equipe', {'equipes': UNE, 'sous': 'classement'}), ('eq1-infos', 'mon-equipe', {'equipes': UNE, 'sous': 'infos'}),
+                             ('eq1-menu', 'mon-equipe', {'equipes': UNE, 'sous': 'matchs'}), ('choix', 'mon-equipe', {'equipes': []}),
+                             *[('entr-' + e, 'entrainements', {'equipes': DEUX, 'vue-entr': e}) for e in ['equipe', 'jour', 'salle', 'globale']]]:
+            pg.goto(BASE + 'index.html#' + v)
+            pg.evaluate("p => { for (const k of ['equipes', 'sous', 'vue-entr']) k in p ? localStorage.setItem('asa-' + k, JSON.stringify(p[k])) : localStorage.removeItem('asa-' + k); }", pref)
+            pg.reload(); pg.wait_for_selector('#weeks .week, #weeks .empty', state='attached'); pg.wait_for_timeout(400)
+            if nom.endswith('menu'): pg.click('#eqb [data-menu]'); pg.wait_for_timeout(400)
+            pg.screenshot(path=f'{out}/pub-{nom}-{w}.png', full_page=not nom.endswith('menu'))
+            report[f'pub-{nom}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
         for v in ['importer', 'a-conclure', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'historique', 'demarches', 'bilan']:
             pg.goto(BASE + 'admin.html#' + v); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{out}/adm-{v}-{w}.png', full_page=True)

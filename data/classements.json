@@ -1,7 +1,7 @@
 {
- "at": "2026-12-20T18:00:00.000Z",
  "equipes": {
   "N2 (Entente)": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/national/nationale-2-masculine-2026-2027-32501/equipe-2121578/",
    "poule": "POULE 2",
    "rows": [
@@ -153,6 +153,7 @@
    ]
   },
   "Seniors R1": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/regional/regionale-1-masculine-32373/equipe-2119555/",
    "poule": "R1M POULE 1",
    "rows": [
@@ -256,6 +257,7 @@
    ]
   },
   "Seniors D1": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/16-ans-masculins-departemental-1-32390/equipe-2119520/",
    "poule": "DEPARTEMENTALE 1",
    "rows": [
@@ -407,6 +409,7 @@
    ]
   },
   "Seniors D3": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/16-ans-masculins-departemental-3-32751/equipe-2142729/",
    "poule": "POULE B",
    "rows": [
@@ -522,6 +525,7 @@
    ]
   },
   "U18A": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/championnat-18-ans-masculins-33849/equipe-2240530/",
    "poule": "DEPARTEMENTALE 2 POULE A",
    "rows": [
@@ -601,6 +605,7 @@
    ]
   },
   "U13A": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/championnat-13-ans-masculins-33856/equipe-2240656/",
    "poule": "DEPARTEMENTALE 3 POULE B",
    "rows": [
@@ -680,6 +685,7 @@
    ]
   },
   "U13B": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/championnat-13-ans-masculins-33856/equipe-2240662/",
    "poule": "DEPARTEMENTALE 4",
    "rows": [
@@ -783,6 +789,7 @@
    ]
   },
   "U11A": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/championnat-11-ans-masculins-33860/equipe-2240695/",
    "poule": "DEPARTEMENTALE 1 POULE B",
    "rows": [
@@ -862,6 +869,7 @@
    ]
   },
   "U11B": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/championnat-11-ans-masculins-33860/equipe-2240756/",
    "poule": "DEPARTEMENTALE 4 POULE B",
    "rows": [
@@ -941,6 +949,7 @@
    ]
   },
   "U11C": {
+   "at": "2026-12-20T18:00:00.000Z",
    "url": "https://www.ffhandball.fr/competitions/saison-2026-2027-22/departemental/championnat-11-ans-masculins-33860/equipe-2240762/",
    "poule": "DEPARTEMENTALE 5",
    "rows": [

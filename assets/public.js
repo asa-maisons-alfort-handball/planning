@@ -1,6 +1,6 @@
-import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh } from './model.js';
+import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh, ancre, deEquipe } from './model.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, enteteHtml, statsEquipes, prochainEq, classementHtml } from './ui.js';
-import { vuesEntr } from './entrainements-vues.js';
+import { vuesEntr, VUES_ENTR } from './entrainements-vues.js';
 import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
 
@@ -154,7 +154,7 @@ function masquer(id) { store.set('lus', [...new Set([...(store.get('lus') || [])
 const haut = () => { const r = $('#eqpage').getBoundingClientRect(), h = MOB.matches ? 0 : 44; if (r.top < h) window.scrollTo({ top: scrollY + r.top - h }); };
 // Équipes suivies dans l'ordre d'affichage (N2, Seniors, U18, U13, U11 ; A puis B puis C)
 const suivies = ts => MY.slice().sort((a, b) => ts.findIndex(t => t.team === a) - ts.findIndex(t => t.team === b));
-// Bandeau (couleur de l'équipe, noir pour deux équipes), liste à cocher et sous-onglets, qui prennent les mêmes couleurs
+// Bandeau (couleur de l'équipe, bleu ardoise pour deux équipes), liste à cocher et sous-onglets, qui prennent les mêmes couleurs
 function entete(ts) {
   const teams = suivies(ts), multi = teams.length > 1, cats = Object.fromEntries(ts.map(t => [t.team, t.k]));
   const s = multi ? ['#3d4b61', '#fff'] : shade(cats[teams[0]], teams[0]);
@@ -165,6 +165,8 @@ function entete(ts) {
   document.body.style.overflow = MENU && MOB.matches ? 'hidden' : '';
   return { teams, cats };
 }
+// Referme la liste des équipes et rend le défilement à la page
+function fermerMenu() { if (!MENU) return; MENU = false; entete(teamsAll()); }
 function equipe() {
   const ts = teamsAll();
   MY = MY.filter(x => ts.some(t => t.team === x));
@@ -179,7 +181,7 @@ function equipe() {
   $('#eqalerts').hidden = SUB === 'classement';
   $('#eqm').hidden = SUB !== 'matchs'; $('#eqc').hidden = SUB !== 'classement'; $('#eqi').hidden = SUB !== 'infos';
   if (SUB === 'matchs') $('#eqm').innerHTML = teamHtml(teams, UP, PAST, TODAY, nowMin());
-  if (SUB === 'classement') $('#eqc').innerHTML = teams.map(t => classementHtml(t, cats[t], (CLS.equipes || {})[t], CLS.at)).join('');
+  if (SUB === 'classement') $('#eqc').innerHTML = teams.map(t => classementHtml(t, cats[t], (CLS.equipes || {})[t])).join('');
   if (SUB === 'infos') $('#eqinfos').innerHTML = infosHtml(teams, cats);
 }
 // Infos de l'équipe : entraînements, agenda, partage (lien et QR code)
@@ -198,7 +200,7 @@ function infosHtml(teams, cats) {
   const multi = teams.length > 1, cr = teams.map(t => creneauxHtml(t, cats[t], multi)).join('');
   const ent = `<div class="ibox"><h3 class="ih">${TI.ent}Entraînements</h3>${cr || '<p class="note">Créneaux pas encore publiés pour cette équipe.</p>'}<p class="note">Créneaux habituels de la saison${ENT && ENT.maj ? ` (mis à jour le ${fds(ENT.maj).slice(5)})` : ''}. <a href="#entrainements">Tous les entraînements du club</a></p></div>`;
   const ag = `<div class="ibox"><h3 class="ih">${TI.ag}Dans mon agenda</h3><p>Les matchs ${multi ? 'des deux équipes' : 'de l\'équipe'} s'ajoutent à l'agenda du téléphone et se mettent à jour tout seuls.</p><div class="cards">${teams.map(t => card(t, cats[t], UP.filter(m => m.team === t), slug(t))).join('')}</div></div>`;
-  const pt = teams.map(t => `<div class="ibox"><h3 class="ih">${TI.pa}Partager ${multi ? esc(code(t)) : 'l\'équipe'}</h3><p>Ce lien ouvre directement la page ${esc(code(t)).match(/^[AEIOUN]/) ? 'de l\'' : 'des '}${esc(code(t))} : à coller dans le groupe de l'équipe ou à imprimer en QR code.</p>
+  const pt = teams.map(t => `<div class="ibox"><h3 class="ih">${TI.pa}Partager ${multi ? esc(code(t)) : 'l\'équipe'}</h3><p>Ce lien ouvre directement la page ${esc(deEquipe(code(t)))} : à coller dans le groupe de l'équipe ou à imprimer en QR code.</p>
    <div class="shr">${qrSvg(lienEq(t), 112)}<div class="shb"><span class="shl">${esc(lienEq(t).replace(/^https?:\/\//, ''))}</span><button type="button" class="btn pri" data-copy="${esc(lienEq(t))}">Copier le lien</button>${navigator.share ? `<button type="button" class="btn" data-share="${esc(t)}">Partager…</button>` : ''}<button type="button" class="btn" data-printqr="${esc(t)}">Imprimer le QR code</button></div></div></div>`).join('');
   return `<div class="igrid">${ent}${ag}${pt}</div>`;
 }
@@ -213,10 +215,10 @@ function printQr(t) {
 }
 
 /* ---------- Entraînements (tout le club, équipes suivies en évidence) ---------- */
-const PE = { vue: ['equipe', 'jour', 'salle', 'globale'].includes(store.get('vue-entr')) ? store.get('vue-entr') : MOB.matches ? 'jour' : 'equipe', jour: dow(TODAY) >= 1 ? dow(TODAY) : 1, salle: '' };
+const PE = { vue: VUES_ENTR.includes(store.get('vue-entr')) ? store.get('vue-entr') : MOB.matches ? 'jour' : 'equipe', jour: dow(TODAY) >= 1 ? dow(TODAY) : 1, salle: '' };
 function entrPub() {
   document.querySelectorAll('#pEntSel [data-pvue]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.pvue === PE.vue)));
-  $('#pEntMine').hidden = !MY.length; $('#pEntMineT').textContent = 'Mettre en évidence : ' + MY.map(code).join(' et ');
+  $('#pEntMine').hidden = !MY.length; $('#pEntMineT').textContent = 'Mettre en évidence : ' + suivies(teamsAll()).map(code).join(' et ');
   if (!ENT) { $('#pEntr').innerHTML = '<p class="empty">Planning des entraînements indisponible.</p>'; return; }
   const mine = MY.length && $('#pEntMineC').checked ? new Set(MY) : null;
   $('#pEntr').innerHTML = vuesEntr(ENT, PE, { coachs: false, mine }) + `<p class="note">Créneaux habituels de la saison. * selon disponibilité.</p>`;
@@ -243,7 +245,8 @@ function lienEquipe(h) {
   MY = [t.team, ...MY.filter(y => y !== t.team)].slice(0, 2); saveMy(); return true;
 }
 function route() {
-  let h = decodeURIComponent(location.hash.slice(1));
+  let h = ancre(location.hash);
+  fermerMenu(); // bouton Retour avec la liste des équipes ouverte : sinon la page resterait bloquée (défilement coupé)
   if (h === 'agendas') { SUB = 'infos'; h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); if (UP.length) equipe(); }
   else if (h && !VIEWS.includes(h) && UP.length && lienEquipe(h)) { h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); equipe(); entrPub(); }
   const v = VIEWS.includes(h) ? h : 'mon-equipe';
@@ -269,7 +272,7 @@ $('#fscrim').addEventListener('click', closeSheet);
 // Sélecteur d'équipes (téléphone) : même geste que les filtres, on tire la poignée vers le bas (ou on la touche) pour refermer
 {
   const m = $('#eqmenu'); let y0 = null, dy = 0, g = null;
-  const fermer = () => { MENU = false; entete(teamsAll()); const b = $('#eqb [data-menu]'); if (b) b.focus({ preventScroll: true }); };
+  const fermer = () => { fermerMenu(); const b = $('#eqb [data-menu]'); if (b) b.focus({ preventScroll: true }); };
   m.addEventListener('pointerdown', e => { g = e.target.closest('.eqgrab'); if (!g) return; y0 = e.clientY; dy = 0; m.style.transition = 'none'; g.setPointerCapture(e.pointerId); });
   m.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); m.style.transform = `translateY(${dy}px)`; });
   const end = () => { if (y0 === null) return; y0 = null; m.style.transition = ''; m.style.transform = ''; if (dy > 70 || dy < 6) fermer(); };
@@ -281,14 +284,14 @@ $('#freset').addEventListener('click', resetF);
 $('#fresetd').addEventListener('click', () => { resetF(); $('#catBar .chip').focus({ preventScroll: true }); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (MENU) { MENU = false; entete(teamsAll()); $('#eqb [data-menu]').focus(); return; }
+  if (MENU) { fermerMenu(); $('#eqb [data-menu]').focus(); return; }
   closeSheet(); $('#fab').focus({ preventScroll: true });
 });
 const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open = !MOB.matches; });
 (MOB.addEventListener ? MOB.addEventListener.bind(MOB) : MOB.addListener.bind(MOB))('change', () => { closeSheet(); folds(); planning(); weekend(); });
 folds();
 document.addEventListener('click', e => {
-  if (MENU && (!e.target.closest('#eqmenu,[data-menu]') || e.target.closest('.eqall'))) { MENU = false; if (!$('#eqpage').hidden) entete(teamsAll()); }
+  if (MENU && (!e.target.closest('#eqmenu,[data-menu]') || e.target.closest('.eqall'))) fermerMenu();
   const t = e.target.closest('[data-pick],[data-menu],[data-sub],[data-pvue],[data-printqr],[data-share],[data-lu]'); if (!t) return;
   if (t.dataset.lu !== undefined) { masquer(t.dataset.lu); return; }
   if (t.dataset.menu !== undefined) { MENU = !MENU; entete(teamsAll()); $('#eqb [data-menu]').focus(); return; }

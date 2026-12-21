@@ -15,7 +15,7 @@ writeFileSync(out + '/.nojekyll', '');
 const v = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 8);
 for (const f of ['index.html', 'admin.html']) {
   const p = out + '/' + f;
-  writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w-]+\.(?:css|js))"/g, `$1?v=${v}"`).replace(/href="calendrier\.pdf"/g, `href="calendrier.pdf?v=${Date.now().toString(36)}"`));
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w/.-]+\.(?:css|js))"/g, `$1?v=${v}"`).replace(/href="calendrier\.pdf"/g, `href="calendrier.pdf?v=${Date.now().toString(36)}"`));
 }
 // …et dans tous les imports entre modules (admin/*.js compris) : sinon un module resté dans le cache du navigateur
 // peut être chargé avec un autre à jour, et une même bibliothèque l'être deux fois (avec et sans « ?v= »)

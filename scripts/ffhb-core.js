@@ -43,3 +43,14 @@ export async function ffhbClassement(getText, url) {
     bp: n(r.butPlus), bc: n(r.butMoins), diff: n(r.diff), ...(moi && String(r.equipeId) === moi ? { nous: true } : {}) })).sort((a, b) => a.p - b.p);
   return { url, poule: P.find(o => o.selected_poule)?.selected_poule?.libelle || '', rows };
 }
+
+// Classements de toutes les équipes ; `at` = date de lecture de chacune. Lecture ratée : la version précédente est gardée
+// (même adresse seulement) avec sa propre date, pour ne pas afficher « relevé aujourd'hui » sur un ancien classement.
+export async function lireClassements(getText, adresses, prev, at) {
+  const equipes = {}, ko = [];
+  for (const [team, url] of Object.entries(adresses)) {
+    try { equipes[team] = { at, ...await ffhbClassement(getText, url) }; }
+    catch { ko.push(team); const p = (prev.equipes || {})[team]; if (p && p.url === url) equipes[team] = { at: prev.at || '', ...p }; }
+  }
+  return { equipes, ko };
+}

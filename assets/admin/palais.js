@@ -1,4 +1,4 @@
-import { sty, nomCourt, catEquipe, aContacter, CONTRAINTES, nice, PLAGES, shade, esc, add, monOf, wkOf, wkLabel, dow, fds, hm, fh, pictoSvg } from '../model.js';
+import { sty, nomCourt, catEquipe, aContacter, CONTRAINTES, nice, PLAGES, shade, esc, add, monOf, wkOf, wkLabel, dow, fds, hm, fh, pictoSvg, rangCreneau } from '../model.js';
 import { $, TODAY, S, atJ, mins, pretOf, couvre } from './core.js';
 
 const AVEC = Object.entries(CONTRAINTES.filter(c => c.type === 'eviter').reduce((o, c) => ((o[c.avec] = o[c.avec] || []).push(c), o), {}));
@@ -10,7 +10,7 @@ const niveau = m => { const x = S.AN.sug[m.code]; return x ? (x.sv ? 'sv' : 'lb'
 const compteurs = todo => { const n = { lb: 0, sv: 0, sc: 0 }; todo.forEach(m => n[niveau(m)]++);
   return `<span class="sgs">${[['lb', 'sans contrainte'], ['sv', 'à surveiller'], ['sc', 'sans créneau']].filter(([k]) => n[k]).map(([k, t]) => `<span class="sgc ${k}">${dot(k)}${n[k]} ${t}</span>`).join('')}</span>`; };
 // Tableau des matchs à conclure : libres d'abord, puis à surveiller, puis sans créneau ; la colonne coach n'apparaît que s'il y en a un à consulter (matchs à surveiller seulement)
-const quand = m => S.AN.sug[m.code] ? S.AN.sug[m.code].d + String(S.AN.sug[m.code].t).padStart(4, '0') : '9';
+const quand = m => rangCreneau(S.AN.sug[m.code]);
 const tableau = todo => { const ordre = { lb: 0, sv: 1, sc: 2 }, L = [...todo].sort((a, b) => ordre[niveau(a)] - ordre[niveau(b)] || quand(a).localeCompare(quand(b)));
   const coach = m => niveau(m) === 'sv' && aContacter(m) ? `<span class="sgk" title="${esc(aContacter(m))}">${BULLE} coach à consulter</span>` : '', avec = L.some(m => coach(m));
   return `<div class="sgw"><table class="sgt"><thead><tr><th>Statut</th><th>Match</th><th>Créneau proposé</th><th>Motif</th>${avec ? '<th>Coach</th>' : ''}</tr></thead><tbody>${L.map(m => { const lv = niveau(m), s = S.AN.sug[m.code];

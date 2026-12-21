@@ -359,7 +359,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .nhp{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .nhp b{display:inline-block;background:rgba(255,255,255,.6);color:#10223a;font-weight:700;padding:1px 8px;border-radius:7px;margin-right:9px}
  .nhp a,.next .note a{color:inherit;font-weight:700;text-decoration:underline}
-.nhero .jcount{min-height:36px;font-size:20px;padding:0 13px;background:rgba(255,255,255,.55);color:#10223a}
+ .nhero .jcount{min-height:36px;font-size:20px;padding:0 13px;background:rgba(255,255,255,.55);color:#10223a}
 }
 /* ===== Planning : semaines, jours, lignes de match, statuts ===== */
 /* semaines et lignes */
@@ -512,16 +512,6 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .wkn .ibtn{border:0;background:var(--ld15)}
 .wkn .ibtn:not(:disabled):hover{background:var(--ld18)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
-.thead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px}
-.tl2{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
-.tcount{font-size:12px;color:var(--mut)}
-.twrap{position:relative;margin-bottom:12px}
-.tpills{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px 6px}
-.tp{flex:none;height:32px;padding:0 14px;border:0;border-radius:16px;font:700 13px Roboto,sans-serif;white-space:nowrap;cursor:pointer;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--b)}
-/* équipe choisie : couleur pleine, sans entourage extérieur */
-.tp[aria-pressed=true]{color:var(--f);background:var(--b);box-shadow:inset 0 0 0 2px var(--b)}
-.tp.off{opacity:.4;cursor:default}
-.tpa{display:none}
 /* EXT : en coin sur ordinateur ; sur téléphone, devant l'adversaire (pas de ligne en plus) */
 .blk2.away.n2{background:color-mix(in srgb,var(--bc) 42%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bc) 75%,#fff)}
 .blk2.away,.blk2.away.n2{padding-right:7px}
@@ -567,18 +557,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .wsum{margin-top:8px;padding:8px 12px;font-size:13px;border-radius:12px}
  #wTodo .day{margin:12px 0 6px;font-size:18px}
  #wTodo .up{padding:8px 10px;margin-bottom:5px}
- .thead{margin:0 0 2px}
- .twrap{margin:0 -12px 8px}
- .tpills{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:4px 12px 6px;scrollbar-width:none;scroll-behavior:smooth}
- .tpills::-webkit-scrollbar{display:none}
- .tpa{display:flex;position:absolute;top:0;bottom:0;width:58px;align-items:center;border:0;padding:0;font:800 18px/1 Roboto,sans-serif;color:var(--ink);cursor:pointer;z-index:2}
- .tpa[hidden]{display:none}
- .tpa.r{right:0;justify-content:flex-end;background:linear-gradient(90deg,rgba(244,244,242,0),var(--ld15) 55%);padding-right:8px}
- .tpa.l{left:0;justify-content:flex-start;background:linear-gradient(270deg,rgba(244,244,242,0),var(--ld15) 55%);padding-left:8px}
- .tpa::before{content:"";position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(16,34,58,.25)}
- .tpa.r::before{right:8px}
- .tpa.l::before{left:8px}
- .tpa span{position:relative;z-index:1;width:28px;text-align:center;margin-top:-2px}
+
  .blk2 .xb{top:3px;right:3px;padding:1px 2px}
  .blk2>b{padding-right:20px}
  .blk2.away .vl{display:none}
@@ -597,14 +576,6 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .ibtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .ibtn svg{width:18px;height:18px}
 .ibtn:disabled{opacity:.35;cursor:default}
-.hero{border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px}
-.hero .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;opacity:.85}
-.hday{font:500 clamp(40px,9vw,56px)/.95 var(--disp);text-transform:uppercase;margin-top:6px}
-.htime{font:500 clamp(40px,9vw,56px)/1 var(--disp);opacity:.75}
-.hvs{font-weight:700;font-size:19px;margin-top:8px}
-.hplace{font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-.hb2{background:transparent;color:inherit;border:1.5px solid currentColor;opacity:.9}
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
 .sec h3{font:500 24px/1 var(--disp);text-transform:uppercase}
 .rc{background:var(--bg);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
@@ -631,24 +602,14 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .fc .rc{width:100%;box-sizing:border-box;box-shadow:inset 0 0 0 1.5px var(--c)}
 .fc:first-child .rc{box-shadow:none}
 .fc:last-child .rc{box-shadow:inset 0 0 0 2px var(--c)}
-/* mon équipe : « À venir » d'abord, résultats en bas ; tuiles de résultats toutes à la hauteur de la plus grande */
-#teamv{display:flex;flex-direction:column}
-#teamv>.upbox{order:1}
-#teamv>.resbox{order:2;margin-top:6px}
+/* tuiles de résultats toutes à la hauteur de la plus grande */
 .frise .fc{align-self:stretch}
 .frise .fc .rc{flex:1;justify-content:flex-start}
-.htm{display:inline-block;background:rgba(255,255,255,.8);color:#10223a;font-size:12px;font-weight:800;padding:2px 8px;border-radius:7px;margin-right:9px;vertical-align:2px}
-.puis{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:8px 12px;margin:8px 0 0;font-size:13px;white-space:nowrap;min-width:0}
-.puis .pl{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
-.puis .pv{color:var(--mut);overflow:hidden;text-overflow:ellipsis;min-width:0}
-.puis .pj{margin-left:auto;font-size:12px;font-weight:700;color:var(--mut);padding-left:6px}
 .clash{display:flex;align-items:center;gap:10px;background:#fff4e8;border:1.5px solid #ff9a3d;border-radius:12px;padding:9px 14px;margin:8px 0 0;font-size:13.5px;line-height:1.35;color:#5a2e00}
 .clash .ci{flex:none;width:20px;height:20px;border-radius:50%;background:#ff7a1a;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
 .up.hot{box-shadow:inset 0 0 0 2px #ff9a3d}
 .rc .rtm{font-size:10.5px;padding:1px 6px;margin-bottom:2px}
-.puis .tm{flex:none;max-width:none}
 .wtc .tm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.puis b{flex:none}
 .up.mt .vs2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .up.mt .mid{min-width:0;flex:1}
 .up.mt .vs2 .tm{vertical-align:middle;position:relative;top:-1px;line-height:1.35}
@@ -662,8 +623,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .ud.uw b{font-size:19px;color:var(--mut)}
 .ud.uw span{font-weight:500;font-style:italic;text-transform:none;color:var(--mut);white-space:nowrap;font-size:9.5px;letter-spacing:-.1px}
 .upbox .ud{width:56px;min-width:0}
-/* Mon équipe : « Puis » jamais recouvert ; alerte sur deux lignes ; ligne DOM/EXT + horaire + lieu sur une seule ligne */
-.puis .pl,.puis .pj{flex:none}
+/* Mon équipe : alerte sur deux lignes ; ligne DOM/EXT + horaire + lieu sur une seule ligne */
 .clash .ct{min-width:0;flex:1}
 .clash .cd{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .upbox .up .mid{min-width:0;flex:1}
@@ -671,17 +631,11 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .upbox .up .meta .dx{flex:none}
 .upbox .up .mt2t{overflow:hidden;text-overflow:ellipsis;min-width:0;padding-right:3px}
 .upbox .up .mt2t i{font-style:italic;color:var(--mut)}
-.puis .pd{display:flex;gap:8px;min-width:0;align-items:baseline}
-.puis .pd b{flex:none}
 /* Statut des matchs du calendrier : symboles en carré sur téléphone */
 .upbox .sq{display:none}
 @media (min-width:700px){
  .sq.q-live{display:none}
 }
-/* Mon équipe, ordinateur : mêmes tuiles que l'onglet Planning (prochain match et « Puis ») */
-.dsk{display:none}
-#teamv .dsk .next{display:none}
-#teamv>.hero,#teamv>.puis{display:none}
 /* Calendrier Mon équipe : regroupé par week-end, n° de semaine + filet dans la marge */
 .upbox .wkg{display:flex;gap:6px;margin:0 0 26px -22px}
 .upbox .wkg:last-child{margin-bottom:10px}
@@ -703,14 +657,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 .upbox .q-live{background:#d10000}
 @media (max-width:699px){
  .frise .fc .rc>span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
- .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;padding:12px 14px 14px;border-radius:18px}
- .hero .lbl{grid-column:1;grid-row:1;align-self:center;font-size:10.5px;letter-spacing:1.4px}
- .hday{grid-column:1;font-size:33px;margin-top:4px}
- .htime{grid-column:2;font-size:33px;align-self:end;text-align:right}
- .hvs{grid-column:1/-1;font-size:17px;margin-top:4px}
- .hplace{grid-column:1/-1;font-size:12px}
- .hacts{display:contents}
- .hb2{grid-column:1/-1;min-height:38px;margin-top:8px}
+
  .sec{margin:14px 4px 8px}
  .sec h3{font-size:18px}
  .up{padding:6px 10px;margin-bottom:5px;gap:10px;min-height:46px}
@@ -719,22 +666,19 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 @media (max-width:699px){
  .ud{min-width:46px}
  .ud b{font-size:18px}
- /* Téléphone : « Puis » sur deux lignes (équipe + J-n, puis date et adversaire) */
- .puis{font-size:12.5px;padding:7px 10px;display:grid;grid-template-columns:auto auto 1fr;grid-template-areas:"pl tm pj" "d d d";gap:3px 8px;white-space:normal}
+
  .clash{font-size:12.5px;padding:8px 11px}
  .mois .mn{font-size:15px}
  .upbox .mois{margin:14px 2px 6px}
  .ud.uw b{font-size:16px}
  .upbox .ud{width:60px}
  .ud.uw span{font-size:9px;letter-spacing:-.2px}
- .puis .pl{grid-area:pl}
- .puis .tm{grid-area:tm;justify-self:start}
+
 }
 .wtc .tm{width:100%;justify-content:center;text-align:center;box-sizing:border-box}
 .vs2 .tm{min-width:62px;text-align:center;box-sizing:border-box}
 @media (max-width:699px){
- .puis .pj{grid-area:pj;justify-self:end}
- .puis .pd{grid-area:d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
  .upbox .up .tag{display:none}
  .upbox .sq{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;box-sizing:border-box}
 }
@@ -744,21 +688,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 @media (max-width:699px){
  .upbox .q-ok{background:#e3f3ea;color:#0f7a4a}
  .upbox .q-todo{background:#f2a66a;color:#fff}
- /* Mon équipe, téléphone : tuiles compactes, « Prochain match » et « Puis » de même format */
- #teamv .dsk{display:block}
- #teamv .dsk .nhero{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a j" "b b";gap:4px 10px;align-items:start;border-radius:16px;padding:11px 14px 12px;margin-bottom:8px}
- #teamv .dsk .nh1{grid-area:a;min-width:0}
- #teamv .dsk .nh2{grid-area:b;min-width:0;display:flex;flex-direction:column;gap:3px}
- #teamv .dsk .jcount{grid-area:j;min-height:26px;font-size:15px;padding:0 9px;border-radius:8px;background:rgba(255,255,255,.55);color:#10223a}
- #teamv .dsk .nhero .lbl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;opacity:.85}
- #teamv .dsk .nhd{display:flex;align-items:baseline;gap:10px;margin-top:2px;white-space:nowrap}
- #teamv .dsk .nhd b,#teamv .dsk .nhd span{font:500 25px/1 var(--disp)}
- #teamv .dsk .nhd b{text-transform:uppercase}
- #teamv .dsk .nhd span{opacity:.65}
- #teamv .dsk .nhv{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #teamv .dsk .nhp{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #teamv .dsk .nhp b{display:inline-block;background:rgba(255,255,255,.6);color:#10223a;font-weight:700;padding:0 7px;border-radius:6px;margin-right:7px}
- #teamv .dsk .nhp a{color:inherit;font-weight:700;text-decoration:underline}
+
  .upbox .wkg{margin-left:-6px}
  .upbox .wn b{font-size:12px}
  .upbox .wkg{margin-bottom:20px}
@@ -767,23 +697,6 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 @media (max-width:600px){
  .frise{gap:6px}
  .fd{font-size:10.5px}
-}
-@media (min-width:700px){
- /* ordinateur : carte « Prochain match » plus discrète */
- /* Mon équipe (ordinateur) : J-n en haut à droite de la tuile */
- .hero{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:baseline;padding:16px 22px 18px;position:relative;padding-right:120px}
- .hero .lbl,.hvs,.hplace,.hacts{grid-column:1/-1}
- .hday,.htime{font-size:38px;margin-top:2px}
- .hvs{font-size:17px;margin-top:8px}
- .hacts{margin-top:12px}
- .hero .jcount{position:absolute;top:16px;right:22px;min-height:36px;font-size:20px;padding:0 13px}
- .hacts:not(:has(:not(.jcount))){margin:0}
- #teamv .puis+.clash,#teamv .hero+.clash{margin-top:8px}
- #teamv .resbox,#teamv .upbox{margin-top:4px}
- #teamv .dsk .nhero{margin-bottom:8px;grid-column:1/-1;grid-template-columns:subgrid}
- #teamv .nhp a{color:inherit;font-weight:700;text-decoration:underline}
- /* Mon équipe, ordinateur : les deux tuiles partagent leurs colonnes (la plus longue date fixe la largeur) */
- #teamv .dsk{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
 }
 
 /* Mon équipe : lien « Voir le calendrier… » sous la liste (centré ; main p est justifié, d'où le sélecteur plus précis) */
@@ -803,8 +716,6 @@ main p.vertous{text-align:center;margin-top:18px}
  main p,main ol,.foot p{text-align:justify}
 }
 .card,.lgdbox{background:var(--bg)}
-.catrow{margin-top:22px}
-.catrow>h3{font:500 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.4px;margin:0 0 -4px}
 .how li{margin:8px 0}
 .card .acts .btn.ico{width:40px;padding:0;flex:none}
 .tip{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--ld13);font-size:14px;line-height:1.5}
@@ -822,18 +733,16 @@ main p.vertous{text-align:center;margin-top:18px}
 .pdflink{font-size:13px;margin:0 0 6px}
 .foldbox>summary{list-style:none;pointer-events:none}
 .foldbox>summary::-webkit-details-marker{display:none}
-.foldbox.fb1>summary{display:none}
 .foldbox.fb2>summary{font:700 20px/1.1 Roboto,sans-serif;margin-top:32px}
 @media (max-width:699px){
  .foldbox{margin-top:10px;background:var(--bg);border-radius:12px;overflow:hidden}
- .foldbox>summary,.foldbox.fb1>summary,.foldbox.fb2>summary{display:flex;align-items:center;justify-content:space-between;min-height:42px;margin:0;padding:0 14px;font:700 13.5px Roboto,sans-serif;cursor:pointer;pointer-events:auto}
+ .foldbox>summary,.foldbox.fb2>summary{display:flex;align-items:center;justify-content:space-between;min-height:42px;margin:0;padding:0 14px;font:700 13.5px Roboto,sans-serif;cursor:pointer;pointer-events:auto}
  .foldbox>summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);margin-top:-3px;transition:transform .15s}
  .foldbox[open]>summary::after{transform:rotate(225deg);margin-top:3px}
  .foldbox>p,.foldbox>ol{padding:0 14px 12px;margin:0;font-size:13.5px;text-align:left}
  .foldbox>ol{padding-left:34px}
  .pub .tip{margin:10px 0 0;padding:10px 12px;font-size:13px}
- .catrow{margin-top:8px;background:var(--bg);border-radius:14px;overflow:hidden}
- .catrow>h3,.catrow>.note{display:none}
+
  .cards{display:block;margin:0}
  .card{flex-direction:row;align-items:center;gap:10px;border:0;border-radius:0;border-top:1px solid var(--ld19);padding:8px 10px 8px 12px;min-height:50px}
  .cards .card:first-child{border-top:0}
@@ -846,7 +755,7 @@ main p.vertous{text-align:center;margin-top:18px}
  .pdfbox b{font-size:14px}
  .pdfbox span{font-size:12.5px}
  .pdfbox .btn{min-height:38px;padding:0 12px;font-size:13px;flex:none}
- .pdfrow{display:none}
+
 }
 @media (min-width:700px){
  .foldbox.fb2>summary{display:block}
@@ -905,7 +814,7 @@ body:not(.pub) .top h1{font:500 clamp(26px,4vw,40px)/1 Oswald,sans-serif;text-tr
 /* ===== Habillage du site du club ===== */
 .clubbar,.fresh2{display:none}
 /* coins presque droits, téléphone et ordinateur (les ronds restent ronds) */
-.pub :is(.btn,.tm,.ha,.inl,.next,.jcount,.nhero,.nhp b,.htm,.wc,.warn,.info,.tag,.mrow,.dx,.dgrp,.dd i,.sw,.lgic i,.chip,.opts,.filters select,.lgdbox,.legend,.filters .bar,.fgo,.fab,.fn,.wkn,.ibtn,.seg,.seg button,.cal2,.lane,.blk2,.xb,.pb,.wsum,.tp,.hero,.rc,.up,.puis,.clash,.ud,.we,.sq,.card,.tip,.pdfbox,.foldbox,.catrow,.fig1,.empty){border-radius:3px!important}
+.pub :is(.btn,.tm,.ha,.inl,.next,.jcount,.nhero,.nhp b,.wc,.warn,.info,.tag,.mrow,.dx,.dgrp,.dd i,.sw,.lgic i,.chip,.opts,.filters select,.lgdbox,.legend,.filters .bar,.fgo,.fab,.fn,.wkn,.ibtn,.seg,.seg button,.cal2,.lane,.blk2,.xb,.pb,.wsum,.rc,.up,.clash,.ud,.we,.sq,.card,.tip,.pdfbox,.foldbox,.fig1,.empty){border-radius:3px!important}
 .pub .dgrp .mrow{border-radius:0!important}
 .pub .fsheet{border-radius:3px}
 @media (max-width:899px){
@@ -972,7 +881,7 @@ body:not(.pub) .top .btn{border-color:rgba(255,255,255,.45)}
 /* ===== Admin : barre latérale sur ordinateur (maquette « version 4 », 14/12/2026) ===== */
 .side,.vt{display:none}
 /* coins droits partout dans l'admin (les ronds restent ronds) */
-body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1,.cp,.drop,.prev,.track,.dbox,.blk,.wa,.rap,.demnew,.dst,.login,.login input,.indf input,.indf select,.clash,.puis,.trs,.blk .xb,#msg,.tab .n,.rcom){border-radius:2px!important}
+body:not(.pub) :is(.btn,.tm,.ha,.inl,.warn,.info,.tag,.dx,.sw,.chip,.empty,.fig1,.cp,.drop,.prev,.track,.dbox,.blk,.wa,.rap,.demnew,.dst,.login,.login input,.indf input,.indf select,.clash,.trs,.blk .xb,#msg,.tab .n,.rcom){border-radius:2px!important}
 @media (min-width:1000px){
  body:not(.pub){--side:184px;background:#f4f4f2;min-height:0}
  body:not(.pub) #app{padding-left:var(--side)}
@@ -1307,7 +1216,7 @@ body:not(.pub){--avert:#b4540f}
  .pk{min-height:60px}
 }
 
-/* En-tête de la page d'équipe (décidé le 20/12/2026) : bandeau à la couleur de l'équipe (--eqbg et --eqfg posées par public.js ; noir
+/* En-tête de la page d'équipe (décidé le 20/12/2026) : bandeau à la couleur de l'équipe (--eqbg et --eqfg posées par public.js ; bleu ardoise
    pour deux équipes, avec un liseré de la couleur de chaque équipe), liste à cocher sous le nom, sous-onglets collés en haut au défilement */
 #eqpage{--eqbg:#3d4b61;--eqfg:#fff}
 .eqhw{position:relative}

@@ -44,6 +44,8 @@ export function entConflits(UP, ENT, TODAY) {
   }
   return out;
 }
+// Clé de tri chronologique d'un créneau proposé ; sans créneau : à la fin
+export const rangCreneau = s => s ? s.d + String(s.t).padStart(4, '0') : '9';
 export function analyse(UP, IND, TODAY, ENT) {
   // indisponibilité sur toute la journée (sans heures) ou sur un créneau (de / à, « à » facultatif = jusqu'au soir)
   const ind = new Set(IND.filter(i => !i.de).map(i => i.d)), part = IND.filter(i => i.de).map(i => [i.d, mins(i.de), i.a ? mins(i.a) : 24 * 60]);
@@ -100,7 +102,7 @@ export function analyse(UP, IND, TODAY, ENT) {
     };
     found = essai(true);
     if (found && pref) found.note = 'le ' + pref.libelle + ', comme le préfère l\'entraîneur';
-    if (!found && pref) { found = essai(false); if (found) { found.note = 'le ' + pref.libelle + ' est complet ou impossible'; found.sv = true; } }
+    if (!found && pref) { found = essai(false); if (found) { found.note = 'le ' + pref.libelle + ' est complet ou impossible'; found.sv = found.repli = true; } }
     if (found) {
       // sv : le créneau demande un contrôle avant de conclure (repli sur un autre jour, match d'une équipe de l'entraîneur pas encore fixé ou publié) ; inc : équipes dont l'horaire est encore inconnu
       const inc = [];
@@ -116,7 +118,7 @@ export function analyse(UP, IND, TODAY, ENT) {
   };
   const copie = () => Object.fromEntries(Object.entries(booked).map(([k, v]) => [k, v.slice()]));
   const restaure = c => { for (const k in booked) delete booked[k]; Object.assign(booked, c); };
-  const essaiSemaine = (L, cmp) => { const r = [...L].sort(cmp).map(m => [m, placer(m)]); return { r, mal: r.filter(([, f]) => !f).length * 100 + r.filter(([, f]) => f && f.sv && /complet ou impossible/.test(f.note || '')).length }; };
+  const essaiSemaine = (L, cmp) => { const r = [...L].sort(cmp).map(m => [m, placer(m)]); return { r, mal: r.filter(([, f]) => !f).length * 100 + r.filter(([, f]) => f && f.repli).length }; };
   const semaines = [...new Set(A.todo.map(m => m.wk))].sort();
   for (const wk of semaines) {
     const L = A.todo.filter(m => m.wk === wk), avant = copie();
@@ -125,7 +127,7 @@ export function analyse(UP, IND, TODAY, ENT) {
     for (const [m, f] of best.r) sug[m.code] = f;
   }
   // affichage de « À conclure » : ordre chronologique du créneau proposé (U11B 14h, U13A 15h, puis U11C le dimanche) ; sans créneau à la fin de la semaine
-  const quand = m => sug[m.code] ? sug[m.code].d + String(sug[m.code].t).padStart(4, '0') : '9';
+  const quand = m => rangCreneau(sug[m.code]);
   A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || quand(a).localeCompare(quand(b)) || parAge(a, b));
   return { A, clash, sug, booked };
 }

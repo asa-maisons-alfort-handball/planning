@@ -34,7 +34,7 @@ export function cumulerChangements(ancien, items, at, jours) {
 }
 // À afficher : équipes suivies, import de `jours` jours au plus, match pas encore passé, pas déjà masqué (`lus`) ; le plus récent d'abord
 export function changementsRecents(CH, teams, today, jours, lus = []) {
-  return datés(CH).filter(c => teams.includes(c.team) && age(today, c.at) <= jours).map(c => ({ ...c, id: [c.at, c.ty, c.team, c.opp].join('|') }))
+  return datés(CH).filter(c => teams.includes(c.team) && age(today, c.at) <= jours).map(c => ({ ...c, id: [c.at, c.ty, c.team, c.opp, c.code].filter(Boolean).join('|') }))
     .filter(c => !(c.le && c.le < today) && !lus.includes(c.id)).sort((a, b) => b.at.localeCompare(a.at));
 }
 // Anciens imports sans date au format machine : « sam. 19/12 à 17:00 » → 2026-12-19 (année de l'import, ou la suivante si le mois est plus petit)
