@@ -10,6 +10,8 @@ export const rang = m => m.dated ? m.le + hm(m.t) : m.sug ? m.sug.d + hm(m.sug.t
 // à venir : fixé et pas commencé, ou pas encore fixé et week-end pas terminé
 export const aVenir = (m, TODAY, now = nowMin()) => m.dated ? notStarted(m, TODAY, now) : !!m.wk && add(monOf(m.wk), 6) >= TODAY;
 export const prochains = (list, TODAY, now = nowMin()) => list.filter(m => aVenir(m, TODAY, now)).sort((a, b) => rang(a).localeCompare(rang(b)));
+// « Prochain match » des tuiles : seulement un match fixé (date et heure connues), jamais un horaire provisoire ni un week-end sans date
+export const prochainsFixes = (list, TODAY, now = nowMin()) => list.filter(m => m.dated && notStarted(m, TODAY, now)).sort((a, b) => rang(a).localeCompare(rang(b)));
 // match en cours : coup d'envoi passé, durée prévue pas encore écoulée
 export const enCours = (m, TODAY = today(), now = nowMin()) => !!m.dated && m.le === TODAY && m.t <= now && now < m.t + (m.dur || 90);
 /* ---------- Rencontres ---------- */

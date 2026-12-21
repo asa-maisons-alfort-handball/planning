@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mk, away, t, undated } from './helpers.mjs';
-import { aScore, resultat, cat, DUR, esc, slug, nice, nomCourt, notStarted, shade, catEquipe, nomActuel } from '../assets/model.js';
+import { aScore, resultat, cat, DUR, esc, slug, nice, nomCourt, notStarted, shade, catEquipe, nomActuel, prochains, prochainsFixes } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 
 test('match passé sans score (reporté) : ni « Nul », ni NaN', () => {
@@ -96,4 +96,15 @@ test('nomActuel : équipes retenues sur un téléphone avant le 16/12/2026 (« U
   assert.equal(nomActuel('N2 (Entente)'), 'N2 (Entente)');
   // l'ancien nom et le nouveau donnent le même agenda
   assert.equal(slug(nomActuel('U11 · équipe 2')), 'moins-11-ans-equipe-2');
+});
+test('tuile « Prochain match » : jamais un match provisoire ou sans horaire', () => {
+  const fixe = away({ le: '2027-01-16', h: '16:00' }), tot = undated({ sem: '2027-01', wk: '2027-W01' });
+  const prov = undated(); prov.sug = { d: '2027-01-09', t: t('15:00') };
+  const liste = [prov, tot, fixe];
+  assert.equal(prochainsFixes(liste, '2026-12-21')[0], fixe);
+  assert.deepEqual(prochainsFixes([prov, tot], '2026-12-21'), []);
+  assert.ok(!prochainsFixes(liste, '2026-12-21').some(m => !m.dated));
+  // un match fixé déjà commencé est écarté
+  assert.deepEqual(prochainsFixes([mk({ le: '2026-12-21', h: '10:00' })], '2026-12-21', t('11:00')), []);
+  assert.ok(prochains(liste, '2026-12-21').length >= 1);
 });

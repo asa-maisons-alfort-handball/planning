@@ -165,9 +165,9 @@ export function statsEquipes(teams, up, TODAY) {
   const fut = up.filter(m => teams.includes(m.team) && (!m.dated || m.le >= TODAY));
   return { n: fut.length, serres: teams.length > 1 ? clashes(fut).length : 0 };
 }
-// Prochain match des équipes suivies, fixé ou non
+// Prochain match fixé des équipes suivies
 export function prochainEq(teams, up, TODAY, now = nowMin()) {
-  return up.filter(m => teams.includes(m.team) && (!m.dated || m.le >= TODAY)).sort((a, b) => rang(a).localeCompare(rang(b))).find(m => aVenir(m, TODAY, now));
+  return up.filter(m => teams.includes(m.team) && (!m.dated || m.le >= TODAY)).sort((a, b) => rang(a).localeCompare(rang(b))).find(m => m.dated && aVenir(m, TODAY, now));
 }
 export function teamHtml(teams, up, past, TODAY, now = nowMin(), opts = {}) {
   if (typeof teams === 'string') teams = [teams];
@@ -242,7 +242,7 @@ export function enteteHtml(teams, nx, TODAY, { cats = {}, code = t => t, open = 
   }
   const q = nx && quand(nx, TODAY);
   const ligne = nx ? `<p class="eqnx"><span class="lbl">Prochain match${mention(nx) === 'provisoire' ? ' · provisoire' : ''}</span> <b class="eqd">${q.jour}${q.heure ? ' · ' + q.heure : ''}</b><br class="eqbr"> <span class="eqv">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span> <span class="eqp">${esc(lieuTuile(nx))}${itinLien(nx) ? ' · ' + itinLien(nx) : ''}</span></p>`
-    : '<p class="eqnx"><span class="lbl">Prochain match</span> <b class="eqd">Aucun match à venir</b></p>';
+    : '<p class="eqnx"><span class="lbl">Prochain match</span> <b class="eqd">Aucun match fixé</b></p>';
   return `<div class="eqrow">${btn(esc(code(teams[0])))}${nx ? `<span class="jcount">${q.cpt}</span>` : ''}</div>${ligne}`;
 }
 // Matchs joués, du plus récent au plus ancien, avec le résultat
