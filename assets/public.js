@@ -135,7 +135,7 @@ const CK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="
 function menuHtml(ts) {
   const full = MY.length >= 2, grp = (titre, l) => l.length ? `<p class="eqmg">${titre}</p>` + l.map(t => { const on = MY.includes(t.team), off = !on && full;
     return `<button type="button" class="eqmi${off ? ' off' : ''}" data-pick="${esc(t.team)}" aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''}><span class="eqcb" aria-hidden="true">${on ? CK : ''}</span><span class="eqdot" style="background:${acc(shade(t.k, t.team))}"></span>${esc(code(t.team))}</button>`; }).join('') : '';
-  return `<p class="eqmt">Mes équipes <span>deux au plus</span></p>${grp('Seniors', ts.filter(t => t.k === 'N2' || t.k === 'SEN'))}${grp('Jeunes', ts.filter(t => t.k !== 'N2' && t.k !== 'SEN'))}<a class="eqmi eqall" href="#calendrier">Voir tout le club</a>`;
+  return `<div class="eqgrab" data-grab></div><p class="eqmt">Mes équipes <span>deux au plus</span></p>${grp('Seniors', ts.filter(t => t.k === 'N2' || t.k === 'SEN'))}${grp('Jeunes', ts.filter(t => t.k !== 'N2' && t.k !== 'SEN'))}<a class="eqmi eqall" href="#calendrier">Voir tout le club</a>`;
 }
 const VACS = CONGES.filter(c => /^Vacances/.test(c.m));
 const croix = id => `<button type="button" class="infox" data-lu="${esc(id)}" aria-label="Masquer cette information" title="Masquer">×</button>`;
@@ -162,6 +162,7 @@ function entete(ts) {
   $('#eqb').className = 'eqb' + (multi ? ' mult' : '');
   $('#eqb').innerHTML = enteteHtml(teams, multi ? null : prochainEq(teams, UP, TODAY), TODAY, { cats, code, open: MENU, stats: statsEquipes(teams, UP, TODAY) });
   $('#eqmenu').innerHTML = menuHtml(ts); $('#eqmenu').hidden = !MENU; $('#eqscrim').hidden = !MENU;
+  document.body.style.overflow = MENU && MOB.matches ? 'hidden' : '';
   return { teams, cats };
 }
 function equipe() {
@@ -169,7 +170,7 @@ function equipe() {
   MY = MY.filter(x => ts.some(t => t.team === x));
   tabLabel();
   const pick = !MY.length;
-  if (pick) { MENU = false; $('#eqmenu').hidden = true; $('#eqscrim').hidden = true; }
+  if (pick) { MENU = false; $('#eqmenu').hidden = true; $('#eqscrim').hidden = true; if (!$('#fsheet').classList.contains('open')) document.body.style.overflow = ''; }
   $('#eqpick').hidden = !pick; $('#eqpage').hidden = pick;
   if (pick) { $('#eqpick').innerHTML = pickerHtml(ts); return; }
   const { teams, cats } = entete(ts);
@@ -264,6 +265,15 @@ $('#fscrim').addEventListener('click', closeSheet);
   g.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = `translateY(${dy}px)`; });
   const end = () => { if (y0 === null) return; y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (dy > 70 || dy < 6) closeSheet(); };
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
+// Sélecteur d'équipes (téléphone) : même geste que les filtres, on tire la poignée vers le bas (ou on la touche) pour refermer
+{
+  const m = $('#eqmenu'); let y0 = null, dy = 0, g = null;
+  const fermer = () => { MENU = false; entete(teamsAll()); const b = $('#eqb [data-menu]'); if (b) b.focus({ preventScroll: true }); };
+  m.addEventListener('pointerdown', e => { g = e.target.closest('.eqgrab'); if (!g) return; y0 = e.clientY; dy = 0; m.style.transition = 'none'; g.setPointerCapture(e.pointerId); });
+  m.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); m.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 === null) return; y0 = null; m.style.transition = ''; m.style.transform = ''; if (dy > 70 || dy < 6) fermer(); };
+  m.addEventListener('pointerup', end); m.addEventListener('pointercancel', end);
 }
 $('#fgo').addEventListener('click', () => { closeSheet(); window.scrollTo({ top: 0 }); });
 const resetF = () => { Object.assign(F, { cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }); save(); bars(); planning(); };
