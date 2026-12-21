@@ -212,8 +212,16 @@ test('créneaux proposés : les plus jeunes passent en premier (U11B à 14h puis
   for (const L of [[b, a], [a, b]]) { // l'ordre d'entrée ne compte pas
     const { sug } = analyse([...L, r1ext], [], TODAY);
     assert.equal(sug[b.code].d, SAT); assert.equal(sug[b.code].t, 14 * 60, 'U11B à 14h');
-    assert.equal(sug[a.code].d, SAT); assert.equal(sug[a.code].t, 15 * 60, 'U13A à 15h, juste après');
+    assert.equal(sug[a.code].d, SAT); assert.equal(sug[a.code].t, 15 * 60 + 15, 'U13A à 15h15 : U11B garde sa durée de confort (1h15)');
   }
+});
+test('créneaux proposés : durée de confort, puis minimum si le confort ne passe pas', () => {
+  const m = undated({ rec: 'ASA MAISONS ALFORT HB 2', sem: '2027-01' }); // U11B : confort 1h15, minimum 1h
+  const x = analyse([m], [], TODAY), b = Object.values(x.booked).flat().find(([, , o]) => o.code === m.code);
+  assert.equal(b[1] - b[0], 75, 'U11 : 1h15 sans contrainte');
+  const ind = [{ d: SAT, de: '15:00', m: 'test' }]; // Palais indisponible dès 15h : 14h-15h reste possible au minimum
+  const y = analyse([m], ind, TODAY), s = y.sug[m.code], c = Object.values(y.booked).flat().find(([, , o]) => o.code === m.code);
+  assert.equal(s.d, SAT); assert.equal(s.t, 14 * 60); assert.equal(c[1] - c[0], 60, 'repli sur 1h');
 });
 test('créneaux proposés : dans une catégorie, B avant A', () => {
   const [b2, a1] = ['2', ''].map(n => undated({ rec: ('ASA MAISONS ALFORT HB ' + n).trim(), sem: '2027-01', h: '' }));

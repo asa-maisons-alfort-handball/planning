@@ -10,7 +10,8 @@ export const JETON_EXPIRE = '2027-12-08';
 /* ---------- Réglages (Gilles, 06/12/2026) ---------- */
 export const PLAGES = { 6: [9 * 60, 22 * 60 + 30], 0: [9 * 60, 18 * 60] }; // samedi 9h-22h30, dimanche 9h-18h
 export const LATE = k => k === 'SEN' || k === 'N2';                       // samedi : jusqu'à 23h si un match senior commence à 21h
-export const DUR = { U11: 60, U13: 75, U15: 90, U18: 120, SEN: 120, N2: 120 }; // durée de créneau (tableau Planification)
+export const DUR = { U11: 60, U13: 75, U15: 90, U18: 120, SEN: 120, N2: 120 }; // durée de créneau : minimums incompressibles (tableau Planification)
+export const DUR_CONFORT = { U11: 75, U13: 90, U15: 105, U18: 120, SEN: 120, N2: 120 }; // créneau proposé quand rien ne contraint (fiche du Comité 94, arrondie au quart d'heure ; validé par Gilles le 21/12/2026)
 // Enchaînement serré (décidé le 20/12/2026), page d'équipe avec deux équipes suivies : le second match de la journée est signalé
 // s'il commence avant la fin estimée du premier (coup d'envoi + durée `DUR` de la catégorie) augmentée d'une marge, en minutes ;
 // la marge dépend du lieu du premier match. Même heure : toujours signalé. Valeurs de départ, à confirmer avec Gilles.

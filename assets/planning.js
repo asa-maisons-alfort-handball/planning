@@ -1,4 +1,4 @@
-import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS, ORDRE_AGE } from './reglages.js';
+import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS, ORDRE_AGE, DUR_CONFORT } from './reglages.js';
 import { add, dow, monOf, fds, hm, mins, JOURS } from './dates.js';
 import { nice, hh } from './texte.js';
 // Planification : règles horaires, contraintes des entraîneurs, conflits, créneaux proposés
@@ -79,17 +79,21 @@ export function analyse(UP, IND, TODAY, ENT) {
     const sat = add(monOf(m.wk), 5), cs = C(m.team), pref = cs.find(c => c.type === 'prefere'), ev = cs.filter(c => c.type === 'eviter');
     const days = pref && pref.jour === 0 ? [add(sat, 1), sat] : [sat, add(sat, 1)];
     let found = null;
+    // Au sein d'une journée : créneau de confort d'abord, puis le minimum incompressible si rien n'est possible (le samedi passe avant le dimanche, comme avant)
+    const durs = (DUR_CONFORT[m.k] || m.dur) > m.dur ? [DUR_CONFORT[m.k], m.dur] : [m.dur];
     const essai = strict => {
       for (const d of days) {
         if (ind.has(d) || d < TODAY) continue;
         const p = PLAGES[dow(d)], r = (RULES[dow(d)] || {})[m.k]; if (!p || !r) continue;
-        const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - m.dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
-        for (let t = lo; t <= hi; t += 15) {
-          if ((booked[d] || []).some(b => t < b[1] && t + m.dur > b[0])) continue;
-          if (!horsPart(d, t, m.dur)) continue;
-          if (ev.some(c => evite(c, UP, d, t, m.dur))) continue;
-          if (strict && pref && !prefOk(pref, d, t)) continue;
-          return { d, t };
+        for (const dur of durs) {
+          const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
+          for (let t = lo; t <= hi; t += 15) {
+            if ((booked[d] || []).some(b => t < b[1] && t + dur > b[0])) continue;
+            if (!horsPart(d, t, dur)) continue;
+            if (ev.some(c => evite(c, UP, d, t, dur))) continue;
+            if (strict && pref && !prefOk(pref, d, t)) continue;
+            return { d, t, dur };
+          }
         }
       }
       return null;
@@ -106,7 +110,7 @@ export function analyse(UP, IND, TODAY, ENT) {
         found.note = (found.note ? found.note + ' ; ' : '') + (os.length ? 'compatible avec ' + os.map(o => o.team + ' ' + fds(o.le) + ' ' + hm(o.t) + (o.home && o.pds ? ' au Palais' : ' à ' + nice(o.ville || o.salle || '?'))).join(', ')
           : ev.map(c => { const last = UP.filter(o => o.team === c.avec).map(o => o.wk).sort().pop() || ''; if (m.wk > last) inc.push(c.avec); return m.wk > last ? 'calendrier ' + c.avec + ' pas encore publié pour cette semaine' : 'pas de match ' + c.avec + ' ce week-end'; }).join(' ; ')); }
       found.inc = [...new Set(inc)]; found.team = m.team; found.sv = !!(found.sv || found.inc.length);
-      (booked[found.d] = booked[found.d] || []).push([found.t, found.t + m.dur, { ...m, sug: 1, sv: found.sv }]);
+      (booked[found.d] = booked[found.d] || []).push([found.t, found.t + found.dur, { ...m, sug: 1, sv: found.sv }]);
     }
     return found;
   };
