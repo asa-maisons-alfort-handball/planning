@@ -1309,7 +1309,7 @@ body:not(.pub){--avert:#b4540f}
 
 /* En-tête de la page d'équipe (décidé le 20/12/2026) : bandeau à la couleur de l'équipe (--eqbg et --eqfg posées par public.js ; noir
    pour deux équipes, avec un liseré de la couleur de chaque équipe), liste à cocher sous le nom, sous-onglets collés en haut au défilement */
-#eqpage{--eqbg:#2a2a2a;--eqfg:#fff}
+#eqpage{--eqbg:#3d4b61;--eqfg:#fff}
 .eqhw{position:relative}
 .eqb{background:var(--eqbg);color:var(--eqfg);border-radius:3px 3px 0 0;padding:0 20px}
 .eqstripe{display:flex;height:4px;margin:0 -20px;border-radius:3px 3px 0 0;overflow:hidden}
@@ -1330,10 +1330,10 @@ body:not(.pub){--avert:#b4540f}
 .eqnx .eqd::after,.eqnx .eqv::after{content:"·";margin:0 6px;opacity:.6;font:400 14px Roboto,sans-serif}
 .eqbr{display:none}
 .eqnx .eqp a{color:inherit;font-weight:700}
-.eqsub{position:sticky;top:0;z-index:20;display:flex;height:44px;margin-bottom:18px;background:var(--eqbg);color:var(--eqfg);border-radius:0 0 3px 3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.eqsub{position:sticky;top:0;z-index:20;display:flex;height:44px;margin-bottom:18px;background:color-mix(in srgb,var(--eqbg),#fff 14%);color:var(--eqfg);border-radius:0 0 3px 3px}
 .eqsub button{flex:none;height:100%;padding:0 26px;border:0;background:none;color:inherit;opacity:.72;font:500 16px var(--disp);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
 .eqsub button:hover{opacity:1}
-.eqsub button[aria-selected=true]{opacity:1;box-shadow:inset 0 -3px 0 currentColor}
+.eqsub button[aria-selected=true]{opacity:1;background:color-mix(in srgb,var(--eqbg),#000 22%)}
 @media (min-width:700px){
  .eqsub{top:44px}
 }

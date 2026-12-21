@@ -157,7 +157,7 @@ const suivies = ts => MY.slice().sort((a, b) => ts.findIndex(t => t.team === a) 
 // Bandeau (couleur de l'équipe, noir pour deux équipes), liste à cocher et sous-onglets, qui prennent les mêmes couleurs
 function entete(ts) {
   const teams = suivies(ts), multi = teams.length > 1, cats = Object.fromEntries(ts.map(t => [t.team, t.k]));
-  const s = multi ? ['#2a2a2a', '#fff'] : shade(cats[teams[0]], teams[0]);
+  const s = multi ? ['#3d4b61', '#fff'] : shade(cats[teams[0]], teams[0]);
   $('#eqpage').style.setProperty('--eqbg', s[0]); $('#eqpage').style.setProperty('--eqfg', s[1]);
   $('#eqb').className = 'eqb' + (multi ? ' mult' : '');
   $('#eqb').innerHTML = enteteHtml(teams, multi ? null : prochainEq(teams, UP, TODAY), TODAY, { cats, code, open: MENU, stats: statsEquipes(teams, UP, TODAY) });
