@@ -1,4 +1,4 @@
-import { fds, hm } from './dates.js';
+import { fds, hm, add, monOf } from './dates.js';
 import { enrich, aScore } from './rencontres.js';
 // Imports Gesthand : différences entre deux imports, message WhatsApp, salles reprises des anciennes listes
 
@@ -58,4 +58,23 @@ export function waText(CH, url) {
 export function keepPlaces(oldUp, oldPast, newPast) {
   const src = new Map([...oldPast, ...oldUp].filter(m => m.code && m.salle).map(m => [m.code, m]));
   return newPast.map(m => m.salle || !src.has(m.code) ? m : { ...m, salle: src.get(m.code).salle, adr: src.get(m.code).adr, cp: src.get(m.code).cp, ville: src.get(m.code).ville });
+}
+// Dates limites de saisie (export Gesthand « EXPORT AGENDA », sans code de match) : un match est reconnu par sa compétition
+// (l'export y ajoute la saison), sa journée, le club qui reçoit et le visiteur. `lignes` : [{ comp, j, rec, vis, lim }].
+const cle = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+// Rend { code: date limite } pour les matchs à domicile de `up` ; `avant` (déjà connues) est gardé pour les matchs absents du fichier
+export function majLimites(avant, lignes, up) {
+  const out = {};
+  for (const m of up) {
+    if (!m.code || !enrich(m).home) continue;
+    const dates = new Set(lignes.filter(l => l.lim && cle(l.j) === cle(m.j) && cle(l.rec) === cle(m.rec) && cle(l.vis) === cle(m.vis) && cle(l.comp).startsWith(cle(m.comp))).map(l => l.lim));
+    if (dates.size === 1) out[m.code] = [...dates][0];
+    else if (avant && avant[m.code]) out[m.code] = avant[m.code];
+  }
+  return out;
+}
+// Date limite d'un match à conclure : celle de Gesthand, sinon estimée à 3 semaines avant le samedi de la journée
+export function limiteSaisie(m, limites) {
+  const lue = limites && limites[m.code];
+  return lue ? { d: lue, estimee: false } : { d: add(add(monOf(m.wk), 5), -21), estimee: true };
 }

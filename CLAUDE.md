@@ -24,6 +24,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 ## Règles
 - Avant toute modification : `git pull --rebase`. Le dépôt doit être attaché à la session avec l'accès « push ».
 - Un réglage de saison va dans `reglages.js`, nulle part ailleurs (un test vérifie l'adresse du site, le jeton et les vacances).
+- Dates limites de saisie : importées du fichier Gesthand « EXPORT AGENDA » (onglet Importer) dans `settings.json` (`limites` : code du match → date ; l'export n'a pas de code, voir `majLimites` dans `imports.js`). Sans date lue, estimation à 3 semaines, marquée « estimé ».
 - Enregistrer `settings.json` uniquement par `saveSettings({ CLÉ: valeur }, message, texteOk)` : l'état `S` n'est modifié qu'une fois l'enregistrement accepté.
 - Garde-fou d'écrasement : `commitOnline` refuse (409) si un fichier de `data/` a changé sur `main` depuis la lecture ; l'envoi hors ligne passe `force`.
 - Variables locales : ne pas reprendre les noms des clés de `S` (TOKEN, ST, IND, MAIR, COA, DEM, BIL…).

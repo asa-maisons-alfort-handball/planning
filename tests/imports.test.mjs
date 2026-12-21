@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { raw } from './helpers.mjs';
-import { diff, waText, changementsRecents, cumulerChangements } from '../assets/model.js';
+import { diff, waText, changementsRecents, cumulerChangements, majLimites, limiteSaisie } from '../assets/model.js';
 
 const old = (o = {}) => raw({ code: 'A1', ...o });
 
@@ -62,4 +62,19 @@ test('Mon équipe : les changements des imports successifs s\'accumulent, chacun
   assert.deepEqual(changementsRecents(CH, ['U18A'], '2026-12-22', 6).map(x => x.ty), ['modif', 'conclu'], 'un match modifié remplace son ancienne information');
   assert.deepEqual(changementsRecents(CH, ['U18A'], '2026-12-28', 6).map(x => x.ty), ['modif'], 'le « date fixée » du 21/12 a 7 jours : disparu ; celui du 22/12 reste');
   assert.equal(cumulerChangements(CH, [], '2026-12-30T10:00:00Z', 6).length, 0, 'tout est périmé');
+});
+
+test('dates limites de saisie : match reconnu sans code, saison ignorée, anciennes gardées', () => {
+  const m = { code: 'L1', comp: 'championnat -11 ans masculins', j: '5', rec: 'ASA MAISONS-ALFORT HB', vis: 'THIAIS HBC 2', sem: '2027-03', le: '', h: '' };
+  const l = { comp: 'CHAMPIONNAT -11 ANS MASCULINS 2026-2027', j: '5', rec: 'ASA MAISONS-ALFORT HB', vis: 'THIAIS HBC 2', lim: '2027-01-02' };
+  assert.deepEqual(majLimites(null, [l], [m]), { L1: '2027-01-02' });
+  assert.deepEqual(majLimites(null, [{ ...l, j: '6' }, { ...l, vis: 'THIAIS HBC' }], [m]), {}, 'autre journée ou autre équipe');
+  assert.deepEqual(majLimites(null, [l, { ...l, lim: '2027-01-09' }], [m]), {}, 'deux dates différentes : on ne choisit pas');
+  assert.deepEqual(majLimites({ L1: '2027-01-02', X: '2027-01-02' }, [], [m]), { L1: '2027-01-02' }, 'gardée, disparus retirés');
+  assert.deepEqual(majLimites(null, [{ ...l, rec: 'THIAIS HBC 2', vis: m.rec }], [{ ...m, rec: 'THIAIS HBC 2', vis: m.rec }]), {}, 'extérieur ignoré');
+});
+test('date limite d\'un match : celle de Gesthand, sinon 3 semaines avant', () => {
+  const m = { code: 'L1', wk: '2027-03' };
+  assert.deepEqual(limiteSaisie(m, { L1: '2026-12-01' }), { d: '2026-12-01', estimee: false });
+  assert.deepEqual(limiteSaisie(m, null), { d: '2027-01-02', estimee: true });
 });
