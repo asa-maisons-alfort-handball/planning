@@ -8,7 +8,7 @@ export function diff(oldUp, newUp, oldPast, newPast) {
   for (const n of newUp.map(enrich)) {
     if (!n.code) continue; const o = O.get(n.code);
     const when = n.dated ? `${fds(n.le)} à ${hm(n.t)}${n.home ? ' · ' + (n.salle || 'Palais des Sports') : ''}` : '';
-    const base = { k: n.k, team: n.team, opp: n.opp, home: n.home, le: n.le || '' };
+    const base = { k: n.k, team: n.team, opp: n.opp, home: n.home, le: n.le || '', code: n.code };
     if (!o) { if (n.dated) items.push({ ty: 'nouveau', ...base, txt: when }); }
     else if (!o.le && n.le) items.push({ ty: 'conclu', ...base, txt: when });
     else if (o.le && (o.le !== n.le || o.h !== n.h)) items.push({ ty: 'modif', ...base, txt: n.dated ? when + ` (avant : ${fds(o.le)} à ${o.h})` : 'date retirée, à reconclure' });
@@ -20,12 +20,22 @@ export function diff(oldUp, newUp, oldPast, newPast) {
   }
   return { items, results };
 }
-// Changements d'un import à afficher sur « Mon équipe » : équipes suivies, import de `jours` jours au plus, match pas encore passé, pas déjà masqué (`lus`)
+// Changements de « Mon équipe » : on garde ceux des derniers imports (`cumul`, chacun avec la date `at` de son import), pas seulement ceux du dernier.
+// Les fichiers d'avant (sans `cumul`) sont lus comme un seul import. Le message WhatsApp n'utilise pas cette liste (il lit `items`, le dernier import).
+const datés = CH => {
+  const at0 = CH && CH.at ? CH.at.slice(0, 10) : '';
+  return (CH && Array.isArray(CH.cumul) ? CH.cumul : (CH && CH.items) || []).map(c => { const at = c.at || at0; return { ...c, at, le: c.le || dateDuTexte(c.txt, at) }; }).filter(c => c.at);
+};
+const age = (today, at) => (Date.parse(today) - Date.parse(at)) / 864e5;
+// Liste à écrire dans `cumul` après un import : les nouveautés, puis les anciennes de `jours` jours au plus (un match modifié remplace son ancienne information)
+export function cumulerChangements(ancien, items, at, jours) {
+  const jour = at.slice(0, 10), codes = new Set(items.map(c => c.code).filter(Boolean));
+  return [...items.map(c => ({ ...c, at: jour })), ...datés(ancien).filter(c => age(jour, c.at) <= jours && !(c.le && c.le < jour) && !(c.code && codes.has(c.code)))];
+}
+// À afficher : équipes suivies, import de `jours` jours au plus, match pas encore passé, pas déjà masqué (`lus`) ; le plus récent d'abord
 export function changementsRecents(CH, teams, today, jours, lus = []) {
-  const at = CH && CH.at ? CH.at.slice(0, 10) : '';
-  if (!at || (Date.parse(today) - Date.parse(at)) / 864e5 > jours) return [];
-  return (CH.items || []).filter(c => teams.includes(c.team)).map(c => ({ ...c, id: [at, c.ty, c.team, c.opp].join('|'), le: c.le || dateDuTexte(c.txt, at) }))
-    .filter(c => !(c.le && c.le < today) && !lus.includes(c.id));
+  return datés(CH).filter(c => teams.includes(c.team) && age(today, c.at) <= jours).map(c => ({ ...c, id: [c.at, c.ty, c.team, c.opp].join('|') }))
+    .filter(c => !(c.le && c.le < today) && !lus.includes(c.id)).sort((a, b) => b.at.localeCompare(a.at));
 }
 // Anciens imports sans date au format machine : « sam. 19/12 à 17:00 » → 2026-12-19 (année de l'import, ou la suivante si le mois est plus petit)
 function dateDuTexte(txt, at) {

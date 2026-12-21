@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { raw } from './helpers.mjs';
-import { diff, waText, changementsRecents } from '../assets/model.js';
+import { diff, waText, changementsRecents, cumulerChangements } from '../assets/model.js';
 
 const old = (o = {}) => raw({ code: 'A1', ...o });
 
@@ -48,4 +48,18 @@ test('changements affichés sur Mon équipe : 6 jours, match pas passé, pas mas
   assert.deepEqual(ids('2026-12-20', [changementsRecents(CH, ['U18A'], '2026-12-20', 6)[0].id]), [], 'masqué par le visiteur');
   assert.deepEqual(changementsRecents(CH, ['U11A'], '2026-12-20', 6).map(c => c.opp), ['Autre'], 'autres équipes ignorées');
   assert.deepEqual(changementsRecents({}, ['U18A'], '2026-12-20', 6), []);
+});
+
+test('Mon équipe : les changements des imports successifs s\'accumulent, chacun jusqu\'à 6 jours', () => {
+  const a = { ty: 'nouveau', team: 'U18A', opp: 'Nogent', home: true, le: '2027-01-30', code: 'N1', txt: 'sam. 30/01 à 17:00' };
+  const b = { ty: 'conclu', team: 'U18A', opp: 'Stella', home: false, le: '2027-01-09', code: 'S1', txt: 'sam. 09/01 à 14:30' };
+  const c = { ty: 'modif', team: 'U18A', opp: 'Nogent', home: true, le: '2027-01-30', code: 'N1', txt: 'sam. 30/01 à 18:00 (avant : sam. 30/01 à 17:00)' };
+  let CH = { at: '2026-12-19T10:00:00Z', items: [a], results: [] }; // ancien fichier, sans cumul
+  CH = { at: '2026-12-21T10:00:00Z', items: [b], cumul: cumulerChangements(CH, [b], '2026-12-21T10:00:00Z', 6) };
+  assert.deepEqual(changementsRecents(CH, ['U18A'], '2026-12-21', 6).map(x => x.opp), ['Stella', 'Nogent'], 'nouveautés d\'abord, anciennes gardées');
+  assert.equal(CH.items.length, 1, '`items` (message WhatsApp) reste celui du dernier import');
+  CH = { at: '2026-12-22T10:00:00Z', items: [c], cumul: cumulerChangements(CH, [c], '2026-12-22T10:00:00Z', 6) };
+  assert.deepEqual(changementsRecents(CH, ['U18A'], '2026-12-22', 6).map(x => x.ty), ['modif', 'conclu'], 'un match modifié remplace son ancienne information');
+  assert.deepEqual(changementsRecents(CH, ['U18A'], '2026-12-28', 6).map(x => x.ty), ['modif'], 'le « date fixée » du 21/12 a 7 jours : disparu ; celui du 22/12 reste');
+  assert.equal(cumulerChangements(CH, [], '2026-12-30T10:00:00Z', 6).length, 0, 'tout est périmé');
 });

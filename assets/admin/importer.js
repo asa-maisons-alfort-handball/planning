@@ -1,4 +1,5 @@
-import { keepPlaces, esc, hm, mn, pad, diff, cleanCode } from '../model.js';
+import { keepPlaces, esc, hm, mn, pad, diff, cleanCode, cumulerChangements } from '../model.js';
+import { JOURS_CHANGEMENTS } from '../reglages.js';
 import { $, S, app, say, commit, local, avecBilan } from './core.js';
 
 /* ---------- import ---------- */
@@ -34,7 +35,7 @@ async function onFiles(files) {
   try {
     let nu = null, np = null; for (const f of files) { const r = await readFile(f); if (r.past) np = r.out; else nu = r.out; }
     const d = diff(S.ST.up, nu || S.ST.up, S.ST.past, np), at = new Date().toISOString();
-    S.PENDING = { planning: { up: nu || S.ST.up, past: keepPlaces(S.ST.up, S.ST.past, np || S.ST.past), importedAt: at }, changes: { at, items: nu ? d.items : [], results: d.results }, names: files.map(f => f.name) };
+    S.PENDING = { planning: { up: nu || S.ST.up, past: keepPlaces(S.ST.up, S.ST.past, np || S.ST.past), importedAt: at }, changes: { at, items: nu ? d.items : [], results: d.results, cumul: cumulerChangements(S.CH, nu ? d.items : [], at, JOURS_CHANGEMENTS) }, names: files.map(f => f.name) };
     const g = ty => S.PENDING.changes.items.filter(x => x.ty === ty).length;
     $('#prev').innerHTML = `<div class="prev"><h3 class="t3g">Prêt à publier</h3>
      <p>${nu ? `<b>${nu.length}</b> rencontres à venir` : 'Rencontres à venir : inchangées'} · ${np ? `<b>${np.length}</b> rencontres passées` : 'rencontres passées : inchangées'}</p>

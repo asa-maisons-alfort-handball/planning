@@ -143,9 +143,9 @@ function alertesEq(teams) {
   const out = [], lus = store.get('lus') || [], v = VACS.find(c => c.du <= TODAY && TODAY <= c.au);
   if (v && !lus.includes('vac|' + v.du)) { const d = D(v.au); out.push(`<p class="info">${esc(v.m)} jusqu'au ${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : vérifiez les entraînements auprès du coach.${croix('vac|' + v.du)}</p>`); }
   // derniers changements du calendrier de l'équipe : import de JOURS_CHANGEMENTS jours au plus, match pas encore passé, pas masqué par le visiteur (✕, mémorisé sur cet appareil)
-  const TY = { nouveau: 'nouveau match', conclu: 'date fixée', modif: 'changement' }, d = D((CHG.at || '').slice(0, 10) || TODAY);
-  for (const c of changementsRecents(CHG, teams, TODAY, JOURS_CHANGEMENTS, lus))
-    out.push(`<p class="info"><b>${esc(TY[c.ty] || 'changement')}</b>${teams.length > 1 ? ' · ' + esc(code(c.team)) : ''} ${c.home ? 'contre' : 'à'} ${esc(c.opp)} : ${esc(String(c.txt || '').replace(/ · .*$/, ''))} <span class="note">(${d.getUTCDate()} ${MOIS[d.getUTCMonth()]})</span>${croix(c.id)}</p>`);
+  const TY = { nouveau: 'nouveau match', conclu: 'date fixée', modif: 'changement' };
+  for (const c of changementsRecents(CHG, teams, TODAY, JOURS_CHANGEMENTS, lus)) { const d = D(c.at);
+    out.push(`<p class="info"><b>${esc(TY[c.ty] || 'changement')}</b>${teams.length > 1 ? ' · ' + esc(code(c.team)) : ''} ${c.home ? 'contre' : 'à'} ${esc(c.opp)} : ${esc(String(c.txt || '').replace(/ · .*$/, ''))} <span class="note">(${d.getUTCDate()} ${MOIS[d.getUTCMonth()]})</span>${croix(c.id)}</p>`); }
   return out.join('');
 }
 // ✕ : mémorise l'information comme lue sur cet appareil (60 derniers identifiants gardés)

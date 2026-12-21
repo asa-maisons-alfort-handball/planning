@@ -3,7 +3,8 @@
 // Met à jour data/planning.json et data/changes.json, puis affiche le message WhatsApp.
 // Sort avec le code 3 s'il n'y a aucune différence (rien à publier).
 import { readFileSync, writeFileSync } from 'node:fs';
-import { diff, waText, keepPlaces, majArchive, today, SITE } from '../assets/model.js';
+import { diff, waText, keepPlaces, majArchive, today, SITE, cumulerChangements } from '../assets/model.js';
+import { JOURS_CHANGEMENTS } from '../assets/reglages.js';
 
 const patch = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const cur = JSON.parse(readFileSync('data/planning.json', 'utf8'));
@@ -16,7 +17,8 @@ if (!n(patch.up) && !n(patch.past)) { console.log('Aucun changement dans Gesthan
 const up = apply(cur.up, patch.up), past = keepPlaces(cur.up, cur.past, apply(cur.past, patch.past));
 if (patch.total && (up.length !== patch.total.up || past.length !== patch.total.past)) { console.error('Nombre de rencontres incohérent, import annulé.'); process.exit(1); }
 const at = new Date().toISOString(), d = diff(cur.up, up, cur.past, past);
-const changes = { at, items: d.items, results: d.results };
+let avant = {}; try { avant = JSON.parse(readFileSync('data/changes.json', 'utf8')); } catch { }
+const changes = { at, items: d.items, results: d.results, cumul: cumulerChangements(avant, d.items, at, JOURS_CHANGEMENTS) };
 writeFileSync('data/planning.json', JSON.stringify({ up, past, importedAt: at }, null, 1) + '\n');
 writeFileSync('data/changes.json', JSON.stringify(changes, null, 1) + '\n');
 let H = { imports: [] }; try { H = JSON.parse(readFileSync('data/imports.json', 'utf8')); } catch { }
