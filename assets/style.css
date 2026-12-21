@@ -1367,6 +1367,9 @@ body:not(.pub){--avert:#b4540f}
  .eqmenu{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:80vh;border-radius:6px 6px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
 }
 #eqalerts .info,#eqalerts .warn{margin:10px 0 0}
+#eqalerts .info{position:relative;padding-right:40px}
+.infox{position:absolute;top:0;right:0;width:36px;height:100%;min-height:36px;border:0;background:none;color:inherit;opacity:.45;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+.infox:hover,.infox:focus-visible{opacity:1}
 
 /* Matchs : à venir, derniers résultats, puis tous les matchs joués */
 #eqm:not([hidden]){display:flex;flex-direction:column}

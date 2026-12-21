@@ -8,7 +8,7 @@ export function diff(oldUp, newUp, oldPast, newPast) {
   for (const n of newUp.map(enrich)) {
     if (!n.code) continue; const o = O.get(n.code);
     const when = n.dated ? `${fds(n.le)} à ${hm(n.t)}${n.home ? ' · ' + (n.salle || 'Palais des Sports') : ''}` : '';
-    const base = { k: n.k, team: n.team, opp: n.opp, home: n.home };
+    const base = { k: n.k, team: n.team, opp: n.opp, home: n.home, le: n.le || '' };
     if (!o) { if (n.dated) items.push({ ty: 'nouveau', ...base, txt: when }); }
     else if (!o.le && n.le) items.push({ ty: 'conclu', ...base, txt: when });
     else if (o.le && (o.le !== n.le || o.h !== n.h)) items.push({ ty: 'modif', ...base, txt: n.dated ? when + ` (avant : ${fds(o.le)} à ${o.h})` : 'date retirée, à reconclure' });
@@ -19,6 +19,19 @@ export function diff(oldUp, newUp, oldPast, newPast) {
     results.push({ k: n.k, team: n.team, opp: n.opp, home: n.home, txt: `${a} – ${b}` });
   }
   return { items, results };
+}
+// Changements d'un import à afficher sur « Mon équipe » : équipes suivies, import de `jours` jours au plus, match pas encore passé, pas déjà masqué (`lus`)
+export function changementsRecents(CH, teams, today, jours, lus = []) {
+  const at = CH && CH.at ? CH.at.slice(0, 10) : '';
+  if (!at || (Date.parse(today) - Date.parse(at)) / 864e5 > jours) return [];
+  return (CH.items || []).filter(c => teams.includes(c.team)).map(c => ({ ...c, id: [at, c.ty, c.team, c.opp].join('|'), le: c.le || dateDuTexte(c.txt, at) }))
+    .filter(c => !(c.le && c.le < today) && !lus.includes(c.id));
+}
+// Anciens imports sans date au format machine : « sam. 19/12 à 17:00 » → 2026-12-19 (année de l'import, ou la suivante si le mois est plus petit)
+function dateDuTexte(txt, at) {
+  const m = /(\d{2})\/(\d{2})/.exec(String(txt || '')); if (!m) return '';
+  const an = +at.slice(0, 4) + (+m[2] < +at.slice(5, 7) ? 1 : 0);
+  return `${an}-${m[2]}-${m[1]}`;
 }
 export function waText(CH, url) {
   if (!CH || !CH.at) return 'Le message sera prêt après le prochain import.';

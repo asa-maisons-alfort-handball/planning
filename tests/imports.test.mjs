@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { raw } from './helpers.mjs';
-import { diff, waText } from '../assets/model.js';
+import { diff, waText, changementsRecents } from '../assets/model.js';
 
 const old = (o = {}) => raw({ code: 'A1', ...o });
 
@@ -30,4 +30,22 @@ test('message WhatsApp', () => {
   assert.match(t, /\*Nouveaux matchs\*/); assert.match(t, /\*Changements\*/); assert.match(t, /U11A contre X/); assert.match(t, /Seniors D1 à Y/); assert.match(t, /https:\/\/site\/$/);
   assert.match(waText({ at: CH.at, items: [], results: [] }, 'u'), /Pas de changement/);
   assert.match(waText({ at: '', items: [], results: [] }), /prêt après le prochain import/);
+});
+
+test('diff : la date du match est gardée dans le changement', () => {
+  assert.equal(diff([], [raw({ code: 'D1', le: '2027-01-09' })], [], []).items[0].le, '2027-01-09');
+});
+test('changements affichés sur Mon équipe : 6 jours, match pas passé, pas masqué', () => {
+  const CH = { at: '2026-12-19T12:18:12Z', items: [
+    { ty: 'nouveau', team: 'U18A', opp: 'Nogent', home: true, txt: 'sam. 19/12 à 17:00 · PALAIS' },
+    { ty: 'conclu', team: 'U18A', opp: 'Stella', home: false, txt: 'sam. 09/01 à 14:30' },
+    { ty: 'conclu', team: 'U11A', opp: 'Autre', home: false, le: '2027-01-16', txt: 'sam. 16/01 à 14:00' }] };
+  const ids = (today, lus) => changementsRecents(CH, ['U18A'], today, 6, lus).map(c => c.opp);
+  assert.deepEqual(ids('2026-12-19'), ['Nogent', 'Stella']);
+  assert.deepEqual(ids('2026-12-20'), ['Stella'], 'match passé (date lue dans le texte des anciens imports)');
+  assert.deepEqual(ids('2026-12-25'), ['Stella'], 'jour 6 : encore affiché');
+  assert.deepEqual(ids('2026-12-26'), [], 'jour 7 : disparu');
+  assert.deepEqual(ids('2026-12-20', [changementsRecents(CH, ['U18A'], '2026-12-20', 6)[0].id]), [], 'masqué par le visiteur');
+  assert.deepEqual(changementsRecents(CH, ['U11A'], '2026-12-20', 6).map(c => c.opp), ['Autre'], 'autres équipes ignorées');
+  assert.deepEqual(changementsRecents({}, ['U18A'], '2026-12-20', 6), []);
 });

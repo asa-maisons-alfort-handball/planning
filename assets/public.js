@@ -1,7 +1,7 @@
-import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, sty, dow, nowMin, hh } from './model.js';
+import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh } from './model.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, enteteHtml, statsEquipes, prochainEq, classementHtml } from './ui.js';
 import { vuesEntr } from './entrainements-vues.js';
-import { CONGES, CONTACT, SITE } from './reglages.js';
+import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
 
 const $ = s => document.querySelector(s);
@@ -138,16 +138,18 @@ function menuHtml(ts) {
   return `<p class="eqmt">Mes équipes <span>deux au plus</span></p>${grp('Seniors', ts.filter(t => t.k === 'N2' || t.k === 'SEN'))}${grp('Jeunes', ts.filter(t => t.k !== 'N2' && t.k !== 'SEN'))}<a class="eqmi eqall" href="#calendrier">Voir tout le club</a>`;
 }
 const VACS = CONGES.filter(c => /^Vacances/.test(c.m));
+const croix = id => `<button type="button" class="infox" data-lu="${esc(id)}" aria-label="Masquer cette information" title="Masquer">×</button>`;
 function alertesEq(teams) {
-  const out = [], v = VACS.find(c => c.du <= TODAY && TODAY <= c.au);
-  if (v) { const d = D(v.au); out.push(`<p class="info">${esc(v.m)} jusqu'au ${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : vérifiez les entraînements auprès du coach.</p>`); }
-  // derniers changements du calendrier de l'équipe (import Gesthand de moins d'une semaine)
-  const at = CHG.at ? CHG.at.slice(0, 10) : '', recent = at && (D(TODAY) - D(at)) / 864e5 <= 7;
-  const TY = { nouveau: 'nouveau match', conclu: 'date fixée', modif: 'changement' };
-  if (recent) for (const c of (CHG.items || []).filter(c => teams.includes(c.team))) { const d = D(at);
-    out.push(`<p class="info"><b>${esc(TY[c.ty] || 'changement')}</b>${teams.length > 1 ? ' · ' + esc(code(c.team)) : ''} ${c.home ? 'contre' : 'à'} ${esc(c.opp)} : ${esc(String(c.txt || '').replace(/ · .*$/, ''))} <span class="note">(${d.getUTCDate()} ${MOIS[d.getUTCMonth()]})</span></p>`); }
+  const out = [], lus = store.get('lus') || [], v = VACS.find(c => c.du <= TODAY && TODAY <= c.au);
+  if (v && !lus.includes('vac|' + v.du)) { const d = D(v.au); out.push(`<p class="info">${esc(v.m)} jusqu'au ${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : vérifiez les entraînements auprès du coach.${croix('vac|' + v.du)}</p>`); }
+  // derniers changements du calendrier de l'équipe : import de JOURS_CHANGEMENTS jours au plus, match pas encore passé, pas masqué par le visiteur (✕, mémorisé sur cet appareil)
+  const TY = { nouveau: 'nouveau match', conclu: 'date fixée', modif: 'changement' }, d = D((CHG.at || '').slice(0, 10) || TODAY);
+  for (const c of changementsRecents(CHG, teams, TODAY, JOURS_CHANGEMENTS, lus))
+    out.push(`<p class="info"><b>${esc(TY[c.ty] || 'changement')}</b>${teams.length > 1 ? ' · ' + esc(code(c.team)) : ''} ${c.home ? 'contre' : 'à'} ${esc(c.opp)} : ${esc(String(c.txt || '').replace(/ · .*$/, ''))} <span class="note">(${d.getUTCDate()} ${MOIS[d.getUTCMonth()]})</span>${croix(c.id)}</p>`);
   return out.join('');
 }
+// ✕ : mémorise l'information comme lue sur cet appareil (60 derniers identifiants gardés)
+function masquer(id) { store.set('lus', [...new Set([...(store.get('lus') || []), id])].slice(-60)); equipe(); }
 // Après un changement de sous-onglet, la page repart du haut de l'équipe si les sous-onglets étaient collés en haut (44 px : barre d'onglets figée sur ordinateur)
 const haut = () => { const r = $('#eqpage').getBoundingClientRect(), h = MOB.matches ? 0 : 44; if (r.top < h) window.scrollTo({ top: scrollY + r.top - h }); };
 // Équipes suivies dans l'ordre d'affichage (N2, Seniors, U18, U13, U11 ; A puis B puis C)
@@ -277,7 +279,8 @@ const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open 
 folds();
 document.addEventListener('click', e => {
   if (MENU && (!e.target.closest('#eqmenu,[data-menu]') || e.target.closest('.eqall'))) { MENU = false; if (!$('#eqpage').hidden) entete(teamsAll()); }
-  const t = e.target.closest('[data-pick],[data-menu],[data-sub],[data-pvue],[data-printqr],[data-share]'); if (!t) return;
+  const t = e.target.closest('[data-pick],[data-menu],[data-sub],[data-pvue],[data-printqr],[data-share],[data-lu]'); if (!t) return;
+  if (t.dataset.lu !== undefined) { masquer(t.dataset.lu); return; }
   if (t.dataset.menu !== undefined) { MENU = !MENU; entete(teamsAll()); $('#eqb [data-menu]').focus(); return; }
   if (t.dataset.pick !== undefined) {
     const x = t.dataset.pick, menu = !!t.closest('#eqmenu');
