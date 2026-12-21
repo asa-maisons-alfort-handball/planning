@@ -241,9 +241,10 @@ export function enteteHtml(teams, nx, TODAY, { cats = {}, code = t => t, open = 
     <div class="eqrow">${btn(noms)}<span class="eqstat">${n} match${n > 1 ? 's' : ''} à venir${sr ? ` · <b>${sr} enchaînement${sr > 1 ? 's' : ''} serré${sr > 1 ? 's' : ''}</b>` : ''}</span></div>`;
   }
   const q = nx && quand(nx, TODAY);
-  const ligne = nx ? `<p class="eqnx"><span class="lbl">Prochain match${mention(nx) === 'provisoire' ? ' · provisoire' : ''}</span> <b class="eqd">${q.jour}${q.heure ? ' · ' + q.heure : ''}</b><br class="eqbr"> <span class="eqv">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span> <span class="eqp">${esc(lieuTuile(nx))}${itinLien(nx) ? ' · ' + itinLien(nx) : ''}</span></p>`
+  const prov = nx && mention(nx) === 'provisoire' ? ' · provisoire' : '';
+  const ligne = nx ? `<p class="eqnx"><span class="lbl">Prochain match${prov}</span> <span class="eql1"><b class="eqd">${q.jour}${q.heure ? ' · ' + q.heure : ''}</b> <span class="eqv">${nx.home ? 'contre' : 'à'} ${esc(nx.opp)}</span></span> <span class="eqp"><span class="eqlieu">${esc(lieuTuile(nx))}</span>${itinLien(nx) ? '<span class="eqsep"> · </span>' + itinLien(nx) : ''}</span></p>`
     : '<p class="eqnx"><span class="lbl">Prochain match</span> <b class="eqd">Aucun match fixé</b></p>';
-  return `<div class="eqrow">${btn(esc(code(teams[0])))}${nx ? `<span class="jcount">${q.cpt}</span>` : ''}</div>${ligne}`;
+  return `<div class="eqrow">${btn(esc(code(teams[0])))}${nx ? `<span class="eqr"><span class="lbl eqlm">Prochain match${prov}</span><span class="jcount">${q.cpt}</span></span>` : ''}</div>${ligne}`;
 }
 // Matchs joués, du plus récent au plus ancien, avec le résultat
 export function jouesHtml(done, multi) {

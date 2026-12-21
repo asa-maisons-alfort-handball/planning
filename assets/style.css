@@ -1328,7 +1328,9 @@ body:not(.pub){--avert:#b4540f}
 .eqnx .eqd{font:500 17px var(--disp);text-transform:uppercase}
 .eqnx .eqv{font-weight:700}
 .eqnx .eqd::after,.eqnx .eqv::after{content:"·";margin:0 6px;opacity:.6;font:400 14px Roboto,sans-serif}
-.eqbr{display:none}
+.eqr{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.eqr .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.eqlm{display:none}
 .eqnx .eqp a{color:inherit;font-weight:700}
 .eqsub{position:sticky;top:0;z-index:20;display:flex;height:44px;margin-bottom:18px;background:color-mix(in srgb,var(--eqbg),#fff 14%);color:var(--eqfg);border-radius:0 0 3px 3px}
 .eqsub button{flex:none;height:100%;padding:0 26px;border:0;background:none;color:inherit;opacity:.72;font:500 16px var(--disp);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
@@ -1354,14 +1356,21 @@ body:not(.pub){--avert:#b4540f}
 @media (max-width:699px){
  .eqb{padding:0 14px}
  .eqstripe{margin:0 -14px}
- .eqrow{flex-wrap:wrap}
- .eqname{font-size:21px}
+ .eqrow{flex-wrap:wrap;min-height:40px}
+ .eqname{font-size:21px;min-height:40px}
  .eqstat{flex-basis:100%;margin-top:-8px;padding-bottom:12px;font-size:12px}
  .eqb .jcount{font-size:26px}
- .eqnx{font-size:13px}
+ .eqnx{font-size:13px;line-height:1.35;padding-bottom:9px}
+ .eqnx>.lbl{display:none}
+ .eqlm{display:inline}
+ .eql1,.eqp{display:flex;min-width:0;white-space:nowrap}
+ .eqd{flex:none;margin-right:8px}
+ .eqv,.eqlieu{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .eqsep{flex:none;white-space:pre}
+ .eqp a{flex:none}
+ .eqnx .eqv::after{content:none}
  .eqnx .eqd{font-size:16px}
  .eqnx .eqd::after{content:none}
- .eqbr{display:inline}
  .eqsub button{flex:1 1 0;padding:0 4px}
  .eqscrim:not([hidden]){display:block;position:fixed;inset:0;z-index:55;background:rgba(16,34,58,.45)}
  .eqmenu{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:80vh;border-radius:6px 6px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
