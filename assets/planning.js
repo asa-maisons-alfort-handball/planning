@@ -120,6 +120,9 @@ export function analyse(UP, IND, TODAY, ENT) {
     if (best.mal) { const apresAge = copie(); restaure(avant); const alt = essaiSemaine(L, parContrainte); if (alt.mal < best.mal) best = alt; else restaure(apresAge); }
     for (const [m, f] of best.r) sug[m.code] = f;
   }
+  // affichage de « À conclure » : ordre chronologique du créneau proposé (U11B 14h, U13A 15h, puis U11C le dimanche) ; sans créneau à la fin de la semaine
+  const quand = m => sug[m.code] ? sug[m.code].d + String(sug[m.code].t).padStart(4, '0') : '9';
+  A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || quand(a).localeCompare(quand(b)) || parAge(a, b));
   return { A, clash, sug, booked };
 }
 

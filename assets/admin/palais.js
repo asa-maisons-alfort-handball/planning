@@ -10,7 +10,8 @@ const niveau = m => { const x = S.AN.sug[m.code]; return x ? (x.sv ? 'sv' : 'lb'
 const compteurs = todo => { const n = { lb: 0, sv: 0, sc: 0 }; todo.forEach(m => n[niveau(m)]++);
   return `<span class="sgs">${[['lb', 'sans contrainte'], ['sv', 'à surveiller'], ['sc', 'sans créneau']].filter(([k]) => n[k]).map(([k, t]) => `<span class="sgc ${k}">${dot(k)}${n[k]} ${t}</span>`).join('')}</span>`; };
 // Tableau des matchs à conclure : libres d'abord, puis à surveiller, puis sans créneau ; la colonne coach n'apparaît que s'il y en a un à consulter (matchs à surveiller seulement)
-const tableau = todo => { const ordre = { lb: 0, sv: 1, sc: 2 }, L = [...todo].sort((a, b) => ordre[niveau(a)] - ordre[niveau(b)] || (S.AN.sug[a.code] ? S.AN.sug[a.code].d + S.AN.sug[a.code].t : '').localeCompare(S.AN.sug[b.code] ? S.AN.sug[b.code].d + S.AN.sug[b.code].t : ''));
+const quand = m => S.AN.sug[m.code] ? S.AN.sug[m.code].d + String(S.AN.sug[m.code].t).padStart(4, '0') : '9';
+const tableau = todo => { const ordre = { lb: 0, sv: 1, sc: 2 }, L = [...todo].sort((a, b) => ordre[niveau(a)] - ordre[niveau(b)] || quand(a).localeCompare(quand(b)));
   const coach = m => niveau(m) === 'sv' && aContacter(m) ? `<span class="sgk" title="${esc(aContacter(m))}">${BULLE} coach à consulter</span>` : '', avec = L.some(m => coach(m));
   return `<div class="sgw"><table class="sgt"><thead><tr><th>Statut</th><th>Match</th><th>Créneau proposé</th><th>Motif</th>${avec ? '<th>Coach</th>' : ''}</tr></thead><tbody>${L.map(m => { const lv = niveau(m), s = S.AN.sug[m.code];
     return `<tr class="${lv}"><td><span class="sgp ${lv}">${dot(lv)}${NIV[lv]}</span></td><td><b>${esc(nomCourt(m.team))}</b> contre ${esc(m.opp)}</td><td>${s ? '<b>' + fds(s.d) + ' à ' + hm(s.t) + '</b>' : '—'}</td><td>${s ? esc(s.note || '—') : 'aucun créneau libre ce week-end'}</td>${avec ? '<td>' + coach(m) + '</td>' : ''}</tr>`; }).join('')}</tbody></table></div>`; };

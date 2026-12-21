@@ -215,8 +215,13 @@ test('créneaux proposés : les plus jeunes passent en premier (U11B à 14h puis
     assert.equal(sug[a.code].d, SAT); assert.equal(sug[a.code].t, 15 * 60, 'U13A à 15h, juste après');
   }
 });
-test('créneaux proposés : dans une catégorie, C puis B puis A', () => {
-  const [c, b2, a1] = ['3', '2', ''].map(n => undated({ rec: ('ASA MAISONS ALFORT HB ' + n).trim(), sem: '2027-01', h: '' }));
-  const { A } = analyse([a1, b2, c], [], TODAY);
-  assert.deepEqual(A.todo.map(m => m.team), ['U11C', 'U11B', 'U11A']);
+test('créneaux proposés : dans une catégorie, B avant A', () => {
+  const [b2, a1] = ['2', ''].map(n => undated({ rec: ('ASA MAISONS ALFORT HB ' + n).trim(), sem: '2027-01', h: '' }));
+  const { sug } = analyse([a1, b2], [], TODAY);
+  assert.ok(sug[b2.code].t < sug[a1.code].t, 'U11B a le premier créneau');
+});
+test('À conclure : ordre chronologique du créneau proposé (U11B, U13A, puis U11C le dimanche)', () => {
+  const b = undated({ rec: 'ASA MAISONS ALFORT HB 2', sem: '2027-01' }), c = undated({ rec: 'ASA MAISONS ALFORT HB 3', sem: '2027-01' }), a = u13a({ sem: '2027-01' });
+  const { A } = analyse([c, a, b], [], TODAY);
+  assert.deepEqual(A.todo.map(m => m.team), ['U11B', 'U13A', 'U11C']);
 });
