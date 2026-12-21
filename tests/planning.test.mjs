@@ -204,3 +204,19 @@ test('les créneaux proposés portent leur niveau dans la frise (booked)', () =>
   const b = Object.values(x.booked).flat().find(([, , o]) => o.code === m.code);
   assert.equal(b[2].sv, true);
 });
+
+// Ordre de service : des plus jeunes aux plus vieux quand il n'y a pas de conflit (Gilles, 19/12/2026)
+test('créneaux proposés : les plus jeunes passent en premier (U11B à 14h puis U13A à 15h)', () => {
+  const b = undated({ rec: 'ASA MAISONS ALFORT HB 2', sem: '2027-01' }), a = u13a({ sem: '2027-01' });
+  const r1ext = r1({ le: SAT, h: '20:30', rec: 'NOISY LE GRAND HB', vis: 'ASA MAISONS ALFORT HB', sem: '2027-01' });
+  for (const L of [[b, a], [a, b]]) { // l'ordre d'entrée ne compte pas
+    const { sug } = analyse([...L, r1ext], [], TODAY);
+    assert.equal(sug[b.code].d, SAT); assert.equal(sug[b.code].t, 14 * 60, 'U11B à 14h');
+    assert.equal(sug[a.code].d, SAT); assert.equal(sug[a.code].t, 15 * 60, 'U13A à 15h, juste après');
+  }
+});
+test('créneaux proposés : dans une catégorie, C puis B puis A', () => {
+  const [c, b2, a1] = ['3', '2', ''].map(n => undated({ rec: ('ASA MAISONS ALFORT HB ' + n).trim(), sem: '2027-01', h: '' }));
+  const { A } = analyse([a1, b2, c], [], TODAY);
+  assert.deepEqual(A.todo.map(m => m.team), ['U11C', 'U11B', 'U11A']);
+});

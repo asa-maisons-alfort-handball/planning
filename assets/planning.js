@@ -1,4 +1,4 @@
-import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS } from './reglages.js';
+import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS, ORDRE_AGE } from './reglages.js';
 import { add, dow, monOf, fds, hm, mins, JOURS } from './dates.js';
 import { nice, hh } from './texte.js';
 // Planification : règles horaires, contraintes des entraîneurs, conflits, créneaux proposés
@@ -68,10 +68,14 @@ export function analyse(UP, IND, TODAY, ENT) {
   }
   if (ENT) A.coach.push(...entConflits(UP, ENT, TODAY));
   A.wait.sort((a, b) => a.wk.localeCompare(b.wk));
-  // les équipes avec contraintes passent en premier dans leur semaine, pour avoir le choix des créneaux
-  A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || C(b.team).length - C(a.team).length);
+  // Ordre de service dans une semaine (Gilles, 19/12/2026) : des plus jeunes aux plus vieux (U11C, U11B, U11A, U13B, U13A…), donc les plus jeunes ont les premiers créneaux.
+  // Repli : si cet ordre laisse une équipe sans créneau ou sur un repli, on essaie l'ancien ordre (équipes avec contraintes d'abord) et on garde le meilleur des deux.
+  const age = m => { const i = ORDRE_AGE.indexOf(m.k); return i < 0 ? ORDRE_AGE.length : i; };
+  const parAge = (a, b) => age(a) - age(b) || b.team.localeCompare(a.team);
+  const parContrainte = (a, b) => C(b.team).length - C(a.team).length || parAge(a, b);
+  A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || parAge(a, b));
   const sug = {};
-  for (const m of A.todo) {
+  const placer = m => {
     const sat = add(monOf(m.wk), 5), cs = C(m.team), pref = cs.find(c => c.type === 'prefere'), ev = cs.filter(c => c.type === 'eviter');
     const days = pref && pref.jour === 0 ? [add(sat, 1), sat] : [sat, add(sat, 1)];
     let found = null;
@@ -104,7 +108,17 @@ export function analyse(UP, IND, TODAY, ENT) {
       found.inc = [...new Set(inc)]; found.team = m.team; found.sv = !!(found.sv || found.inc.length);
       (booked[found.d] = booked[found.d] || []).push([found.t, found.t + m.dur, { ...m, sug: 1, sv: found.sv }]);
     }
-    sug[m.code] = found;
+    return found;
+  };
+  const copie = () => Object.fromEntries(Object.entries(booked).map(([k, v]) => [k, v.slice()]));
+  const restaure = c => { for (const k in booked) delete booked[k]; Object.assign(booked, c); };
+  const essaiSemaine = (L, cmp) => { const r = [...L].sort(cmp).map(m => [m, placer(m)]); return { r, mal: r.filter(([, f]) => !f).length * 100 + r.filter(([, f]) => f && f.sv && /complet ou impossible/.test(f.note || '')).length }; };
+  const semaines = [...new Set(A.todo.map(m => m.wk))].sort();
+  for (const wk of semaines) {
+    const L = A.todo.filter(m => m.wk === wk), avant = copie();
+    let best = essaiSemaine(L, parAge);
+    if (best.mal) { const apresAge = copie(); restaure(avant); const alt = essaiSemaine(L, parContrainte); if (alt.mal < best.mal) best = alt; else restaure(apresAge); }
+    for (const [m, f] of best.r) sug[m.code] = f;
   }
   return { A, clash, sug, booked };
 }

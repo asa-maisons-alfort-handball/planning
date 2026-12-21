@@ -26,6 +26,8 @@ export const CATS = {
 };
 export const CAT_ORDER = Object.keys(CATS);
 // ordre d'affichage des équipes, partout : de la N2 aux U11 (seniors : R1, D1, D3 ; puis équipes 1, 2, 3)
+// Ordre de service des créneaux proposés quand il n'y a pas de conflit : des plus jeunes aux plus vieux (Gilles, 19/12/2026) ; dans une catégorie, C puis B puis A
+export const ORDRE_AGE = ['U11', 'U13', 'U15', 'U18', 'SEN', 'N2'];
 export const TEAM_CAT_ORDER = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
 
 // Code couleur Domicile / Extérieur (décidé le 17/12/2026), le même partout : pastilles DOM / EXT du site et de l'admin,
