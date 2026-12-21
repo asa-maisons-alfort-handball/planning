@@ -363,7 +363,7 @@ route();
     let vu = etat();
     setInterval(() => { if (today() !== TODAY) { location.reload(); return; } const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); equipe(); }, 30000);
   } catch (err) {
-    $('#weeks').innerHTML = '<p class="empty">Le calendrier n\'a pas pu être chargé. Réessaie dans un instant.</p>';
+    $('#weeks').innerHTML = '<p class="empty">Le calendrier n\'a pas pu être chargé. Réessayez dans un instant.</p>';
   }
 })();
 

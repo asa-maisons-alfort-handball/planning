@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { enteteHtml, jouesHtml, classementHtml } from '../assets/ui.js';
 import { vuesEntr } from '../assets/entrainements-vues.js';
-import { ffhbClassement, lireClassements } from '../scripts/ffhb-core.js';
+import { ffhbClassement, lireClassements, fusionClassements, fusionMatchs } from '../scripts/ffhb-core.js';
 import { FFHB_EQUIPES, CONTACT } from '../assets/reglages.js';
 import { mk, TODAY } from './helpers.mjs';
 
@@ -61,6 +61,33 @@ test('fédération : une lecture ratée garde l\'ancien classement avec son anci
   assert.equal(equipes.A.at, '2026-12-21'); assert.equal(equipes.B.at, '2026-12-01');
   assert.equal(equipes.C, undefined, 'poule changée : pas le classement d\'une autre poule');
   assert.deepEqual(ko, ['B', 'C']);
+  assert.equal(equipes.B.panne, true); assert.equal(equipes.A.panne, undefined);
+  const apres = await lireClassements(lire, { B: 'ok' }, { equipes }, '2026-12-22');
+  assert.equal(apres.equipes.B.panne, undefined, 'fédération revenue : plus de bandeau');
+});
+
+test('panne de la fédération : on repart du dernier classement et des derniers matchs publiés, pas de ceux du dépôt', () => {
+  const c = (at, n = 1) => ({ at, rows: Array(n).fill({}) }), d = { equipes: { A: c('2026-12-20'), B: c('2026-12-20') } };
+  const r = fusionClassements(d, { equipes: { A: c('2026-12-25'), B: c('2026-12-10') } }).equipes;
+  assert.equal(r.A.at, '2026-12-25'); assert.equal(r.B.at, '2026-12-20', 'dépôt plus récent : gardé');
+  assert.deepEqual(fusionClassements(d, null).equipes, d.equipes, 'site en ligne injoignable');
+  assert.equal(fusionClassements(d, { equipes: { A: c('2026-12-25', 0) } }).equipes.A.at, '2026-12-20', 'classement vide ignoré');
+  const m = (at, s = 'R1') => ({ at, sources: [s], up: [], past: [] });
+  assert.equal(fusionMatchs(m('2026-12-09'), m('2026-12-25')).at, '2026-12-25');
+  assert.equal(fusionMatchs(m('2026-12-09'), m('2026-12-25', 'D1')).at, '2026-12-09', 'équipes suivies changées');
+  assert.equal(fusionMatchs(m('2026-12-09'), null).at, '2026-12-09');
+});
+
+test('panne de la fédération : bandeau d\'explication au-dessus du classement figé, seulement dans ce cas', () => {
+  const C = { at: '2026-12-20T18:00:00Z', url: 'u', rows: [{ p: 1, e: 'A', pts: 1, j: 1, g: 0, n: 0, d: 1, diff: 0 }] };
+  assert.doesNotMatch(classementHtml('U13A', 'U13', C), /figé/);
+  assert.match(classementHtml('U13A', 'U13', { ...C, panne: true }), /class="info">[^<]*figé au 20 décembre et se mettra à jour/);
+});
+
+test('site public : vouvoiement partout', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ');
+  assert.doesNotMatch(html, /(?<![\p{L}-])(tu|ton|ta|tes|toi|touche|clique|colle|active|confirme)(?![\p{L}])|Ouvre cette|: ouvre cette/u);
+  for (const f of ['public.js', 'ui.js', 'entrainements-vues.js']) assert.doesNotMatch(readFileSync(new URL('../assets/' + f, import.meta.url), 'utf8'), /Réessaie |Recharge |(?<![\p{L}-])(tu peux|ton équipe|ton téléphone)/u, f);
 });
 
 test('fédération : adresses des équipes et classements publiés cohérents', () => {

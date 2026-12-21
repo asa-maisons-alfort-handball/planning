@@ -13,7 +13,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - `assets/ui.js`, `assets/public.js` : site public (quatre onglets ; Mon équipe = page d'équipe à sous-onglets Matchs, Classement, Infos). `assets/entrainements-vues.js` : vues des entraînements, partagées avec l'admin. `assets/admin.js` et `assets/admin/*.js` : admin (un module par onglet ; `core.js` = accès GitHub, copie locale, état partagé `S`, `saveSettings`, `avecBilan`).
 - `assets/style.css` : **tout le style des deux sites**, aucun `<style>` ni attribut `style` dans les pages (un test le refuse). Règles propres à l'admin limitées par `:where(body:not(.pub))` (sans effet sur les priorités), règles propres au public par `.pub`.
 - Sauvegardes : `ETAT` et `SAUVEGARDES` dans `assets/admin/core.js` (dépôts de sauvegarde et dépôt d'état lus par l'admin).
-- `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération : R1 et `data/classements.json`, une date de lecture `at` par équipe), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
+- `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération : R1 et `data/classements.json`, une date de lecture `at` par équipe ; fédération en panne : dernière version publiée en ligne gardée, `panne: true` = bandeau « classement figé »), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
 - `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe` à `monequipe3`, `audit4`, `site`, `zip`).
 
 ## Commandes
@@ -29,6 +29,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - Variables locales : ne pas reprendre les noms des clés de `S` (TOKEN, ST, IND, MAIR, COA, DEM, BIL…).
 - Nouveau module de logique : le réexporter dans `model.js` **et** le précharger dans `index.html` (un test le vérifie).
 - Le dépôt est public : aucune adresse mail personnelle, aucun nom de personne dans les données (démarches : club ou service seulement).
+- Site public : vouvoiement partout (un test le vérifie).
 - Pas de script écrit dans une page (politique de sécurité) : tout script va dans `assets/`.
 - Après une décision de design ou de règle : mettre à jour le document du projet correspondant.
 

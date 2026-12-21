@@ -45,12 +45,22 @@ export async function ffhbClassement(getText, url) {
 }
 
 // Classements de toutes les équipes ; `at` = date de lecture de chacune. Lecture ratée : la version précédente est gardée
-// (même adresse seulement) avec sa propre date, pour ne pas afficher « relevé aujourd'hui » sur un ancien classement.
+// (même adresse seulement) avec sa propre date et `panne: true` : le site affiche alors un bandeau « classement figé ».
 export async function lireClassements(getText, adresses, prev, at) {
   const equipes = {}, ko = [];
   for (const [team, url] of Object.entries(adresses)) {
     try { equipes[team] = { at, ...await ffhbClassement(getText, url) }; }
-    catch { ko.push(team); const p = (prev.equipes || {})[team]; if (p && p.url === url) equipes[team] = { at: prev.at || '', ...p }; }
+    catch { ko.push(team); const p = (prev.equipes || {})[team]; if (p && p.url === url) equipes[team] = { at: prev.at || '', ...p, panne: true }; }
   }
   return { equipes, ko };
 }
+
+// Dernière version connue de chaque classement : la plus récente entre le dépôt et le site en ligne (relu chaque nuit, le dépôt non)
+export function fusionClassements(depot, enLigne) {
+  const equipes = { ...(depot && depot.equipes) };
+  for (const [team, c] of Object.entries((enLigne && enLigne.equipes) || {})) if (c && Array.isArray(c.rows) && c.rows.length && String(c.at || '') > String((equipes[team] || {}).at || '')) equipes[team] = c;
+  return { equipes };
+}
+// Même principe pour les matchs lus sur la fédération (data/ffhb.json), tant que les équipes suivies sont les mêmes
+export const fusionMatchs = (depot, enLigne) => enLigne && Array.isArray(enLigne.up) && Array.isArray(enLigne.past) && String(enLigne.at || '') > String(depot.at || '')
+  && JSON.stringify(enLigne.sources) === JSON.stringify(depot.sources) ? enLigne : depot;
