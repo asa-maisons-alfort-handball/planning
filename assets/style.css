@@ -1356,14 +1356,15 @@ body:not(.pub){--avert:#b4540f}
 @media (max-width:699px){
  .eqb{padding:0 14px}
  .eqstripe{margin:0 -14px}
- .eqrow{flex-wrap:wrap;min-height:40px}
+ .eqrow{flex-wrap:wrap;min-height:40px;align-items:baseline}
  .eqname{font-size:21px;min-height:40px}
  .eqstat{flex-basis:100%;margin-top:-8px;padding-bottom:12px;font-size:12px}
  .eqb .jcount{font-size:26px}
  .eqnx{font-size:13px;line-height:1.35;padding-bottom:9px}
  .eqnx>.lbl{display:none}
  .eqlm{display:inline}
- .eql1,.eqp{display:flex;min-width:0;white-space:nowrap}
+ .eql1,.eqp{display:flex;align-items:baseline;min-width:0;white-space:nowrap}
+ .eqr .jcount{display:block;align-self:baseline;height:auto;justify-self:auto}
  .eqd{flex:none;margin-right:8px}
  .eqv,.eqlieu{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
  .eqsep{flex:none;white-space:pre}
