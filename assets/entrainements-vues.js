@@ -1,9 +1,10 @@
 // Entraînements de la saison (data/entrainements.json) en quatre vues : par équipe, par jour, par salle, vue globale.
-// Partagées par l'admin (avec les entraîneurs) et le site public (sans les noms : dépôt public ; équipe suivie en évidence).
-import { esc, maj, catEquipe, JOURS, JOURS_L, hh, hm, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, crSimultanes } from './model.js';
+// Partagées par l'admin et le site public (équipe suivie en évidence). Sur le site public, les noms des entraîneurs
+// ne paraissent que dans la vue Par entraîneur (décision de Vincent, 22/12/2026), sans leurs contraintes personnelles.
+import { esc, maj, catEquipe, JOURS, JOURS_L, hh, hm, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, crSimultanes, CONTRAINTES } from './model.js';
 import { chip } from './ui.js';
 
-export const VUES_ENTR = ['equipe', 'jour', 'salle', 'globale'];
+export const VUES_ENTR = ['equipe', 'jour', 'salle', 'coach', 'globale'];
 const JS6 = [1, 2, 3, 4, 5, 6];
 const jourL = j => maj(JOURS_L[j]);
 const h = t => hh(hm(t));
@@ -88,8 +89,57 @@ function vueGlobale(plat, sl, O) {
   return `<div class="evw"><div class="evglob">${jours}</div></div><p class="note">Deux tuiles l'une sous l'autre : deux équipes sur la même salle au même moment.</p>`;
 }
 
+/* ---------- Par équipe, site public : la semaine de chaque équipe (grille ; cartes sur téléphone) ---------- */
+const salleC = nom => nom.replace(/^Gymnase (Charles )?/, '').replace(/ des Sports$/, '').replace(/ \(.*\)$/, '');
+const court = t => hh(t).replace(/^0/, '');
+const heures = c => court(c.de) + '-' + court(c.a) + (c.n ? '*' : '');
+const bloc = (e, cl) => `<span class="${cl}" style="${sty(shade(catEquipe(e.team), e.team || ''))}">${esc(e.team ? nomCourt(e.team, { seniors: false }) : e.label)}</span>`;
+function vueSemaine(ENT, sl, O) {
+  const suivie = e => !!(O.mine && O.mine.has(e.team)), info = (c) => esc(sl[c.s] + (c.n ? ' · ' + c.n : ''));
+  const rangs = ENT.equipes.map(e => `<tr><th scope="row">${bloc(e, 'semeq')}</th>${JS6.map(j => { const l = e.cr.filter(c => c.j === j).sort((a, b) => a.de.localeCompare(b.de));
+    return `<td>${l.map(c => `<span class="semc s-${esc(c.s)}${suivie(e) ? ' suivi' : ''}" title="${info(c)}"><b>${esc(heures(c))}</b><i>${esc(salleC(sl[c.s]))}</i></span>`).join('') || '<span class="semv"></span>'}</td>`; }).join('')}</tr>`).join('');
+  const carte = e => `<div class="semk">${bloc(e, 'semeq')}<ul>${e.cr.slice().sort((a, b) => a.j - b.j || a.de.localeCompare(b.de)).map(c => `<li><span class="semj">${JOURS[c.j].replace('.', '')}</span><b>${esc(heures(c))}</b><span class="sems s-${esc(c.s)}" title="${info(c)}">${esc(salleC(sl[c.s]))}</span></li>`).join('')}</ul></div>`;
+  const miennes = ENT.equipes.filter(suivie), autres = ENT.equipes.filter(e => !suivie(e));
+  return `<div class="semh"><h2>La semaine de chaque équipe</h2><div class="seml">${Object.entries(sl).map(([k, nom]) => `<span><i class="s-${esc(k)}"></i>${esc(nom)}</span>`).join('')}</div></div>
+  <div class="semw"><table class="semt"><thead><tr><th></th>${JS6.map(j => `<th scope="col">${jourL(j)}</th>`).join('')}</tr></thead><tbody>${rangs}</tbody></table></div>
+  <div class="semm">${miennes.length ? `<h3>${miennes.length > 1 ? 'Vos équipes' : 'Votre équipe'}</h3>${miennes.map(carte).join('')}<h3>Toutes les équipes</h3>` : ''}${autres.map(carte).join('')}</div>
+  ${miennes.length ? `<p class="note semn">Encadré : ${miennes.length > 1 ? 'vos équipes suivies' : 'votre équipe suivie'}.</p>` : ''}`;
+}
+
+/* ---------- Par entraîneur : la semaine de chacun ---------- */
+// Un créneau partagé par deux groupes (École de hand et Prim Hand) ne fait qu'une tuile
+export function parCoach(plat) {
+  const M = new Map();
+  for (const c of plat) for (const n of c.coachs) {
+    if (!M.has(n)) M.set(n, []);
+    const l = M.get(n), x = l.find(y => y.j === c.j && y.t0 === c.t0 && y.t1 === c.t1 && y.s === c.s);
+    if (x) x.groupes.push(c); else l.push({ j: c.j, t0: c.t0, t1: c.t1, s: c.s, groupes: [c] });
+  }
+  return [...M].map(([nom, cr]) => {
+    cr.sort((a, b) => a.j - b.j || a.t0 - b.t0);
+    // deux groupes différents le même jour, à une heure d'écart au plus
+    const enchaine = cr.slice(1).map((b, i) => [cr[i], b]).filter(([a, b]) => a.j === b.j && b.t0 - a.t1 <= 60 && a.groupes[0].label !== b.groupes[0].label);
+    return { nom, cr, enchaine };
+  });
+}
+// Contraintes connues (reglages.js), affichées dans l'admin seulement
+const notes = l => [...new Set(CONTRAINTES.filter(k => l.cr.some(x => x.groupes.some(g => g.team === k.team)))
+  .map(k => k.type === 'eviter' ? 'joue en ' + nomCourt(k.avec, { seniors: false }) : 'préfère le ' + k.libelle))].join(' · ');
+function vueCoach(ENT, plat, sl, O) {
+  const rang = c => Math.min(...c.cr.flatMap(x => x.groupes.map(g => ENT.equipes.findIndex(e => e.label === g.label))));
+  const L = parCoach(plat).sort((a, b) => !!b.enchaine.length - !!a.enchaine.length || rang(a) - rang(b));
+  const js = JS6.filter(j => L.some(l => l.cr.some(x => x.j === j)));
+  const tuile = x => { const g = x.groupes[0], noms = x.groupes.map(nomT).join(', ');
+    return `<span class="ect${x.groupes.every(c => eteint(c, O)) ? ' off' : ''}" style="${x.groupes.every(c => eteint(c, O)) ? styT(g, O) : styC(x.groupes.find(c => !eteint(c, O)))}" title="${esc(noms + ' · ' + h(x.t0) + '-' + h(x.t1) + ' · ' + sl[x.s])}"><b>${esc(noms + ' · ' + h(x.t0).replace(/^0/, ''))}${g.n ? '*' : ''}</b><i>${esc(salleC(sl[x.s]))}</i></span>`; };
+  const nom = l => { const n = O.coachs ? notes(l) : ''; return `<b>${esc(l.nom)}</b>${n ? `<small>${esc(n)}</small>` : ''}`; };
+  const alertes = O.coachs ? L.flatMap(l => l.enchaine.map(([a, b]) => `<p class="ecal"><b>${esc(l.nom)} enchaîne deux groupes le ${JOURS_L[a.j]} :</b> ${esc(nomT(a.groupes[0]))} de ${h(a.t0)} à ${h(a.t1)}, puis ${esc(nomT(b.groupes[0]))} à ${h(b.t0)}${esc(a.s === b.s ? ' (tous deux : ' + salleC(sl[a.s]) + ')' : ' (' + salleC(sl[a.s]) + ' puis ' + salleC(sl[b.s]) + ')')}.</p>`)).join('') : '';
+  const rangs = L.map(l => `<tr><th scope="row">${nom(l)}</th>${js.map(j => `<td>${l.cr.filter(x => x.j === j).map(tuile).join('')}</td>`).join('')}</tr>`).join('');
+  const cartes = L.map(l => `<div class="eck"><div class="ecn"><div>${nom(l)}</div><span>${l.cr.length + (l.cr.length > 1 ? ' créneaux' : ' créneau')}</span></div><div class="ecg">${l.cr.map(x => `<div><span class="ecj">${jourL(x.j)}</span>${tuile(x)}</div>`).join('')}</div></div>`).join('');
+  return `${alertes}<div class="ecw"><table class="ectb"><thead><tr><th scope="col">Entraîneur</th>${js.map(j => `<th scope="col">${jourL(j)}</th>`).join('')}</tr></thead><tbody>${rangs}</tbody></table></div><div class="ecm">${cartes}</div>`;
+}
+
 // st : { vue, jour, salle } (salle corrigée au besoin) ; O : { coachs: entraîneurs affichés, mine: équipes à mettre en évidence (Set) }
 export function vuesEntr(ENT, st, O = {}) {
   const sl = ENT.salles, plat = crPlat(ENT);
-  return st.vue === 'jour' ? vueJour(plat, sl, O, st) : st.vue === 'salle' ? vueSalle(plat, sl, O, st) : st.vue === 'globale' ? vueGlobale(plat, sl, O) : vueEquipe(ENT, sl, O);
+  return st.vue === 'jour' ? vueJour(plat, sl, O, st) : st.vue === 'salle' ? vueSalle(plat, sl, O, st) : st.vue === 'coach' ? vueCoach(ENT, plat, sl, O) : st.vue === 'globale' ? vueGlobale(plat, sl, O) : O.coachs ? vueEquipe(ENT, sl, O) : vueSemaine(ENT, sl, O);
 }

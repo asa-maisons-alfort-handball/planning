@@ -2,7 +2,7 @@ import { esc, dow } from '../model.js';
 import { vuesEntr, VUES_ENTR } from '../entrainements-vues.js';
 import { $, S, TODAY } from './core.js';
 
-// Entraînements de la saison (data/entrainements.json), en quatre vues : par équipe, par jour, par salle, vue globale.
+// Entraînements de la saison (data/entrainements.json), en cinq vues : par équipe, par jour, par salle, par entraîneur, vue globale.
 // La vue choisie est gardée sur l'appareil ; le jour et la salle choisis restent seulement le temps de la page.
 const CLE = 'asa-admin-vue-entr', VUES = VUES_ENTR;
 const lue = () => { try { return localStorage.getItem(CLE); } catch { return null; } };

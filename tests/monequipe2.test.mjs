@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { enteteHtml, jouesHtml, classementHtml } from '../assets/ui.js';
-import { vuesEntr } from '../assets/entrainements-vues.js';
+import { vuesEntr, VUES_ENTR, parCoach } from '../assets/entrainements-vues.js';
 import { ffhbClassement, lireClassements, fusionClassements, fusionMatchs } from '../scripts/ffhb-core.js';
 import { FFHB_EQUIPES, CONTACT } from '../assets/reglages.js';
 import { mk, TODAY } from './helpers.mjs';
@@ -101,12 +101,16 @@ test('fédération : adresses des équipes et classements publiés cohérents', 
   }
 });
 
-test('entraînements publics : jamais les noms des entraîneurs, équipes non suivies en gris', () => {
+test('entraînements publics : noms des entraîneurs dans la seule vue Par entraîneur, équipes non suivies en gris', () => {
   const E = json('data/entrainements.json'), noms = E.equipes.flatMap(e => e.coachs);
   for (const vue of ['equipe', 'jour', 'salle', 'globale']) for (const jour of [1, 2, 3, 4, 5, 6]) {
     const h = vuesEntr(E, { vue, jour, salle: '' }, { coachs: false, mine: new Set(['U13A']) });
     for (const n of noms) assert.ok(!h.includes(n), vue + ' : ' + n);
   }
+  const pub = vuesEntr(E, { vue: 'coach', jour: 1, salle: '' }, { coachs: false, mine: new Set(['U13A']) });
+  for (const n of noms) assert.ok(pub.includes(n), 'coach : ' + n);
+  assert.doesNotMatch(pub, /joue en|préfère|enchaîne/, 'ni contrainte ni enchaînement côté public');
+  assert.match(pub, /class="ect off"/);
   const g = vuesEntr(E, { vue: 'globale', jour: 1, salle: '' }, { coachs: false, mine: new Set(['U13A']) });
   assert.match(g, /class="evt h off"/); assert.match(g, /class="evt h"/);
   const adm = vuesEntr(E, { vue: 'equipe', jour: 1, salle: '' }, { coachs: true });
@@ -127,4 +131,20 @@ test('site public : quatre onglets (Mon équipe en tête), plus d\'onglet Agenda
 test('sous-onglets : un panneau masqué par hidden ne garde pas un display fixe', () => {
   const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8');
   for (const id of ['eqm', 'eqc', 'eqi']) assert.ok(!new RegExp('(^|\\n)#' + id + '\\{[^}]*display:').test(css), '#' + id + ' : display écrase hidden');
+});
+
+test('entraînements : vue Par entraîneur entre Par salle et Vue globale, créneau partagé en une tuile, enchaînement signalé', () => {
+  assert.deepEqual(VUES_ENTR, ['equipe', 'jour', 'salle', 'coach', 'globale']);
+  for (const [f, a] of [['index.html', 'data-pvue'], ['admin.html', 'data-vue']]) {
+    const html = readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+    assert.deepEqual([...html.matchAll(new RegExp(`<button type="button" ${a}="(\\w+)"`, 'g'))].map(m => m[1]), VUES_ENTR, f);
+  }
+  const c = (team, j, t0, t1, coachs = ['A']) => ({ team, label: team, coachs, j, t0, t1, s: 'PDS', n: '' });
+  const [a] = parCoach([c('U11C', 1, 1080, 1155), c('Seniors D3', 1, 1200, 1320), c('X', 6, 540, 660), c('Y', 6, 540, 660)]);
+  assert.equal(a.cr.length, 3); assert.equal(a.cr[2].groupes.length, 2); assert.equal(a.enchaine.length, 1);
+  assert.equal(parCoach([c('U11C', 1, 600, 660), c('U13A', 1, 900, 960)])[0].enchaine.length, 0, 'plus d\'une heure d\'écart');
+  const sem = vuesEntr(json('data/entrainements.json'), { vue: 'equipe', jour: 1, salle: '' }, { mine: new Set(['U11B']) });
+  assert.doesNotMatch(sem, /NaN|>0\dh/); assert.match(sem, /<b>9h-11h<\/b>/); assert.match(sem, /Votre équipe/); assert.match(sem, /class="semc s-PEG suivi"/);
+  const adm = vuesEntr(json('data/entrainements.json'), { vue: 'coach', jour: 1, salle: '' }, { coachs: true });
+  assert.match(adm, /Vincent R\. enchaîne deux groupes le lundi/); assert.match(adm, /joue en R1/);
 });

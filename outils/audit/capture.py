@@ -42,7 +42,7 @@ with sync_playwright() as p:
                              ('eq2-matchs', 'mon-equipe', {'equipes': DEUX, 'sous': 'matchs'}), ('eq2-classement', 'mon-equipe', {'equipes': DEUX, 'sous': 'classement'}), ('eq2-infos', 'mon-equipe', {'equipes': DEUX, 'sous': 'infos'}),
                              ('eq1-matchs', 'mon-equipe', {'equipes': UNE, 'sous': 'matchs'}), ('eq1-classement', 'mon-equipe', {'equipes': UNE, 'sous': 'classement'}), ('eq1-infos', 'mon-equipe', {'equipes': UNE, 'sous': 'infos'}),
                              ('eq1-menu', 'mon-equipe', {'equipes': UNE, 'sous': 'matchs'}), ('choix', 'mon-equipe', {'equipes': []}),
-                             *[('entr-' + e, 'entrainements', {'equipes': DEUX, 'vue-entr': e}) for e in ['equipe', 'jour', 'salle', 'globale']]]:
+                             *[('entr-' + e, 'entrainements', {'equipes': DEUX, 'vue-entr': e}) for e in ['equipe', 'jour', 'salle', 'coach', 'globale']]]:
             pg.goto(BASE + 'index.html#' + v)
             pg.evaluate("p => { for (const k of ['equipes', 'sous', 'vue-entr']) k in p ? localStorage.setItem('asa-' + k, JSON.stringify(p[k])) : localStorage.removeItem('asa-' + k); }", pref)
             pg.reload(); pg.wait_for_selector('#weeks .week, #weeks .empty', state='attached'); pg.wait_for_timeout(400)
@@ -53,7 +53,7 @@ with sync_playwright() as p:
             pg.goto(BASE + 'admin.html#' + v); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{out}/adm-{v}-{w}.png', full_page=True)
             report[f'adm-{v}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
-        for ev in ['jour', 'salle', 'globale']:
+        for ev in ['jour', 'salle', 'coach', 'globale']:
             pg.evaluate(f"localStorage.setItem('asa-admin-vue-entr','{ev}')")
             pg.goto(BASE + 'admin.html#entrainements'); pg.reload(); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{out}/adm-entr-{ev}-{w}.png', full_page=True)
