@@ -14,7 +14,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - `assets/style.css` : **tout le style des deux sites**, aucun `<style>` ni attribut `style` dans les pages (un test le refuse). Règles propres à l'admin limitées par `:where(body:not(.pub))` (sans effet sur les priorités), règles propres au public par `.pub`.
 - Sauvegardes : `ETAT` et `SAUVEGARDES` dans `assets/admin/core.js` (dépôts de sauvegarde et dépôt d'état lus par l'admin).
 - `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération : R1 et `data/classements.json`, une date de lecture `at` par équipe ; fédération en panne : dernière version publiée en ligne gardée, `panne: true` = bandeau « classement figé »), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
-- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe` à `monequipe3`, `audit4`, `site`, `zip`).
+- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe` à `monequipe3`, `audit4`, `messages`, `site`, `zip`).
 
 ## Commandes
 - `npm test` : tous les tests (obligatoires : la publication s'arrête au premier échec).
@@ -27,6 +27,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - Dates limites de saisie : importées du fichier Gesthand « EXPORT AGENDA » (onglet Importer) dans `settings.json` (`limites` : code du match → date ; l'export n'a pas de code, voir `majLimites` dans `imports.js`). Sans date lue, estimation à 3 semaines, marquée « estimé ».
 - Import (onglet Importer) : `preparer()` dans `assets/admin/importer.js` calcule ce qui serait publié et ses contrôles (`disparus`, `equipesVidees`, `nonReconnus` dans `imports.js`). Plus de `DISPARUS_MAX` matchs disparus : import arrêté, publication seulement après avoir vu la liste ; même garde-fou dans `appliquer-import.mjs` (`--confirmer`).
 - Créneaux décidés (bouton « Décidé » d'À conclure) : `settings.json`, clé `decides`, `{ code, le, h, at }`, comparés à Gesthand à l'import suivant (`controleSaisie`).
+- Messages aux coachs (onglets Communication et À conclure) : textes et calculs dans `assets/admin/messages.js` (sans accès à la page) ; état envoyé dans `settings.json`, clé `coachs`, `{ eq: { équipe: { le, up, past } } }`, **par équipe, jamais par nom**. Aucun numéro : lien `wa.me/?text=`. Les deux créneaux soumis au coach viennent de `choix` (`analyse`, `planning.js`).
 - Retour arrière (onglet Historique) : relit `data/planning.json` et `data/changes.json` dans le commit de l'import choisi (`importedAt` et `at` doivent être ceux de l'import) ; `settings.json` n'est jamais touché. Ne pas réécrire l'historique de `main`.
 - Enregistrer `settings.json` uniquement par `saveSettings({ CLÉ: valeur }, message, texteOk)` : l'état `S` n'est modifié qu'une fois l'enregistrement accepté.
 - Garde-fou d'écrasement : `commitOnline` refuse (409) si un fichier de `data/` a changé sur `main` depuis la lecture ; l'envoi hors ligne passe `force`.
