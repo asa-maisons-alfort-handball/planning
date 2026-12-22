@@ -1,51 +1,6 @@
 {
  "up": [
   {
-   "code": "WAHBZGX",
-   "sem": "2026-51",
-   "comp": "coupe du val-de-marne +16 ans masculine",
-   "poule": "1/8 DE FINALES",
-   "j": "1",
-   "le": "2026-12-19",
-   "h": "18:00",
-   "rec": "CA L'HAY-LES-ROSES HB 2",
-   "vis": "ASA MAISONS-ALFORT HB",
-   "salle": "complexe sportif caroline aigle",
-   "adr": "138 rue de bicetre",
-   "cp": "94240",
-   "ville": "L HAY LES ROSES"
-  },
-  {
-   "code": "WAHCYFU",
-   "sem": "2026-51",
-   "comp": "coupe du val-de-marne -18 ans masculine",
-   "poule": "1/8 DE FINALES",
-   "j": "1",
-   "le": "2026-12-19",
-   "h": "17:00",
-   "rec": "ASA MAISONS ALFORT HB",
-   "vis": "REVEIL DE NOGENT HB",
-   "salle": "PALAIS DES SPORTS",
-   "adr": "4  rue edouard herriot",
-   "cp": "94700",
-   "ville": "MAISONS ALFORT"
-  },
-  {
-   "code": "WAGRNUG",
-   "sem": "2026-51",
-   "comp": "nationale 2 masculine 2026-2027",
-   "poule": "POULE 2",
-   "j": "11",
-   "le": "2026-12-19",
-   "h": "19:00",
-   "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
-   "vis": "AS ST-MANDE",
-   "salle": "PALAIS DES SPORTS",
-   "adr": "4  rue edouard herriot",
-   "cp": "94700",
-   "ville": "MAISONS ALFORT"
-  },
-  {
    "code": "WAGQYHJ",
    "sem": "2027-01",
    "comp": "+16 ans masculins departemental 1",
@@ -306,14 +261,14 @@
    "comp": "championnat -11 ans masculins",
    "poule": "DEPARTEMENTALE 4 POULE B",
    "j": "5",
-   "le": "",
-   "h": "",
+   "le": "2027-01-23",
+   "h": "14:00",
    "rec": "ASA MAISONS ALFORT HB 2",
    "vis": "REVEIL DE NOGENT HB 3",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "PALAIS DES SPORTS",
+   "adr": "4  rue edouard herriot",
+   "cp": "94700",
+   "ville": "MAISONS ALFORT"
   },
   {
    "code": "WAHBPUV",
@@ -321,14 +276,14 @@
    "comp": "championnat -11 ans masculins",
    "poule": "DEPARTEMENTALE 5",
    "j": "4",
-   "le": "",
-   "h": "",
+   "le": "2027-01-24",
+   "h": "10:30",
    "rec": "ASA MAISONS ALFORT HB 3",
    "vis": "THIAIS HBC 2",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "PALAIS DES SPORTS",
+   "adr": "4  rue edouard herriot",
+   "cp": "94700",
+   "ville": "MAISONS ALFORT"
   },
   {
    "code": "WAHBPGD",
@@ -336,14 +291,14 @@
    "comp": "championnat -13 ans masculins",
    "poule": "DEPARTEMENTALE 3 POULE B",
    "j": "5",
-   "le": "",
-   "h": "",
+   "le": "2027-01-23",
+   "h": "15:15",
    "rec": "ASA MAISONS ALFORT HB",
    "vis": "VILLENEUVE ABLON HB",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "PALAIS DES SPORTS",
+   "adr": "4  rue edouard herriot",
+   "cp": "94700",
+   "ville": "MAISONS ALFORT"
   },
   {
    "code": "WAHBPHG",
@@ -561,14 +516,14 @@
    "comp": "+16 ans masculins departemental 1",
    "poule": "DEPARTEMENTALE 1",
    "j": "14",
-   "le": "",
-   "h": "",
+   "le": "2027-03-06",
+   "h": "19:30",
    "rec": "CA BOISSY HB",
    "vis": "ASA MAISONS ALFORT HB 2",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "PAULE BAUDOUIN",
+   "adr": "16 avenue du general charles de gaulle",
+   "cp": "94470",
+   "ville": "BOISSY ST LEGER"
   },
   {
    "code": "WAGTVYE",
@@ -936,14 +891,14 @@
    "comp": "+16 ans masculins departemental 3",
    "poule": "POULE B",
    "j": "17",
-   "le": "",
-   "h": "",
+   "le": "2027-03-27",
+   "h": "20:30",
    "rec": "CA BOISSY HB 2",
    "vis": "ASA MAISONS ALFORT HB 2",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "PAULE BAUDOUIN",
+   "adr": "16 avenue du general charles de gaulle",
+   "cp": "94470",
+   "ville": "BOISSY ST LEGER"
   },
   {
    "code": "WAHBPNK",
@@ -2414,8 +2369,8 @@
    "h": "18:00",
    "rec": "CA L'HAY-LES-ROSES HB 2",
    "vis": "ASA MAISONS-ALFORT HB",
-   "scr": "",
-   "scv": "",
+   "scr": "31",
+   "scv": "32",
    "salle": "complexe sportif caroline aigle",
    "adr": "138 rue de bicetre",
    "cp": "94240",
@@ -2431,8 +2386,12 @@
    "h": "17:00",
    "rec": "ASA MAISONS ALFORT HB",
    "vis": "REVEIL DE NOGENT HB",
-   "scr": "",
-   "scv": ""
+   "scr": "21",
+   "scv": "50",
+   "salle": "PALAIS DES SPORTS",
+   "adr": "4  rue edouard herriot",
+   "cp": "94700",
+   "ville": "MAISONS ALFORT"
   },
   {
    "code": "WAGRNUG",
@@ -2444,13 +2403,13 @@
    "h": "19:00",
    "rec": "MAISONS-ALFORT / SAINT-MAUR 94 (N2)",
    "vis": "AS ST-MANDE",
-   "scr": "",
-   "scv": "",
+   "scr": "31",
+   "scv": "24",
    "salle": "PALAIS DES SPORTS",
    "adr": "4  rue edouard herriot",
    "cp": "94700",
    "ville": "MAISONS ALFORT"
   }
  ],
- "importedAt": "2026-12-19T12:18:12.283Z"
+ "importedAt": "2026-12-22T08:53:55.740Z"
 }

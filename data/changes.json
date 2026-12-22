@@ -1,13 +1,113 @@
 {
- "at": "2026-12-19T12:18:12.283Z",
+ "at": "2026-12-22T08:53:55.740Z",
  "items": [
   {
-   "ty": "nouveau",
-   "k": "U18",
-   "team": "U18A",
-   "opp": "Reveil de Nogent HB",
+   "ty": "conclu",
+   "k": "U11",
+   "team": "U11B",
+   "opp": "Reveil de Nogent HB 3",
    "home": true,
-   "txt": "sam. 19/12 à 17:00 · PALAIS DES SPORTS"
+   "le": "2027-01-23",
+   "code": "WAHBPTT",
+   "txt": "sam. 23/01 à 14:00 · PALAIS DES SPORTS"
+  },
+  {
+   "ty": "conclu",
+   "k": "U11",
+   "team": "U11C",
+   "opp": "Thiais HBC 2",
+   "home": true,
+   "le": "2027-01-24",
+   "code": "WAHBPUV",
+   "txt": "dim. 24/01 à 10:30 · PALAIS DES SPORTS"
+  },
+  {
+   "ty": "conclu",
+   "k": "U13",
+   "team": "U13A",
+   "opp": "Villeneuve Ablon HB",
+   "home": true,
+   "le": "2027-01-23",
+   "code": "WAHBPGD",
+   "txt": "sam. 23/01 à 15:15 · PALAIS DES SPORTS"
+  },
+  {
+   "ty": "conclu",
+   "k": "SEN",
+   "team": "Seniors D1",
+   "opp": "CA Boissy HB",
+   "home": false,
+   "le": "2027-03-06",
+   "code": "WAGQYIL",
+   "txt": "sam. 06/03 à 19:30"
+  },
+  {
+   "ty": "conclu",
+   "k": "SEN",
+   "team": "Seniors D3",
+   "opp": "CA Boissy HB 2",
+   "home": false,
+   "le": "2027-03-27",
+   "code": "WAGTVYU",
+   "txt": "sam. 27/03 à 20:30"
+  }
+ ],
+ "results": [],
+ "cumul": [
+  {
+   "ty": "conclu",
+   "k": "U11",
+   "team": "U11B",
+   "opp": "Reveil de Nogent HB 3",
+   "home": true,
+   "le": "2027-01-23",
+   "code": "WAHBPTT",
+   "txt": "sam. 23/01 à 14:00 · PALAIS DES SPORTS",
+   "at": "2026-12-22"
+  },
+  {
+   "ty": "conclu",
+   "k": "U11",
+   "team": "U11C",
+   "opp": "Thiais HBC 2",
+   "home": true,
+   "le": "2027-01-24",
+   "code": "WAHBPUV",
+   "txt": "dim. 24/01 à 10:30 · PALAIS DES SPORTS",
+   "at": "2026-12-22"
+  },
+  {
+   "ty": "conclu",
+   "k": "U13",
+   "team": "U13A",
+   "opp": "Villeneuve Ablon HB",
+   "home": true,
+   "le": "2027-01-23",
+   "code": "WAHBPGD",
+   "txt": "sam. 23/01 à 15:15 · PALAIS DES SPORTS",
+   "at": "2026-12-22"
+  },
+  {
+   "ty": "conclu",
+   "k": "SEN",
+   "team": "Seniors D1",
+   "opp": "CA Boissy HB",
+   "home": false,
+   "le": "2027-03-06",
+   "code": "WAGQYIL",
+   "txt": "sam. 06/03 à 19:30",
+   "at": "2026-12-22"
+  },
+  {
+   "ty": "conclu",
+   "k": "SEN",
+   "team": "Seniors D3",
+   "opp": "CA Boissy HB 2",
+   "home": false,
+   "le": "2027-03-27",
+   "code": "WAGTVYU",
+   "txt": "sam. 27/03 à 20:30",
+   "at": "2026-12-22"
   },
   {
    "ty": "conclu",
@@ -15,8 +115,9 @@
    "team": "U18A",
    "opp": "Stella Saint-Maur HB 3",
    "home": false,
-   "txt": "sam. 09/01 à 14:30"
+   "txt": "sam. 09/01 à 14:30",
+   "at": "2026-12-19",
+   "le": "2027-01-09"
   }
- ],
- "results": []
+ ]
 }
