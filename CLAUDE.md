@@ -41,6 +41,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - Le dépôt est public : aucune adresse mail personnelle, aucun nom de personne dans les données (démarches : club ou service seulement).
 - Site public : vouvoiement partout (un test le vérifie).
 - Pas de script écrit dans une page (politique de sécurité) : tout script va dans `assets/`.
+- Échelle commune aux deux sites, en tête de `style.css` : arrondi des cadres `--coin`, titres `--t-page`, `--t-section`, `--t-carte`. Ne pas écrire d'arrondi en pixels (un test le refuse, sauf ronds, interrupteurs, traits et bulle WhatsApp).
 - Après une décision de design ou de règle : mettre à jour le document du projet correspondant.
 
 ## Pièges connus

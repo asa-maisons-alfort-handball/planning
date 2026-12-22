@@ -238,3 +238,11 @@ test('style.css : le préfixe des règles de l\'admin n\'est jamais collé à un
   assert.doesNotMatch(css, /:where\(body:not\(\.pub\)\)\s*\/\*/);
   for (const c of css.match(/\/\*[\s\S]*?\*\//g)) assert.doesNotMatch(c, /,:where\(body/, c.slice(0, 60));
 });
+
+test('style.css : un seul arrondi pour tous les cadres (--coin), hors ronds, interrupteurs, traits et bulle WhatsApp', () => {
+  const css = read('assets/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /:root\{--coin:\d+px;/);
+  const permis = /grab::before|\.frise::before|\.upbox \.wn [bi]$|\.tgl$|\.cmt i$|\.cmb$/;
+  for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const [, v] of body.matchAll(/border-radius:([^;]+)/g))
+    if (/\d*[1-9]\d*px/.test(v)) assert.match(sel.trim(), permis, sel.trim() + ' : border-radius:' + v + ', utiliser var(--coin)');
+});
