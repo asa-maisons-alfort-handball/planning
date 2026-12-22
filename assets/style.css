@@ -1164,6 +1164,8 @@ body:not(.pub){--avert:#b4540f}
 /* ===== Site public : quatre onglets (Mon équipe en tête) et page d'équipe à sous-onglets (20/12/2026) ===== */
 /* onglets : pictogramme devant le nom ; « Écrire au club » (messagerie) à droite sur ordinateur, enveloppe dans l'en-tête sur téléphone */
 .tab svg.ti{flex:none;margin-right:8px}
+/* pictogrammes aux couleurs du maillot (rouge et noir) : seulement sur l'onglet actif */
+.tab:not([aria-current=page]) .cl{display:none}
 .tcontact{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 16px;color:#d6d6d6;text-decoration:none;font-size:14px;flex:none}
 .tcontact:hover{color:#fff}
 .tsaison{margin-right:14px}
