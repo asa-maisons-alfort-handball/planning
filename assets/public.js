@@ -1,4 +1,5 @@
-import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh, ancre, deEquipe } from './model.js';
+import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh, ancre, deEquipe, ics, weekendsJoues, resultatsWeekend, texteResultats } from './model.js';
+import { ficheHtml, resultatsHtml } from './pages-matchs.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, enteteHtml, statsEquipes, prochainEq, classementHtml } from './ui.js';
 import { vuesEntr, VUES_ENTR } from './entrainements-vues.js';
 import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS } from './reglages.js';
@@ -87,7 +88,8 @@ function planning() {
 }
 
 /* ---------- Week-end ---------- */
-const weeks = () => [...new Set(UP.filter(m => m.wk >= CUR).map(m => m.wk))].sort();
+// Week-ends passés (leurs résultats), puis semaine en cours et suivantes (les horaires)
+const weeks = () => [...new Set([...weekendsJoues(PAST).filter(w => w < CUR), ...UP.filter(m => m.wk >= CUR).map(m => m.wk)])].sort();
 // Le jour d'un week-end : matchs fixés + créneaux provisoires (tuiles en pointillés)
 const dayList = d => UP.filter(m => m.dated && m.le === d).concat(UP.filter(m => !m.dated && m.sug && m.sug.d === d).map(m => ({ ...m, le: d, t: m.sug.t, dated: true, prop: true })));
 const nTxt = (l, sh) => { const f = l.filter(m => !m.prop).length, q = l.length - f, s = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
@@ -95,15 +97,19 @@ const nTxt = (l, sh) => { const f = l.filter(m => !m.prop).length, q = l.length 
   return sh ? t : '(' + t + ')'; };
 function weekend() {
   const ws = weeks(); if (!ws.length) { $('#wCal').innerHTML = '<p class="empty">Aucun match à venir.</p>'; return; }
-  if (!W.wk || !ws.includes(W.wk)) W.wk = ws.includes(CUR) ? CUR : ws[0];
+  if (!W.wk || !ws.includes(W.wk)) W.wk = ws.find(w => w >= CUR) || ws[ws.length - 1];
   const L = wkLabel(W.wk), i = ws.indexOf(W.wk);
+  $('#wTitle').textContent = L.big; $('#wSub').textContent = L.small + (W.wk === CUR ? ' · cette semaine' : W.wk < CUR ? ' · résultats' : '');
+  $('#wPrev').innerHTML = ICO.l; $('#wNext').innerHTML = ICO.r;
+  $('#wPrev').disabled = i <= 0; $('#wNext').disabled = i >= ws.length - 1;
+  const passe = W.wk < CUR;
+  for (const s of ['#wWarn', '#wDays', '#wCal', '#wSum', '#wTodo']) $(s).hidden = passe;
+  $('#wRes').hidden = !passe; $('#wRes').innerHTML = passe ? resultatsHtml(W.wk, { up: UP, past: PAST, TODAY }) : '';
+  if (passe) return;
   // Match en semaine (rare) : le jour devient un onglet de plus, et une colonne de plus sur ordinateur
   const DAYS = [...new Set(UP.filter(m => m.wk === W.wk && m.dated && m.le !== L.sat && m.le !== L.sun).map(m => m.le))].sort().concat([L.sat, L.sun]);
   if (!DAYS.includes(W.day)) W.day = null;
   if (!W.day) W.day = dayList(L.sat).length || !dayList(L.sun).length ? L.sat : L.sun;
-  $('#wTitle').textContent = L.big; $('#wSub').textContent = L.small + (W.wk === CUR ? ' · cette semaine' : '');
-  $('#wPrev').innerHTML = ICO.l; $('#wNext').innerHTML = ICO.r;
-  $('#wPrev').disabled = i <= 0; $('#wNext').disabled = i >= ws.length - 1;
   const lab = fdc;
   const sh = DAYS.length > 2, labS = d => { const x = D(d); return JOURS_C[x.getUTCDay()] + ' ' + x.getUTCDate(); };
   $('#wDays').classList.toggle('many', sh); $('#wDays').style.gridTemplateColumns = sh ? `repeat(${DAYS.length},minmax(0,1fr))` : '';
@@ -235,6 +241,41 @@ function card(team, k, list, s) {
 }
 function agendaClub() { $('#clubag').innerHTML = card('Tous les matchs du club', '', UP, 'club'); }
 
+/* ---------- pages des matchs : fiche (#match=CODE), résultats du week-end ---------- */
+const FM = { code: '' };
+const ficheUrl = c => SITE + '#match=' + encodeURIComponent(c);
+function fiche() { $('#pMatch').innerHTML = ficheHtml(FM.code, { up: UP, past: PAST, classements: CLS.equipes, TODAY, url: ficheUrl(FM.code) }); }
+const PAGES = { match: fiche };
+// Onglet mis en évidence pour les pages qui n'en ont pas
+const ONGLET = { match: 'calendrier' };
+// Partage : feuille du téléphone, sinon copie dans le presse-papiers
+async function partager(b, data) {
+  if (navigator.share) { navigator.share(data).catch(() => { }); return; }
+  const t = [data.text, data.url].filter(Boolean).join('\n');
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; } catch { prompt('À copier :', t); }
+}
+// Un seul match dans l'agenda (fichier .ics)
+function agendaMatch(code) {
+  const m = UP.find(x => x.code === code); if (!m) return;
+  const a = document.createElement('a'), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  a.href = URL.createObjectURL(new Blob([ics([m], m.team, stamp)], { type: 'text/calendar' }));
+  a.download = 'match-' + slug(m.team) + '-' + m.le + '.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+document.addEventListener('click', e => {
+  const l = e.target.closest('[data-match]'); if (l) { location.hash = '#match=' + encodeURIComponent(l.dataset.match); return; }
+  const t = e.target.closest('#v-match button,#v-week-end button'); if (!t) return;
+  const d = t.dataset;
+  if (d.ics) agendaMatch(d.ics);
+  else if (d.fpartage) { const m = [...UP, ...PAST].find(x => x.code === d.fpartage); partager(t, { title: m.team + ' ' + (m.home ? 'contre' : 'à') + ' ' + m.opp, url: d.url }); }
+  else if (d.rspartage) partager(t, { text: texteResultats(wkLabel(d.rspartage).big, resultatsWeekend(d.rspartage, PAST, UP, TODAY), SITE + '#resultats') });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-match]')) e.target.click(); });
+// « Retour » : page précédente du site, sinon le calendrier (fiche ouverte par un lien partagé)
+let nav = 0;
+addEventListener('hashchange', () => nav++);
+$('#mRetour').addEventListener('click', e => { if (nav) { e.preventDefault(); history.back(); } });
+
 /* ---------- navigation ---------- */
 const VIEWS = ['mon-equipe', 'calendrier', 'week-end', 'entrainements'];
 let vuePrec = null;
@@ -247,14 +288,18 @@ function lienEquipe(h) {
 function route() {
   let h = ancre(location.hash);
   fermerMenu(); // bouton Retour avec la liste des équipes ouverte : sinon la page resterait bloquée (défilement coupé)
+  if (h.startsWith('match=')) { FM.code = h.slice(6); h = 'match'; }
+  if (h === 'resultats') { h = 'week-end'; if (META.up) { W.wk = weekendsJoues(PAST).pop() || null; W.day = null; history.replaceState(null, '', '#week-end'); weekend(); } }
   if (h === 'agendas') { SUB = 'infos'; h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); if (UP.length) equipe(); }
-  else if (h && !VIEWS.includes(h) && UP.length && lienEquipe(h)) { h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); equipe(); entrPub(); }
-  const v = VIEWS.includes(h) ? h : 'mon-equipe';
-  if (vuePrec !== null && v !== vuePrec) window.scrollTo(0, 0); /* nouvel onglet : retour en haut de page */
-  vuePrec = v;
-  for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
+  else if (h && !VIEWS.includes(h) && !PAGES[h] && UP.length && lienEquipe(h)) { h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); equipe(); entrPub(); }
+  const v = VIEWS.includes(h) || PAGES[h] ? h : 'mon-equipe';
+  const cle = v === 'match' ? v + FM.code : v;
+  if (vuePrec !== null && cle !== vuePrec) window.scrollTo(0, 0); /* nouvelle page : retour en haut */
+  vuePrec = cle;
+  if (META.up && PAGES[v]) PAGES[v]();
+  for (const x of [...VIEWS, ...Object.keys(PAGES)]) $('#v-' + x).hidden = x !== v;
   document.body.dataset.view = v; closeSheet();
-  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false'));
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === (ONGLET[v] || v) ? 'page' : 'false'));
 }
 const save = () => store.set('filtres', F);
 /* ---------- téléphone : feuille de filtres, blocs repliables ---------- */
@@ -361,7 +406,7 @@ route();
     // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant ; après minuit, la page se recharge (tout dépend de la date du jour)
     const etat = () => prochainsFixes(UP, TODAY)[0]?.code + '|' + UP.filter(m => enCours(m)).map(m => m.code).join(',');
     let vu = etat();
-    setInterval(() => { if (today() !== TODAY) { location.reload(); return; } const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); equipe(); }, 30000);
+    setInterval(() => { if (today() !== TODAY) { location.reload(); return; } const k = etat(); if (k === vu) return; vu = k; planning(); weekend(); equipe(); if (!$('#v-match').hidden) fiche(); }, 30000);
   } catch (err) {
     $('#weeks').innerHTML = '<p class="empty">Le calendrier n\'a pas pu être chargé. Réessayez dans un instant.</p>';
   }

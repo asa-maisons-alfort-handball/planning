@@ -28,7 +28,9 @@
 <link rel="modulepreload" href="assets/agendas.js">
 <link rel="modulepreload" href="assets/demarches.js">
 <link rel="modulepreload" href="assets/saisons.js">
+<link rel="modulepreload" href="assets/matchs.js">
 <link rel="modulepreload" href="assets/ui.js">
+<link rel="modulepreload" href="assets/pages-matchs.js">
 <link rel="modulepreload" href="assets/entrainements-vues.js">
 <link rel="modulepreload" href="assets/vendor/qrcode.js">
 <script src="assets/boot.js"></script>
@@ -86,6 +88,7 @@
   <div id="wCal"></div>
   <div class="wsum" id="wSum"></div>
   <div id="wTodo"></div>
+  <div id="wRes" hidden></div>
  </section>
 
  <section id="v-mon-equipe" hidden>
@@ -116,6 +119,11 @@
    </div>
    <p class="vertous"><a href="#calendrier">Voir le calendrier des matchs de tout le club</a></p>
   </div>
+ </section>
+
+ <section id="v-match" hidden>
+  <p class="plus"><a href="#calendrier" id="mRetour">← Retour</a></p>
+  <div id="pMatch"></div>
  </section>
 
  <section id="v-entrainements" hidden>
