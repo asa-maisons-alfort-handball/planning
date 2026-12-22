@@ -355,7 +355,7 @@ route();
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
     // Créneaux provisoires : les mêmes propositions que dans l'admin, pour les matchs à domicile pas encore fixés
-    try { const A = analyse(UP, s.indispos || [], TODAY); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
+    try { const A = analyse(UP, s.indispos || [], TODAY, null, s.decides || []); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
     head(); bars(); planning(); weekend(); route(); equipe(); entrPub(); agendaClub();
     // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant ; après minuit, la page se recharge (tout dépend de la date du jour)

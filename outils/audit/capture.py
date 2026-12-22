@@ -59,6 +59,10 @@ with sync_playwright() as p:
             pg.screenshot(path=f'{out}/adm-entr-{ev}-{w}.png', full_page=True)
             report[f'adm-entr-{ev}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
         pg.evaluate("localStorage.removeItem('asa-admin-vue-entr')")
+        pg.goto(BASE + 'admin.html#planification'); pg.reload(); pg.wait_for_selector('#figs .fig1', state='attached'); pg.click('#plSel [data-pv=report]')
+        pg.select_option('#repM', index=3); pg.wait_for_timeout(300)
+        pg.screenshot(path=f'{out}/adm-report-{w}.png', full_page=True)
+        report[f'adm-report-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
         tabs = pg.evaluate("(()=>{const n=document.querySelector('nav.tabs');return n?[n.scrollWidth,n.clientWidth]:null})()")
         report[f'adm-tabs-{w}'] = tabs
         report[f'errors-{w}'] = errs

@@ -61,6 +61,8 @@ export const CONTRAINTES = [
 export const COACHS_JOUEURS = ['U11A', 'U11C', 'U13A'];
 // Démarches : délai de relance sans réponse, en jours (procédures, 09/12/2026)
 export const RELANCE = 7;
+// Date de report (admin, Planification) : premier week-end proposé, en jours à partir d'aujourd'hui (le temps d'un accord et de la saisie)
+export const REPORT_DELAI = 14;
 // Encadrés « nouveau match », « date fixée », « changement » de Mon équipe : durée d'affichage après l'import, en jours (21/12/2026) ; ils disparaissent aussi dès que la date du match est passée
 export const JOURS_CHANGEMENTS = 6;
 // Garde-fou d'import (22/12/2026) : au-delà de ce nombre de matchs disparus d'un coup, l'import s'arrête et demande confirmation.

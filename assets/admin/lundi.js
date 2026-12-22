@@ -44,17 +44,21 @@ export function mailJuilliottes(w) {
 }
 
 /* ---------- Vacances et ponts : matchs à domicile qui y tombent ---------- */
+// Congé ou pont qui touche ces jours : { c, pont }, ou null. Un pont : week-end dont le jeudi, le vendredi ou le lundi est férié.
+export function congeDe(jours, conges) {
+  const c = conges.find(x => jours.some(d => d >= x.du && d <= x.au)); if (c) return { c, pont: false };
+  const j0 = jours[0], sam = dow(j0) === 6 ? j0 : dow(j0) === 0 ? add(j0, -1) : null;
+  const f = sam && conges.find(x => x.du === x.au && [-2, -1, 2].some(n => add(sam, n) === x.du));
+  return f ? { c: f, pont: true } : null;
+}
 export function alertesVacances(UP, conges, today) {
-  const feries = conges.filter(c => c.du === c.au), R = new Map(), vus = new Set();
-  const ferieProche = sam => feries.find(c => [-2, -1, 2].some(n => add(sam, n) === c.du));
+  const R = new Map(), vus = new Set();
   for (const m of UP) {
     if (!m.home || vus.has(m.code)) continue;
     const jours = m.dated ? [m.le] : m.wk ? [add(monOf(m.wk), 5), add(monOf(m.wk), 6)] : [];
     if (!jours.length || jours[jours.length - 1] < today) continue;
-    let c = conges.find(x => jours.some(d => d >= x.du && d <= x.au)), pont = false;
-    const j0 = jours[0], sam = dow(j0) === 6 ? j0 : dow(j0) === 0 ? add(j0, -1) : null;
-    if (!c && sam) { c = ferieProche(sam); pont = !!c; }
-    if (!c) continue;
+    const g0 = congeDe(jours, conges); if (!g0) continue;
+    const { c, pont } = g0, j0 = jours[0], sam = dow(j0) === 6 ? j0 : dow(j0) === 0 ? add(j0, -1) : null;
     vus.add(m.code);
     const d = sam || j0, k = c.du + '|' + d;
     // une ligne par week-end : un week-end de vacances n'a pas les mêmes matchs que le suivant

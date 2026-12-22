@@ -90,8 +90,8 @@ document.addEventListener('click', e => {
   else if (t.dataset.dedit) { edit = t.dataset.dedit; remplir(S.DEM.find(x => x.id === edit) || {}); $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }
   else if (t.dataset.suivre) { // depuis un conflit « Sur une indisponibilité » : formulaire prérempli
     const m = matchOf(t.dataset.suivre); if (!m) return;
-    const jui = m.le < add(TODAY, 30); edit = null; $('#demForm').reset();
-    remplir({ ty: jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + m.team + ' contre ' + m.opp + ' (' + fds(m.le) + ')', codes: [m.code] });
+    const rep = t.dataset.ty === 'report', jui = !rep && m.le < add(TODAY, 30); edit = null; $('#demForm').reset();
+    remplir({ ty: rep ? 'report' : jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (rep ? 'Report de ' : jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + m.team + (m.home ? ' contre ' : ' à ') + m.opp + ' (' + (m.dated ? fds(m.le) : 'semaine ' + m.wk.slice(5)) + ')', codes: [m.code], ...(rep ? { st: 'envoyer' } : {}) });
     location.hash = '#demarches'; setTimeout(() => { $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }, 60); /* après le retour en haut de page du changement d'onglet */
   }
 });

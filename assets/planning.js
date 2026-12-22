@@ -1,6 +1,6 @@
 import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS, ORDRE_AGE, DUR_CONFORT } from './reglages.js';
-import { add, dow, monOf, fds, hm, mins, JOURS } from './dates.js';
-import { nice, hh } from './texte.js';
+import { add, dow, monOf, wkOf, fds, hm, fh, mins, JOURS } from './dates.js';
+import { nice, hh, nomCourt } from './texte.js';
 // Planification : règles horaires, contraintes des entraîneurs, conflits, créneaux proposés
 
 /* ---------- Contrôles ---------- */
@@ -46,7 +46,9 @@ export function entConflits(UP, ENT, TODAY) {
 }
 // Clé de tri chronologique d'un créneau proposé ; sans créneau : à la fin
 export const rangCreneau = s => s ? s.d + String(s.t).padStart(4, '0') : '9';
-export function analyse(UP, IND, TODAY, ENT) {
+// `DEC` : créneaux décidés (settings.json, clé `decides`) ou essayés dans Planification, [{ code, le, h, essai }]. Ils sont placés avant tout le reste :
+// les autres propositions se calent autour.
+export function analyse(UP, IND, TODAY, ENT, DEC = []) {
   // indisponibilité sur toute la journée (sans heures) ou sur un créneau (de / à, « à » facultatif = jusqu'au soir)
   const ind = new Set(IND.filter(i => !i.de).map(i => i.d)), part = IND.filter(i => i.de).map(i => [i.d, mins(i.de), i.a ? mins(i.a) : 24 * 60]);
   const horsPart = (d, t, dur) => !part.some(([pd, a, b]) => pd === d && t < b && t + dur > a);
@@ -76,7 +78,35 @@ export function analyse(UP, IND, TODAY, ENT) {
   const parAge = (a, b) => age(a) - age(b) || b.team.localeCompare(a.team);
   const parContrainte = (a, b) => C(b.team).length - C(a.team).length || parAge(a, b);
   A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || parAge(a, b));
-  const sug = {};
+  const sug = {}, occupe = (d, t, dur) => (booked[d] || []).some(b => t < b[1] && t + dur > b[0]);
+  const epingles = DEC.map(x => ({ x, m: A.todo.find(m => m.code === x.code) })).filter(e => e.m && e.x.le && e.x.h);
+  for (const { x, m } of epingles) (booked[x.le] = booked[x.le] || []).push([mins(x.h), mins(x.h) + m.dur, { ...m, sug: 1, pin: 1, essai: !!x.essai }]);
+  // Matchs des équipes où joue l'entraîneur (N2 pour les U11A, R1 pour les U13A) la semaine `wk` : phrase à afficher, et équipes dont l'horaire est encore inconnu
+  const infoAutres = (ev, wk) => {
+    const nf = ev.filter(c => UP.some(o => o.team === c.avec && o.wk === wk && !o.dated));
+    if (nf.length) return { txt: 'match ' + nf.map(c => c.avec).join(', ') + ' pas encore fixé cette semaine : à vérifier', inc: nf.map(c => c.avec) };
+    if (!ev.length) return { txt: '', inc: [] };
+    const os = UP.filter(o => ev.some(c => c.avec === o.team) && o.wk === wk && o.dated), inc = [];
+    return { inc, txt: os.length ? 'compatible avec ' + os.map(o => o.team + ' ' + fds(o.le) + ' ' + hm(o.t) + (o.home && o.pds ? ' au Palais' : ' à ' + nice(o.ville || o.salle || '?'))).join(', ')
+      : ev.map(c => { const last = UP.filter(o => o.team === c.avec).map(o => o.wk).sort().pop() || ''; if (wk > last) inc.push(c.avec); return wk > last ? 'calendrier ' + c.avec + ' pas encore publié pour cette semaine' : 'pas de match ' + c.avec + ' ce week-end'; }).join(' ; ') };
+  };
+  // Contrôle d'un horaire précis au Palais pour un match à domicile. non : ce qui l'empêche ; sv : ce qui reste à vérifier ;
+  // gene : l'entraîneur ou un entraînement est réellement gêné. Les autres propositions ne comptent pas (elles se recalent), les créneaux décidés ou essayés si.
+  const verifier = (m, d, t) => {
+    const non = [], sv = [], j = dow(d), p = PLAGES[j], r = (RULES[j] || {})[m.k], x = { ...m, le: d, t, dated: true, home: true, pds: true };
+    if (d < TODAY) non.push('date passée');
+    if (ind.has(d) || !horsPart(d, t, m.dur)) non.push('Palais des Sports indisponible' + (i => i && i.m ? ' (' + i.m + ')' : '')(IND.find(i => i.d === d)));
+    if (!plageOk(x)) non.push('hors des plages du Palais (' + fh(p[0]) + '-' + fh(p[1]) + ')');
+    if (!ruleOk(x)) non.push('hors règlement' + (r ? ' (début de ' + fh(r[0]) + ' à ' + fh(r[1]) + ')' : ''));
+    for (const [a, b, o] of booked[d] || []) if (o.code !== m.code && (!o.sug || o.pin) && t < b && t + m.dur > a) non.push('chevauche ' + nomCourt(o.team) + ' à ' + hm(a));
+    const cs = C(m.team), ev = cs.filter(c => c.type === 'eviter');
+    for (const c of ev) if (evite(c, UP, d, t, m.dur)) sv.push('en même temps qu\'un match ' + c.avec + ' : ' + c.raison);
+    if (ENT) sv.push(...entConflits([x], ENT, TODAY).map(e => e[1]));
+    const gene = sv.length > 0, info = infoAutres(ev, wkOf(d));
+    for (const c of cs) if (c.type === 'prefere' && !prefOk(c, d, t)) sv.push('pas le ' + c.libelle + ' : ' + c.raison);
+    if (info.inc.length) sv.push(info.txt);
+    return { non, sv, gene, inc: info.inc, info: info.txt };
+  };
   const placer = m => {
     const sat = add(monOf(m.wk), 5), cs = C(m.team), pref = cs.find(c => c.type === 'prefere'), ev = cs.filter(c => c.type === 'eviter');
     const days = pref && pref.jour === 0 ? [add(sat, 1), sat] : [sat, add(sat, 1)];
@@ -90,7 +120,7 @@ export function analyse(UP, IND, TODAY, ENT) {
         for (const dur of durs) {
           const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
           for (let t = lo; t <= hi; t += 15) {
-            if ((booked[d] || []).some(b => t < b[1] && t + dur > b[0])) continue;
+            if (occupe(d, t, dur)) continue;
             if (!horsPart(d, t, dur)) continue;
             if (ev.some(c => evite(c, UP, d, t, dur))) continue;
             if (strict && pref && !prefOk(pref, d, t)) continue;
@@ -105,12 +135,8 @@ export function analyse(UP, IND, TODAY, ENT) {
     if (!found && pref) { found = essai(false); if (found) { found.note = 'le ' + pref.libelle + ' est complet ou impossible'; found.sv = found.repli = true; } }
     if (found) {
       // sv : le créneau demande un contrôle avant de conclure (repli sur un autre jour, match d'une équipe de l'entraîneur pas encore fixé ou publié) ; inc : équipes dont l'horaire est encore inconnu
-      const inc = [];
-      const nf = ev.filter(c => UP.some(o => o.team === c.avec && o.wk === m.wk && !o.dated));
-      if (nf.length) { found.note = (found.note ? found.note + ' ; ' : '') + 'match ' + nf.map(c => c.avec).join(', ') + ' pas encore fixé cette semaine : à vérifier'; inc.push(...nf.map(c => c.avec)); }
-      else if (ev.length) { const os = UP.filter(o => ev.some(c => c.avec === o.team) && o.wk === m.wk && o.dated);
-        found.note = (found.note ? found.note + ' ; ' : '') + (os.length ? 'compatible avec ' + os.map(o => o.team + ' ' + fds(o.le) + ' ' + hm(o.t) + (o.home && o.pds ? ' au Palais' : ' à ' + nice(o.ville || o.salle || '?'))).join(', ')
-          : ev.map(c => { const last = UP.filter(o => o.team === c.avec).map(o => o.wk).sort().pop() || ''; if (m.wk > last) inc.push(c.avec); return m.wk > last ? 'calendrier ' + c.avec + ' pas encore publié pour cette semaine' : 'pas de match ' + c.avec + ' ce week-end'; }).join(' ; ')); }
+      const { txt, inc } = infoAutres(ev, m.wk);
+      if (txt) found.note = (found.note ? found.note + ' ; ' : '') + txt;
       found.inc = [...new Set(inc)]; found.team = m.team; found.sv = !!(found.sv || found.inc.length);
       (booked[found.d] = booked[found.d] || []).push([found.t, found.t + found.dur, { ...m, sug: 1, sv: found.sv }]);
     }
@@ -119,9 +145,18 @@ export function analyse(UP, IND, TODAY, ENT) {
   const copie = () => Object.fromEntries(Object.entries(booked).map(([k, v]) => [k, v.slice()]));
   const restaure = c => { for (const k in booked) delete booked[k]; Object.assign(booked, c); };
   const essaiSemaine = (L, cmp) => { const r = [...L].sort(cmp).map(m => [m, placer(m)]); return { r, mal: r.filter(([, f]) => !f).length * 100 + r.filter(([, f]) => f && f.repli).length }; };
-  const semaines = [...new Set(A.todo.map(m => m.wk))].sort();
+  // créneaux décidés ou essayés : durée de confort si rien ne la gêne, puis contrôle
+  for (const { x, m } of epingles) {
+    const t = mins(x.h), b = booked[x.le].find(e => e[2].code === m.code), conf = DUR_CONFORT[m.k] || m.dur;
+    if (!booked[x.le].some(e => e !== b && t < e[1] && t + conf > e[0])) b[1] = t + Math.max(conf, m.dur);
+    const v = verifier(m, x.le, t);
+    b[2].sv = v.sv.length > 0; b[2].non = v.non.length > 0;
+    sug[m.code] = { d: x.le, t, dur: b[1] - b[0], pin: true, essai: !!x.essai, non: v.non, sv: v.sv.length > 0, inc: v.inc, team: m.team, note: [...v.non, ...v.sv].join(' ; ') || v.info };
+  }
+  const libresTodo = A.todo.filter(m => !sug[m.code]);
+  const semaines = [...new Set(libresTodo.map(m => m.wk))].sort();
   for (const wk of semaines) {
-    const L = A.todo.filter(m => m.wk === wk), avant = copie();
+    const L = libresTodo.filter(m => m.wk === wk), avant = copie();
     let best = essaiSemaine(L, parAge);
     if (best.mal) { const apresAge = copie(); restaure(avant); const alt = essaiSemaine(L, parContrainte); if (alt.mal < best.mal) best = alt; else restaure(apresAge); }
     for (const [m, f] of best.r) sug[m.code] = f;
@@ -152,10 +187,31 @@ export function analyse(UP, IND, TODAY, ENT) {
     const deux = L.find(x => x.d === un.d && x.t >= un.t + un.dur) || L.find(x => x.d === un.d && x.t + x.dur <= un.t) || L.find(x => x.d !== un.d);
     return deux ? [un, deux] : [un];
   };
+  // Tous les horaires possibles d'un match sur les jours donnés, sans déplacer aucun autre match ni aucune autre proposition : [{ d, t, dur, sv }]
+  const libres = (m, jours) => {
+    const out = [], conf = Math.max(DUR_CONFORT[m.k] || 0, m.dur);
+    for (const d of jours) {
+      const r = (RULES[dow(d)] || {})[m.k]; if (!r) continue;
+      const pris = (booked[d] || []).filter(b => b[2].code !== m.code), gene = (t, dur) => pris.some(b => t < b[1] && t + dur > b[0]);
+      for (let t = r[0]; t <= r[1]; t += 15) {
+        if (gene(t, m.dur)) continue;
+        const v = verifier(m, d, t); if (v.non.length || v.gene) continue;
+        out.push({ d, t, dur: gene(t, conf) ? m.dur : conf, sv: v.sv });
+      }
+    }
+    return out;
+  };
+  // Autres créneaux à proposer pour un match à conclure : ceux qui demandent le moins de vérifications, espacés d'une durée de match
+  const autres = (m, n = 4) => {
+    const s = sug[m.code], sat = add(monOf(m.wk), 5), choisis = s ? [s] : [], loin = c => choisis.every(x => x.d !== c.d || Math.abs(x.t - c.t) >= m.dur);
+    const L = libres(m, [sat, add(sat, 1)]).sort((a, b) => a.sv.length - b.sv.length || rangCreneau(a).localeCompare(rangCreneau(b))), out = [];
+    for (const c of L) if (out.length < n && loin(c)) { out.push(c); choisis.push(c); }
+    return out.sort((a, b) => rangCreneau(a).localeCompare(rangCreneau(b)));
+  };
   // affichage de « À conclure » : ordre chronologique du créneau proposé (U11B 14h, U13A 15h, puis U11C le dimanche) ; sans créneau à la fin de la semaine
   const quand = m => rangCreneau(sug[m.code]);
   A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || quand(a).localeCompare(quand(b)) || parAge(a, b));
-  return { A, clash, sug, booked, choix };
+  return { A, clash, sug, booked, choix, verifier, libres, autres };
 }
 
 /* ---------- Entraînements : mise à plat et placement (vues Par salle, Par jour et Vue globale de l'admin) ---------- */

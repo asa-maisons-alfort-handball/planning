@@ -2,6 +2,7 @@ import { withExt, enrich, analyse, today } from './model.js';
 import { $, TODAY, S, app, say, gh, readJson, Q, net, local, unreachable, DATA, head, BRANCH } from './admin/core.js';
 import { figs, alertes } from './admin/alertes.js';
 import { palais } from './admin/palais.js';
+import { reports } from './admin/reports.js';
 import { entrainements } from './admin/entrainements.js';
 import { mailN2, mairie, destinataires, message } from './admin/communication.js';
 import { indispos } from './admin/indispos.js';
@@ -58,7 +59,7 @@ async function load() {
   if (!local()) lireSauvegardes(); // sans attendre : l'admin ne dépend pas de cette lecture
 }
 
-function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); bilanAdmin(); importer(); accueil(); }
+function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT, S.DEC); figs(); alertes(); palais(); reports(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); bilanAdmin(); importer(); accueil(); }
 app.render = render; app.reload = load; app.accueil = accueil;
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets

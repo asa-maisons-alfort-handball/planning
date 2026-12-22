@@ -23,9 +23,9 @@ function carte(m) {
    <p class="cco">contre <b>${esc(m.opp)}</b></p>
    <p class="cct"><span class="ixt ${etat[0]}">${etat[1]}</span>${ac ? '<span class="ixt ixm">coach à consulter</span>' : ''}</p>
    <p class="ccn">${[s && !dc && s.note ? esc(s.note) : '', ac ? esc(ac) : '', `${esc(m.kind)} ${esc(m.poule)} · code ${esc(m.code)}`].filter(Boolean).join('<br>')}</p>
-   <div class="act">${cr ? `<button class="cp" type="button" data-copy="${esc(ligneGesthand(m, cr))}">Copier</button>` : ''}<button class="cp" type="button" data-dec="${esc(m.code)}" data-le="${cr ? esc(cr.le) : ''}" data-h="${cr ? esc(cr.h) : ''}">${dc ? 'Modifier' : 'Décidé'}</button>${q ? `<a class="cp dml" href="${esc(lienWa(q))}" target="_blank" rel="noopener" title="${esc(q)}">Demander au coach</a>` : ''}</div></li>`;
+   <div class="act">${cr ? `<button class="cp" type="button" data-copy="${esc(ligneGesthand(m, cr))}">Copier</button>` : ''}<button class="cp" type="button" data-dec="${esc(m.code)}" data-le="${cr ? esc(cr.le) : ''}" data-h="${cr ? esc(cr.h) : ''}">${dc ? 'Modifier' : 'Décidé'}</button>${q ? `<a class="cp dml" href="${esc(lienWa(q))}" target="_blank" rel="noopener" title="${esc(q)}">Demander au coach</a>` : ''}${!cr ? `<button class="cp" type="button" data-rep="${esc(m.code)}">Trouver une date</button>` : ''}</div></li>`;
 }
-const ligneGesthand = (m, cr) => `${m.code} ; ${cr.le.split('-').reverse().join('/')} ; ${cr.h} ; Palais des Sports`;
+export const ligneGesthand = (m, cr) => `${m.code} ; ${cr.le.split('-').reverse().join('/')} ; ${cr.h} ; Palais des Sports`;
 function aConclure(todo) {
   if (!todo.length) return '';
   const G = new Map(); // date limite -> { d, L, estimee }
@@ -45,7 +45,7 @@ export function alertes() {
   const sec = (t, n, note, body) => n ? `<div class="al"><h3>${t}<small>${n}</small></h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>` : '';
   $('#alerts').innerHTML = (aConclure(A.todo)
     + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à conclure.</p>';
-  const C = conflitsOuverts(), bt = c => `<button class="cp" data-res="${esc(c.k)}" data-d="${esc(c.desc)}" data-ty="${c.ty}">Résolu</button>`, suivi = c => { if (c.ty !== 'ind') return ''; const d = demDe(c.m.code); return d ? `<a class="cp dml" href="#demarches">Démarche en cours : ${esc(DEM_TY[d.ty] || d.ty)}, ${esc(DEM_ST[d.st] || '').toLowerCase()}</a>` : `<button class="cp" data-suivre="${esc(c.m.code)}">Créer une démarche</button>`; },
+  const C = conflitsOuverts(), bt = c => `<button class="cp" data-res="${esc(c.k)}" data-d="${esc(c.desc)}" data-ty="${c.ty}">Résolu</button>`, suivi = c => { if (c.ty !== 'ind') return ''; const d = demDe(c.m.code); return d ? `<a class="cp dml" href="#demarches">Démarche en cours : ${esc(DEM_TY[d.ty] || d.ty)}, ${esc(DEM_ST[d.st] || '').toLowerCase()}</a>` : `<button class="cp" data-suivre="${esc(c.m.code)}">Créer une démarche</button><button class="cp" type="button" data-rep="${esc(c.m.code)}">Trouver une date</button>`; },
     rows = l => l.map(c => line(c.m, c.extra, suivi(c) + bt(c))).join('');
   const hist = S.RES.length ? `<div class="al"><h3>Conflits résolus<small>${S.RES.length}</small></h3><p class="note">Gardés ici pour mémoire. « Rouvrir » le remet dans la liste des conflits.</p>${[...S.RES].sort((x, y) => (y.at || '').localeCompare(x.at || '')).map(r => `<div class="it"><div class="what">${esc(r.desc)}<small>${esc(CT[r.ty] || '')} · résolu le ${r.at ? fds(r.at) : ''}${r.c ? ' · ' + esc(r.c) : ''}</small></div><div class="act"><button class="cp" data-reopen="${esc(r.k)}">Rouvrir</button></div></div>`).join('')}</div>` : '';
   const open = sec('Contraintes des entraîneurs', C.coach.length, 'Matchs déjà fixés qui tombent sur un entraînement (de l\'équipe, de son entraîneur, ou au Palais), ou qui ne respectent pas une contrainte d\'entraîneur (décrites en tête de assets/model.js).', rows(C.coach))
