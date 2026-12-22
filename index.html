@@ -31,6 +31,7 @@
 <link rel="modulepreload" href="assets/matchs.js">
 <link rel="modulepreload" href="assets/ui.js">
 <link rel="modulepreload" href="assets/pages-matchs.js">
+<link rel="modulepreload" href="assets/retro.js">
 <link rel="modulepreload" href="assets/entrainements-vues.js">
 <link rel="modulepreload" href="assets/vendor/qrcode.js">
 <script src="assets/boot.js"></script>
@@ -70,6 +71,7 @@
    <button class="btn fgo" id="fgo" type="button">Voir les matchs</button>
   </div>
   <div id="nextc"></div>
+  <p class="saisonlien"><a href="#saison">La saison du club : bilan et rang de chaque équipe →</a></p>
   <div id="weeks"><p class="empty">Chargement du calendrier des matchs…</p></div>
   <div class="clubag"><h2 class="ptitle">Tout le club dans son agenda</h2><p class="note">Un seul agenda avec les matchs de toutes les équipes, à jour tout seul. Pour une équipe seulement : Mon équipe, Infos.</p><div class="cards" id="clubag"></div>
    <div class="pdfbox"><div><b>Version PDF</b><span>Tout le calendrier des matchs, un mois par page, à imprimer ou à partager. Toujours à jour.</span></div><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></div></div>
@@ -124,6 +126,10 @@
  <section id="v-match" hidden>
   <p class="plus"><a href="#calendrier" id="mRetour">← Retour</a></p>
   <div id="pMatch"></div>
+ </section>
+
+ <section id="v-saison" hidden>
+  <div id="pSaison"></div>
  </section>
 
  <section id="v-entrainements" hidden>

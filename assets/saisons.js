@@ -51,6 +51,9 @@ export function bilan(s = {}) {
     total: M.length, sansSalle: M.filter(m => !m.salle).length,
     lieux: compte(M, lieuDe),
     equipes: sortTeams(M).map(({ team }) => { const l = M.filter(m => m.team === team); return { team, total: l.length, ...compte(l, lieuDe) }; }),
+    samedi: M.filter(m => dow(m.le) === 6).length,
+    // début des matchs du samedi, par heure pleine (14h30 compte dans 14h)
+    heuresSamedi: compte(heures.filter(m => dow(m.le) === 6), m => Math.floor(m.t / 60)),
     creneaux, sansHeure: M.length - heures.length,
     weekends: [...we.values()], semaine, prets: s.prets || [], demandes
   };

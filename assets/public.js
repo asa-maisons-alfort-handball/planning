@@ -1,5 +1,6 @@
-import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh, ancre, deEquipe, ics, weekendsJoues, resultatsWeekend, texteResultats } from './model.js';
-import { ficheHtml, resultatsHtml } from './pages-matchs.js';
+import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh, ancre, deEquipe, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, saisonDe } from './model.js';
+import { dessinerRetro, fichierRetro } from './retro.js';
+import { ficheHtml, resultatsHtml, saisonHtml } from './pages-matchs.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, enteteHtml, statsEquipes, prochainEq, classementHtml } from './ui.js';
 import { vuesEntr, VUES_ENTR } from './entrainements-vues.js';
 import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS } from './reglages.js';
@@ -188,7 +189,7 @@ function equipe() {
   $('#eqm').hidden = SUB !== 'matchs'; $('#eqc').hidden = SUB !== 'classement'; $('#eqi').hidden = SUB !== 'infos';
   if (SUB === 'matchs') $('#eqm').innerHTML = teamHtml(teams, UP, PAST, TODAY, nowMin());
   if (SUB === 'classement') $('#eqc').innerHTML = teams.map(t => classementHtml(t, cats[t], (CLS.equipes || {})[t])).join('');
-  if (SUB === 'infos') $('#eqinfos').innerHTML = infosHtml(teams, cats);
+  if (SUB === 'infos') { $('#eqinfos').innerHTML = infosHtml(teams, cats); retros(cats); }
 }
 // Infos de l'équipe : entraînements, agenda, partage (lien et QR code)
 function creneauxHtml(team, k, multi) {
@@ -208,7 +209,7 @@ function infosHtml(teams, cats) {
   const ag = `<div class="ibox"><h3 class="ih">${TI.ag}Dans mon agenda</h3><p>Les matchs ${multi ? 'des deux équipes' : 'de l\'équipe'} s'ajoutent à l'agenda du téléphone et se mettent à jour tout seuls.</p><div class="cards">${teams.map(t => card(t, cats[t], UP.filter(m => m.team === t), slug(t))).join('')}</div></div>`;
   const pt = teams.map(t => `<div class="ibox"><h3 class="ih">${TI.pa}Partager ${multi ? esc(code(t)) : 'l\'équipe'}</h3><p>Ce lien ouvre directement la page ${esc(deEquipe(code(t)))} : à coller dans le groupe de l'équipe ou à imprimer en QR code.</p>
    <div class="shr">${qrSvg(lienEq(t), 112)}<div class="shb"><span class="shl">${esc(lienEq(t).replace(/^https?:\/\//, ''))}</span><button type="button" class="btn pri" data-copy="${esc(lienEq(t))}">Copier le lien</button>${navigator.share ? `<button type="button" class="btn" data-share="${esc(t)}">Partager…</button>` : ''}<button type="button" class="btn" data-printqr="${esc(t)}">Imprimer le QR code</button></div></div></div>`).join('');
-  return `<div class="igrid">${ent}${ag}${pt}</div>`;
+  return `<div class="igrid">${ent}${ag}${pt}${teams.map(t => retroHtml(t, multi)).join('')}</div>`;
 }
 const SVGI = p => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const TI = { ent: SVGI('<path d="M10.2 3h3.6L18 18H6z"/><path d="M8.4 9.5h7.2M7.2 13.8h9.6M3 18h18v2.5H3z"/>'), ag: SVGI('<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/>'), pa: SVGI('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>') };
@@ -218,6 +219,22 @@ function printQr(t) {
   el.innerHTML = `<p class="pqc">ASA Maisons-Alfort Handball</p><h2>${esc(code(t))}</h2><p>Matchs, classement et entraînements de l'équipe</p>${qrSvg(lienEq(t), 420)}<p class="pqu">${esc(lienEq(t).replace(/^https?:\/\//, ''))}</p>`;
   document.body.classList.add('pqr'); const fin = () => { document.body.classList.remove('pqr'); removeEventListener('afterprint', fin); };
   addEventListener('afterprint', fin); window.print(); setTimeout(fin, 1500);
+}
+
+// Rétro de l'équipe : image souvenir avec ses chiffres de la saison (à partir de trois matchs joués)
+function retroHtml(t, multi) {
+  if (!retroEquipe(t, PAST, TODAY)) return '';
+  return `<div class="ibox"><h3 class="ih">${TI.pa}La rétro ${multi ? esc(code(t)) : 'de l\'équipe'}</h3><p>Les chiffres de la saison en une image, à envoyer dans le groupe.</p>
+   <canvas class="retro" data-retro="${esc(t)}" width="1080" height="1350" role="img" aria-label="Rétro ${esc(deEquipe(code(t)))}"></canvas><div class="rtb">${navigator.canShare ? `<button type="button" class="btn pri" data-rtpartage="${esc(t)}">Partager l'image…</button>` : ''}<button type="button" class="btn" data-rtdl="${esc(t)}">Télécharger l'image</button></div></div>`;
+}
+function retros(cats) { for (const cv of document.querySelectorAll('canvas[data-retro]')) dessinerRetro(cv, retroEquipe(cv.dataset.retro, PAST, TODAY), cats[cv.dataset.retro]); }
+function imageRetro(t, partage) {
+  const cv = document.querySelector('canvas[data-retro="' + CSS.escape(t) + '"]'), nom = fichierRetro(retroEquipe(t, PAST, TODAY));
+  cv.toBlob(b => {
+    const f = new File([b], nom, { type: 'image/png' });
+    if (partage && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(() => { }); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
 }
 
 /* ---------- Entraînements (tout le club, équipes suivies en évidence) ---------- */
@@ -245,9 +262,10 @@ function agendaClub() { $('#clubag').innerHTML = card('Tous les matchs du club',
 const FM = { code: '' };
 const ficheUrl = c => SITE + '#match=' + encodeURIComponent(c);
 function fiche() { $('#pMatch').innerHTML = ficheHtml(FM.code, { up: UP, past: PAST, classements: CLS.equipes, TODAY, url: ficheUrl(FM.code) }); }
-const PAGES = { match: fiche };
+function saison() { $('#pSaison').innerHTML = saisonHtml(CLS.equipes, TODAY, saisonDe(TODAY)); }
+const PAGES = { match: fiche, saison };
 // Onglet mis en évidence pour les pages qui n'en ont pas
-const ONGLET = { match: 'calendrier' };
+const ONGLET = { match: 'calendrier', saison: 'calendrier' };
 // Partage : feuille du téléphone, sinon copie dans le presse-papiers
 async function partager(b, data) {
   if (navigator.share) { navigator.share(data).catch(() => { }); return; }
@@ -337,7 +355,7 @@ const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open 
 folds();
 document.addEventListener('click', e => {
   if (MENU && (!e.target.closest('#eqmenu,[data-menu]') || e.target.closest('.eqall'))) fermerMenu();
-  const t = e.target.closest('[data-pick],[data-menu],[data-sub],[data-pvue],[data-printqr],[data-share],[data-lu]'); if (!t) return;
+  const t = e.target.closest('[data-pick],[data-menu],[data-sub],[data-pvue],[data-printqr],[data-share],[data-lu],[data-rtdl],[data-rtpartage]'); if (!t) return;
   if (t.dataset.lu !== undefined) { masquer(t.dataset.lu); return; }
   if (t.dataset.menu !== undefined) { MENU = !MENU; entete(teamsAll()); $('#eqb [data-menu]').focus(); return; }
   if (t.dataset.pick !== undefined) {
@@ -349,6 +367,7 @@ document.addEventListener('click', e => {
   }
   if (t.dataset.sub) { SUB = t.dataset.sub; store.set('sous', SUB); equipe(); t.focus(); haut(); return; }
   if (t.dataset.pvue) { PE.vue = t.dataset.pvue; store.set('vue-entr', PE.vue); entrPub(); return; }
+  if (t.dataset.rtdl || t.dataset.rtpartage) { imageRetro(t.dataset.rtdl || t.dataset.rtpartage, !!t.dataset.rtpartage); return; }
   if (t.dataset.printqr) { printQr(t.dataset.printqr); return; }
   if (t.dataset.share) { navigator.share({ title: 'Calendrier ' + code(t.dataset.share) + ' · ASA Maisons-Alfort Handball', url: lienEq(t.dataset.share) }).catch(() => { }); }
 });

@@ -1,5 +1,5 @@
 import { enrich, aScore, us } from './rencontres.js';
-import { fds, hm } from './dates.js';
+import { fds, hm, saisonDe } from './dates.js';
 import { nomCourt } from './texte.js';
 // Pages des matchs : journal des changements (data/journal.json), résultats d'un week-end, fiche et histoire d'un match
 
@@ -104,4 +104,36 @@ export function histoireMatch(code, { evts = [], demandes = [], decides = [] } =
   }
   for (const d of decides.filter(x => x.code === code && x.at)) out.push({ at: d.at.slice(0, 10), o: d.at, titre: 'Créneau noté « Décidé »', detail: fds(d.le) + ' à ' + d.h });
   return out.sort((a, b) => a.o.localeCompare(b.o));
+}
+
+/* ---------- la saison du club : championnat de chaque équipe, lu dans les classements de la fédération (coupes non comptées) ---------- */
+export function saisonClub(equipes = {}) {
+  const l = [];
+  for (const [team, C] of Object.entries(equipes)) {
+    const r = ((C && C.rows) || []).find(x => x.nous);
+    if (r) l.push({ team, v: r.g, n: r.n, d: r.d, j: r.j, rang: r.p, sur: C.rows.length, at: C.at || '' });
+  }
+  const somme = k => l.reduce((t, x) => t + x[k], 0), joue = l.filter(x => x.j);
+  return { equipes: l, victoires: somme('v'), matchs: somme('j'), premieres: joue.filter(x => x.rang === 1).length,
+    podium: joue.filter(x => x.rang <= 3).length, maxJ: Math.max(1, ...l.map(x => x.j)), at: l.map(x => x.at).sort().pop() || '' };
+}
+
+/* ---------- rétro d'une équipe : ses chiffres de la saison, coupes comprises ; null avant trois matchs joués ---------- */
+export function retroEquipe(team, past, TODAY) {
+  const l = past.filter(m => m.team === team && aScore(m) && m.le <= TODAY && saisonDe(m.le) === saisonDe(TODAY))
+    .sort((a, b) => a.le.localeCompare(b.le)).map(m => ({ m, ...points(m) }));
+  if (l.length < 3) return null;
+  let serie = 0, max = 0;
+  for (const x of l) { serie = x.r === 'd' ? 0 : serie + 1; max = Math.max(max, serie); }
+  const large = l.filter(x => x.r === 'v').sort((x, y) => (y.a - y.b) - (x.a - x.b) || y.a - x.a)[0] || null;
+  const mois = +TODAY.slice(5, 7);
+  return { team, saison: saisonDe(TODAY), titre: mois >= 8 || mois === 1 ? 'La première moitié de saison' : mois === 6 || mois === 7 ? 'La saison' : 'La saison jusqu\'ici',
+    j: l.length, v: l.filter(x => x.r === 'v').length, buts: l.reduce((t, x) => t + x.a, 0), large, serie: max };
+}
+// Les quatre chiffres de l'image : [chiffre, légende]
+export function chiffresRetro(R) {
+  const s = (n, mot) => mot + (n > 1 ? 's' : '');
+  return [[String(R.v), `${s(R.v, 'victoire')} en ${R.j} matchs`], [String(R.buts), 'buts marqués'],
+    ...(R.large ? [[`${R.large.a}-${R.large.b}`, `le plus large, ${R.large.m.home ? 'contre' : 'à'} ${R.large.m.opp}`]] : []),
+    ...(R.serie > 1 ? [[String(R.serie), 'matchs d\'affilée sans défaite']] : [])];
 }

@@ -1,8 +1,9 @@
 // Pages des matchs du site public : fiche d'un match, résultats du week-end. Affichage seulement ; calculs dans matchs.js.
 import { esc, shade, sty, hm, D, MOIS, JOURS_C, nomCourt, nice, rue, ville, enCours, wkLabel } from './model.js';
-import { ficheMatch, positions, invaincueDepuis, resultatsWeekend, titreVedette } from './matchs.js';
+import { ficheMatch, positions, invaincueDepuis, resultatsWeekend, titreVedette, saisonClub } from './matchs.js';
 import { chip, adresseExt, itinLien, place } from './ui.js';
 
+import { sortTeams } from './model.js';
 const court = t => nomCourt(t, { seniors: false });
 const jourL = d => { const x = D(d); return `${JOURS_C[x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`; };
 const NOUS = 'ASA Maisons-Alfort';
@@ -60,3 +61,19 @@ export function resultatsHtml(wk, { up, past, TODAY }) {
   <div class="rsa"><button type="button" class="btn pri" data-rspartage="${esc(wk)}">Partager les résultats</button></div>`;
 }
 
+
+/* ---------- la saison du club ---------- */
+export function saisonHtml(classements, TODAY, nom) {
+  const S = saisonClub(classements);
+  if (!S.equipes.length) return '<h2 class="ptitle">La saison du club</h2><p class="empty">Classements indisponibles pour le moment.</p>';
+  const d = new Date(S.at || TODAY), s = (n, mot) => mot + (n > 1 ? 's' : '');
+  const tuile = (n, t) => `<div class="sct"><b>${n}</b><span>${t}</span></div>`;
+  const par = new Map(S.equipes.map(e => [e.team, e]));
+  const ordre = sortTeams(S.equipes.map(e => ({ team: e.team, k: e.team.startsWith('N2') ? 'N2' : e.team.startsWith('Seniors') ? 'SEN' : e.team.slice(0, 3) })));
+  const barre = (e, k, mot) => e[k] ? `<i class="sc-${k}" style="width:${e[k] / S.maxJ * 100}%" title="${e[k]} ${s(e[k], mot)}">${e[k]}</i>` : '';
+  return `<h2 class="ptitle">La saison du club</h2>
+  <p class="note">Championnats ${esc(nom)}, au ${d.getDate()} ${MOIS[d.getMonth()].replace('.', '')}. Les coupes ne sont pas comptées.</p>
+  <div class="scts">${tuile(S.victoires, s(S.victoires, 'victoire') + ' en championnat')}${tuile(S.matchs, `${s(S.matchs, 'match')} joué${S.matchs > 1 ? 's' : ''} par ${S.equipes.length} équipes`)}${tuile(S.premieres, `${s(S.premieres, 'équipe')} ${S.premieres > 1 ? 'premières' : 'première'} de sa poule`.replace('équipes premières de sa', 'équipes premières de leur'))}${tuile(S.podium, `${s(S.podium, 'équipe')} sur ${S.equipes.length} dans les trois premières`)}</div>
+  <div class="sch"><h3>Équipe par équipe</h3><span class="sck"><span><i class="sc-v"></i>Victoires</span><span><i class="sc-n"></i>Nuls</span><span><i class="sc-d"></i>Défaites</span></span></div>
+  <div class="scl">${ordre.map(o => { const e = par.get(o.team); return `<div class="scr">${chip(o.k, o.team, court(o.team))}<span class="scb">${barre(e, 'v', 'victoire') + barre(e, 'n', 'nul') + barre(e, 'd', 'défaite') || '<em>pas encore joué</em>'}</span><b>${e.j ? `${e.rang}${e.rang === 1 ? 're' : 'e'} sur ${e.sur}` : '-'}</b></div>`; }).join('')}</div>`;
+}

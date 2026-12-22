@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evenements, ajouterJournal, journalEnLigne, histoireMatch, weekendsJoues, resultatsWeekend, titreVedette, texteResultats, ficheMatch, positions, invaincueDepuis } from '../assets/model.js';
+import { evenements, ajouterJournal, journalEnLigne, histoireMatch, weekendsJoues, resultatsWeekend, titreVedette, texteResultats, ficheMatch, positions, invaincueDepuis, saisonClub, retroEquipe, chiffresRetro } from '../assets/model.js';
 import { raw, mk, TODAY } from './helpers.mjs';
 
 const joue = (code, scr, scv, o = {}) => mk({ code, le: '2026-12-05', sem: 49, scr, scv, ...o });
@@ -55,4 +55,23 @@ test('histoire d\'un match : imports, démarches et créneau décidé dans l\'or
 test('fiche : les derniers matchs vont du plus récent au plus ancien, cinq au plus', () => {
   const past = [1, 2, 3, 4, 5, 6].map(n => joue('P' + n, 30, 20, { le: '2026-11-0' + n }));
   assert.deepEqual(ficheMatch('F', [mk({ code: 'F', le: '2027-01-09' })], past).derniers.map(x => x.m.code), ['P6', 'P5', 'P4', 'P3', 'P2']);
+});
+
+test('saison du club : chiffres tirés de notre ligne de classement', () => {
+  const C = (p, g, n, d, autres) => ({ at: '2026-12-20T10:00:00Z', rows: [{ nous: true, p, g, n, d, j: g + n + d }, ...Array(autres).fill({ e: 'X' })] });
+  const S = saisonClub({ 'N2 (Entente)': C(3, 6, 3, 1, 11), U13A: C(1, 2, 0, 0, 5), U13B: C(8, 0, 0, 2, 7), U18A: { rows: [] } });
+  assert.deepEqual([S.equipes.length, S.victoires, S.matchs, S.premieres, S.podium, S.maxJ], [3, 8, 14, 1, 2, 10]);
+  assert.equal(S.equipes[0].sur, 12);
+});
+test('rétro : rien avant trois matchs ; victoires, buts, plus large victoire et série sans défaite', () => {
+  const l = [['A', 20, 30, '05'], ['B', 40, 20, '06'], ['C', 30, 29, '07'], ['D', 22, 22, '08']].map(([c, a, b, j]) => joue(c, a, b, { le: '2026-12-' + j }));
+  const team = l[0].team;
+  assert.equal(retroEquipe(team, l.slice(0, 2), '2026-12-22'), null);
+  const R = retroEquipe(team, l, '2026-12-22'), pts = l.map(m => +(m.home ? m.scr : m.scv));
+  assert.equal(R.buts, pts.reduce((a, b) => a + b));
+  assert.equal(R.j, 4);
+  assert.equal(R.titre, 'La première moitié de saison');
+  assert.ok(R.large && R.large.a > R.large.b);
+  assert.equal(chiffresRetro(R)[1][1], 'buts marqués');
+  assert.equal(retroEquipe(team, l, '2027-09-22'), null);
 });
