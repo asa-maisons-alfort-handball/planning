@@ -16,9 +16,8 @@ const jour = d => esc(fd(d)) + ' ' + d.slice(0, 4);
 function corps(nom, ecran) {
   const B = bilan(saisons()[nom]), courante = nom === COURANTE, L = Object.keys(LIEUX).filter(k => B.lieux[k]);
   const aVenir = courante ? prochains(S.UP.filter(m => m.home && !m.ext), TODAY).filter(m => saisonDe(m.le || monOf(m.wk)) === nom).length : 0;
-  let h = `<p><b>${nb(B.total, 'match')} à domicile ${B.total > 1 ? 'joués' : 'joué'}</b>${L.length ? ' : ' + L.map(k => B.lieux[k] + ' ' + (k === 'pds' ? 'au Palais des Sports' : k === 'jui' ? 'au gymnase des Juilliottes' : 'dans une autre salle')).join(', ') : ''}.${aVenir ? ` Il en reste ${aVenir} à jouer d'après Gesthand, horaires non fixés compris.` : ''}</p>`;
-  if (ecran) h = graphiques(nom) + '<h3>Détail</h3>' + h;
-  if (B.sansSalle) h += `<p class="note">Gesthand n'indique pas la salle de ${nb(B.sansSalle, 'match')} : ${B.sansSalle > 1 ? 'ils sont comptés' : 'il est compté'} au Palais des Sports.</p>`;
+  // écran : les tuiles donnent déjà les totaux ; seul le document imprimé les écrit en toutes lettres
+  let h = ecran ? graphiques(nom) : `<p><b>${nb(B.total, 'match')} à domicile ${B.total > 1 ? 'joués' : 'joué'}</b>${L.length ? ' : ' + L.map(k => B.lieux[k] + ' ' + (k === 'pds' ? 'au Palais des Sports' : k === 'jui' ? 'au gymnase des Juilliottes' : 'dans une autre salle')).join(', ') : ''}.${aVenir ? ` Il reste ${nb(aVenir, 'match')} à domicile à jouer, horaires non fixés compris.` : ''}</p>`;
   // les deux tableaux de matchs ont le même nombre de colonnes : Palais au-dessus de Samedi, Total au-dessus de Dimanche
   const J = [6, ...new Set(B.creneaux.map(c => c.j).filter(j => j !== 6 && j !== 0)), 0];
   const n = Math.max(L.length + 1, J.length);
@@ -45,11 +44,13 @@ function corps(nom, ecran) {
 function graphiques(nom) {
   const B = bilan(saisons()[nom]), courante = nom === COURANTE;
   const aVenir = courante ? prochains(S.UP.filter(m => m.home && !m.ext), TODAY).filter(m => saisonDe(m.le || monOf(m.wk)) === nom).length : 0;
-  const tuile = (n, t) => `<div class="sct"><b>${n}</b><span>${t}</span></div>`;
   const jours = B.weekends.reduce((t, w) => t + w.jours.length, 0) + B.semaine.length;
   const max = Math.max(1, ...B.equipes.map(e => e.total)), H = Object.keys(B.heuresSamedi).map(Number).sort((a, b) => a - b), hMax = Math.max(1, ...Object.values(B.heuresSamedi));
-  let h = `<div class="scts">${tuile(B.total, 'matchs à domicile joués')}${courante ? tuile(aVenir, 'encore à jouer') : ''}${tuile(B.samedi, 'joués un samedi')}${tuile(jours, "journées d'indisponibilité du Palais")}</div><div class="bilg">`;
-  if (B.equipes.length) h += `<div class="bilc"><h3>Matchs à domicile par équipe</h3>${B.equipes.map(e => { const k = enrichK(e.team); return `<div class="bilr">${chip(k, e.team, nomCourt(e.team, { seniors: false }))}<span class="bilt"><i style="width:${e.total / max * 100}%;background:${acc(shade(k, e.team))}"></i></span><b>${e.total}</b></div>`; }).join('')}</div>`;
+  // une tuile pour la saison (jouée et à venir sur une même barre), une pour le Palais
+  const total = B.total + aVenir;
+  const saisonT = `<div class="sct bils"><b>${total}</b><span>${total > 1 ? 'matchs' : 'match'} à domicile ${courante ? 'cette saison' : 'sur la saison'}</span>${aVenir ? `<div class="bilp"><i style="width:${B.total / total * 100}%"></i></div><p><span><b>${B.total}</b> ${B.total > 1 ? 'joués' : 'joué'}</span><span><b>${aVenir}</b> à jouer</span></p>` : ''}</div>`;
+  let h = `<div class="scts bilt2">${saisonT}<div class="sct"><b>${jours}</b><span>${jours > 1 ? 'journées' : 'journée'} d'indisponibilité du Palais</span></div></div><div class="bilg">`;
+  if (B.equipes.length) h += `<div class="bilc"><h3>Matchs joués à domicile, par équipe</h3>${B.equipes.map(e => { const k = enrichK(e.team); return `<div class="bilr">${chip(k, e.team, nomCourt(e.team, { seniors: false }))}<span class="bilt"><i style="width:${e.total / max * 100}%;background:${acc(shade(k, e.team))}"></i></span><b>${e.total}</b></div>`; }).join('')}</div>`;
   if (H.length) { const tous = Array.from({ length: H[H.length - 1] - H[0] + 1 }, (_, i) => H[0] + i);
     h += `<div class="bilc"><h3>Heure de début, le samedi</h3><div class="bilh">${tous.map(x => { const n = B.heuresSamedi[x] || 0; return `<div><b>${n || ''}</b><i style="height:${n / hMax * 150}px"></i><span>${x}h</span></div>`; }).join('')}</div></div>`; }
   h += '</div>';
