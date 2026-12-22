@@ -10,6 +10,7 @@ import { demandes } from './admin/demandes.js';
 import { bilanAdmin } from './admin/bilan.js';
 import { rappels, lireSauvegardes } from './admin/rappels.js';
 import { importer } from './admin/importer.js';
+import { accueil } from './admin/accueil.js';
 import './admin/sauvegarde.js';
 import { banner } from './admin/hors-ligne.js';
 
@@ -57,17 +58,17 @@ async function load() {
   if (!local()) lireSauvegardes(); // sans attendre : l'admin ne dépend pas de cette lecture
 }
 
-function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); bilanAdmin(); importer(); }
-app.render = render; app.reload = load;
+function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT); figs(); alertes(); palais(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); bilanAdmin(); importer(); accueil(); }
+app.render = render; app.reload = load; app.accueil = accueil;
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets
 document.addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
 });
 
-const VIEWS = ['importer', 'a-conclure', 'demarches', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'bilan', 'historique'];
+const VIEWS = ['accueil', 'importer', 'a-conclure', 'demarches', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'bilan', 'historique'];
 let vuePrec = null;
-function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#demandes') history.replaceState(null, '', '#demarches'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); if (location.hash === '#palais') history.replaceState(null, '', '#planification'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'importer'; if (vuePrec !== null && v !== vuePrec) window.scrollTo(0, 0); vuePrec = v; /* nouvel onglet : retour en haut de page */ for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); const vt = $('#vt'), ta = document.querySelector('.tab[data-v="' + v + '"]'); if (vt && ta) vt.textContent = ta.firstChild.textContent; centrerOnglet(); }
+function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#demandes') history.replaceState(null, '', '#demarches'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); if (location.hash === '#palais') history.replaceState(null, '', '#planification'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil'; if (vuePrec !== null && v !== vuePrec) window.scrollTo(0, 0); vuePrec = v; /* nouvel onglet : retour en haut de page */ for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); const vt = $('#vt'), ta = document.querySelector('.tab[data-v="' + v + '"]'); if (vt && ta) vt.textContent = ta.firstChild.textContent; centrerOnglet(); }
 // téléphone : la barre d'onglets défile ; l'onglet actif y est centré (aussi à l'ouverture, une fois l'admin affichée)
 function centrerOnglet() { const ta = document.querySelector('.tab[aria-current="page"]'), nav = ta && ta.parentElement; if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += ta.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - ta.offsetWidth) / 2; }
 window.addEventListener('hashchange', route); route();

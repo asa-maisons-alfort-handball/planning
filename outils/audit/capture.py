@@ -49,7 +49,7 @@ with sync_playwright() as p:
             if nom.endswith('menu'): pg.click('#eqb [data-menu]'); pg.wait_for_timeout(400)
             pg.screenshot(path=f'{out}/pub-{nom}-{w}.png', full_page=not nom.endswith('menu'))
             report[f'pub-{nom}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
-        for v in ['importer', 'a-conclure', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'historique', 'demarches', 'bilan']:
+        for v in ['accueil', 'importer', 'a-conclure', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'historique', 'demarches', 'bilan']:
             pg.goto(BASE + 'admin.html#' + v); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{out}/adm-{v}-{w}.png', full_page=True)
             report[f'adm-{v}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')

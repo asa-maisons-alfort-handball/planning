@@ -13,7 +13,7 @@ export const TODAY = today();
 // état partagé entre les onglets (un module ne peut pas réaffecter une variable importée : tout passe par cet objet)
 export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, LIM: null, DEC: [], SAUV: null };
 // render() est branchée par admin.js au démarrage (évite les imports circulaires)
-export const app = { render() { }, banner() { }, reload() { } };
+export const app = { render() { }, banner() { }, reload() { }, accueil() { } };
 
 /* ---------- copie locale (hors ligne) ----------
    Tant que GitHub est injoignable, ou qu'il reste des modifications à envoyer, tout se passe sur cet appareil :

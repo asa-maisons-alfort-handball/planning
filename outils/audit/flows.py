@@ -34,7 +34,7 @@ with sync_playwright() as p:
     t=commits[-1]['tree'][0]; res['ok_fichier']=t['path']; res['ok_cles']=list(json.loads(t['content']).keys())
     # 3. conflit résolu puis rouvert (s'il y en a) ; N2 : pas de bouton hors saison
     pg.goto('http://localhost:8767/admin.html#communication'); pg.wait_for_selector('#figs .fig1',state='attached')
-    pg.click('[data-volet=mairie]'); pg.click('#mairieDone'); pg.wait_for_timeout(500)
+    pg.click('.cmv[data-volet=mairie]'); pg.click('#mairieDone'); pg.wait_for_timeout(500)
     res['mairie_msg']=pg.text_content('#msg'); res['mairie_info']=pg.text_content('#mairieInfo')[:60]
     s=json.loads(commits[-1]['tree'][0]['content']); res['mairie_cles']=list(s.keys()); res['indispo_gardee']=any(i.get('m')=='Test refus' for i in s['indispos'])
     # 4. quelqu'un d'autre enregistre les réglages entre-temps : refus, rien d'écrit

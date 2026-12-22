@@ -46,6 +46,7 @@
   <div class="figs" id="figs"></div>
   <p id="msg" role="status"></p>
   <nav class="tabs">
+   <a class="tab" href="#accueil" data-v="accueil">Accueil</a>
    <a class="tab" href="#importer" data-v="importer">Importer<span class="n" id="nIm"></span></a>
    <a class="tab" href="#conflits" data-v="conflits">Conflits<span class="n" id="nCf"></span></a>
    <a class="tab" href="#planification" data-v="planification">Planification</a>
@@ -62,6 +63,7 @@
 <main class="wrap">
  <div id="rappelTech"></div>
  <div id="rappel"></div>
+ <section id="v-accueil" hidden><div id="acc"></div></section>
  <section id="v-importer" hidden>
   <div class="ims">
    <div class="imc" id="im1">
@@ -86,7 +88,7 @@
  <section id="v-a-conclure" hidden><div id="alerts"></div></section>
  <section id="v-demarches" hidden>
   <h2 class="t2">Démarches en cours</h2>
-  <p class="how">Inversions, reports, demandes du gymnase des Juilliottes et relances de la mairie. Sans réponse, on relance chaque semaine : « À relancer » apparaît sept jours après l'envoi ou la dernière relance. Une inversion ou un report accepté reste en cours jusqu'à sa saisie dans Gesthand ; si un match de la démarche change dans Gesthand (date, heure ou lieu), c'est signalé ici. Les données du site sont publiques : indique le club ou le service, jamais un nom de personne ni une adresse mail.</p>
+  <p class="how">Inversions, reports, demandes du gymnase des Juilliottes et relances de la mairie. Une demande préparée mais pas partie reste dans « À envoyer ». Sans réponse, on relance chaque semaine : « À relancer » apparaît sept jours après l'envoi ou la dernière relance. Une inversion ou un report accepté reste en cours jusqu'à sa saisie dans Gesthand ; si un match de la démarche change dans Gesthand (date, heure ou lieu), c'est signalé ici. Les données du site sont publiques : indique le club ou le service, jamais un nom de personne ni une adresse mail.</p>
   <div class="demnew">
   <h3 class="t3 haut" id="demT">Nouvelle démarche</h3>
   <form class="indf" id="demForm">
@@ -94,7 +96,8 @@
    <label class="fld l200">Interlocuteur<input id="demQui" required maxlength="80" placeholder="HBC Choisy-le-Roi, COC Comité 94…"></label>
    <label class="fld l280">Objet<input id="demObj" required maxlength="160" placeholder="Report de 3 matchs…"></label>
    <label class="fld l200">Codes des matchs (facultatif)<input id="demCodes" maxlength="200" placeholder="WAGTVXK WAHBPHO"></label>
-   <label class="fld">Envoyée le<input type="date" id="demEnv" required></label>
+   <label class="fld">Envoyée le<input type="date" id="demEnv"></label>
+   <label class="fld dpas">Pas encore envoyée<input type="checkbox" id="demPas"></label>
    <label class="fld l240">Note (facultatif)<input id="demNote" maxlength="200" placeholder="COC en copie, réponse attendue avant…"></label>
    <button class="btn pri" type="submit" id="demOk">Ajouter et publier</button>
    <button class="btn" type="button" id="demNo" hidden>Annuler</button>
@@ -128,6 +131,7 @@
    <label class="fld l240">Motif<input id="indM" placeholder="Tournoi de badminton, mail de M. Deniel du 07/12…"></label>
    <button class="btn pri" type="submit">Ajouter et publier</button>
   </form>
+  <div id="recur"></div>
  </section>
  <section id="v-bilan" hidden>
   <h2 class="t2">Bilan de saison</h2>

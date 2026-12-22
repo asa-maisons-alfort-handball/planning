@@ -7,7 +7,7 @@ import { $, TODAY, S, say, saveSettings, atJ, SITE } from './core.js';
    (demande du service des sports, 15/09/2026) ; les matchs retirés sont listés à part. L'état du dernier envoi est gardé dans settings.json. */
 const lieuM = m => m.pds ? 'Palais des Sports' : atJ(m) ? 'Gymnase des Juilliottes' : '';
 const cleM = m => [m.le, m.t, lieuM(m)].join('|');
-const mairieMatchs = () => S.UP.filter(m => m.home && m.dated && m.le >= TODAY && lieuM(m)).sort((a, b) => (a.le + String(a.t).padStart(5, '0')).localeCompare(b.le + String(b.t).padStart(5, '0')));
+export const mairieMatchs = () => S.UP.filter(m => m.home && m.dated && m.le >= TODAY && lieuM(m)).sort((a, b) => (a.le + String(a.t).padStart(5, '0')).localeCompare(b.le + String(b.t).padStart(5, '0')));
 function mairieEtat() {
   const L = mairieMatchs(), snap = S.MAIR && S.MAIR.m ? S.MAIR.m : null;
   const ajoutes = [], modifies = [], retires = [], mapNow = new Map(L.map(m => [m.code, m]));
@@ -74,7 +74,7 @@ export function mailN2() {
 const reglages = { get() { try { return { ...REGLAGES, ...JSON.parse(localStorage.getItem('asa-admin-msg')) }; } catch { return { ...REGLAGES }; } }, set(v) { try { localStorage.setItem('asa-admin-msg', JSON.stringify(v)); } catch { } } };
 let VOLET = 'coachs', QUI = null;
 const matchsCoachs = () => withExt({ up: S.ST.up || [], past: S.ST.past || [] }, { up: S.EXT.up, past: S.EXT.past });
-const listeCoachs = () => { const W = matchsCoachs(); return destinatairesCoachs(S.ENT).map(C => ({ ...C, N: nouveautes(C.teams, S.COA, W, S.CH, TODAY) })); };
+export const listeCoachs = () => { const W = matchsCoachs(); return destinatairesCoachs(S.ENT).map(C => ({ ...C, N: nouveautes(C.teams, S.COA, W, S.CH, TODAY) })); };
 const depuis = C => { const l = C.teams.map(t => (etatEnvoye(S.COA, t) || {}).le); return l.every(Boolean) ? 'Dernier envoi : ' + fd([...l].sort()[0]) : 'Aucun envoi enregistré : changements des derniers imports'; };
 export function message() {
   const L = listeCoachs(), R = reglages.get(), neufs = L.filter(c => c.N.items.length), nb = L.reduce((n, c) => n + c.N.items.length, 0);

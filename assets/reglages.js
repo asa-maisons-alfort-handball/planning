@@ -89,6 +89,15 @@ export const FFHB_EQUIPES = {
 /* ---------- Contact public (« Écrire au club ») : boîte générique du club, jamais une adresse personnelle (dépôt public) ---------- */
 export const CONTACT = 'asa.maisonsalfort.handball@gmail.com';
 
+/* ---------- Indisponibilités du Palais qui reviennent chaque année (lecture de la boîte générique, 15/12/2026) ----------
+   re : reconnaît le motif saisi dans Disponibilités. L'admin les rappelle pour la saison suivante. */
+export const RECURRENTES = [
+  { nom: 'Forum des associations', quand: 'début septembre, une semaine', re: /forum des asso/i },
+  { nom: 'Forum des seniors', quand: 'octobre', re: /forum des s[eé]niors/i },
+  { nom: 'Téléthon', quand: 'début décembre, entraînements compris', re: /t[eé]l[eé]thon/i },
+  { nom: 'Fermeture de Noël', quand: 'fin décembre à début janvier', re: /no[eë]l/i }
+];
+
 /* ---------- Vacances scolaires (zone C) et jours fériés, affichés sur le PDF du calendrier (repris du PDF de Gilles) ----------
    À compléter chaque saison : l'admin le rappelle à partir du 1er juillet (rappelConges). */
 export const CONGES = [

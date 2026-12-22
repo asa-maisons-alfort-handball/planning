@@ -1,7 +1,7 @@
 import { rappelJeton, rappelConges, sauvegardeEnRetard, CONGES, esc } from '../model.js';
 import { ICO } from '../ui.js';
 import { nb } from './changements.js';
-import { $, TODAY, S, JETON_EXPIRE, ETAT, SAUVEGARDES } from './core.js';
+import { $, TODAY, S, JETON_EXPIRE, ETAT, SAUVEGARDES, app } from './core.js';
 
 const jjmmaaaa = d => d.split('-').reverse().join('/');
 
@@ -17,7 +17,7 @@ export async function lireSauvegardes() {
       return { ...s, date: /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : null };
     }));
   } catch { S.SAUV = null; }
-  rappels(); sauvegardes();
+  rappels(); sauvegardes(); app.accueil(); // l'accueil affiche aussi l'état des sauvegardes
 }
 
 /* ---------- rappels techniques, en haut de l'admin ---------- */

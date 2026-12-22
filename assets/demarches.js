@@ -5,11 +5,11 @@ import { add, fds, hm, debutSaison } from './dates.js';
    Une demande : { id, ty, qui, obj, codes: [codes des matchs], was: { code: état du match à la création }, env, rel, st, fin, note }.
    Sans réponse, on relance chaque semaine (procédures, 09/12/2026). Le dépôt est public : aucun nom de personne ni adresse personnelle. */
 export const DEM_TY = { inversion: 'Inversion', report: 'Report', juilliottes: 'Juilliottes', mairie: 'Mairie', autre: 'Autre' };
-export const DEM_ST = { attente: 'En attente', acceptee: 'Acceptée', refusee: 'Refusée', saisie: 'Saisie dans Gesthand' };
+export const DEM_ST = { envoyer: 'À envoyer', attente: 'En attente', acceptee: 'Acceptée', refusee: 'Refusée', saisie: 'Saisie dans Gesthand' };
 export const dernierContact = d => [d.env, d.rel].filter(Boolean).sort().pop() || '';
 export const aRelancer = (d, TODAY) => d.st === 'attente' && !!dernierContact(d) && add(dernierContact(d), RELANCE) <= TODAY;
 // une inversion ou un report accepté reste en cours : il reste à le saisir dans Gesthand
-export const demEnCours = d => d.st === 'attente' || (d.st === 'acceptee' && (d.ty === 'inversion' || d.ty === 'report'));
+export const demEnCours = d => d.st === 'envoyer' || d.st === 'attente' || (d.st === 'acceptee' && (d.ty === 'inversion' || d.ty === 'report'));
 // état d'un match tel que Gesthand le décrit : date et heure (ou semaine), et qui reçoit
 export const etatMatch = m => !m ? '' : (m.dated ? m.le + ' ' + hm(m.t) : 'sem. ' + m.wk) + (m.home ? ' dom.' : ' ext.');
 export const etatLisible = m => !m ? 'plus dans les matchs à venir' : (m.dated ? fds(m.le) + ' ' + hm(m.t) : 'semaine ' + m.wk.slice(5) + ', non fixé') + (m.home ? ', à domicile' : ', à l\'extérieur');
