@@ -37,8 +37,8 @@ export function nice(s) {
       : p.replace(/^(l'|d')?(.)/, (m0, ap, c) => (ap === "l'" ? "L'" : ap || '') + c.toUpperCase())).join('-');
   }).join(' ');
 }
-// « la page de l'U13A », « la page de la R1 » (nom court d'une équipe)
-export const deEquipe = c => (/^U/.test(c) ? 'de l\'' : 'de la ') + c;
+// « la page des U13A », « la page de la R1 » (nom court d'une équipe)
+export const deEquipe = c => (/^U/.test(c) ? 'des ' : 'de la ') + c;
 // partie d'une adresse après le « # » ; un lien abîmé (« #U13A% ») est rendu tel quel au lieu d'arrêter la page
 export const ancre = hash => { const h = String(hash || '').replace(/^#/, ''); try { return decodeURIComponent(h); } catch { return h.replace(/%.*$/, ''); } };
 export const hh = s => s.replace(':00', 'h').replace(':', 'h');

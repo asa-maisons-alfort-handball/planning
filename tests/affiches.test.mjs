@@ -52,7 +52,7 @@ test('affiche des résultats : victoires d\'abord, compte limité aux matchs aff
 });
 test('prochains matchs d\'une équipe : six au plus, lien vers sa page', () => {
   const up = [2, 3, 4, 5, 6, 7, 8].map(i => mk({ le: `2027-03-0${i}`, sem: '' })), C = contenu('prochains', 'U11A', { up, past: [], TODAY, now: 0 });
-  assert.equal(C.groupes[0].lignes.length, 6); assert.equal(C.groupes[0].lignes[0].date, 'Mar. 2 mars'); assert.equal(C.qr, SITE + '#U11A');
+  assert.equal(C.groupes[0].lignes.length, 6); assert.equal(C.groupes[0].lignes[0].date, 'Mar. 2 mars'); assert.equal(C.qr, SITE + '#U11A'); assert.deepEqual(C.qrTxt, ['La page', 'des U11A']);
 });
 test('PDF : chaque objet est à la position annoncée', () => {
   const t = Buffer.from(pdfAffiche(new Uint8Array([255, 216, 255, 217]), 2480, 3508)).toString('latin1');

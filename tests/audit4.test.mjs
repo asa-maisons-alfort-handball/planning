@@ -12,7 +12,7 @@ test('lien d\'équipe abîmé : la page s\'ouvre quand même', () => {
 });
 
 test('« la page de… » : accord selon l\'équipe', () => {
-  assert.equal(deEquipe('U13A'), 'de l\'U13A'); assert.equal(deEquipe('R1'), 'de la R1'); assert.equal(deEquipe('N2'), 'de la N2');
+  assert.equal(deEquipe('U13A'), 'des U13A'); assert.equal(deEquipe('U18A'), 'des U18A'); assert.equal(deEquipe('R1'), 'de la R1'); assert.equal(deEquipe('N2'), 'de la N2');
 });
 
 test('changement masqué : un autre match contre le même adversaire reste affiché', () => {
