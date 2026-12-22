@@ -42,7 +42,7 @@
  <div class="clubbar"><img src="assets/img/logo-club.png" width="355" height="165" alt="ASA Maisons-Alfort Handball"><a href="https://www.maisons-alfort-handball.com/">← Site du club</a></div>
  <div class="wrap">
   <div class="head">
-   <div><p class="club"><span class="dot"></span>ASA Maisons-Alfort Handball · saison 2026-2027</p><h1 id="ttl"><span class="lg">Calendrier des matchs</span><span class="sh">Calendrier ASA Handball</span></h1><span class="fresh2" id="fresh2" hidden></span><a class="hcontact" data-contact href="#" aria-label="Écrire au club (ouvre la messagerie)"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a><p class="sub" id="wkline"></p></div>
+   <div><p class="club"><span class="dot"></span>ASA Maisons-Alfort Handball · saison 2026-2027</p><h1 id="ttl"><span class="lg">Calendrier des matchs</span><span class="sh">Calendrier ASA Handball</span></h1><span class="fresh2" id="fresh2" hidden></span><a class="hcontact" data-contact href="#" aria-label="Écrire au responsable planning (ouvre la messagerie)"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a><p class="sub" id="wkline"></p></div>
   </div>
   <div class="figs" id="figs"></div>
   <nav class="tabs" aria-label="Rubriques">
@@ -50,7 +50,8 @@
    <a class="tab" href="#calendrier" data-v="calendrier"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendrier</span></a>
    <a class="tab" href="#week-end" data-v="week-end"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg><span>Week-end</span></a>
    <a class="tab" href="#entrainements" data-v="entrainements"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 3h3.6L18 18H6z"/><path d="M8.4 9.5h7.2M7.2 13.8h9.6M3 18h18v2.5H3z"/></svg><span>Entraînements</span></a>
-   <a class="tcontact" data-contact href="#"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Écrire au club</span></a>
+   <a class="tcontact tsaison" href="#saison" data-v="saison" title="La saison du club : bilan et rang de chaque équipe"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 15v4M8 20h8"/></svg><span>Saison du club</span></a>
+   <a class="tcontact" data-contact href="#" title="Écrire au responsable planning"><svg class="ti" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Écrire au responsable planning</span></a>
   </nav>
  </div>
 </header>
@@ -60,18 +61,17 @@
    <div class="fgrab"></div>
    <div class="fhead"><h2>Filtres</h2><button class="freset" id="freset" type="button">Réinitialiser</button></div>
   <div class="filters">
-   <div class="bar"><span class="fl">Catégorie</span><span class="opts" id="catBar"></span></div>
-   <div class="bar"><span class="fl">Équipe</span><span class="opts"><select id="team" aria-label="Équipe"></select></span></div>
-   <div class="bar"><span class="fl">Lieu</span><span class="opts" id="locBar"></span><span class="opts dsel"><select id="locSel" aria-label="Lieu"></select></span></div>
-   <div class="bar"><span class="fl">Date</span><span class="opts" id="dateBar"></span><span class="opts dsel"><select id="stSel" aria-label="Date"></select></span></div>
-   <div class="bar bpast"><span class="fl"><span class="lg">Afficher</span></span><span class="opts"><label><input type="checkbox" id="fPast"><i class="tgl" aria-hidden="true"></i> <span class="lg">Semaines passées</span><span class="sh">Voir aussi les semaines passées</span></label></span></div>
-   <button class="fresetd" id="fresetd" type="button" hidden><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Réinitialiser les filtres</button>
+   <div class="bar fcat"><span class="fl">Catégorie</span><span class="opts" id="catBar"></span></div>
+   <button class="fresetd" id="fresetd" type="button" hidden aria-label="Tout effacer" title="Tout effacer"><svg class="fx" width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Tout effacer</span></button>
+   <div class="bar fsel fteam"><span class="fl">Équipe</span><span class="opts"><select id="team" aria-label="Équipe"></select></span></div>
+   <div class="bar fsel floc"><span class="fl">Lieu</span><span class="opts" id="locBar"></span><span class="opts dsel"><select id="locSel" aria-label="Lieu"></select></span></div>
+   <div class="bar fsel fst"><span class="fl">Matchs</span><span class="opts" id="dateBar"></span><span class="opts dsel"><select id="stSel" aria-label="Matchs"></select></span></div>
+   <div class="bar bpast" title="Semaines passées"><span class="fl"><span class="lg">Afficher</span></span><span class="opts"><label><input type="checkbox" id="fPast"><i class="tgl" aria-hidden="true"></i><svg class="fic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8.5 8.5 0 1 1 3.6 14M12 8v5l3 2"/></svg> <span class="lg">Semaines passées</span><span class="sh">Voir aussi les semaines passées</span></label></span></div>
   </div>
-  <details class="lgdbox"><summary><span class="lg"><i class="lgic" aria-hidden="true"><i></i><i></i><i></i><i></i></i>Légende</span><span class="sh">Légende des couleurs <span class="lgdhint">· cliquer pour afficher</span></span><span class="lgx" aria-label="Fermer la légende">✕</span></summary><div class="legend" id="lgd"></div></details>
+  <details class="lgdbox"><summary title="Légende"><svg class="fic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span class="lg">Légende</span><span class="sh">Légende des couleurs <span class="lgdhint">· cliquer pour afficher</span></span><span class="lgx" aria-label="Fermer la légende">✕</span></summary><div class="legend" id="lgd"></div></details>
    <button class="btn fgo" id="fgo" type="button">Voir les matchs</button>
   </div>
   <div id="nextc"></div>
-  <p class="saisonlien"><a href="#saison">La saison du club : bilan et rang de chaque équipe →</a></p>
   <div id="weeks"><p class="empty">Chargement du calendrier des matchs…</p></div>
   <div class="clubag"><h2 class="ptitle">Tout le club dans son agenda</h2><p class="note">Un seul agenda avec les matchs de toutes les équipes, à jour tout seul. Pour une équipe seulement : Mon équipe, Infos.</p><div class="cards" id="clubag"></div>
    <div class="pdfbox"><div><b>Version PDF</b><span>Tout le calendrier des matchs, un mois par page, à imprimer ou à partager. Toujours à jour.</span></div><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a></div></div>

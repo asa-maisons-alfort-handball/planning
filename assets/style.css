@@ -202,7 +202,8 @@ body:not(.pub) .top .club{display:none}
 .lgrow{display:flex;flex-wrap:wrap;gap:6px 16px}
 .fsheet{display:contents}
 .fgrab,.fhead,.fgo,.fab,.fscrim,.fresetd{display:none}
-.dsel,.filters .opts.dsel,.tgl,.lgic,.nhero{display:none}
+.dsel,.filters .opts.dsel,.tgl,.fic,.nhero{display:none}
+@media (min-width:700px){.fsheet .fic{display:block;flex:none}}
 /* Téléphone : case « semaines passées » sur une ligne, croix de fermeture de la légende */
 .lgx{display:none}
 /* Légende : Lieu / Date / Équipes sur trois lignes (ordinateur) ; téléphone inchangé */
@@ -247,6 +248,9 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .lgdbox summary{position:relative}
  .lgdbox[open] .lgx{display:flex;align-items:center;justify-content:center;position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--ld18);color:var(--ink);font-size:15px;font-weight:700}
 }
+@media (max-width:374px){
+ .fsheet .filters #dateBar:has(.chip){display:grid;grid-template-columns:1fr 1fr}
+}
 @media (max-width:600px){
  .filters .bar{grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:6px}
  .filters .fl:empty{display:none}
@@ -260,69 +264,83 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
 @media (min-width:700px){
  .legend:has(.lgrow){width:fit-content;max-width:100%}
  .lgrow+.lgrow{justify-content:space-between}
- .fsheet{container:fs/inline-size;display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;background:var(--bg);border-radius:14px;padding:6px 8px;margin-bottom:18px;position:relative;box-sizing:border-box;min-height:var(--tuile-h)}
- .fsheet:has(.fresetd:not([hidden])){margin-bottom:28px}
- .fsheet .filters{display:flex;align-items:stretch;gap:5px;flex:1;min-width:0;margin:0}
- .fsheet .filters .bar{display:flex;flex-direction:column;gap:2px;background:var(--ld18);border-radius:12px;min-height:62px;padding:0 10px;box-sizing:border-box;flex:none;align-items:stretch}
- .fsheet .lgdbox{flex:none;margin:0;padding:0;border:0;border-radius:12px;background:var(--ld18);position:static}
- .fsheet .filters .fl{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);line-height:1.3;text-align:left}
+ /* Barre de filtres : une seule ligne à toutes les largeurs. Catégories en onglets soulignés à leur couleur, puis les listes ;
+    resserrée par paliers selon sa propre largeur (textes remplacés par leur pictogramme dès qu'un filtre est actif) */
+ .fsheet{container:fs/inline-size;display:flex;align-items:stretch;background:var(--bg);margin-bottom:18px;position:relative;height:var(--tuile-h)}
+ .fsheet .filters{display:flex;align-items:stretch;gap:0;flex:1;min-width:0;margin:0}
+ .fsheet .filters::after{content:"";flex:1;order:2}
+ .fsheet .filters .bar{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:3px;margin:0;box-sizing:border-box;flex:none}
+ .fsheet .filters .fl{font-size:12px;font-weight:500;color:var(--mut);line-height:1.3}
  .fsheet .filters .opts{flex-wrap:nowrap}
- .fsheet .filters .bar:first-child{align-items:center;padding:9px 4px 4px}
- .fsheet .filters .bar:first-child .fl{text-align:center}
- .fsheet .filters #catBar{background:transparent;padding:0;gap:2px}
- .fsheet .filters .chip{min-height:30px;padding:0 6px;font-size:13px;font-weight:600}
- .fsheet .filters .chip .sw{width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
- .fsheet #locBar,.fsheet #dateBar{display:none}
- .fsheet .filters select{display:block;width:100%;min-height:0;height:22px;border:0;padding:0 22px 0 0;background-color:transparent;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;background-position:right 0 center;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
- .fsheet .filters .bar:nth-child(2){width:140px}
- .fsheet .filters .bar:nth-child(3){width:112px}
- .fsheet .filters .bar:nth-child(4){width:150px}
- .fsheet .filters .bpast{margin-left:auto;flex:none;padding:0 9px}
- .fsheet .bpast label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+ .fsheet .filters .fcat>.fl{display:none}
+ .fsheet .filters .fcat .opts{flex:1;align-items:stretch}
+ .fsheet .filters #catBar{display:flex;align-items:stretch;gap:0;padding:0;background:transparent;max-width:none}
+ .fsheet #catBar .chip{font:500 19px var(--disp);text-transform:uppercase;color:#1f1f1f;padding:5px 18px 0;min-height:0;border:0;border-bottom:5px solid var(--c);background:transparent;white-space:nowrap}
+ .pub .fsheet #catBar .chip{border-radius:0!important}
+ .fsheet #catBar .chip:first-child{border-radius:3px 0 0 3px!important}
+ .fsheet #catBar .chip:hover{background:var(--soft)}
+ .fsheet #catBar .chip[aria-pressed=true]{background:var(--c);color:var(--t);font-weight:600}
+ .fsheet #catBar .sw,.fsheet #catBar .ent,.fsheet #locBar,.fsheet #dateBar{display:none}
+ .fsheet .filters .fsel{order:3;padding:0 0 0 0;border-left:1px solid var(--line)}
+ .fsheet .filters .fsel .fl{padding:0 16px}
+ .fsheet .filters .fsel .opts.dsel,.fsheet .filters .fteam .opts{display:flex}
+ .fsheet .filters select{display:block;width:100%;min-height:0;height:24px;border:0;border-radius:0;padding:0 30px 0 16px;background-color:transparent;background-position:right 12px center;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+ .pub .fsheet .filters select{border-radius:0!important}
+ .fsheet .filters select option{background:#fff;color:#1f1f1f}
+ .fsheet .filters .fteam{width:136px}
+ .fsheet .filters .floc{width:125px}
+ .fsheet .filters .fst{width:140px}
+ /* Filtre actif : la case se remplit (couleur de l'équipe choisie, sinon noir) */
+ .fsheet .filters .bar.on{background:var(--c,#1f1f1f);color:var(--t,#fff);border-left-color:#fff}
+ .pub .fsheet .filters .bar{border-radius:0!important}
+ .fsheet .filters .bar.on .fl{color:inherit}
+ .fsheet .filters .bar.on select{color:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+ .fsheet .filters .bar:has(select:focus-visible){box-shadow:inset 0 0 0 2px var(--ink)}
+ html[data-input=mouse] .fsheet .filters .bar:has(select:focus-visible){box-shadow:none}
+ .fsheet .filters .bpast{order:4;border-left:1px solid var(--line)}
+ .fsheet .filters .bpast>.fl{display:none}
+ .fsheet .filters .bpast .opts{flex:1;align-items:stretch}
+ .fsheet .bpast label,.fsheet .lgdbox summary{display:flex;align-items:center;justify-content:center;gap:8px;min-width:48px;padding:0 14px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;box-sizing:border-box}
  .fsheet .bpast input{position:absolute;opacity:0;width:1px;height:1px}
- .fsheet .tgl{display:inline-block;position:relative;width:30px;height:17px;border-radius:99px;background:#b9bec6;flex:none;transition:background .15s}
- .fsheet .tgl::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
- .fsheet .bpast input:checked+.tgl{background:var(--ink)}
- .fsheet .bpast input:checked+.tgl::after{transform:translateX(13px)}
- .fsheet .bpast input:focus-visible+.tgl{outline:2px solid var(--ink);outline-offset:2px}
- .fsheet .lgdbox summary{white-space:nowrap;display:flex;align-items:center;height:100%;min-height:62px;padding:0 9px;font-size:13px;font-weight:700;list-style:none;box-sizing:border-box;justify-content:center}
+ .fsheet .bpast label:has(input:focus-visible),.fsheet .lgdbox summary:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+ .fsheet .lgdbox{flex:none;margin:0;padding:0;border:0;background:transparent;position:static}
+ .fsheet .lgdbox summary{height:100%;list-style:none}
  .fsheet .lgdbox summary::-webkit-details-marker{display:none}
- .lgic{display:inline-grid;grid-template-columns:repeat(2,6px);gap:2px;margin-right:0;vertical-align:0}
- .fsheet .lgdbox summary .lg{display:inline-flex;align-items:center;gap:7px;line-height:1}
- .lgic i{width:6px;height:6px;border-radius:2px;background:#f6a8d6}
- .lgic i:nth-child(2){background:#8fd8e8}
- .lgic i:nth-child(3){background:#8a5fc4}
- .lgic i:nth-child(4){background:#1f3f8f}
- .fsheet .lgdbox .legend{position:absolute;right:0;top:calc(100% + 6px);z-index:20;margin:0;width:max-content;max-width:min(640px,100%);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px rgba(16,34,58,.2);padding:14px 16px}
- .fsheet #catBar .chip[data-c=ALL][aria-pressed=false]{box-shadow:inset 0 0 0 1px #d2d5da;background:rgba(255,255,255,.3)}
+ .fsheet .lgdbox .legend{position:absolute;right:0;top:calc(100% + 6px);z-index:20;margin:0;width:max-content;max-width:min(640px,100%);background:var(--bg);border:1px solid var(--line);border-radius:3px;box-shadow:0 16px 36px rgba(16,34,58,.2);padding:14px 16px}
+ .fsheet .fresetd{order:1;display:flex;align-items:center;gap:7px;align-self:center;min-height:44px;margin:0 0 0 10px;padding:0 6px;border:0;background:transparent;color:var(--club);font:500 14px Roboto,sans-serif;cursor:pointer;white-space:nowrap}
+ .fsheet .fresetd[hidden]{display:none}
+ .fsheet .fcat{order:0}
  .lgpair{flex-direction:column;gap:8px}
  .lgt{display:inline-block;min-width:64px;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
  .legend .lgrow{align-items:center}
  .legend .lgpair .lgrow{justify-content:flex-start}
  .lgrow.lgteams{justify-content:flex-start;gap:6px 16px;flex-wrap:nowrap}
- /* Filtres (ordinateur) : intitulés tous à la même hauteur, commandes centrées dans le reste de la tuile */
- .fsheet .filters .bar{justify-content:flex-start;padding-top:9px;padding-bottom:7px}
- .fsheet .filters .bar .opts{flex:1;align-items:center}
- .fsheet .filters .opts.dsel{display:flex}
- /* Filtre actif : valeur sur fond blanc, comme la catégorie choisie ; bouton pour tout réinitialiser */
- .fsheet .filters .bar.on select{background-color:#fff;height:30px;margin:-4px 0;padding:0 26px 0 8px;border-radius:9px;background-position:right 9px center}
- .fsheet .fresetd{display:flex;align-items:center;gap:6px;position:absolute;right:2px;top:calc(100% + 4px);height:18px;padding:0;border:0;background:transparent;color:#1f1f1f;font:600 13px Roboto,sans-serif;cursor:pointer;white-space:nowrap}
- .fsheet .fresetd[hidden]{display:none}
- .fsheet .fresetd:hover{text-decoration:underline}
+ .fsheet.filt :is(.bpast label,.lgdbox summary) .lg,.fsheet.filt .fresetd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .saisonlien{display:none}
+ #nextc:not(:empty){margin-bottom:24px}
 }
 @media (min-width:700px){@container fs (max-width:1100px){
- /* Barre trop étroite pour une seule ligne : catégories en haut, le reste dessous */
- /* les cases rejoignent le même flux que « Légende », qui se place ainsi juste après */
- .fsheet .filters{display:contents}
- .fsheet .filters .bar:first-child{flex-basis:100%}
- /* « Afficher » et « Légende » à la suite de « Date », sans blanc au milieu */
- .fsheet .filters .bpast{margin-left:0}
- .fsheet .lgdbox{align-self:stretch}
+ .fsheet :is(.bpast label,.lgdbox summary) .lg,.fsheet .fresetd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .fsheet #catBar .chip{padding:5px 14px 0}
 }}
-
-@media (min-width:700px){@container fs (max-width:700px){
- /* Fenêtre étroite : les trois listes se resserrent pour garder « Légende » sur la même ligne */
- .fsheet .filters .bar:nth-child(2),.fsheet .filters .bar:nth-child(3),.fsheet .filters .bar:nth-child(4){flex:1 1 90px;width:auto;min-width:0}
+@media (min-width:700px){@container fs (max-width:899px){
+ .fsheet #catBar .chip{font-size:17px;padding:5px 9px 0}
+ .fsheet .filters select{background-image:none!important;padding:0 6px 0 11px;font-size:14px}
+ .fsheet .filters .fsel .fl{padding:0 11px}
+ .fsheet .filters .fteam{width:66px}
+ .fsheet .filters .floc{width:94px}
+ .fsheet .filters .fst{width:104px}
+ .fsheet :is(.bpast label,.lgdbox summary){min-width:36px;padding:0 8px}
+ .fsheet .fresetd{margin-left:2px;padding:0 4px}
+}}
+@media (min-width:700px){@container fs (max-width:660px){
+ .fsheet #catBar .chip{font-size:16px;padding:5px 6px 0}
+ .fsheet .filters .fsel .fl{padding:0 7px}
+ .fsheet .filters select{padding:0 2px 0 7px;font-size:13px}
+ .fsheet .filters .fteam{width:54px}
+ .fsheet .filters .floc{width:78px}
+ .fsheet .filters .fst{width:88px}
+ .fsheet :is(.bpast label,.lgdbox summary){min-width:32px;padding:0 6px}
 }}
 
 /* ===== Prochain match ===== */
@@ -554,7 +572,7 @@ html[data-input=mouse] .filters .bar:has(select:focus-visible){box-shadow:none}
  .hr{left:-36px}
  .blk2{padding:4px 6px;font-size:11px;line-height:1.2}
  .blk2 b{font-size:12px;line-height:1.2}
- .wsum{margin-top:8px;padding:8px 12px;font-size:13px;border-radius:12px}
+ .wsum{margin-top:8px;padding:8px 10px;gap:6px;font-size:12.5px;border-radius:12px}
  #wTodo .day{margin:12px 0 6px;font-size:18px}
  #wTodo .up{padding:8px 10px;margin-bottom:5px}
 
@@ -815,7 +833,7 @@ body:not(.pub) .top h1{font:500 clamp(26px,4vw,40px)/1 Oswald,sans-serif;text-tr
 /* ===== Habillage du site du club ===== */
 .clubbar,.fresh2{display:none}
 /* coins presque droits, téléphone et ordinateur (les ronds restent ronds) */
-.pub :is(.btn,.tm,.ha,.inl,.next,.jcount,.nhero,.nhp b,.wc,.warn,.info,.tag,.mrow,.dx,.dgrp,.dd i,.sw,.lgic i,.chip,.opts,.filters select,.lgdbox,.legend,.filters .bar,.fgo,.fab,.fn,.wkn,.ibtn,.seg,.seg button,.cal2,.lane,.blk2,.xb,.pb,.wsum,.rc,.up,.clash,.ud,.we,.sq,.card,.tip,.pdfbox,.foldbox,.fig1,.empty){border-radius:3px!important}
+.pub :is(.btn,.tm,.ha,.inl,.next,.jcount,.nhero,.nhp b,.wc,.warn,.info,.tag,.mrow,.dx,.dgrp,.dd i,.sw,.chip,.opts,.filters select,.lgdbox,.legend,.filters .bar,.fgo,.fab,.fn,.wkn,.ibtn,.seg,.seg button,.cal2,.lane,.blk2,.xb,.pb,.wsum,.rc,.up,.clash,.ud,.we,.sq,.card,.tip,.pdfbox,.foldbox,.fig1,.empty){border-radius:3px!important}
 .pub .dgrp .mrow{border-radius:0!important}
 .pub .fsheet{border-radius:3px}
 @media (max-width:899px){
@@ -826,6 +844,23 @@ body:not(.pub) .top h1{font:500 clamp(26px,4vw,40px)/1 Oswald,sans-serif;text-tr
 @media (max-width:699px){
  .pub .fsheet{border-radius:6px 6px 0 0}
  .pub .card{border-radius:0!important}
+}
+@media (max-width:699px){
+ /* Panneau de filtres : mêmes codes que la barre de l'ordinateur (catégories à leur couleur, choix en noir, coins droits) */
+ .pub .fsheet .filters #catBar:has(.chip){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+ .pub .fsheet .filters #catBar .chip{justify-content:center;min-height:46px;padding:5px 6px 0;border:0;border-bottom:5px solid var(--c);background:#fff;box-shadow:none;color:#1f1f1f;font:500 17px var(--disp);text-transform:uppercase}
+ .pub .fsheet .filters #catBar .chip[aria-pressed=true]{background:var(--c);color:var(--t);font-weight:600}
+ .pub .fsheet #catBar .sw,.pub .fsheet #catBar .ent{display:none}
+ .pub .fsheet .filters :is(#locBar,#dateBar):has(.chip){padding:0;gap:0;background:#fff}
+ .pub .fsheet .filters :is(#locBar,#dateBar) .chip{min-height:44px;background:transparent;color:#1f1f1f}
+ .pub .fsheet .filters :is(#locBar,#dateBar) .chip[aria-pressed=true]{background:#1f1f1f;color:#fff}
+ .pub .fsheet .filters select{border:0;min-height:46px;background-color:#fff;color:#1f1f1f}
+ .pub .fsheet .filters select option{background:#fff;color:#1f1f1f}
+ .pub .fsheet .filters .fteam select:not(:has(option[value=ALL]:checked)){background-color:var(--c);color:var(--t);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+ .pub .fsheet .bpast input{width:20px;height:20px;accent-color:#1f1f1f}
+ .pub .fsheet .lgdbox{border:0;background:#fff}
+ .pub .fsheet.filt .freset{color:var(--club)}
+ .pub .fab{background:#1f1f1f}
 }
 @media (min-width:700px){
  /* bandeau du club, puis bandeau noir : titre, date, chiffres clés, onglets */
@@ -1131,10 +1166,26 @@ body:not(.pub){--avert:#b4540f}
 .tab svg.ti{flex:none;margin-right:8px}
 .tcontact{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 16px;color:#d6d6d6;text-decoration:none;font-size:14px;flex:none}
 .tcontact:hover{color:#fff}
+.tsaison{margin-right:14px}
+.tsaison+.tcontact{margin-left:0}
+.tsaison[aria-current=page]{color:#fff;box-shadow:inset 0 -3px 0 var(--club)}
 .hcontact{display:none}
 @media (min-width:700px) and (max-width:899px){
  .tcontact{padding-left:12px}
+ .tsaison{margin-right:0}
+ .pub .tabs .tab{padding-left:11px;padding-right:11px}
  .tcontact span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media (min-width:900px) and (max-width:1023px){
+ .tcontact:not(.tsaison) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media (min-width:700px) and (max-width:1139px){
+ .tsaison span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media (min-width:700px) and (max-width:779px){
+ .pub .tabs .tab{padding-left:7px;padding-right:7px}
+ .pub .tab svg.ti{margin-right:5px}
+ .tcontact{padding-left:6px}
 }
 @media (max-width:699px){
  /* téléphone : barre d'onglets noire en bas de l'écran, pictogramme au-dessus du nom */

@@ -24,7 +24,7 @@ export function ficheHtml(code, { up, past, classements, TODAY, url }) {
   const centre = score ? `<b class="fmh">${m.home ? score.a : score.b}-${m.home ? score.b : score.a}</b><span>${m.le ? jourL(m.le) : ''}</span>`
     : m.dated ? `<b class="fmh">${hm(m.t)}</b><span>${jourL(m.le)}</span>`
     : prov ? `<b class="fmh fmp">${hm(m.sug.t)}</b><span>${jourL(m.sug.d)}</span><span class="tag t-prov">Provisoire</span>`
-    : `<b class="fmh fmp">À venir</b><span>week-end ${esc(wkLabel(m.wk).big)}</span>`;
+    : `<b class="fmh fmp">Sans date</b><span>week-end ${esc(wkLabel(m.wk).big)}</span>`;
   const futur = m.dated && !score && m.le >= TODAY;
   const acts = `<div class="fmacts">${futur ? `<button type="button" class="btn pri" data-ics="${esc(m.code)}">Ajouter à mon agenda</button>` : ''}<button type="button" class="btn" data-fpartage="${esc(m.code)}" data-url="${esc(url)}">Partager</button></div>`;
   const carte = (t, c) => `<div class="fmbox"><h3>${t}</h3>${c}</div>`;

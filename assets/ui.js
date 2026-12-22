@@ -11,7 +11,7 @@ export const dxp = home => `<span class="dx ${home ? 'h' : 'a'}" role="img" aria
 export const salleN2 = m => m.pds ? 'Palais des Sports' : /juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN || 'Palais des Sports';
 export const place = m => m.salleN ? (m.pds ? 'Palais des Sports' : (/juilliott/i.test(m.salle || '') ? 'Gymnase des Juilliottes' : m.salleN) + (m.villeN ? ', ' + m.villeN : '')) : (m.home && !m.ext ? 'Palais des Sports' : 'salle à venir');
 // Deux états pour un match pas encore fixé : « Provisoire » (domicile, le club a un créneau en tête, à valider dans Gesthand)
-// et « À venir » (l'adversaire, ou Saint-Maur pour la R1, fixe la date : on attend son information)
+// et « Sans date » (l'adversaire, ou Saint-Maur pour la R1, fixe la date : on attend son information)
 export const HG = '<svg class="hg" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="1" width="11" height="2.2" rx="1" fill="currentColor"/><rect x="2.5" y="12.8" width="11" height="2.2" rx="1" fill="currentColor"/><path d="M4.6 3.2c0 2.8 2.6 3.6 2.6 4.8s-2.6 2-2.6 4.8M11.4 3.2c0 2.8-2.6 3.6-2.6 4.8s2.6 2 2.6 4.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.6 4.2h4.8c-.4 1.4-1.6 2.2-2.4 2.8-.8-.6-2-1.4-2.4-2.8z" fill="currentColor" opacity=".55"/></svg>';
 const byWho = m => m.home ? 'fixée par Saint-Maur' : "fixée par l'adversaire";
 const ours = m => m.home && !m.ext;
@@ -28,7 +28,7 @@ export function statusTag(m, past, clash) {
   if (past) return '';
   if (enCours(m)) return LIVE;
   if (clash && clash.has(m.code)) return '<span class="tag t-bad">Chevauchement</span>';
-  if (!m.dated) return ours(m) ? (m.sug ? '<span class="tag t-prov" title="Provisoire"><span class="pl">Provisoire</span><span class="ps">Prov.</span></span>' : '<span class="tag t-todo">À fixer</span>') : `<span class="tag t-av">${HG}À venir</span>`;
+  if (!m.dated) return ours(m) ? (m.sug ? '<span class="tag t-prov" title="Provisoire"><span class="pl">Provisoire</span><span class="ps">Prov.</span></span>' : '<span class="tag t-todo">À fixer</span>') : `<span class="tag t-av">${HG}Sans date</span>`;
   return `<span class="tag t-ok">${ICO.ok}Fixé</span>`;
 }
 export function score(m) {
@@ -57,7 +57,7 @@ function mrow(m, past, clash) {
 }
 export function weekHead(k, cur, counts, tag = 'h2') {
   const L = wkLabel(k), c = counts || {};
-  return `<${tag} class="wkh"><span class="big">${L.big}</span><small>${L.small}${k === cur ? ' · cette semaine' : ''}</small>${c.done ? `<span class="wc ok">${c.done} fixé${c.done > 1 ? 's' : ''}</span>` : ''}${c.todo ? `<span class="wc td">${c.todo} provisoire${c.todo > 1 ? 's' : ''}</span>` : ''}${c.wait ? `<span class="wc wt">${c.wait} à venir</span>` : ''}</${tag}>`;
+  return `<${tag} class="wkh"><span class="big">${L.big}</span><small>${L.small}${k === cur ? ' · cette semaine' : ''}</small>${c.done ? `<span class="wc ok">${c.done} fixé${c.done > 1 ? 's' : ''}</span>` : ''}${c.todo ? `<span class="wc td">${c.todo} provisoire${c.todo > 1 ? 's' : ''}</span>` : ''}${c.wait ? `<span class="wc wt">${c.wait} sans date</span>` : ''}</${tag}>`;
 }
 export function weeksHtml(up, past, { TODAY, showPast, ind, clash }) {
   const cur = wkOf(TODAY), W = {};
@@ -188,7 +188,7 @@ export function teamHtml(teams, up, past, TODAY, now = nowMin()) {
   const tagOf = m => enCours(m) ? LIVE + LIVEQ : m.dated ? `<span class="tag t-ok">${ICO.ok}Fixé</span><span class="sq q-ok" title="Fixé" aria-label="Fixé">${CK}</span>`
     : m.sug ? `<span class="tag t-prov">Provisoire</span><span class="sq q-prov" title="Horaire provisoire" aria-label="Horaire provisoire">${hm(m.sug.t).replace(':00', 'h').replace(':', 'h')}</span>`
     : ours(m) ? `<span class="tag t-todo">À fixer</span><span class="sq q-todo" title="À fixer" aria-label="À fixer">${QM}</span>`
-    : `<span class="tag t-av">${HG}À venir</span><span class="sq q-av" title="Date à venir, ${byWho(m)}" aria-label="Date à venir">${HG.replace('class="hg', 'class="hg hgl')}</span>`;
+    : `<span class="tag t-av">${HG}Sans date</span><span class="sq q-av" title="Date à venir, ${byWho(m)}" aria-label="Date à venir">${HG.replace('class="hg', 'class="hg hgl')}</span>`;
   return `${alerts}
   ${v.length ? `<div class="resbox"><div class="sec"><h3>Derniers résultats</h3></div><div class="frise" style="--n:${v.length}">${v.slice().reverse().map((m, i, a) => { const r = score(m), c = FRISE[FRISE.length - a.length + i], d = D(m.le); return `<div class="fc" style="--c:${c}"><i></i><span class="fd">${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</span><div class="rc">${multi ? (sh => `<span class="tm rtm" style="${sty(sh)}">${esc(nomCourt(m.team, { seniors: false }))}</span>`)(shade(m.k, m.team)) : ''}${resHtml(r)}<span>${esc(m.opp)}</span></div></div>`; }).join('')}</div></div>` : ''}
   <div class="upbox"><div class="sec"><h3>Calendrier</h3><span class="note">${suite.length} match${suite.length > 1 ? 's' : ''} à venir${multi ? ' · 2 équipes' : ''}</span></div>
@@ -212,7 +212,7 @@ const chipS = m => { const sh = shade(m.k, m.team); return `<span class="tm" sty
 
 export function legendHtml(up) {
   const cs = TEAM_CAT_ORDER.filter(k => k !== 'AUT' && up.some(m => m.k === k));
-  return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span>${dxp(true)} à domicile</span><span>${dxp(false)} à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i><b>provisoire</b> : horaire prévu par le club, pas encore validé</span></div><div class="lgrow"><b class="lgt"></b><span><i class="sw w"></i><b>à venir</b> : date fixée par l'adversaire</span></div></div>`
+  return `<div class="lgpair"><div class="lgrow"><b class="lgt">Lieu</b><span>${dxp(true)} à domicile</span><span>${dxp(false)} à l'extérieur</span></div><div class="lgrow"><b class="lgt">Date</b><span><i class="sw o"></i>date fixée</span><span><i class="sw t"></i><b>provisoire</b> : horaire prévu par le club, pas encore validé</span></div><div class="lgrow"><b class="lgt"></b><span><i class="sw w"></i><b>sans date</b> : date fixée par l'adversaire</span></div></div>`
     + `<div class="lgrow lgteams"><b class="lgt">Équipes</b>` + cs.map(k => { const tn = sortTeams(up.filter(m => m.k === k)).map(t => t.team);
       return `<span><b>${CATS[k][0]}</b>${tn.map(t => `<i class="sw" style="background:${acc(shade(k, t))}" title="${esc(t)}"></i>`).join('')}</span>`; }).join('') + `</div>`;
 }

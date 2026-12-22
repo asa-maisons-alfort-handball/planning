@@ -88,7 +88,7 @@ export const FFHB_EQUIPES = {
   U11C: FFHB_SAISON + 'departemental/championnat-11-ans-masculins-33860/equipe-2240762/'
 };
 
-/* ---------- Contact public (« Écrire au club ») : boîte générique du club, jamais une adresse personnelle (dépôt public) ---------- */
+/* ---------- Contact public (« Écrire au responsable planning ») : boîte générique du club, jamais une adresse personnelle (dépôt public) ---------- */
 export const CONTACT = 'asa.maisonsalfort.handball@gmail.com';
 
 /* ---------- Indisponibilités du Palais qui reviennent chaque année (lecture de la boîte générique, 15/12/2026) ----------

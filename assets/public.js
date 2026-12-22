@@ -48,22 +48,35 @@ function head() {
 }
 
 /* ---------- Planning ---------- */
+// Barre de filtres resserrée : « Seniors R1 » s'écrit « R1 » dans la liste des équipes
+const ETROIT = matchMedia('(min-width:700px) and (max-width:1014px)');
 const okf = (m, past) => (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL' || m.team === F.team)
   && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (F.st === 'ALL' || stOf(m, past) === F.st);
 function bars() {
   const ks = ['ALL', ...TEAM_CAT_ORDER.filter(k => UP.some(m => m.k === k))];
-  $('#catBar').innerHTML = ks.map(k => `<button class="chip" data-c="${k}" aria-pressed="${F.cat === k}">${k === 'ALL' ? 'Toutes' : `<i class="sw" style="background:${acc(catShade(k))}"></i>${CATS[k][0]}`}</button>`).join('');
+  // Équipe choisie : l'onglet de sa catégorie se remplit aussi (la liste des équipes reste complète)
+  const cat = F.cat === 'ALL' && F.team !== 'ALL' ? (UP.find(m => m.team === F.team) || { k: 'ALL' }).k : F.cat;
+  $('#catBar').innerHTML = ks.map(k => {
+    const [c, t] = k === 'ALL' ? ['#1f1f1f', '#fff'] : catShade(k);
+    const nom = k === 'ALL' ? 'Toutes' : `<i class="sw" style="background:${c}"></i><span>${nomCourt(CATS[k][0])}${CATS[k][0] === nomCourt(CATS[k][0]) ? '' : '<span class="ent">' + CATS[k][0].slice(nomCourt(CATS[k][0]).length) + '</span>'}</span>`;
+    return `<button class="chip" data-c="${k}" style="--c:${c};--t:${t}" aria-pressed="${cat === k}">${nom}</button>`;
+  }).join('');
   const teams = sortTeams(UP.filter(m => F.cat === 'ALL' || m.k === F.cat));
   if (F.team !== 'ALL' && !teams.some(t => t.team === F.team)) F.team = 'ALL';
-  $('#team').innerHTML = `<option value="ALL">Toutes</option>` + teams.map(t => `<option ${t.team === F.team ? 'selected' : ''}>${esc(t.team)}</option>`).join('');
+  $('#team').innerHTML = `<option value="ALL">Toutes</option>` + teams.map(t => `<option value="${esc(t.team)}" ${t.team === F.team ? 'selected' : ''}>${esc(ETROIT.matches ? nomCourt(t.team, { seniors: false }) : t.team)}</option>`).join('');
+  // Ordinateur : la case Équipe prend la couleur de l'équipe choisie
+  const eq = teams.find(t => t.team === F.team), [ec, et] = eq ? shade(eq.k, eq.team) : ['', ''], fe = $('#team').closest('.bar');
+  fe.style.setProperty('--c', ec); fe.style.setProperty('--t', et);
   const base = UP.filter(m => (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL' || m.team === F.team) && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (!m.dated || m.le >= TODAY));
   const n = { done: 0, todo: 0, wait: 0 }; for (const m of base) n[stOf(m, 0)]++;
   const b = (a, v, l) => `<button class="chip" data-${a}="${v}" aria-pressed="${F[a] === v}">${l}</button>`;
   $('#locBar').innerHTML = b('loc', 'ALL', 'Tous') + b('loc', 'H', 'Domicile') + b('loc', 'A', 'Extérieur');
-  $('#dateBar').innerHTML = b('st', 'ALL', 'Toutes') + b('st', 'done', 'Fixée (' + n.done + ')') + b('st', 'todo', 'Provisoire (' + n.todo + ')') + b('st', 'wait', 'À venir (' + n.wait + ')');
+  $('#dateBar').innerHTML = b('st', 'ALL', 'Tous') + b('st', 'done', 'Fixés (' + n.done + ')') + b('st', 'todo', 'Provisoires (' + n.todo + ')') + b('st', 'wait', 'Sans date (' + n.wait + ')');
   const o = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
   $('#locSel').innerHTML = o('ALL', 'Tous', F.loc) + o('H', 'Domicile', F.loc) + o('A', 'Extérieur', F.loc);
-  $('#stSel').innerHTML = o('ALL', 'Toutes', F.st) + o('done', 'Fixée (' + n.done + ')', F.st) + o('todo', 'Provisoire (' + n.todo + ')', F.st) + o('wait', 'À venir (' + n.wait + ')', F.st);
+  // La case fermée n'affiche pas le nombre (place comptée) : il reste dans la liste, pour les autres choix
+  const oc = (v, l) => o(v, F.st === v ? l : l + ' (' + n[v] + ')', F.st);
+  $('#stSel').innerHTML = o('ALL', 'Tous', F.st) + oc('done', 'Fixés') + oc('todo', 'Provisoires') + oc('wait', 'Sans date');
   $('#fPast').checked = F.past;
   $('#lgd').innerHTML = legendHtml(UP);
 }
@@ -84,6 +97,7 @@ function planning() {
   // Ordinateur : tuile d'un filtre actif mise en évidence, bouton « Réinitialiser » visible dès qu'un filtre est appliqué
   [['#team', F.team], ['#locSel', F.loc], ['#stSel', F.st], ['#fPast', F.past ? 'x' : 'ALL']].forEach(([s, v]) => $(s).closest('.bar').classList.toggle('on', v !== 'ALL'));
   $('#fresetd').hidden = !nf;
+  $('#fsheet').classList.toggle('filt', nf > 0);
   const nm = UP.filter(m => okf(m, 0) && (!m.dated || m.le >= TODAY)).length;
   $('#fgo').textContent = `Voir ${nm} match${nm > 1 ? 's' : ''}`;
 }
@@ -119,7 +133,7 @@ function weekend() {
   $('#wWarn').innerHTML = DAYS.map(d => weekendWarn(dayList(d), d, IND, DAYS.filter(x => IND.has(x)).length > 1 ? lab(d) : '')).join('');
   $('#wCal').innerHTML = `<div class="wd2">${DAYS.map((d, i) => `${i === DAYS.length - 2 && i % 2 ? '<div class="wfill"></div>' : ''}<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${MOB.matches ? weekendListeHtml(dayList(d)) : weekendHtml(dayList(d), d, IND, 64)}</div>`).join('')}</div>`;
   const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated), nP = todo.filter(m => m.sug).length, rest = sortPending(todo.filter(m => !m.sug));
-  $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? (nP ? `<span class="o"><b>${nP}</b> provisoire${nP > 1 ? 's' : ''}</span>` : '') + (rest.length ? `<span class="av"><b>${rest.length}</b> ${rest.some(m => m.home && !m.ext) ? 'pas encore fixé' + (rest.length > 1 ? 's' : '') : 'à venir'}</span>` : '') : '<span class="g">Tout est fixé</span>'}`;
+  $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? (nP ? `<span class="o"><b>${nP}</b> provisoire${nP > 1 ? 's' : ''}</span>` : '') + (rest.length ? `<span class="av"><b>${rest.length}</b> ${rest.some(m => m.home && !m.ext) ? 'pas encore fixé' + (rest.length > 1 ? 's' : '') : 'sans date'}</span>` : '') : '<span class="g">Tout est fixé</span>'}`;
   $('#wTodo').innerHTML = rest.length ? `<h3 class="day">${rest.length > 1 ? 'Matchs du week-end pas encore fixés' : 'Match du week-end pas encore fixé'}</h3>` + rest.map(m => `<div class="up wtr"><span class="wtc">${chip(m.k, m.team, nomCourt(m.team))}${dxp(m.home)}</span><span class="wto">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>${statusTag(m, 0)}</div>`).join('') : '';
 }
 
@@ -188,7 +202,7 @@ function equipe() {
   $('#eqalerts').hidden = SUB === 'classement';
   $('#eqm').hidden = SUB !== 'matchs'; $('#eqc').hidden = SUB !== 'classement'; $('#eqi').hidden = SUB !== 'infos';
   if (SUB === 'matchs') $('#eqm').innerHTML = teamHtml(teams, UP, PAST, TODAY, nowMin());
-  if (SUB === 'classement') $('#eqc').innerHTML = teams.map(t => classementHtml(t, cats[t], (CLS.equipes || {})[t])).join('');
+  if (SUB === 'classement') $('#eqc').innerHTML = teams.map(t => classementHtml(t, cats[t], (CLS.equipes || {})[t])).join('') + '<p class="saisonlien"><a href="#saison">La saison du club : bilan et rang de chaque équipe →</a></p>';
   if (SUB === 'infos') { $('#eqinfos').innerHTML = infosHtml(teams, cats); retros(cats); }
 }
 // Infos de l'équipe : entraînements, agenda, partage (lien et QR code)
@@ -265,7 +279,7 @@ function fiche() { $('#pMatch').innerHTML = ficheHtml(FM.code, { up: UP, past: P
 function saison() { $('#pSaison').innerHTML = saisonHtml(CLS.equipes, TODAY, saisonDe(TODAY)); }
 const PAGES = { match: fiche, saison };
 // Onglet mis en évidence pour les pages qui n'en ont pas
-const ONGLET = { match: 'calendrier', saison: 'calendrier' };
+const ONGLET = { match: 'calendrier' };
 // Partage : feuille du téléphone, sinon copie dans le presse-papiers
 async function partager(b, data) {
   if (navigator.share) { navigator.share(data).catch(() => { }); return; }
@@ -317,7 +331,9 @@ function route() {
   if (META.up && PAGES[v]) PAGES[v]();
   for (const x of [...VIEWS, ...Object.keys(PAGES)]) $('#v-' + x).hidden = x !== v;
   document.body.dataset.view = v; closeSheet();
-  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === (ONGLET[v] || v) ? 'page' : 'false'));
+  // « Saison du club » : lien à droite des onglets sur ordinateur ; sur téléphone, on y vient par Mon équipe
+  const actif = v === 'saison' && MOB.matches ? 'mon-equipe' : ONGLET[v] || v;
+  document.querySelectorAll('.tab,.tsaison').forEach(t => t.setAttribute('aria-current', t.dataset.v === actif ? 'page' : 'false'));
 }
 const save = () => store.set('filtres', F);
 /* ---------- téléphone : feuille de filtres, blocs repliables ---------- */
@@ -379,7 +395,7 @@ document.addEventListener('click', e => {
   const att = b.dataset.jour ? 'data-jour' : 'data-salle', n = document.querySelector('#v-entrainements [' + att + '="' + CSS.escape(b.getAttribute(att)) + '"]'); if (n) n.focus();
 });
 $('#pEntMineC').addEventListener('change', entrPub);
-// Écrire au club : messagerie de l'appareil (adresse dans reglages.js)
+// Écrire au responsable planning : messagerie de l'appareil (adresse dans reglages.js)
 document.querySelectorAll('[data-contact]').forEach(a => { a.href = 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Calendrier ASA Handball'); });
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy],[data-day]'); if (!t) return;
@@ -392,6 +408,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.c) { F.cat = t.dataset.c; F.team = 'ALL'; } else if (t.dataset.loc) F.loc = t.dataset.loc; else F.st = t.dataset.st;
   save(); bars(); planning();
 });
+ETROIT.addEventListener('change', () => bars());
 $('#team').addEventListener('change', e => { F.team = e.target.value; save(); bars(); planning(); });
 $('#locSel').addEventListener('change', e => { F.loc = e.target.value; save(); bars(); planning(); });
 $('#stSel').addEventListener('change', e => { F.st = e.target.value; save(); bars(); planning(); });
