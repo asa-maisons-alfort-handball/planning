@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Page non référencée (décision du 22/12/2026) : aucun lien depuis le calendrier, pas d'indexation par les moteurs de recherche -->
+<meta name="robots" content="noindex, nofollow">
+<title>Studio d'affiches · ASA Handball</title>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/favicon-180.png">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="preload" href="assets/fonts/oswald-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/oswald-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="pub affi">
+<header class="top">
+ <div class="clubbar"><img src="assets/img/logo-club.png" width="355" height="165" alt="ASA Maisons-Alfort Handball"><a href="./">← Calendrier des matchs</a></div>
+ <div class="wrap"><div class="head"><div><p class="club"><span class="dot"></span>ASA Maisons-Alfort Handball</p><h1>Studio d'affiches</h1></div></div></div>
+</header>
+<main class="wrap">
+ <div class="afg">
+  <div class="afv"><canvas id="afC" width="1080" height="1350" role="img" aria-label="Aperçu de l'affiche"></canvas><p class="empty" id="afVide">Chargement des matchs…</p></div>
+  <form class="afp" id="afP" autocomplete="off">
+   <h2>Votre affiche</h2>
+   <fieldset><legend>Modèle</legend><div class="afs afs2" id="afMod"></div></fieldset>
+   <label class="aff"><span id="afChoixT">Match</span><select id="afChoix"></select></label>
+   <fieldset id="afLieu"><legend>Matchs</legend><div class="afs afs2"><button type="button" data-lieu="dom" aria-pressed="true">À domicile</button><button type="button" data-lieu="tous" aria-pressed="false">Tous</button></div></fieldset>
+   <details class="afd" id="afTous"><summary>Choisir les matchs affichés</summary><div id="afCases"></div></details>
+   <fieldset><legend>Format</legend><div class="afs afs3" id="afFor"><button type="button" data-for="4:5" aria-pressed="true">Publication</button><button type="button" data-for="story" aria-pressed="false">Story</button><button type="button" data-for="a4" aria-pressed="false">A4</button></div></fieldset>
+   <label class="aff"><span>Message (facultatif)</span><input type="text" id="afMsg" maxlength="80" placeholder="Entrée libre, buvette sur place"></label>
+   <label class="evmine"><input type="checkbox" id="afQr" checked><i class="tgl" aria-hidden="true"></i> <span>QR code vers le calendrier</span></label>
+   <div class="afph">
+    <label class="btn afb"><input type="file" id="afPhoto" accept="image/*"><span id="afPhotoT">Ajouter une photo de fond</span></label>
+    <div id="afCadre" hidden>
+     <label class="aff"><span>Zoom</span><input type="range" id="afZoom" min="1" max="3" step="0.05" value="1"></label>
+     <p class="note">Faites glisser la photo sur l'aperçu pour la cadrer. Avant de publier la photo d'un joueur mineur, demandez l'accord de ses parents.</p>
+     <button type="button" class="btn" id="afSansPhoto">Retirer la photo</button>
+    </div>
+   </div>
+   <div id="afNotes"></div>
+   <div class="afa"><button type="button" class="btn pri" id="afTel">Télécharger l'image</button><button type="button" class="btn" id="afPart">Partager</button></div>
+   <p class="note" id="afEtat" role="status"></p>
+  </form>
+ </div>
+</main>
+<script type="module" src="assets/affiches-page.js"></script>
+</body>
+</html>

@@ -33,7 +33,7 @@ test('fichiers préchargés : même version que dans les imports, bibliothèques
 test('style : pas de classe sans usage', () => {
   const css = read('assets/style.css').replace(/\/\*[\s\S]*?\*\//g, ''), sel = [...css.matchAll(/([^{}]+)\{/g)].map(m => m[1]).join(' ');
   const js = d => readdirSync(new URL('../' + d, import.meta.url)).filter(f => /\.m?js$/.test(f)).map(f => read(d + '/' + f)).join('\n');
-  const code = [js('assets'), js('assets/admin'), read('index.html'), read('admin.html')].join('\n');
+  const code = [js('assets'), js('assets/admin'), read('index.html'), read('admin.html'), read('affiches.html')].join('\n');
   const construites = /^(s|k)-[A-Z]+$|^r-[vnd]$/; // s-${salle}, k-${salle}, r-${résultat}
   const mortes = [...new Set([...sel.matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m => m[1]))].filter(c => !construites.test(c) && !new RegExp('(?<![\\w-])' + c + '(?![\\w-])').test(code));
   assert.deepEqual(mortes, []);

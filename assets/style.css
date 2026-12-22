@@ -1816,3 +1816,48 @@ body:not(.pub){--avert:#b4540f}
 :where(body:not(.pub)) .hml small{grid-row:span 2;color:var(--mut);border-right:2px solid var(--line)}
 :where(body:not(.pub)) .hml span{font-size:14px;color:var(--mut)}
 @media(min-width:700px){.fmbox:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* ===== Studio d'affiches (affiches.html) ===== */
+body.affi{min-height:0}
+.affi .top{position:static!important}
+.afg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.afv{background:#dfe3e8;border-radius:3px;padding:24px;display:flex;align-items:center;justify-content:center;position:sticky;top:16px;height:calc(100vh - 242px);min-height:480px;max-height:900px}
+.afv canvas{display:block;max-width:100%;max-height:100%;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.afv canvas.afm{cursor:move;touch-action:none}
+.affi [hidden]{display:none}
+.afp{background:#fff;border:1px solid var(--line);border-radius:3px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.afp h2{font:500 22px/1.2 var(--disp);text-transform:uppercase}
+.afp fieldset{border:0;margin:0;padding:0}
+.afp legend,.aff>span{display:block;padding:0;margin:0 0 5px;font-size:14px;line-height:22px;font-weight:600}
+.afs{display:grid;gap:6px}
+.afs2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.afs3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.afs button{min-height:44px;padding:0 6px;border:1px solid #b9c3cf;border-radius:3px;background:#fff;font-size:14px;line-height:22px;font-weight:600;cursor:pointer}
+.afs button[aria-pressed="true"]{background:#1f1f1f;border-color:#1f1f1f;color:#fff}
+.afs button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.aff select,.aff input[type=text]{width:100%;height:44px;border:1px solid #b9c3cf;border-radius:3px;padding:0 10px;background:#fff;font-size:16px}
+.aff input[type=range]{width:100%;accent-color:#1f1f1f}
+.afp .evmine{margin:0}
+.afd summary{cursor:pointer;font-size:14px;font-weight:600;min-height:28px}
+.afd label{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-size:14px;line-height:22px}
+.afd input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1f1f1f}
+.afb{width:100%;position:relative}
+.afb input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.afb:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+#afCadre{margin-top:12px}
+#afCadre .btn{width:100%}
+#afNotes p{margin:0 0 8px}
+#afEtat{margin:0}
+#afEtat:empty,#afNotes:empty{display:none}
+.afa{display:flex;gap:8px}
+.afa .btn{flex:1}
+@media(max-width:999px){
+ .afg{grid-template-columns:minmax(0,1fr) 330px}
+}
+@media(max-width:699px){
+ .affi main{padding-bottom:24px}
+ .afg{grid-template-columns:minmax(0,1fr);gap:12px}
+ .afv{position:static;height:auto;min-height:0;max-height:none;padding:14px}
+ .afv canvas{max-height:70vh}
+ .afp{padding:14px}
+}

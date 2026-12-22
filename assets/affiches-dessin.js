@@ -1,0 +1,129 @@
+// Studio d'affiches : dessin d'une affiche dans un canevas (aperçu et image téléchargée : le même dessin).
+// Toutes les mesures sont écrites pour une largeur de 1080 et mises à l'échelle du format.
+import { PICTO } from './model.js';
+import { FORMATS } from './affiches.js';
+
+const OSW = (p, g = 600) => `${g} ${p}px Oswald, sans-serif`, ROB = (p, g = 500) => `${g} ${p}px Roboto, sans-serif`;
+export const POLICES = [OSW(20, 500), OSW(20, 600), ROB(20, 400), ROB(20, 500), ROB(20, 700)];
+const M = 72, L = 1080;
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const melange = (a, b, p) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * p)).join(',')})`; };
+const voile = (c, a) => `rgba(${rgb(c).join(',')},${a})`;
+
+export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .5, z: 1 }, message = '', echelle }) {
+  const F = FORMATS[format], u = (echelle || F.w) / L, H = F.h * L / F.w, sur = F.sur || 0, g = cv.getContext('2d');
+  cv.width = Math.round(L * u); cv.height = Math.round(H * u);
+  g.setTransform(u, 0, 0, u, 0, 0); g.textBaseline = 'alphabetic';
+  const large = (t, f) => { g.font = f; return g.measureText(t).width; };
+  // plus grande taille (au plus max) à laquelle toutes les lignes tiennent dans la largeur
+  const tient = (lignes, f, max, w) => Math.min(max, ...lignes.map(t => max * w / Math.max(1, large(t, f(max)))));
+  const ecrit = (t, x, y, f, c, a = 'left') => { g.font = f; g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y); };
+  const coupe = (t, f, w) => { if (large(t, f) <= w) return t; let s = t; while (s.length > 1 && large(s + '…', f) > w) s = s.slice(0, -1).trimEnd(); return s + '…'; };
+  const haut = t => t.toLocaleUpperCase('fr');
+  // sur une ligne si elle reste grande, sinon sur deux, coupée au plus équilibré (jamais « contre » ou « à » seul)
+  const surDeux = (t, f, max, w, seuil = .82) => {
+    const p = tient([t], f, max, w); if (p >= max * seuil) return { l: [t], p };
+    const mots = t.split(' '); let mieux = { l: [t], p };
+    for (let i = mots.length > 2 ? 2 : 1; i < mots.length; i++) { const l = [mots.slice(0, i).join(' '), mots.slice(i).join(' ')], q = tient(l, f, max, w); if (q > mieux.p) mieux = { l, p: q }; }
+    return mieux;
+  };
+  const picto = (home, x, y, t, c) => { // pictogrammes du site (grille de 24) : tracés pleins, ronds des roues à part
+    g.save(); g.translate(x, y); g.scale(t / 24, t / 24); g.fillStyle = g.strokeStyle = c;
+    for (const [tag] of (home ? PICTO.dom : PICTO.ext).matchAll(/<(?:path|circle)[^>]*>/g)) {
+      const at = n => (tag.match(new RegExp('\\b' + n + '="([^"]*)"')) || [])[1];
+      if (tag.startsWith('<path')) g.fill(new Path2D(at('d')), at('fill-rule') || 'nonzero');
+      else { g.beginPath(); g.arc(+at('cx'), +at('cy'), +at('r'), 0, 7); if (at('fill') === 'none') { g.lineWidth = +at('stroke-width'); g.stroke(); } else g.fill(); }
+    }
+    g.restore();
+  };
+
+  /* ---------- fond : couleur de l'équipe et lignes du terrain (zone des 6 m pleine, 9 m en pointillés), ou photo voilée ---------- */
+  g.fillStyle = C.fond; g.fillRect(0, 0, L, H);
+  if (photo) {
+    const k = Math.max(L / photo.width, H / photo.height) * cadre.z, w = photo.width * k, h = photo.height * k;
+    g.drawImage(photo, (L - w) * cadre.x, (H - h) * cadre.y, w, h);
+    // voile à la couleur du fond : le texte reste lisible, la photo ressort surtout en haut à droite
+    const voiler = (x, y2, arrets) => { const v = g.createLinearGradient(0, 0, x, y2); for (const [p, a] of arrets) v.addColorStop(p, voile(C.fond, a)); g.fillStyle = v; g.fillRect(0, 0, L, H); };
+    if (C.modele === 'match') { voiler(L, 0, [[0, .92], [.45, .8], [1, .08]]); voiler(0, H, [[0, .35], [.2, 0], [.42, 0], [.6, .86], [1, .92]]); }
+    else { voiler(L, 0, [[0, .9], [.5, .78], [1, .3]]); voiler(0, H, [[0, .2], [.4, .1], [1, .7]]); }
+  } else {
+    const cx = L + 40, cy = sur + 330, clair = C.encre === '#ffffff' || C.encre === '#fff' ? .1 : .28;
+    g.fillStyle = melange(C.fond, '#ffffff', clair); g.beginPath(); g.arc(cx, cy, 420, 0, 7); g.fill();
+    g.strokeStyle = melange(C.fond, '#ffffff', clair * 1.7); g.lineWidth = 8; g.setLineDash([46, 34]); g.beginPath(); g.arc(cx, cy, 630, 0, 7); g.stroke(); g.setLineDash([]);
+  }
+
+  /* ---------- pied : bande blanche, logo et QR code ---------- */
+  const hb = qr ? 212 : 150, yb = H - sur - hb;
+  g.fillStyle = '#ffffff'; g.fillRect(0, yb, L, sur ? hb : hb + 4);
+  if (logo) { const h = qr ? 124 : 104, w = h * logo.width / logo.height; g.imageSmoothingQuality = 'high'; g.drawImage(logo, M - 6, yb + (hb - h) / 2, w, h); }
+  if (qr) {
+    // carrés calés sur les pixels de l'image, pour rester nets et lisibles par un téléphone
+    const n = qr.length, px = Math.max(1, Math.floor(172 * u / n)), t = n * px, x0 = Math.round((L - M) * u) - t, y0 = Math.round((yb + hb / 2) * u - t / 2);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1f1f1f';
+    qr.forEach((r, i) => r.forEach((on, j) => { if (on) g.fillRect(x0 + j * px, y0 + i * px, px, px); })); g.restore();
+    C.qrTxt.forEach((s, i) => ecrit(s, x0 / u - 32, yb + hb / 2 - 6 + i * 36, ROB(28, i ? 400 : 700), '#1f1f1f', 'right'));
+  }
+
+  /* ---------- texte ---------- */
+  const w = L - 2 * M, bas = yb - 56; let y = sur + M;
+  const doux = C.encre.startsWith('#fff') ? 'rgba(255,255,255,.82)' : C.encre;
+  const clairs = !C.encre.startsWith('#fff'); let fin = bas; // clairs : texte foncé sur fond clair (U11)
+  if (message) { const m = surDeux(message, p => ROB(p, 500), 40, w); m.l.slice().reverse().forEach((s, i) => ecrit(s, M, bas - i * m.p * 1.25, ROB(m.p, 500), C.encre)); fin = bas - m.l.length * m.p * 1.25 - 22; }
+
+  if (C.modele === 'match') {
+    const e = haut(C.sur), pe = tient([e], p => OSW(p, 500), 50, w); y += pe * .85; ecrit(e, M, y, OSW(pe, 500), doux);
+    // le bas d'abord (équipes, adversaire, salle) : la date et l'horaire prennent ensuite la place qui reste
+    const pied = (txt, f, max, ap) => { const q = tient([txt], f, max, w); ecrit(txt, M, fin, f(q), C.encre); fin -= ap; };
+    if (C.lieu) { if (C.lieu[1]) pied(C.lieu[1], q => ROB(q, 400), 34, 48); pied(C.lieu[0], q => ROB(q, 700), 40, 72); }
+    const adv = surDeux(haut(C.adv), q => OSW(q, 500), 72, w), pn = tient([haut(C.nous)], OSW, 72, w);
+    adv.l.slice().reverse().forEach(s => { ecrit(s, M, fin, OSW(adv.p, 500), C.encre); fin -= adv.p * 1.2; });
+    ecrit(haut(C.nous), M, fin, OSW(pn), C.encre);
+    // hauteur prise par la date (deux lignes) et le pavé : 1,2 + 1,2 + 0,25 + 1,12 fois la taille du texte
+    const t = C.titre.map(haut), p = Math.min(tient(t, OSW, 208, w), (fin - pn * .9 - 44 - y) / 3.77);
+    for (const s of t) { y += p * 1.2; ecrit(s, M, y, OSW(p), C.encre); }
+    // horaire : pavé de la teinte du fond, à moitié transparent ; plus clair sur les fonds sombres et sous un texte foncé, plus foncé sinon (U13, U15)
+    const lum = rgb(C.fond).reduce((n, v, i) => n + v * [.3, .59, .11][i], 0), pave = clairs || lum < 60 ? ['#ffffff', .5] : ['#000000', .5];
+    const ph = p * .86, hh = ph * 1.3, ic = ph * .78; y += p * .25;
+    const lw = large(C.heure, OSW(ph)); g.globalAlpha = .5; g.fillStyle = melange(C.fond, ...pave); g.fillRect(M, y, lw + ic + 98, hh); g.globalAlpha = 1;
+    picto(C.home, M + 32, y + (hh - ic) / 2, ic, C.encre); ecrit(C.heure, M + 32 + ic + 30, y + hh / 2 + ph * .405, OSW(ph), C.encre);
+    return;
+  }
+
+  y += 40; ecrit(haut(C.sur), M, y, OSW(46, 500), doux);
+  const t = C.titre.map(haut), p = tient(t, OSW, format === '4:5' ? 136 : 160, w); y += 14;
+  for (const s of t) { y += p * 1.08; ecrit(s, M, y, OSW(p), C.encre); }
+  if (C.sous) { y += 58; const s = C.sous.join(' · '), q = tient([s], x => ROB(x, 500), 34, w); ecrit(s, M, y, ROB(q, 500), C.encre); }
+  y += 44;
+  const lignes = C.groupes.reduce((n, x) => n + x.lignes.length, 0), tetes = C.groupes.filter(x => x.titre).length;
+  if (!lignes) { ecrit('Aucun match à afficher.', M, y + 50, ROB(38, 400), C.encre); return; }
+  // hauteur des lignes : ce que la place permet, sans dépasser une taille confortable
+  const ht = Math.min(64, (fin - y) / (lignes + tetes) * .8), h = Math.min(C.groupes[0].lignes[0].date ? 150 : 124, (fin - y - tetes * ht) / lignes), e = Math.min(12, h * .12), b = h - e;
+  const toutes = C.groupes.flatMap(x => x.lignes), pt = Math.min(48, b * .5), q1 = l => haut(l.date || l.team);
+  const lp = Math.max(...toutes.map(l => large(q1(l), OSW(pt * .82, 500)))) + 44, lh = Math.max(...toutes.map(l => large(l.heure || l.score, OSW(pt)))) + 56;
+  // une seule taille pour tous les adversaires ; un nom trop long passe sur deux lignes, et n'est coupé qu'en dernier recours
+  const nom = q => ROB(q, 700), fixe = toutes[0].heure ? lp + lh + Math.min(110, b) + 20 : lp + 28 + lh + large('VICTOIRE', OSW(pt * .56, 500)) + 56, max = Math.min(38, b * .4), pa = Math.max(max * .8, tient(toutes.map(l => l.adv), nom, max, w - fixe - 6));
+  for (const G of C.groupes) {
+    if (G.titre) { ecrit(haut(G.titre), M, y + ht * .68, OSW(Math.min(38, ht * .6), 500), C.encre); y += ht; }
+    for (const l of G.lignes) {
+      const c = y + b / 2;
+      g.fillStyle = '#ffffff'; g.fillRect(M + lp - 1, y, w - lp + 1, b);
+      g.fillStyle = l.puce[0]; g.fillRect(M, y, lp, b); ecrit(q1(l), M + lp / 2, c + pt * .82 * .405, OSW(pt * .82, 500), l.puce[1], 'center');
+      let x = M + lp, d = M + w;
+      if (l.heure) {
+        const lc = Math.min(110, b); d -= lc; g.fillStyle = l.lieuC[0]; g.fillRect(d, y, lc, b); const ic = Math.min(58, b * .56); picto(l.home, d + (lc - ic) / 2, y + (b - ic) / 2, ic, l.lieuC[1]);
+        ecrit(l.heure, x + lh / 2, c + pt * .405, OSW(pt), '#1f1f1f', 'center'); x += lh;
+      } else {
+        const pr = pt * .56, lr = large('VICTOIRE', OSW(pr, 500)) + 36; d -= lr; g.fillStyle = l.res[1]; g.fillRect(d, y, lr, b); ecrit(haut(l.res[0]), d + lr / 2, c + pr * .405, OSW(pr, 500), l.res[2], 'center');
+        d -= lh; ecrit(l.score, d + lh / 2, c + pt * .405, OSW(pt), '#1f1f1f', 'center'); x += 28;
+      }
+      const dw = d - x - 20, pd = Math.min(27, b * .27), fd = l.detail ? ROB(Math.max(pd * .8, tient([l.detail], x => ROB(x, 400), pd, dw - 4)), 400) : '', detail = l.detail && b > 58 ? coupe(l.detail, fd, dw) : '';
+      let noms = [l.adv], q = pa;
+      if (large(l.adv, nom(pa)) > dw) { const place = Math.min(pa * .85, (b * .88 - (detail ? pd * 1.3 : 0)) / 2.3), s = surDeux(l.adv, nom, place, dw, .98); noms = s.l; q = Math.max(s.p, place * .8); }
+      // bloc de texte centré dans la ligne, à l'œil (hauteur des majuscules)
+      const inter = q * 1.15, tot = q * .72 + inter * (noms.length - 1) + (detail ? pd * 1.35 : 0); let yt = c - tot / 2 + q * .72;
+      for (const s of noms) { ecrit(coupe(s, nom(q), dw), x, yt, nom(q), '#1f1f1f'); yt += inter; }
+      if (detail) ecrit(detail, x, yt - inter + pd * 1.35, fd, '#4a5562');
+      y += h;
+    }
+  }
+}

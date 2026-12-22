@@ -9,7 +9,7 @@ const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const json = p => JSON.parse(read(p));
 
 /* ---------- pages : sécurité et fichiers référencés ---------- */
-for (const page of ['index.html', 'admin.html']) {
+for (const page of ['index.html', 'admin.html', 'affiches.html']) {
   test(page + ' : politique de sécurité, pas de script en ligne', () => {
     const h = read(page);
     assert.match(h, /Content-Security-Policy/);

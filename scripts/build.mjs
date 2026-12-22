@@ -8,12 +8,12 @@ import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTi
 const out = '_site';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + '/ics', { recursive: true });
-for (const f of ['index.html', 'admin.html', 'manifest-admin.webmanifest', 'assets', 'data']) cpSync(f, out + '/' + f, { recursive: true });
+for (const f of ['index.html', 'admin.html', 'affiches.html', 'manifest-admin.webmanifest', 'assets', 'data']) cpSync(f, out + '/' + f, { recursive: true });
 writeFileSync(out + '/.nojekyll', '');
 
 // Version dans les adresses des fichiers : chaque publication est chargée tout de suite par les navigateurs
 const v = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 8);
-for (const f of ['index.html', 'admin.html']) {
+for (const f of ['index.html', 'admin.html', 'affiches.html']) {
   const p = out + '/' + f;
   writeFileSync(p, readFileSync(p, 'utf8').replace(/(assets\/[\w/.-]+\.(?:css|js))"/g, `$1?v=${v}"`).replace(/href="calendrier\.pdf"/g, `href="calendrier.pdf?v=${Date.now().toString(36)}"`));
 }
@@ -55,6 +55,6 @@ writeFileSync(`${out}/calendrier-n2.html`, calendrierN2(all, fmt(new Date()).txt
 const fichiers = [];
 const parcourir = d => { for (const e of readdirSync(`${out}/${d}`, { withFileTypes: true })) { const f = `${d}/${e.name}`; if (e.isDirectory()) parcourir(f); else if (!/LICENSE/.test(f)) fichiers.push(f); } };
 parcourir('assets'); parcourir('data');
-fichiers.push('./', 'index.html', 'admin.html', 'manifest-admin.webmanifest', 'calendrier.pdf', 'calendrier-n2.pdf', 'calendrier-imprimable.html', 'calendrier-n2.html');
+fichiers.push('./', 'index.html', 'admin.html', 'affiches.html', 'manifest-admin.webmanifest', 'calendrier.pdf', 'calendrier-n2.pdf', 'calendrier-imprimable.html', 'calendrier-n2.html');
 writeFileSync(`${out}/sw.js`, readFileSync('sw.js', 'utf8').replace('/*V*/', v).replace(/\/\*FILES\*\/\[\]\/\*FILES\*\//, JSON.stringify(fichiers)));
 console.log(`${up.length} rencontres à venir, ${all.length} dans les agendas, ${teams.length} agendas d'équipe + agenda du club`);
