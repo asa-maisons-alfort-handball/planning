@@ -1452,6 +1452,8 @@ body:not(.pub){--avert:#b4540f}
 .ixo{flex:1;min-width:0}
 .ixq{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .ixq>span,.ixq svg{color:var(--mut)}
+.ixq svg{flex:none}
+.hsc .ixq{flex-basis:100%;flex-wrap:wrap;gap:0 8px}
 /* contrôle après saisie */
 .cs{list-style:none;margin:0;padding:0}
 .cs li{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr) minmax(250px,auto);gap:10px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
