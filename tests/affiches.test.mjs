@@ -59,8 +59,9 @@ test('PDF : chaque objet est à la position annoncée', () => {
   const x = +t.match(/startxref\n(\d+)/)[1]; assert.ok(t.startsWith('xref', x));
   [...t.matchAll(/^(\d{10}) 00000 n /gm)].forEach((m, i) => assert.ok(t.startsWith(`${i + 1} 0 obj`, +m[1]), 'objet ' + (i + 1)));
 });
-test('page non référencée : aucun lien depuis le calendrier, pas d\'indexation', () => {
+test('page non référencée : aucun lien depuis le calendrier, pas d\'indexation ; lien dans l\'admin à toutes les largeurs', () => {
   assert.match(read('affiches.html'), /<meta name="robots" content="noindex/);
   for (const f of ['index.html', 'assets/public.js', 'assets/ui.js', 'assets/pages-matchs.js']) assert.doesNotMatch(read(f), /affiches\.html/, f);
+  assert.equal(read('admin.html').split('href="affiches.html"').length - 1, 3, 'barre latérale, bandeau de la tablette, en-tête du téléphone');
   assert.match(read('scripts/build.mjs'), /cpSync/); assert.match(read('scripts/build.mjs'), /'affiches\.html', 'manifest-admin\.webmanifest', 'assets'/);
 });
