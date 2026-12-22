@@ -1,9 +1,8 @@
 // Pages des matchs du site public : fiche d'un match, résultats du week-end. Affichage seulement ; calculs dans matchs.js.
-import { esc, shade, sty, hm, D, MOIS, JOURS_C, nomCourt, nice, rue, ville, enCours, wkLabel } from './model.js';
+import { esc, shade, sty, hm, D, MOIS, JOURS_C, nomCourt, nice, rue, ville, enCours, wkLabel, sortTeams, catEquipe } from './model.js';
 import { ficheMatch, positions, invaincueDepuis, resultatsWeekend, titreVedette, saisonClub } from './matchs.js';
 import { chip, adresseExt, itinLien, place } from './ui.js';
 
-import { sortTeams } from './model.js';
 const court = t => nomCourt(t, { seniors: false });
 const jourL = d => { const x = D(d); return `${JOURS_C[x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`; };
 const NOUS = 'ASA Maisons-Alfort';
@@ -69,7 +68,7 @@ export function saisonHtml(classements, TODAY, nom) {
   const d = new Date(S.at || TODAY), s = (n, mot) => mot + (n > 1 ? 's' : '');
   const tuile = (n, t) => `<div class="sct"><b>${n}</b><span>${t}</span></div>`;
   const par = new Map(S.equipes.map(e => [e.team, e]));
-  const ordre = sortTeams(S.equipes.map(e => ({ team: e.team, k: e.team.startsWith('N2') ? 'N2' : e.team.startsWith('Seniors') ? 'SEN' : e.team.slice(0, 3) })));
+  const ordre = sortTeams(S.equipes.map(e => ({ team: e.team, k: catEquipe(e.team) })));
   const barre = (e, k, mot) => e[k] ? `<i class="sc-${k}" style="width:${e[k] / S.maxJ * 100}%" title="${e[k]} ${s(e[k], mot)}">${e[k]}</i>` : '';
   return `<h2 class="ptitle">La saison du club</h2>
   <p class="note">Championnats ${esc(nom)}, au ${d.getDate()} ${MOIS[d.getMonth()].replace('.', '')}. Les coupes ne sont pas comptées.</p>

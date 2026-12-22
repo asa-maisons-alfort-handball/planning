@@ -1,4 +1,4 @@
-import { esc, fds, add, cleanCode, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, demEnCours, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt } from '../model.js';
+import { esc, fds, add, cleanCode, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, demEnCours, changerStatut, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt } from '../model.js';
 import { demandesGroupees, mailJuilliottes } from './lundi.js';
 import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
@@ -100,6 +100,6 @@ document.addEventListener('change', e => {
   const st = s.value, d0 = S.DEM.find(x => x.id === s.dataset.st); if (!d0) return;
   const ok = st === 'acceptee' && d0.ty === 'juilliottes' ? 'Enregistré. Pense à noter le créneau prêté dans Disponibilités.'
     : st === 'acceptee' && (d0.ty === 'inversion' || d0.ty === 'report') ? 'Enregistré. La démarche reste en cours jusqu\'à sa saisie dans Gesthand.' : 'Enregistré.';
-  maj(s.dataset.st, d => { d.st = st; if (st === 'envoyer') { delete d.env; delete d.rel; } else if (st === 'attente' && !d.env) d.env = TODAY; if (demEnCours(d)) delete d.fin; else d.fin = TODAY; return d; }, 'statut ' + DEM_ST[st], ok);
+  maj(s.dataset.st, d => changerStatut(d, st, TODAY), 'statut ' + DEM_ST[st], ok);
 });
 vider();

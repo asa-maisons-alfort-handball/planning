@@ -23,6 +23,11 @@ try:
         for nom, h in [('lien_equipe', '#U13A'), ('lien_abime', '#U13A%')]:
             pg.goto('about:blank'); pg.goto(B + h); pg.wait_for_timeout(1200)
             r[nom] = [pg.evaluate('document.body.dataset.view || null'), pg.evaluate("document.querySelectorAll('#weeks .week').length"), pg.text_content('#eqb')[:12].strip()]
+        # fiche ouverte par un lien partagé, puis une autre fiche : deux fois « Retour » restent sur le site
+        code = next(m['code'] for m in reversed(json.load(open(site + '/data/planning.json'))['past']) if m.get('scr'))
+        pg.goto('about:blank'); pg.goto(B + '#match=' + code); pg.wait_for_selector('#pMatch a[href^="#match"]'); pg.click('#pMatch a[href^="#match"]'); pg.wait_for_timeout(300)
+        r['retour_fiche'] = []
+        for _ in range(2): pg.click('#mRetour'); pg.wait_for_timeout(400); r['retour_fiche'].append(pg.url.split('/')[-1].replace(code, 'CODE'))
         r['erreurs'] = errs; b.close()
 finally: srv.terminate()
 print(json.dumps(r, ensure_ascii=False, indent=1))

@@ -1,6 +1,7 @@
 # Captures du site public et de l'admin (GitHub simulé), horloge figée, plusieurs largeurs.
 # Usage : python3 capture.py <dossier _site> <dossier de sortie>
 import sys, json, os, subprocess, time, pathlib
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 site, out = sys.argv[1], sys.argv[2]
@@ -29,7 +30,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     for w in [375, 800, 999, 1000, 1280, 1440]:
         ctx = b.new_context(viewport={'width': w, 'height': 900}, service_workers='block')
-        ctx.add_init_script("localStorage.setItem('asa-admin-token','github_pat_test')")
+        ctx.add_init_script("try { localStorage.setItem('asa-admin-token','github_pat_test') } catch { }")
         ctx.route('https://api.github.com/**', gh)
         pg = ctx.new_page()
         pg.clock.install(time=FIX)
@@ -49,6 +50,12 @@ with sync_playwright() as p:
             if nom.endswith('menu'): pg.click('#eqb [data-menu]'); pg.wait_for_timeout(400)
             pg.screenshot(path=f'{out}/pub-{nom}-{w}.png', full_page=not nom.endswith('menu'))
             report[f'pub-{nom}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+        P = json.loads(pathlib.Path(site, 'data/planning.json').read_text())
+        code = lambda l: l[0]['code'] if l else ''
+        for nom, page in [('match-joue', 'index.html#match=' + code([m for m in P['past'] if m.get('scr')])), ('match-fixe', 'index.html#match=' + code([m for m in P['up'] if m['le']])),
+                          ('match-provisoire', 'index.html#match=' + code([m for m in P['up'] if not m['le'] and 'MAISONS' in m['rec']])), ('saison', 'index.html#saison'), ('resultats', 'index.html#resultats'), ('affiches', 'affiches.html')]:
+            pg.goto('about:blank'); pg.goto(BASE + page); pg.wait_for_timeout(900)
+            pg.screenshot(path=f'{out}/pub-{nom}-{w}.png', full_page=True)
         for v in ['accueil', 'importer', 'a-conclure', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'historique', 'demarches', 'bilan']:
             pg.goto(BASE + 'admin.html#' + v); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{out}/adm-{v}-{w}.png', full_page=True)
@@ -69,5 +76,6 @@ with sync_playwright() as p:
         ctx.close()
     b.close()
 srv.terminate()
+report['trop_larges'] = sorted(f.stem for f in pathlib.Path(out).glob('*.png') if Image.open(f).width > int(f.stem.split('-')[-1]))
 json.dump(report, open(f'{out}/report.json', 'w'), indent=1, ensure_ascii=False)
-print(json.dumps(report, ensure_ascii=False))
+print(json.dumps({k: v for k, v in report.items() if k == 'trop_larges' or k.startswith('errors') or (isinstance(v, int) and v > 0)}, ensure_ascii=False)) # détail : report.json

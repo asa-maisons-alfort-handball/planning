@@ -10,6 +10,13 @@ export const dernierContact = d => [d.env, d.rel].filter(Boolean).sort().pop() |
 export const aRelancer = (d, TODAY) => d.st === 'attente' && !!dernierContact(d) && add(dernierContact(d), RELANCE) <= TODAY;
 // une inversion ou un report accepté reste en cours : il reste à le saisir dans Gesthand
 export const demEnCours = d => d.st === 'envoyer' || d.st === 'attente' || (d.st === 'acceptee' && (d.ty === 'inversion' || d.ty === 'report'));
+// Change le statut d'une démarche. Dès qu'elle quitte « À envoyer », elle a une date d'envoi : sans elle, le bilan ne la compterait pas.
+export function changerStatut(d, st, TODAY) {
+  const n = { ...d, st };
+  if (st === 'envoyer') { delete n.env; delete n.rel; } else if (!n.env) n.env = TODAY;
+  if (demEnCours(n)) delete n.fin; else n.fin = TODAY;
+  return n;
+}
 // état d'un match tel que Gesthand le décrit : date et heure (ou semaine), et qui reçoit
 export const etatMatch = m => !m ? '' : (m.dated ? m.le + ' ' + hm(m.t) : 'sem. ' + m.wk) + (m.home ? ' dom.' : ' ext.');
 export const etatLisible = m => !m ? 'plus dans les matchs à venir' : (m.dated ? fds(m.le) + ' ' + hm(m.t) : 'semaine ' + m.wk.slice(5) + ', non fixé') + (m.home ? ', à domicile' : ', à l\'extérieur');

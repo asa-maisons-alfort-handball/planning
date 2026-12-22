@@ -33,7 +33,7 @@ export function demandesGroupees({ indispos, prets = [], UP, ENT, demandes = [],
   }
   return [...W.values()];
 }
-const liste = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0] || '';
+export const liste = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0] || '';
 export function mailJuilliottes(w) {
   const lignes = w.jours.map(x => `• ${fdc(x.d)} : de ${hm(x.creneau.de)} à ${hm(x.creneau.a)}`
     + (x.matchs.length ? `\n  Matchs : ${x.matchs.map(m => `${hm(m.t)} ${m.team} contre ${m.opp}`).join(' ; ')}` : '')

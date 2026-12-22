@@ -1,4 +1,4 @@
-import { prochains, prochainsFixes, enCours, analyse, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh, ancre, deEquipe, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, saisonDe } from './model.js';
+import { prochains, prochainsFixes, enCours, analyse, avecCreneaux, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh, ancre, deEquipe, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, saisonDe } from './model.js';
 import { dessinerRetro, fichierRetro } from './retro.js';
 import { ficheHtml, resultatsHtml, saisonHtml } from './pages-matchs.js';
 import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, enteteHtml, statsEquipes, prochainEq, classementHtml } from './ui.js';
@@ -304,8 +304,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-match]')) e.target.click(); });
 // « Retour » : page précédente du site, sinon le calendrier (fiche ouverte par un lien partagé)
-let nav = 0;
-addEventListener('hashchange', () => nav++);
+// `n` : nombre de pages du site ouvertes avant celle-ci, gardé dans l'historique du navigateur (il redescend donc quand on recule)
+let nav = (history.state && history.state.n) || 0;
+const adresse = h => history.replaceState({ n: nav }, '', h);
+history.replaceState({ n: nav }, ''); // première page : sans repère, un retour jusqu'à elle passerait pour une page de plus
+addEventListener('hashchange', () => { if (history.state && history.state.n != null) nav = history.state.n; else { nav++; adresse(location.hash); } });
 $('#mRetour').addEventListener('click', e => { if (nav) { e.preventDefault(); history.back(); } });
 
 /* ---------- navigation ---------- */
@@ -321,9 +324,9 @@ function route() {
   let h = ancre(location.hash);
   fermerMenu(); // bouton Retour avec la liste des équipes ouverte : sinon la page resterait bloquée (défilement coupé)
   if (h.startsWith('match=')) { FM.code = h.slice(6); h = 'match'; }
-  if (h === 'resultats') { h = 'week-end'; if (META.up) { W.wk = weekendsJoues(PAST).pop() || null; W.day = null; history.replaceState(null, '', '#week-end'); weekend(); } }
-  if (h === 'agendas') { SUB = 'infos'; h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); if (UP.length) equipe(); }
-  else if (h && !VIEWS.includes(h) && !PAGES[h] && UP.length && lienEquipe(h)) { h = 'mon-equipe'; history.replaceState(null, '', '#mon-equipe'); equipe(); entrPub(); }
+  if (h === 'resultats') { h = 'week-end'; if (META.up) { W.wk = weekendsJoues(PAST).pop() || null; W.day = null; adresse('#week-end'); weekend(); } }
+  if (h === 'agendas') { SUB = 'infos'; h = 'mon-equipe'; adresse('#mon-equipe'); if (UP.length) equipe(); }
+  else if (h && !VIEWS.includes(h) && !PAGES[h] && UP.length && lienEquipe(h)) { h = 'mon-equipe'; adresse('#mon-equipe'); equipe(); entrPub(); }
   const v = VIEWS.includes(h) || PAGES[h] ? h : 'mon-equipe';
   const cle = v === 'match' ? v + FM.code : v;
   if (vuePrec !== null && cle !== vuePrec) window.scrollTo(0, 0); /* nouvelle page : retour en haut */
@@ -436,7 +439,7 @@ route();
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
     // Créneaux provisoires : les mêmes propositions que dans l'admin, pour les matchs à domicile pas encore fixés
-    try { const A = analyse(UP, s.indispos || [], TODAY, null, s.decides || []); for (const m of UP) if (!m.dated && m.home && !m.ext && A.sug[m.code]) m.sug = A.sug[m.code]; } catch (e) { /* sans propositions */ }
+    try { UP = avecCreneaux(UP, analyse(UP, s.indispos || [], TODAY, null, s.decides || []).sug, TODAY); } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
     head(); bars(); planning(); weekend(); route(); equipe(); entrPub(); agendaClub();
     // la page peut rester ouverte : à chaque coup d'envoi, la tuile « Prochain match » passe au suivant ; après minuit, la page se recharge (tout dépend de la date du jour)

@@ -3,7 +3,7 @@ import { esc } from '../model.js';
 import { $, BRANCH, Q, net, app, say, gh, commitOnline, unreachable } from './core.js';
 
 let conflit = null; // fichiers modifiés en ligne depuis la dernière synchro, en attente du choix de l'utilisateur
-const NOMS = { 'data/planning.json': 'le planning', 'data/changes.json': 'les changements du dernier import', 'data/settings.json': 'les réglages (salles, conflits, envois)', 'data/imports.json': 'l\'historique des imports', 'data/bilans.json': 'l\'archive des bilans' };
+const NOMS = { 'data/planning.json': 'le planning', 'data/changes.json': 'les changements du dernier import', 'data/settings.json': 'les réglages (salles, conflits, envois)', 'data/imports.json': 'l\'historique des imports', 'data/bilans.json': 'l\'archive des bilans', 'data/journal.json': 'le journal des changements' };
 
 export function banner() {
   const el = $('#hl'), A = Q.attente(), n = Q.count();

@@ -1666,7 +1666,17 @@ body:not(.pub){--avert:#b4540f}
 .cc .dst{max-width:100%}
 .dcg .cc .act{display:grid;grid-template-columns:minmax(0,1fr)}
 .rnom{min-width:13em}
-.rq{flex:1}
+.rq,.inm{flex:1}
+.ind{white-space:nowrap;min-width:9.5em}
+@media (max-width:699px){
+ /* téléphone : date ou nom et étiquette sur la première ligne, le reste dessous */
+ :where(body:not(.pub)) .indl li{flex-wrap:wrap;gap:4px 10px}
+ .rnom,.ind,:where(body:not(.pub)) .indl .sal{min-width:0}
+ .ind,.rnom{flex:1}
+ :where(body:not(.pub)) .indl .typ{order:1}
+ .sal,.inm,.rq{order:2;flex:1 0 100%}
+ .indl .cp{order:3}
+}
 .dpas input{width:22px;height:22px}
 @media (max-width:1249px){.dcg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:700px) and (max-width:1249px){

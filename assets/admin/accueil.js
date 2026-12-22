@@ -5,13 +5,12 @@ import { mairieMatchs, listeCoachs } from './communication.js';
 import { conflitsOuverts } from './alertes.js';
 import { demAFaire, groupees } from './demandes.js';
 import { reviennent } from './indispos.js';
-import { mairieDue, alertesVacances, prochainWeekend, mailJuilliottes } from './lundi.js';
+import { mairieDue, alertesVacances, prochainWeekend, mailJuilliottes, liste } from './lundi.js';
 import { jourMois } from './messages.js';
 import { nb } from './changements.js';
 
 /* ---------- Accueil « lundi matin » : ce qui attend, le plus urgent d'abord ---------- */
 const jours = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-const liste = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0] || '';
 const lien = (hash, t, volet) => `<a class="cp dml" href="${hash}"${volet ? ` data-volet="${volet}"` : ''}>${t}</a>`;
 const copier = (texte, t) => `<button class="cp" type="button" data-copy="${esc(texte)}">${t}</button>`;
 // due : date avant laquelle agir (sert au tri) ; quand : l'étiquette

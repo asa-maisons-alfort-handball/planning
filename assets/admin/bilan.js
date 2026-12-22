@@ -1,13 +1,13 @@
-import { esc, maj, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArchive, prochains, monOf, nomCourt, shade, acc } from '../model.js';
+import { esc, maj, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArchive, prochains, monOf, nomCourt, shade, acc, catEquipe } from '../model.js';
 import { $, TODAY, S, say } from './core.js';
 import { chip } from '../ui.js';
+import { nb } from './changements.js';
 
 /* ---------- bilan de saison ---------- */
 let choix = null; // saison choisie dans la liste
 const COURANTE = saisonDe(TODAY);
 // saisons archivées, la saison en cours étant complétée par ce qui est affiché (même pas encore enregistré)
 const saisons = () => majArchive(S.BIL, { past: S.ST.past, indispos: S.IND, prets: S.PRETS, demandes: S.DEM }, TODAY).saisons;
-const nb = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 // cales : tableaux aux colonnes de chiffres de même largeur (classe nm), la première prend le reste, pour les aligner entre eux
 const table = (tete, lignes, cales) => `<div class="scroll"><table class="hist${cales ? ' fixe' : ''}">${cales ? '<colgroup><col>' + '<col class="nm">'.repeat(tete.length - 1) + '</colgroup>' : ''}<thead><tr>${tete.map(([t, num]) => `<th${num ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${lignes.map(l => `<tr>${l.map((c, i) => `<td${tete[i][1] ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const jour = d => esc(fd(d)) + ' ' + d.slice(0, 4);
@@ -40,7 +40,7 @@ function corps(nom, ecran) {
   if (nom === '2026-2027') h += '<p class="note">Les démarches et les indisponibilités sont suivies depuis décembre 2026 : celles d\'avant n\'y figurent pas.</p>';
   return h;
 }
-// Écran : quatre chiffres et deux graphiques (le document imprimé garde les tableaux complets)
+// Écran : deux tuiles et deux graphiques (le document imprimé garde les tableaux complets)
 function graphiques(nom) {
   const B = bilan(saisons()[nom]), courante = nom === COURANTE;
   const aVenir = courante ? prochains(S.UP.filter(m => m.home && !m.ext), TODAY).filter(m => saisonDe(m.le || monOf(m.wk)) === nom).length : 0;
@@ -50,14 +50,13 @@ function graphiques(nom) {
   const total = B.total + aVenir;
   const saisonT = `<div class="sct bils"><b>${total}</b><span>${total > 1 ? 'matchs' : 'match'} à domicile ${courante ? 'cette saison' : 'sur la saison'}</span>${aVenir ? `<div class="bilp"><i style="width:${B.total / total * 100}%"></i></div><p><span><b>${B.total}</b> ${B.total > 1 ? 'joués' : 'joué'}</span><span><b>${aVenir}</b> à jouer</span></p>` : ''}</div>`;
   let h = `<div class="scts bilt2">${saisonT}<div class="sct"><b>${jours}</b><span>${jours > 1 ? 'journées' : 'journée'} d'indisponibilité du Palais</span></div></div><div class="bilg">`;
-  if (B.equipes.length) h += `<div class="bilc"><h3>Matchs joués à domicile, par équipe</h3>${B.equipes.map(e => { const k = enrichK(e.team); return `<div class="bilr">${chip(k, e.team, nomCourt(e.team, { seniors: false }))}<span class="bilt"><i style="width:${e.total / max * 100}%;background:${acc(shade(k, e.team))}"></i></span><b>${e.total}</b></div>`; }).join('')}</div>`;
+  if (B.equipes.length) h += `<div class="bilc"><h3>Matchs joués à domicile, par équipe</h3>${B.equipes.map(e => { const k = catEquipe(e.team); return `<div class="bilr">${chip(k, e.team, nomCourt(e.team, { seniors: false }))}<span class="bilt"><i style="width:${e.total / max * 100}%;background:${acc(shade(k, e.team))}"></i></span><b>${e.total}</b></div>`; }).join('')}</div>`;
   if (H.length) { const tous = Array.from({ length: H[H.length - 1] - H[0] + 1 }, (_, i) => H[0] + i);
     h += `<div class="bilc"><h3>Heure de début, le samedi</h3><div class="bilh">${tous.map(x => { const n = B.heuresSamedi[x] || 0; return `<div><b>${n || ''}</b><i style="height:${n / hMax * 150}px"></i><span>${x}h</span></div>`; }).join('')}</div></div>`; }
   h += '</div>';
   if (B.total && B.samedi * 2 > B.total) h += `<p class="info"><b>À dire à la mairie :</b> ${B.samedi} matchs sur ${B.total} se jouent le samedi. Une indisponibilité ce jour-là touche donc le plus de matchs.</p>`;
   return h;
 }
-const enrichK = t => t.startsWith('N2') ? 'N2' : t.startsWith('Seniors') ? 'SEN' : t.slice(0, 3);
 function documentHtml(nom) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><title>Bilan ${esc(nom)} - ASA Handball</title><style>
 @font-face{font-family:Roboto;font-weight:400;src:url(assets/fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Roboto;font-weight:700;src:url(assets/fonts/roboto-latin-700-normal.woff2) format('woff2')}

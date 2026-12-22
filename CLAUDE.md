@@ -15,7 +15,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - `assets/style.css` : **tout le style des deux sites**, aucun `<style>` ni attribut `style` dans les pages (un test le refuse). Règles propres à l'admin limitées par `:where(body:not(.pub))` (sans effet sur les priorités), règles propres au public par `.pub`.
 - Sauvegardes : `ETAT` et `SAUVEGARDES` dans `assets/admin/core.js` (dépôts de sauvegarde et dépôt d'état lus par l'admin).
 - `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération : R1 et `data/classements.json`, une date de lecture `at` par équipe ; fédération en panne : dernière version publiée en ligne gardée, `panne: true` = bandeau « classement figé »), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
-- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe` à `monequipe3`, `matchs`, `audit4`, `messages`, `lundi`, `planifier`, `affiches`, `site`, `zip`).
+- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe` à `monequipe3`, `matchs`, `audit4`, `audit5`, `messages`, `lundi`, `planifier`, `affiches`, `site`, `zip`).
 
 ## Commandes
 - `npm test` : tous les tests (obligatoires : la publication s'arrête au premier échec).
@@ -56,6 +56,9 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 
 - Liste des équipes (téléphone) : elle coupe le défilement de la page ; la refermer uniquement par `fermerMenu()` (public.js).
 - Adresse après le `#` : la lire par `ancre()` (un lien abîmé arrêtait tout le site), jamais par `decodeURIComponent` directement.
+- Site public : changer l'adresse sans nouvelle page par `adresse()` (public.js), jamais par `history.replaceState(null…)` : le bouton « Retour » des fiches lit la profondeur gardée là.
+- Site public : les créneaux provisoires passent par `avecCreneaux()` (`planning.js`), qui range un match décidé un autre week-end à sa vraie semaine.
+- Statut d'une démarche : le changer par `changerStatut()` (`demarches.js`), sinon elle peut manquer au bilan.
 - Classe CSS retirée du code : retirer aussi sa règle dans `style.css` (un test refuse les classes sans usage).
 
 ## Vérifier un changement

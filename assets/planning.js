@@ -214,6 +214,12 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
   return { A, clash, sug, booked, choix, verifier, libres, autres };
 }
 
+// Site public : créneau provisoire de chaque match à domicile pas encore fixé (`sug`, résultat d'analyse). Un créneau décidé un autre week-end
+// que celui de Gesthand range le match à sa vraie semaine ; un créneau décidé dont la date est passée n'est plus annoncé.
+export function avecCreneaux(UP, sug, TODAY) {
+  return UP.map(m => { const s = !m.dated && m.home && !m.ext && sug[m.code]; return s && s.d >= TODAY ? { ...m, sug: s, wk: wkOf(s.d) } : m; });
+}
+
 /* ---------- Entraînements : mise à plat et placement (vues Par salle, Par jour et Vue globale de l'admin) ---------- */
 // Un créneau par ligne : { team, label, coachs, j (1 = lundi … 6 = samedi), de, a, s (clé de salle), n (note), t0, t1 }, trié par jour puis heure
 export function crPlat(ENT) {
