@@ -6,7 +6,8 @@
    "up": 88,
    "past": 80,
    "changes": 5,
-   "results": 0
+   "results": 0,
+   "resume": "Dates fixées : D1, D3, U13A, U11B, U11C"
   },
   {
    "at": "2026-12-19T12:18:12.283Z",
@@ -14,7 +15,9 @@
    "up": 91,
    "past": 80,
    "changes": 2,
-   "results": 0
+   "results": 0,
+   "resume": "Dates fixées : U18A · Nouveaux matchs : U18A",
+   "disparus": 1
   },
   {
    "at": "2026-12-18T14:55:49.942Z",
@@ -22,7 +25,9 @@
    "up": 91,
    "past": 77,
    "changes": 2,
-   "results": 0
+   "results": 0,
+   "resume": "Dates fixées : D1 · Nouveaux matchs : U18A",
+   "disparus": 1
   },
   {
    "at": "2026-12-16T16:09:20.378Z",
@@ -30,7 +35,8 @@
    "up": 91,
    "past": 77,
    "changes": 3,
-   "results": 0
+   "results": 0,
+   "resume": "Dates fixées : N2, U11B, U11C"
   },
   {
    "at": "2026-12-14T13:53:25.665Z",
@@ -38,7 +44,8 @@
    "up": 91,
    "past": 77,
    "changes": 0,
-   "results": 2
+   "results": 2,
+   "resume": "Résultats : N2, U11C"
   },
   {
    "at": "2026-12-12T13:34:53.454Z",
@@ -46,7 +53,8 @@
    "up": 100,
    "past": 75,
    "changes": 2,
-   "results": 0
+   "results": 0,
+   "resume": "Dates fixées : D1, U18A"
   },
   {
    "at": "2026-12-11T08:36:08.445Z",
@@ -54,7 +62,8 @@
    "up": 100,
    "past": 68,
    "changes": 1,
-   "results": 0
+   "results": 0,
+   "resume": "Dates fixées : U11B"
   },
   {
    "at": "2026-12-09T11:30:12.615Z",
@@ -62,7 +71,8 @@
    "up": 100,
    "past": 68,
    "changes": 1,
-   "results": 0
+   "results": 0,
+   "resume": "Dates fixées : U11A"
   },
   {
    "at": "2026-12-08T08:11:33.041Z",
@@ -70,7 +80,8 @@
    "up": 100,
    "past": 68,
    "changes": 5,
-   "results": 0
+   "results": 0,
+   "resume": "Dates fixées : U18A, U13B, U11A, U11C · Changements : D3"
   },
   {
    "at": "2026-12-07T09:36:01.714Z",
@@ -78,7 +89,9 @@
    "up": 100,
    "past": 68,
    "changes": 12,
-   "results": 13
+   "results": 13,
+   "resume": "Nouveaux matchs : U18A (3), U13A (3), U13B, U11A (2), U11B (2), U11C · Résultats : N2, D1 (2), D3, U18A (2), U13A (2), U13B, U11A (2), U11B, U11C",
+   "disparus": 3
   },
   {
    "at": "2026-11-26T12:00:00.000Z",
