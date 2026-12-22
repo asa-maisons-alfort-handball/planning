@@ -70,6 +70,7 @@ test('rétro : rien avant trois matchs ; victoires, buts, plus large victoire et
   const R = retroEquipe(team, l, '2026-12-22'), pts = l.map(m => +(m.home ? m.scr : m.scv));
   assert.equal(R.buts, pts.reduce((a, b) => a + b));
   assert.equal(R.j, 4);
+  assert.equal(R.serie, 3);
   assert.equal(R.titre, 'La première moitié de saison');
   assert.ok(R.large && R.large.a > R.large.b);
   assert.equal(chiffresRetro(R)[1][1], 'buts marqués');
