@@ -1766,7 +1766,7 @@ body:not(.pub){--avert:#b4540f}
 .fmh{font:600 40px/1 var(--disp);white-space:nowrap}
 .fmh.fmp{color:var(--provink);font-size:30px}
 .fmacts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 14px 16px}
-.fmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.fmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .fmbox{background:var(--bg);border-radius:16px;padding:14px 16px}
 .fmbox h3{font:500 18px/1.2 var(--disp);text-transform:uppercase;margin-bottom:10px}
 .fmbox p{margin:0 0 6px}
@@ -1808,3 +1808,11 @@ body:not(.pub){--avert:#b4540f}
  .rsl i{grid-column:2;grid-row:2}
 }
 #v-week-end [hidden]{display:none}
+/* Historique : « L'histoire d'un match », ligne de temps */
+:where(body:not(.pub)) .hsg{display:grid;gap:14px;min-width:0}
+:where(body:not(.pub)) #hmBloc .fld select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:2px;padding:0 10px;background:var(--bg);font-size:15px}
+:where(body:not(.pub)) .hml{list-style:none;margin:12px 0;padding:0}
+:where(body:not(.pub)) .hml li{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:14px;padding:0 0 14px;position:relative}
+:where(body:not(.pub)) .hml small{grid-row:span 2;color:var(--mut);border-right:2px solid var(--line)}
+:where(body:not(.pub)) .hml span{font-size:14px;color:var(--mut)}
+@media(min-width:700px){.fmbox:last-child:nth-child(odd){grid-column:1/-1}}

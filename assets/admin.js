@@ -7,6 +7,7 @@ import { entrainements } from './admin/entrainements.js';
 import { mailN2, mairie, destinataires, message } from './admin/communication.js';
 import { indispos } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
+import { histoire } from './admin/histoire.js';
 import { demandes } from './admin/demandes.js';
 import { bilanAdmin } from './admin/bilan.js';
 import { rappels, lireSauvegardes } from './admin/rappels.js';
@@ -25,7 +26,7 @@ async function login(tok, remember) {
   } catch (e) {
     if (!unreachable(e)) throw e;
     // GitHub injoignable : on travaille sur la copie gardée sur cet appareil, s'il y en a une
-    if (!Q.complete(DATA.filter(f => f !== 'data/bilans.json'))) { const x = new Error('Pas de connexion, et aucune copie des données sur cet appareil. Connecte-toi une première fois avec internet.'); x.local = true; throw x; }
+    if (!Q.complete(DATA.filter(f => f !== 'data/bilans.json' && f !== 'data/journal.json'))) { const x = new Error('Pas de connexion, et aucune copie des données sur cet appareil. Connecte-toi une première fois avec internet.'); x.local = true; throw x; }
     net.off = true;
   }
   if (remember) store.set(tok);
@@ -46,12 +47,12 @@ async function load() {
   head.sha = null;
   if (!local()) { try { head.sha = (await gh('/git/ref/heads/' + BRANCH)).object.sha; } catch (e) { if (!unreachable(e)) throw e; net.off = true; } }
   const r = head.sha || BRANCH;
-  const lire = () => Promise.all([readJson('data/planning.json', { up: [], past: [] }, r), readJson('data/changes.json', { at: '', items: [], results: [] }, r), readJson('data/settings.json', { indispos: [] }, r), readJson('data/imports.json', { imports: [] }, r), readJson('data/bilans.json', { saisons: {} }, r)]);
+  const lire = () => Promise.all([readJson('data/planning.json', { up: [], past: [] }, r), readJson('data/changes.json', { at: '', items: [], results: [] }, r), readJson('data/settings.json', { indispos: [] }, r), readJson('data/imports.json', { imports: [] }, r), readJson('data/bilans.json', { saisons: {} }, r), readJson('data/journal.json', null, r)]);
   const enLigne = !local();
-  let [p, c, s, h, b] = await lire();
-  if (enLigne && local()) [p, c, s, h, b] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
+  let [p, c, s, h, b, j] = await lire();
+  if (enLigne && local()) [p, c, s, h, b, j] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
   if (!local()) Q.synced();
-  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.LIM = s.limites || null; S.DEC = s.decides || []; S.HIST = h.imports || []; S.BIL = b;
+  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.LIM = s.limites || null; S.DEC = s.decides || []; S.HIST = h.imports || []; S.BIL = b; S.JRN = j; // journal absent de cet appareil (hors ligne) : il n'est pas réécrit
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); S.EXT = r.ok ? await r.json() : {}; } catch { S.EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); S.ENT = r.ok ? await r.json() : null; } catch { S.ENT = null; }
@@ -59,7 +60,7 @@ async function load() {
   if (!local()) lireSauvegardes(); // sans attendre : l'admin ne dépend pas de cette lecture
 }
 
-function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT, S.DEC); figs(); alertes(); palais(); reports(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); bilanAdmin(); importer(); accueil(); }
+function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT, S.DEC); figs(); alertes(); palais(); reports(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); histoire(); bilanAdmin(); importer(); accueil(); }
 app.render = render; app.reload = load; app.accueil = accueil;
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets

@@ -11,7 +11,7 @@
 //   agendas.js    fichiers .ics
 //   demarches.js  démarches (inversions, reports, Juilliottes, mairie)
 //   saisons.js    archive des saisons, bilan, rappels
-//   matchs.js     résultats d'un week-end, fiche d'un match
+//   matchs.js     journal des changements, résultats d'un week-end, fiche et histoire d'un match
 export * from './reglages.js';
 export * from './pictos.js';
 export * from './dates.js';

@@ -11,7 +11,7 @@ export const SAUVEGARDES = [{ f: 'lundi.txt', nom: 'du lundi', depot: 'vwarckol/
 export const $ = s => document.querySelector(s);
 export const TODAY = today();
 // état partagé entre les onglets (un module ne peut pas réaffecter une variable importée : tout passe par cet objet)
-export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, LIM: null, DEC: [], SAUV: null };
+export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, LIM: null, DEC: [], SAUV: null, JRN: null };
 // render() est branchée par admin.js au démarrage (évite les imports circulaires)
 export const app = { render() { }, banner() { }, reload() { }, accueil() { } };
 
@@ -23,7 +23,7 @@ export const Q = createQueue((() => { try { localStorage.getItem('x'); return lo
 export const net = { off: false };                     // vrai dès qu'un appel à GitHub échoue faute de connexion
 export const local = () => net.off || Q.count() > 0;
 export const unreachable = e => !e.status || e.status >= 500;
-export const DATA = ['data/planning.json', 'data/changes.json', 'data/settings.json', 'data/imports.json', 'data/bilans.json'];
+export const DATA = ['data/planning.json', 'data/changes.json', 'data/settings.json', 'data/imports.json', 'data/bilans.json', 'data/journal.json'];
 
 /* ---------- GitHub ---------- */
 export async function gh(path, opt = {}) {

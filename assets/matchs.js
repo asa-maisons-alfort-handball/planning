@@ -1,7 +1,37 @@
-import { aScore, us } from './rencontres.js';
-import { hm } from './dates.js';
+import { enrich, aScore, us } from './rencontres.js';
+import { fds, hm } from './dates.js';
 import { nomCourt } from './texte.js';
-// Pages des matchs : résultats d'un week-end, fiche d'un match
+// Pages des matchs : journal des changements (data/journal.json), résultats d'un week-end, fiche et histoire d'un match
+
+/* ---------- journal : ce que chaque import a changé, gardé toute la saison ----------
+   { evts: [{ at, ty, code, team, k, opp, home, comp, le, h, salle, avant }] }
+   ty : nouveau, conclu (date fixée), modif (date, heure, salle ou lieu), retrait (date enlevée). Aucun nom de personne. */
+const place = m => ({ le: m.le || '', h: m.h || '', salle: m.salle || '', home: m.home });
+const memeSalle = (a, b) => !a || !b || a.trim().toUpperCase() === b.trim().toUpperCase();
+export function evenements(avant, apres, at) {
+  const O = new Map([...(avant.past || []), ...(avant.up || [])].map(m => [m.code, enrich(m)])), out = [], vus = new Set();
+  for (const brut of [...(apres.up || []), ...(apres.past || [])]) {
+    if (!brut.code || vus.has(brut.code)) continue; vus.add(brut.code);
+    const n = enrich(brut), o = O.get(n.code), base = { at, code: n.code, team: n.team, k: n.k, opp: n.opp, comp: n.comp || '', ...place(n) };
+    if (!o) { if (n.le) out.push({ ...base, ty: 'nouveau' }); continue; }
+    if (!o.le && n.le) out.push({ ...base, ty: 'conclu' });
+    else if (o.le && !n.le) out.push({ ...base, ty: 'retrait', avant: place(o) });
+    else if (o.le && (o.le !== n.le || (o.h && n.h && o.h !== n.h) || o.home !== n.home || !memeSalle(o.salle, n.salle))) out.push({ ...base, ty: 'modif', avant: place(o) });
+  }
+  return out;
+}
+// Ajoute les événements d'un import. `precedent` : heure de l'import en ligne jusque-là ; après un retour en arrière,
+// ce que les imports annulés avaient noté est retiré.
+export function ajouterJournal(journal, evts, precedent) {
+  const garde = ((journal && journal.evts) || []).filter(e => !precedent || e.at <= precedent);
+  return { evts: [...garde, ...evts].slice(-1500) };
+}
+// Ce qui correspond au planning en ligne
+export const journalEnLigne = (journal, importedAt) => ((journal && journal.evts) || []).filter(e => !importedAt || e.at <= importedAt);
+const jourParis = at => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date(at));
+const salleTxt = s => /juilliott/i.test(s || '') ? 'Juilliottes' : '';
+// « sam. 9/01 à 14:30 » (avec la salle quand ce n'est pas le Palais)
+export const quandTxt = p => p.le ? fds(p.le) + (p.h ? ' à ' + p.h : '') + (p.home && salleTxt(p.salle) ? ', ' + salleTxt(p.salle) : '') : 'sans date';
 
 /* ---------- résultats d'un week-end ---------- */
 const points = m => { const a = +(m.home ? m.scr : m.scv), b = +(m.home ? m.scv : m.scr); return { a, b, r: a > b ? 'v' : a < b ? 'd' : 'n' }; };
@@ -47,7 +77,7 @@ export function ficheMatch(code, up, past) {
   const m = past.find(x => x.code === code && aScore(x)) || up.find(x => x.code === code) || past.find(x => x.code === code);
   if (!m) return null;
   const derniers = past.filter(x => x.team === m.team && aScore(x) && x.code !== code && (!m.le || x.le <= m.le))
-    .sort((a, b) => (a.le + hm(a.t || 0)).localeCompare(b.le + hm(b.t || 0))).slice(-5).map(x => ({ m: x, ...points(x) }));
+    .sort((a, b) => (b.le + hm(b.t || 0)).localeCompare(a.le + hm(a.t || 0))).slice(0, 5).map(x => ({ m: x, ...points(x) }));
   const memeJour = m.dated && m.home ? [...new Map([...past, ...up].filter(x => x.code !== code && x.dated && x.home && x.le === m.le && !!x.pds === !!m.pds).map(x => [x.code, x])).values()].sort((a, b) => a.t - b.t) : [];
   return { m, score: aScore(m) ? points(m) : null, derniers, memeJour };
 }
@@ -58,3 +88,20 @@ export function invaincueDepuis(m, past) {
   return l.length - i >= 3 ? l[i].le : '';
 }
 
+
+/* ---------- histoire d'un match : imports, démarches et créneaux décidés, sur une ligne de temps ---------- */
+export function histoireMatch(code, { evts = [], demandes = [], decides = [] } = {}) {
+  const out = [];
+  for (const e of evts.filter(x => x.code === code)) {
+    const titre = { nouveau: 'Match ajouté', conclu: 'Date fixée', modif: 'Match déplacé', retrait: 'Date retirée' }[e.ty];
+    out.push({ at: jourParis(e.at), o: e.at, titre, detail: e.ty === 'retrait' ? 'était prévu ' + quandTxt(e.avant) : quandTxt(e) + (e.home ? '' : ', à l\'extérieur'), avant: e.ty === 'modif' ? quandTxt(e.avant) : '' });
+  }
+  for (const d of demandes.filter(x => (x.codes || []).includes(code))) {
+    const quoi = { inversion: 'Inversion', report: 'Report', juilliottes: 'Juilliottes', mairie: 'Demande à la mairie' }[d.ty] || 'Démarche';
+    if (d.env) out.push({ at: d.env, o: d.env, titre: quoi + ' : demande envoyée', detail: d.qui + ' · ' + d.obj });
+    if (d.rel) out.push({ at: d.rel, o: d.rel + 'T~', titre: quoi + ' : relance', detail: d.qui });
+    if (d.fin) out.push({ at: d.fin, o: d.fin + 'T~', titre: quoi + ' : ' + ({ acceptee: 'acceptée', refusee: 'refusée', saisie: 'saisie dans Gesthand' }[d.st] || 'terminée'), detail: d.qui });
+  }
+  for (const d of decides.filter(x => x.code === code && x.at)) out.push({ at: d.at.slice(0, 10), o: d.at, titre: 'Créneau noté « Décidé »', detail: fds(d.le) + ' à ' + d.h });
+  return out.sort((a, b) => a.o.localeCompare(b.o));
+}

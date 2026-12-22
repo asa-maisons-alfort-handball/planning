@@ -1,10 +1,10 @@
 // Applique les différences renvoyées par scripts/gesthand-extraction.js aux données du site.
 // Usage : node scripts/appliquer-import.mjs differences.json [--confirmer]
 // Garde-fou : si plus de DISPARUS_MAX matchs disparaissent, rien n'est écrit (code 4) sauf avec --confirmer.
-// Met à jour data/planning.json et data/changes.json, puis affiche le message WhatsApp.
+// Met à jour data/planning.json, data/changes.json et data/journal.json, puis affiche le message WhatsApp.
 // Sort avec le code 3 s'il n'y a aucune différence (rien à publier).
 import { readFileSync, writeFileSync } from 'node:fs';
-import { diff, waText, keepPlaces, majArchive, today, SITE, cumulerChangements, disparus, resumeImport, fds } from '../assets/model.js';
+import { diff, waText, keepPlaces, majArchive, today, SITE, cumulerChangements, disparus, resumeImport, fds, evenements, ajouterJournal } from '../assets/model.js';
 import { JOURS_CHANGEMENTS, DISPARUS_MAX } from '../assets/reglages.js';
 
 const patch = JSON.parse(readFileSync(process.argv[2], 'utf8'));
@@ -27,6 +27,8 @@ let avant = {}; try { avant = JSON.parse(readFileSync('data/changes.json', 'utf8
 const changes = { at, items: d.items, results: d.results, cumul: cumulerChangements(avant, d.items, at, JOURS_CHANGEMENTS) };
 writeFileSync('data/planning.json', JSON.stringify({ up, past, importedAt: at }, null, 1) + '\n');
 writeFileSync('data/changes.json', JSON.stringify(changes, null, 1) + '\n');
+let J = { evts: [] }; try { J = JSON.parse(readFileSync('data/journal.json', 'utf8')); } catch { }
+writeFileSync('data/journal.json', JSON.stringify(ajouterJournal(J, evenements(cur, { up, past }, at), cur.importedAt), null, 1) + '\n');
 let H = { imports: [] }; try { H = JSON.parse(readFileSync('data/imports.json', 'utf8')); } catch { }
 H.imports = [{ at, source: 'automatique', up: up.length, past: past.length, changes: d.items.length, results: d.results.length, resume: resumeImport(d.items, d.results), ...(perdus.length ? { disparus: perdus.length } : {}) }, ...H.imports].slice(0, 100);
 writeFileSync('data/imports.json', JSON.stringify(H, null, 1) + '\n');

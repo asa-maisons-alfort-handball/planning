@@ -19,7 +19,7 @@ function carte(d) {
   const ch = demChange(d, S.UP), rel = aRelancer(d, TODAY), dc = dernierContact(d), ouvert = demEnCours(d);
   const info = [d.st === 'envoyer' ? 'pas encore envoyée' : ouvert ? depuis(d) : esc(DEM_ST[d.st] || '') + (d.fin ? ' le ' + fds(d.fin) : ''), ouvert && d.st !== 'envoyer' && dc && !rel ? 'relance le ' + fds(add(dc, RELANCE)) : '', d.note ? esc(d.note) : ''].filter(Boolean).join(' · ');
   const ms = (d.codes || []).map(c => { const m = matchOf(c), x = ch.find(y => y.c === c);
-    return `<small class="dm">${m ? chip(m.k, m.team) + ' ' + (m.home ? 'contre' : 'à') + ' ' + esc(m.opp) + ' · ' : ''}${esc(etatLisible(m))} · code ${esc(c)}${x ? `<br><b class="avert">Modifié dans Gesthand (avant : ${esc(avant(d.was[c]))})${d.st === 'saisie' ? '' : ' : la démarche a sans doute abouti'}</b>` : ''}</small>`; }).join('');
+    return `<small class="dm">${m ? chip(m.k, m.team) + ' ' + (m.home ? 'contre' : 'à') + ' ' + esc(m.opp) + ' · ' : ''}${esc(etatLisible(m))} · code ${esc(c)}${m ? ` <button class="cp" type="button" data-hist="${esc(c)}">Histoire</button>` : ''}${x ? `<br><b class="avert">Modifié dans Gesthand (avant : ${esc(avant(d.was[c]))})${d.st === 'saisie' ? '' : ' : la démarche a sans doute abouti'}</b>` : ''}</small>`; }).join('');
   const sel = `<select class="dst" data-st="${esc(d.id)}" aria-label="Statut">${Object.entries(DEM_ST).map(([k, v]) => `<option value="${k}"${k === d.st ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
   return `<li class="cc${rel ? ' due' : ''}"><p class="cct"><span class="tag t-ty">${esc(DEM_TY[d.ty] || d.ty)}</span>${rel ? '<span class="ixt ixm">À relancer</span>' : ''}</p>
    <p class="cco"><b>${esc(d.qui)}</b><br>${esc(d.obj)}</p><p class="ccn">${info}</p>${ms}

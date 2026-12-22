@@ -36,7 +36,7 @@ export function ficheHtml(code, { up, past, classements, TODAY, url }) {
   if (derniers.length) {
     const inv = score ? '' : invaincueDepuis(m, past);
     blocs.push(carte(`${derniers.length > 1 ? `Nos ${['deux', 'trois', 'quatre', 'cinq'][derniers.length - 2]} derniers matchs` : 'Notre dernier match'}`,
-      `<ul class="fmf">${derniers.map(x => `<li class="r-${x.r}"><a href="#match=${esc(x.m.code)}"><b>${x.a}-${x.b}</b><span>${esc(x.m.opp)}</span><i>${RES[x.r]}</i></a></li>`).join('')}</ul><p class="note">Du plus ancien au plus récent.${inv ? ` Sans défaite depuis le ${D(inv).getUTCDate()} ${MOIS[D(inv).getUTCMonth()]}.` : ''}</p>`));
+      `<ul class="fmf">${derniers.map(x => `<li class="r-${x.r}"><a href="#match=${esc(x.m.code)}"><b>${x.a}-${x.b}</b><span>${esc(x.m.opp)}</span><i>${RES[x.r]}</i></a></li>`).join('')}</ul><p class="note">Du plus récent au plus ancien.${inv ? ` Sans défaite depuis le ${D(inv).getUTCDate()} ${MOIS[D(inv).getUTCMonth()]}.` : ''}</p>`));
   }
   if (m.home || m.salleN || m.adr) {
     const adr = m.home && !adresseExt(m) ? [m.adr ? rue(m.adr) : '', ville(m.ville)].filter(Boolean).join(', ') : [rue(m.adr), [m.cp, ville(m.ville)].filter(Boolean).join(' ')].filter(Boolean).join(', ');

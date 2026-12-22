@@ -1,4 +1,4 @@
-import { keepPlaces, majLimites, enrich, esc, hm, mn, pad, diff, cleanCode, cumulerChangements, disparus, equipesVidees, nonReconnus, resumeImport, controleSaisie, decidesAGarder, fds, nomCourt } from '../model.js';
+import { keepPlaces, majLimites, enrich, esc, hm, mn, pad, diff, cleanCode, cumulerChangements, disparus, equipesVidees, nonReconnus, resumeImport, evenements, ajouterJournal, controleSaisie, decidesAGarder, fds, nomCourt } from '../model.js';
 import { JOURS_CHANGEMENTS, DISPARUS_MAX } from '../reglages.js';
 import { chip, ICO } from '../ui.js';
 import { lignes, lignesPerdus, etat, nb } from './changements.js';
@@ -149,8 +149,9 @@ async function publish() {
     const entry = { at, source: 'fichiers', up: X.planning.up.length, past: X.planning.past.length, changes: items.length, results: results.length, resume: resumeImport(items, results), ...(X.perdus.length ? { disparus: X.perdus.length } : {}) };
     const hist = [entry, ...S.HIST].slice(0, 100);
     const v = { ...S, ST: X.planning, LIM: X.lim || S.LIM, DEC: dec }, a = avecBilan(v);
-    const r = await commit({ ...a.fichiers, ...(X.lim || dec.length !== S.DEC.length ? { 'data/settings.json': stOut(v) } : {}), 'data/planning.json': X.planning, 'data/changes.json': X.changes, 'data/imports.json': { imports: hist } }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + X.noms.join(', ') + (X.perdus.length > DISPARUS_MAX ? '\nConfirmé malgré ' + X.perdus.length + ' matchs disparus' : ''));
-    S.ST = X.planning; S.CH = X.changes; S.HIST = hist; S.BIL = a.BIL; S.LIM = v.LIM; S.DEC = dec; F = vide(); voir = false; occupe = false;
+    const jrn = S.JRN && ajouterJournal(S.JRN, evenements(S.ST, X.planning, at), S.ST.importedAt);
+    const r = await commit({ ...a.fichiers, ...(X.lim || dec.length !== S.DEC.length ? { 'data/settings.json': stOut(v) } : {}), 'data/planning.json': X.planning, 'data/changes.json': X.changes, 'data/imports.json': { imports: hist }, ...(jrn ? { 'data/journal.json': jrn } : {}) }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + X.noms.join(', ') + (X.perdus.length > DISPARUS_MAX ? '\nConfirmé malgré ' + X.perdus.length + ' matchs disparus' : ''));
+    S.ST = X.planning; S.CH = X.changes; S.HIST = hist; S.BIL = a.BIL; S.LIM = v.LIM; S.DEC = dec; S.JRN = jrn; F = vide(); voir = false; occupe = false;
     info = (r === 'queued' ? '<p><b>Enregistré sur cet appareil.</b> Pas de connexion avec GitHub : le site public n\'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue.</p>'
       : '<p><b>Publié.</b> Le site et les agendas seront à jour d\'ici une à deux minutes.</p>') + '<p>Les messages pour les coachs sont prêts.</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div>';
     app.render();
