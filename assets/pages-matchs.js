@@ -1,7 +1,7 @@
 // Pages des matchs du site public : fiche d'un match, résultats du week-end. Affichage seulement ; calculs dans matchs.js.
-import { esc, shade, sty, hm, D, MOIS, JOURS_C, nomCourt, nice, rue, ville, enCours, wkLabel, sortTeams, catEquipe } from './model.js';
+import { pictoSvg, esc, shade, sty, hm, D, MOIS, JOURS_C, nomCourt, nice, rue, ville, enCours, wkLabel, sortTeams, catEquipe } from './model.js';
 import { ficheMatch, positions, invaincueDepuis, resultatsWeekend, titreVedette, saisonClub } from './matchs.js';
-import { chip, adresseExt, itinLien, place } from './ui.js';
+import { chip, tuileMatch, adresseExt, itinLien, place } from './ui.js';
 
 const court = t => nomCourt(t, { seniors: false });
 const jourL = d => { const x = D(d); return `${JOURS_C[x.getUTCDay()]} ${x.getUTCDate()} ${MOIS[x.getUTCMonth()]}`; };
@@ -53,9 +53,9 @@ export function ficheHtml(code, { up, past, classements, TODAY, url }) {
 export function resultatsHtml(wk, { up, past, TODAY }) {
   const R = resultatsWeekend(wk, past, up, TODAY), v = R.vedette;
   const n = (k, mot, cls) => `<div class="rsn ${cls}"><b>${R.n[k]}</b><span>${mot}${R.n[k] > 1 ? 's' : ''}</span></div>`;
-  return `${v ? `<a class="rsv" href="#match=${esc(v.m.code)}" style="${sty(shade(v.m.k, v.m.team))}"><small>Le match du week-end</small><b>${esc(titreVedette(v))}</b><span>${v.a}-${v.b} ${v.m.home ? 'contre' : 'à'} ${esc(v.m.opp)}${v.r === 'v' && v.bilan.v > 1 ? `, la ${v.bilan.v}e victoire en ${v.bilan.j} matchs` : ''}.</span></a>` : ''}
-  <div class="rsns">${n('v', 'victoire', 'r-v')}${n('n', 'nul', 'r-n')}${n('d', 'défaite', 'r-d')}</div>
-  <ul class="rsl">${R.joues.map(x => `<li class="r-${x.r}"><a href="#match=${esc(x.m.code)}">${chip(x.m.k, x.m.team, court(x.m.team))}<span class="rso">${x.m.home ? 'contre' : 'à'} <b>${esc(x.m.opp)}</b></span><b class="rss">${x.a}-${x.b}</b><i>${RES[x.r]}</i></a></li>`).join('')}</ul>
+  return `<div class="rst">${v ? `<a class="rsv" href="#match=${esc(v.m.code)}" style="${sty(shade(v.m.k, v.m.team))}"><small>Le match du week-end</small><b>${esc(titreVedette(v))}</b><span>${v.a}-${v.b} ${v.m.home ? 'contre' : 'à'} ${esc(v.m.opp)}${v.r === 'v' && v.bilan.v > 1 ? `, la ${v.bilan.v}e victoire en ${v.bilan.j} matchs` : ''}.</span></a>` : ''}
+  <div class="rsns">${n('v', 'victoire', 'r-v')}${n('n', 'nul', 'r-n')}${n('d', 'défaite', 'r-d')}</div></div>
+  <div class="wpc wpr">${R.joues.map(x => tuileMatch(x.m, `${x.a}-${x.b}`, `${pictoSvg(x.m.home, 14)}${x.m.home ? 'À domicile' : 'En déplacement'}`, `<i class="rsi r-${x.r}">${RES[x.r]}</i>`)).join('')}</div>
   ${R.sans.map(m => `<p class="note">${esc(court(m.team))} ${m.home ? 'contre' : 'à'} ${esc(m.opp)} : score pas encore connu.</p>`).join('')}
   <div class="rsa"><button type="button" class="btn pri" data-rspartage="${esc(wk)}">Partager les résultats</button></div>`;
 }

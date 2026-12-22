@@ -246,3 +246,14 @@ test('style.css : un seul arrondi pour tous les cadres (--coin), hors ronds, int
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const [, v] of body.matchAll(/border-radius:([^;]+)/g))
     if (/\d*[1-9]\d*px/.test(v)) assert.match(sel.trim(), permis, sel.trim() + ' : border-radius:' + v + ', utiliser var(--coin)');
 });
+
+test('week-end : programme par jour, domicile et déplacements, provisoire signalé', async () => {
+  const { weekendHtml, weekendResteHtml } = await import('../assets/ui.js');
+  const b = { k: 'U13', team: 'U13A', opp: 'Club B', dated: true, pds: true, home: true, t: 900, code: 'A' };
+  const h = weekendHtml([{ ...b, t: 960, prop: true, code: 'C' }, b, { ...b, home: false, pds: false, villeN: 'Créteil', ville: 'CRETEIL', code: 'D' }], 'Samedi 9 janv.');
+  assert.match(h, /3 matchs/); assert.ok(h.indexOf('data-match="A"') < h.indexOf('data-match="C"'), 'tri par heure');
+  assert.equal(h.split('t-prov').length, 2); assert.match(h, /Créteil/); assert.match(h, /<small>Palais des Sports<\/small>/);
+  const deux = weekendHtml([b, { ...b, pds: false, salle: 'GYMNASE DES JUILLIOTTES', code: 'E' }], 'Samedi'); assert.equal(deux.split('Gymnase des Juilliottes').length, 2, 'deux salles : la salle sur chaque match');
+  assert.match(deux, /Aucun match en déplacement/);
+  assert.match(weekendHtml([], 'Dimanche'), /aucun match/); assert.equal(weekendResteHtml([]), '');
+});

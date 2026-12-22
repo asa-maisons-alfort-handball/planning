@@ -1,7 +1,7 @@
 import { prochains, prochainsFixes, enCours, analyse, avecCreneaux, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fds, fdc, D, JOURS_C, JOURS_L, MOIS, shade, catShade, changementsRecents, sty, dow, nowMin, hh, ancre, deEquipe, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, saisonDe } from './model.js';
 import { dessinerRetro, fichierRetro } from './retro.js';
 import { ficheHtml, resultatsHtml, saisonHtml } from './pages-matchs.js';
-import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendListeHtml, teamHtml, statusTag, dxp, ICO, enteteHtml, statsEquipes, prochainEq, classementHtml } from './ui.js';
+import { weekendWarn, sortPending, chip, weeksHtml, legendHtml, nextCard, quand, weekendHtml, weekendResteHtml, teamHtml, ICO, enteteHtml, statsEquipes, prochainEq, classementHtml } from './ui.js';
 import { vuesEntr, VUES_ENTR } from './entrainements-vues.js';
 import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
@@ -11,7 +11,7 @@ const TODAY = today(), CUR = wkOf(TODAY);
 let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {}, ENT = null, CLS = {}, CHG = {};
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('asa-' + k, JSON.stringify(v)); } catch { } } };
 const F = Object.assign({ cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false }, store.get('filtres') || {});
-const W = { wk: null, day: null };
+const W = { wk: null };
 const MOB = window.matchMedia('(max-width:699px)');
 // Mes équipes : deux au plus, retenues sur l'appareil (ancien réglage à une équipe et anciens noms « U13 · équipe 1 » repris)
 let MY = (() => { const v = store.get('equipes'); if (Array.isArray(v)) return v.slice(0, 2).map(nomActuel); const o = store.get('equipe'); return o ? [nomActuel(o)] : []; })();
@@ -107,9 +107,6 @@ function planning() {
 const weeks = () => [...new Set([...weekendsJoues(PAST).filter(w => w < CUR), ...UP.filter(m => m.wk >= CUR).map(m => m.wk)])].sort();
 // Le jour d'un week-end : matchs fixés + créneaux provisoires (tuiles en pointillés)
 const dayList = d => UP.filter(m => m.dated && m.le === d).concat(UP.filter(m => !m.dated && m.sug && m.sug.d === d).map(m => ({ ...m, le: d, t: m.sug.t, dated: true, prop: true })));
-const nTxt = (l, sh) => { const f = l.filter(m => !m.prop).length, q = l.length - f, s = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
-  const t = (f ? s(f, 'match') : sh ? 'aucun' : 'aucun match') + (q ? ' · ' + s(q, sh ? 'prov.' : 'provisoire').replace('prov.s', 'prov.') : '');
-  return sh ? t : '(' + t + ')'; };
 function weekend() {
   const ws = weeks(); if (!ws.length) { $('#wCal').innerHTML = '<p class="empty">Aucun match à venir.</p>'; return; }
   if (!W.wk || !ws.includes(W.wk)) W.wk = ws.find(w => w >= CUR) || ws[ws.length - 1];
@@ -118,23 +115,13 @@ function weekend() {
   $('#wPrev').innerHTML = ICO.l; $('#wNext').innerHTML = ICO.r;
   $('#wPrev').disabled = i <= 0; $('#wNext').disabled = i >= ws.length - 1;
   const passe = W.wk < CUR;
-  for (const s of ['#wWarn', '#wDays', '#wCal', '#wSum', '#wTodo']) $(s).hidden = passe;
-  $('#wRes').hidden = !passe; $('#wRes').innerHTML = passe ? resultatsHtml(W.wk, { up: UP, past: PAST, TODAY }) : '';
-  if (passe) return;
-  // Match en semaine (rare) : le jour devient un onglet de plus, et une colonne de plus sur ordinateur
+  $('#wSum').hidden = passe;
+  if (passe) { $('#wCal').innerHTML = resultatsHtml(W.wk, { up: UP, past: PAST, TODAY }); return; }
+  // Match en semaine (rare) : un jour de plus, avant le samedi
   const DAYS = [...new Set(UP.filter(m => m.wk === W.wk && m.dated && m.le !== L.sat && m.le !== L.sun).map(m => m.le))].sort().concat([L.sat, L.sun]);
-  if (!DAYS.includes(W.day)) W.day = null;
-  if (!W.day) W.day = dayList(L.sat).length || !dayList(L.sun).length ? L.sat : L.sun;
-  const lab = fdc;
-  const sh = DAYS.length > 2, labS = d => { const x = D(d); return JOURS_C[x.getUTCDay()] + ' ' + x.getUTCDate(); };
-  $('#wDays').classList.toggle('many', sh); $('#wDays').style.gridTemplateColumns = sh ? `repeat(${DAYS.length},minmax(0,1fr))` : '';
-  $('#wDays').innerHTML = DAYS.map(d => `<button data-day="${d}" aria-pressed="${W.day === d}">${sh ? labS(d) : lab(d)}<span class="n2">${nTxt(dayList(d), sh)}</span></button>`).join('');
-  // Sur ordinateur, samedi et dimanche côte à côte ; sur téléphone, le jour choisi
-  $('#wWarn').innerHTML = DAYS.map(d => weekendWarn(dayList(d), d, IND, DAYS.filter(x => IND.has(x)).length > 1 ? lab(d) : '')).join('');
-  $('#wCal').innerHTML = `<div class="wd2">${DAYS.map((d, i) => `${i === DAYS.length - 2 && i % 2 ? '<div class="wfill"></div>' : ''}<div class="wdc${d === W.day ? ' sel' : ''}"><h3 class="day">${lab(d)}</h3>${MOB.matches ? weekendListeHtml(dayList(d)) : weekendHtml(dayList(d), d, IND, 64)}</div>`).join('')}</div>`;
-  const all = UP.filter(m => m.wk === W.wk), todo = all.filter(m => !m.dated), nP = todo.filter(m => m.sug).length, rest = sortPending(todo.filter(m => !m.sug));
-  $('#wSum').innerHTML = `${(() => { const H = all.filter(m => m.dated && m.home), P = H.filter(m => m.pds).length, O = H.length - P; return P || !O ? `<span><b>${P}</b> au Palais des Sports</span>` + (O ? `<span><b>${O}</b> aux Juilliottes</span>` : '') : `<span><b>${O}</b> aux Juilliottes</span>`; })()}<span><b>${all.filter(m => m.dated && !m.home).length}</b> en déplacement</span>${todo.length ? (nP ? `<span class="o"><b>${nP}</b> provisoire${nP > 1 ? 's' : ''}</span>` : '') + (rest.length ? `<span class="av"><b>${rest.length}</b> ${rest.some(m => m.home && !m.ext) ? 'pas encore fixé' + (rest.length > 1 ? 's' : '') : 'sans date'}</span>` : '') : '<span class="g">Tout est fixé</span>'}`;
-  $('#wTodo').innerHTML = rest.length ? `<h3 class="day">${rest.length > 1 ? 'Matchs du week-end pas encore fixés' : 'Match du week-end pas encore fixé'}</h3>` + rest.map(m => `<div class="up wtr"><span class="wtc">${chip(m.k, m.team, nomCourt(m.team))}${dxp(m.home)}</span><span class="wto">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>${statusTag(m, 0)}</div>`).join('') : '';
+  const all = UP.filter(m => m.wk === W.wk), fixes = all.filter(m => m.dated), nP = all.filter(m => !m.dated && m.sug).length, rest = sortPending(all.filter(m => !m.dated && !m.sug)), dom = fixes.filter(m => m.home).length;
+  $('#wSum').innerHTML = [[dom, 'à domicile'], [fixes.length - dom, 'en déplacement'], [nP, 'provisoire' + (nP > 1 ? 's' : ''), 'o'], [rest.length, 'pas encore fixé' + (rest.length > 1 ? 's' : '')]].filter(x => x[0]).map(([n, t, c]) => `<span${c ? ` class="${c}"` : ''}><b>${n}</b> ${t}</span>`).join('');
+  $('#wCal').innerHTML = DAYS.map(d => weekendHtml(dayList(d), fdc(d), weekendWarn(dayList(d), d, IND))).join('') + weekendResteHtml(rest);
 }
 
 /* ---------- Mon équipe : page d'équipe (première visite : choix de l'équipe) ---------- */
@@ -324,7 +311,7 @@ function route() {
   let h = ancre(location.hash);
   fermerMenu(); // bouton Retour avec la liste des équipes ouverte : sinon la page resterait bloquée (défilement coupé)
   if (h.startsWith('match=')) { FM.code = h.slice(6); h = 'match'; }
-  if (h === 'resultats') { h = 'week-end'; if (META.up) { W.wk = weekendsJoues(PAST).pop() || null; W.day = null; adresse('#week-end'); weekend(); } }
+  if (h === 'resultats') { h = 'week-end'; if (META.up) { W.wk = weekendsJoues(PAST).pop() || null; adresse('#week-end'); weekend(); } }
   if (h === 'agendas') { SUB = 'infos'; h = 'mon-equipe'; adresse('#mon-equipe'); if (UP.length) equipe(); }
   else if (h && !VIEWS.includes(h) && !PAGES[h] && UP.length && lienEquipe(h)) { h = 'mon-equipe'; adresse('#mon-equipe'); equipe(); entrPub(); }
   const v = VIEWS.includes(h) || PAGES[h] ? h : 'mon-equipe';
@@ -370,7 +357,7 @@ document.addEventListener('keydown', e => {
   closeSheet(); $('#fab').focus({ preventScroll: true });
 });
 const folds = () => document.querySelectorAll('.foldbox').forEach(d => { d.open = !MOB.matches; });
-(MOB.addEventListener ? MOB.addEventListener.bind(MOB) : MOB.addListener.bind(MOB))('change', () => { closeSheet(); folds(); planning(); weekend(); });
+(MOB.addEventListener ? MOB.addEventListener.bind(MOB) : MOB.addListener.bind(MOB))('change', () => { closeSheet(); folds(); planning(); });
 folds();
 document.addEventListener('click', e => {
   if (MENU && (!e.target.closest('#eqmenu,[data-menu]') || e.target.closest('.eqall'))) fermerMenu();
@@ -401,13 +388,12 @@ $('#pEntMineC').addEventListener('change', entrPub);
 // Écrire au responsable planning : messagerie de l'appareil (adresse dans reglages.js)
 document.querySelectorAll('[data-contact]').forEach(a => { a.href = 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Calendrier ASA Handball'); });
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy],[data-day]'); if (!t) return;
+  const t = e.target.closest('[data-c],[data-loc],[data-st],[data-copy]'); if (!t) return;
   if (t.dataset.copy) {
     try { await navigator.clipboard.writeText(t.dataset.copy); if (t.classList.contains('ico')) { const h = t.innerHTML; t.innerHTML = ICO.ok; t.classList.add('done'); setTimeout(() => { t.innerHTML = h; t.classList.remove('done'); }, 1600); } else t.textContent = t.dataset.copy.startsWith(SITE) ? 'Lien copié' : 'Adresse copiée'; }
     catch { prompt('Adresse de l\'agenda :', t.dataset.copy); }
     return;
   }
-  if (t.dataset.day) { W.day = t.dataset.day; weekend(); return; }
   if (t.dataset.c) { F.cat = t.dataset.c; F.team = 'ALL'; } else if (t.dataset.loc) F.loc = t.dataset.loc; else F.st = t.dataset.st;
   save(); bars(); planning();
 });
@@ -419,8 +405,8 @@ $('#stSel').addEventListener('change', e => { F.st = e.target.value; save(); bar
 document.addEventListener('click', e => { const l = $('.lgdbox'); if (l && l.open && !MOB.matches && !l.contains(e.target)) l.open = false; });
 document.addEventListener('keydown', e => { const l = $('.lgdbox'); if (e.key === 'Escape' && l && l.open && !MOB.matches) l.open = false; });
 $('#fPast').addEventListener('change', e => { F.past = e.target.checked; save(); planning(); });
-$('#wPrev').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i > 0) { W.wk = ws[i - 1]; W.day = null; weekend(); } });
-$('#wNext').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i < ws.length - 1) { W.wk = ws[i + 1]; W.day = null; weekend(); } });
+$('#wPrev').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i > 0) { W.wk = ws[i - 1]; weekend(); } });
+$('#wNext').addEventListener('click', () => { const ws = weeks(), i = ws.indexOf(W.wk); if (i < ws.length - 1) { W.wk = ws[i + 1]; weekend(); } });
 window.addEventListener('hashchange', route);
 route();
 // Appareil : chacun ne voit que les boutons d'agenda qui fonctionnent chez lui
