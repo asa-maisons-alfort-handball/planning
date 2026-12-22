@@ -11,7 +11,7 @@ export const SAUVEGARDES = [{ f: 'lundi.txt', nom: 'du lundi', depot: 'vwarckol/
 export const $ = s => document.querySelector(s);
 export const TODAY = today();
 // état partagé entre les onglets (un module ne peut pas réaffecter une variable importée : tout passe par cet objet)
-export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, LIM: null, SAUV: null };
+export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, LIM: null, DEC: [], SAUV: null };
 // render() est branchée par admin.js au démarrage (évite les imports circulaires)
 export const app = { render() { }, banner() { }, reload() { } };
 
@@ -75,7 +75,7 @@ export async function commit(files, message) {
 export const saved = t => say(Q.count() ? 'Enregistré sur cet appareil. Il sera envoyé à GitHub quand tu cliqueras sur « Envoyer à GitHub », en haut de la page.' : t);
 
 // contenu complet de data/settings.json (chaque enregistrement le réécrit en entier) ; v : état S, avec les changements à enregistrer
-export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.DEM && v.DEM.length ? { demandes: v.DEM } : {}), ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}), ...(v.LIM ? { limites: v.LIM } : {}) });
+export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.DEM && v.DEM.length ? { demandes: v.DEM } : {}), ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}), ...(v.LIM ? { limites: v.LIM } : {}), ...(v.DEC && v.DEC.length ? { decides: v.DEC } : {}) });
 // Archive des saisons à joindre à un enregistrement : { fichiers, BIL } ; rien si elle ne change pas. v : état S après l'enregistrement
 export function avecBilan(v = S) {
   // hors ligne sans copie de l'archive sur cet appareil : ne rien écrire (on effacerait les saisons précédentes) ; le prochain enregistrement en ligne la complétera

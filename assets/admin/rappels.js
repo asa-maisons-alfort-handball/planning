@@ -1,4 +1,6 @@
-import { rappelJeton, rappelConges, sauvegardeEnRetard, CONGES } from '../model.js';
+import { rappelJeton, rappelConges, sauvegardeEnRetard, CONGES, esc } from '../model.js';
+import { ICO } from '../ui.js';
+import { nb } from './changements.js';
 import { $, TODAY, S, JETON_EXPIRE, ETAT, SAUVEGARDES } from './core.js';
 
 const jjmmaaaa = d => d.split('-').reverse().join('/');
@@ -15,7 +17,7 @@ export async function lireSauvegardes() {
       return { ...s, date: /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : null };
     }));
   } catch { S.SAUV = null; }
-  rappels();
+  rappels(); sauvegardes();
 }
 
 /* ---------- rappels techniques, en haut de l'admin ---------- */
@@ -27,4 +29,12 @@ export function rappels(jour = TODAY, expiration = JETON_EXPIRE, conges = CONGES
   const s = rappelConges(jour, conges);
   if (s) r.innerHTML += `<div class="rap"><b>Vacances scolaires ${s} à ajouter au PDF du calendrier</b><span>Le PDF affiche les vacances (zone C) et les jours fériés de chaque semaine. Ceux de la saison ${s} ne sont pas encore notés : faire compléter la liste CONGES dans assets/reglages.js.</span></div>`;
   r.innerHTML += (S.SAUV || []).filter(s => sauvegardeEnRetard(jour, s.date)).map(s => `<div class="rap"><b>Sauvegarde ${s.nom} à vérifier</b><span>${s.date ? 'Dernière réussite le ' + jjmmaaaa(s.date) + ', il y a plus de 8 jours.' : 'Aucune réussite signalée.'} Dépôt ${s.depot}.</span><a class="btn" href="https://github.com/${s.depot}/actions" target="_blank" rel="noopener">Voir les passages</a></div>`).join('');
+}
+
+/* ---------- carte « Sauvegardes » de l'onglet Historique ---------- */
+export function sauvegardes() {
+  const depuis = d => Math.round((Date.parse(TODAY) - Date.parse(d)) / 864e5);
+  const z = $('#histSauv'); if (!z) return;
+  z.innerHTML = S.SAUV ? `<ul class="imf">${S.SAUV.map(s => { const n = s.date ? depuis(s.date) : null, ok = !sauvegardeEnRetard(TODAY, s.date);
+    return `<li class="${ok ? 'ok' : 'ko'}">${ok ? ICO.ok : '<i></i>'}<b>Sauvegarde ${esc(s.nom)}</b><span>${n === null ? 'jamais signalée' : n <= 0 ? 'aujourd\'hui' : 'il y a ' + nb(n, 'jour')}</span></li>`; }).join('')}</ul>` : '<p class="note">État des sauvegardes automatiques : non lu (hors ligne ?).</p>';
 }

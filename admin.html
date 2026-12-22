@@ -46,7 +46,7 @@
   <div class="figs" id="figs"></div>
   <p id="msg" role="status"></p>
   <nav class="tabs">
-   <a class="tab" href="#importer" data-v="importer">Importer</a>
+   <a class="tab" href="#importer" data-v="importer">Importer<span class="n" id="nIm"></span></a>
    <a class="tab" href="#conflits" data-v="conflits">Conflits<span class="n" id="nCf"></span></a>
    <a class="tab" href="#planification" data-v="planification">Planification</a>
    <a class="tab" href="#entrainements" data-v="entrainements">Entraînements</a>
@@ -63,11 +63,25 @@
  <div id="rappelTech"></div>
  <div id="rappel"></div>
  <section id="v-importer" hidden>
-  <h2 class="t2 esp">Importer les extractions Gesthand</h2>
-  <p class="how">Sur extraction.gesthand.net, rubrique Compétitions, exporte « Rencontres à venir » et « Rencontres passées », puis dépose les deux fichiers ici. Tu peux y ajouter le fichier « EXPORT AGENDA » (seul ou avec eux) pour les dates limites de saisie. Rien n'est publié avant que tu cliques sur « Publier ». Les noms et numéros de téléphone des entraîneurs, arbitres et correspondants sont retirés avant l'envoi.</p>
-  <label class="drop" id="drop" for="file"><b>Dépose les fichiers ici</b><span class="note">ou clique pour les choisir (.csv ou .xlsx)</span></label>
-  <input id="file" type="file" accept=".csv,.xlsx,.xls,.xlsm" multiple hidden>
+  <div class="ims">
+   <div class="imc" id="im1">
+    <h3 class="imh"><span class="imn" aria-hidden="true">1</span>Exporter</h3>
+    <p>Dans Gesthand, rubrique Compétitions&nbsp;: «&nbsp;Rencontres à venir&nbsp;» et «&nbsp;Rencontres passées&nbsp;». Et «&nbsp;EXPORT AGENDA&nbsp;» pour les dates limites de saisie.</p>
+    <a class="btn" href="https://extraction.gesthand.net/" target="_blank" rel="noopener">Ouvrir Gesthand</a>
+   </div>
+   <div class="imc" id="im2">
+    <h3 class="imh"><span class="imn" aria-hidden="true">2</span>Déposer</h3>
+    <label class="drop" id="drop" for="file"><b>Dépose les fichiers ici</b><span class="note">ou clique pour les choisir (.csv ou .xlsx)</span></label>
+    <input id="file" type="file" accept=".csv,.xlsx,.xls,.xlsm" multiple hidden>
+    <ul class="imf" id="imF"></ul>
+   </div>
+   <div class="imc" id="im3">
+    <h3 class="imh"><span class="imn" aria-hidden="true">3</span>Vérifier et publier</h3>
+    <div id="imV" role="status"></div>
+   </div>
+  </div>
   <div id="prev"></div>
+  <div id="ctl"></div>
  </section>
  <section id="v-a-conclure" hidden><div id="alerts"></div></section>
  <section id="v-demarches" hidden>
@@ -122,12 +136,28 @@
   <div id="bil"></div>
  </section>
  <section id="v-historique" hidden>
-  <h2 class="t2">Historique des imports Gesthand</h2>
-  <p class="note" id="histNow"></p>
-  <div class="scroll"><table class="hist"><thead><tr><th>Date et heure</th><th>Origine</th><th class="num">À venir</th><th class="num">Passées</th><th class="num">Changements</th><th class="num">Résultats</th></tr></thead><tbody id="histList"></tbody></table></div>
-  <h3 class="t3">Copie des données</h3>
-  <p class="how">Télécharge sur cet ordinateur les données du site telles qu'elles sont maintenant, par exemple avant un gros import. Les sauvegardes automatiques (lundi et jeudi) continuent de leur côté.</p>
-  <button class="btn" id="saveData" type="button">Sauvegarder les données (.zip)</button>
+  <div class="hs">
+   <div class="hsb">
+    <h3 class="hst">Fil des imports<small id="histNow"></small></h3>
+    <ol class="hsl" id="histList"></ol>
+    <button class="btn" id="histPlus" type="button">Voir les imports plus anciens</button>
+   </div>
+   <div class="hsc">
+    <div class="hsb">
+     <h3 class="hst">Sauvegardes</h3>
+     <div id="histSauv"></div>
+     <p class="note">Le .zip contient les données du site telles qu'elles sont maintenant.</p>
+     <button class="btn" id="saveData" type="button">Télécharger (.zip)</button>
+    </div>
+    <div class="hsb">
+     <h3 class="hst">Revenir en arrière</h3>
+     <p>Remettre les matchs du site dans l'état d'un import précédent, sans toucher à tes réglages (indisponibilités, démarches, conflits résolus…).</p>
+     <label class="fld">Import<select id="retS"></select></label>
+     <button class="btn" id="retVoir" type="button">Voir ce qui changerait</button>
+     <div id="retV" role="status"></div>
+    </div>
+   </div>
+  </div>
  </section>
  <section id="v-communication" hidden>
   <h2 class="t2">Communication</h2>

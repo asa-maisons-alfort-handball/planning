@@ -46,8 +46,8 @@ export const withExt = (p, x) => { const have = new Set([...(p.up || []), ...(p.
 export const tnOf = team => { const n = String(team).match(/^U\d+([A-Z])$/); return n ? n[1].charCodeAt(0) - 64 : (/D3/.test(team) ? 2 : /R1/.test(team) ? 3 : 1); };
 // Catégorie d'après le nom d'équipe seul (entraînements, frise de la Planification) : « U18A » -> U18, « Seniors R1 » -> SEN ; sans nom -> AUT
 export const catEquipe = team => !team ? 'AUT' : /^N2/.test(team) ? 'N2' : /^Seniors/.test(team) ? 'SEN' : (String(team).match(/^U\d+/) || ['AUT'])[0];
-// Nom d'équipe d'avant le 16/12/2026 (« U13 · équipe 1 ») -> nom actuel (« U13A ») ; tout autre nom est rendu tel quel
-export const nomActuel = team => String(team).replace(/^(U\d+) · équipe (\d)$/, (_, c, n) => c + String.fromCharCode(64 + +n));
+// Nom d'équipe d'avant le 16/12/2026 (« U13 · équipe 1 », et « -13 ans · équipe 1 » dans les tout premiers imports) -> nom actuel (« U13A ») ; tout autre nom est rendu tel quel
+export const nomActuel = team => String(team).replace(/^(?:U|-)(\d+)(?: ans)? · équipe (\d)$/, (_, c, n) => 'U' + c + String.fromCharCode(64 + +n));
 export const rankTeam = team => /R1/.test(team) ? 0 : /D1/.test(team) ? 1 : /D3/.test(team) ? 2 : 0;
 // [fond, texte] : texte blanc pour toutes les équipes à partir des U13
 export function shade(k, team) {

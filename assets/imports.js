@@ -1,5 +1,6 @@
-import { fds, hm, add, monOf } from './dates.js';
-import { enrich, aScore } from './rencontres.js';
+import { fds, hm, add, monOf, mn } from './dates.js';
+import { enrich, aScore, us, sortTeams } from './rencontres.js';
+import { nomCourt } from './texte.js';
 // Imports Gesthand : différences entre deux imports, message WhatsApp, salles reprises des anciennes listes
 
 /* ---------- Différences entre deux imports ---------- */
@@ -78,3 +79,47 @@ export function limiteSaisie(m, limites) {
   const lue = limites && limites[m.code];
   return lue ? { d: lue, estimee: false } : { d: add(add(monOf(m.wk), 5), -21), estimee: true };
 }
+
+/* ---------- Contrôle d'un import ---------- */
+// Matchs du planning en ligne (`avant`) absents de celui qu'on s'apprête à publier (`apres`), à venir comme passés.
+// `joues` : sans le fichier « Rencontres passées » (sansPasses), un match déjà joué quitte « à venir » sans arriver nulle part ; ce n'est pas une anomalie de l'export.
+export function disparus(avant, apres, TODAY, sansPasses = false) {
+  const la = new Set([...apres.up, ...apres.past].map(m => m.code)), vus = new Set(), perdus = [], joues = [];
+  for (const [l, aVenir] of [[avant.up, true], [avant.past, false]]) for (const m of l) {
+    if (!m.code || la.has(m.code) || vus.has(m.code)) continue;
+    vus.add(m.code); (aVenir && sansPasses && m.le && m.le <= TODAY ? joues : perdus).push(enrich(m));
+  }
+  return { perdus, joues };
+}
+// Équipes qui perdent des matchs et n'en ont plus aucun à venir dans l'import : signe d'un export filtré
+export function equipesVidees(perdus, apres) {
+  const la = new Set(apres.up.map(m => enrich(m).team));
+  return sortTeams(perdus).map(x => x.team).filter(x => !la.has(x));
+}
+// Matchs dont le site ne sait pas reconnaître l'équipe : compétition inconnue, ou aucun des deux clubs n'est le nôtre
+export const nonReconnus = l => l.map(enrich).filter(m => m.k === 'AUT' || !(us(m.rec) || us(m.vis)));
+// Une ligne pour le fil des imports : « Dates fixées : U11B, D1 · Nouveau : U18A »
+export function resumeImport(items, results = []) {
+  const par = l => { const n = new Map(); for (const { team } of sortTeams(l)) n.set(team, l.filter(x => x.team === team).length); return [...n].map(([e, x]) => nomCourt(e, { seniors: false }) + (x > 1 ? ' (' + x + ')' : '')).join(', '); };
+  const bouts = [['conclu', 'Dates fixées'], ['modif', 'Changements'], ['nouveau', 'Nouveaux matchs']].map(([ty, nom]) => [nom, items.filter(x => x.ty === ty)]).concat([['Résultats', results]]);
+  return bouts.filter(([, l]) => l.length).map(([nom, l]) => nom + ' : ' + par(l)).join(' · ');
+}
+// Version du site enregistrée par un import : un des premiers commits qui suivent son heure (marge de deux minutes entre les horloges).
+// `commits` : [{ sha, date }] ; à confirmer en lisant le fichier (imports rapprochés, envoi hors ligne qui en regroupe plusieurs).
+export function commitsDeImport(commits, at) {
+  const t0 = Date.parse(at) - 12e4;
+  return commits.filter(c => Date.parse(c.date) >= t0).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 4);
+}
+
+/* ---------- Contrôle après saisie : créneau décidé dans l'admin, comparé à ce que Gesthand renvoie ----------
+   Un créneau décidé (settings.json, clé `decides`) : { code, le, h, at }. */
+export function controleSaisie(decides, { up, past }) {
+  const M = new Map([...past, ...up].map(m => [m.code, m]));
+  return (decides || []).map(d => {
+    const brut = M.get(d.code), m = brut ? enrich(brut) : null;
+    const st = !m ? 'absent' : !m.le ? 'attente' : m.le === d.le && mn(m.h) === mn(d.h) ? 'conforme' : 'ecart';
+    return { ...d, m, st };
+  }).sort((a, b) => (a.le + a.h).localeCompare(b.le + b.h));
+}
+// Après un import : on oublie les créneaux déjà conformes avant lui (vus une fois) et ceux dont la date est passée
+export const decidesAGarder = (decides, avant, TODAY) => controleSaisie(decides, avant).filter(d => d.st !== 'conforme' && d.le >= TODAY).map(({ m, st, ...d }) => d);

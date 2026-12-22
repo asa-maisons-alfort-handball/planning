@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { raw } from './helpers.mjs';
-import { diff, waText, changementsRecents, cumulerChangements, majLimites, limiteSaisie } from '../assets/model.js';
+import { readFileSync } from 'node:fs';
+import { diff, waText, changementsRecents, cumulerChangements, majLimites, limiteSaisie, disparus, equipesVidees, nonReconnus, resumeImport, commitsDeImport, controleSaisie, decidesAGarder } from '../assets/model.js';
 
 const old = (o = {}) => raw({ code: 'A1', ...o });
 
@@ -77,4 +78,46 @@ test('date limite d\'un match : celle de Gesthand, sinon 3 semaines avant', () =
   const m = { code: 'L1', wk: '2027-03' };
   assert.deepEqual(limiteSaisie(m, { L1: '2026-12-01' }), { d: '2026-12-01', estimee: false });
   assert.deepEqual(limiteSaisie(m, null), { d: '2027-01-02', estimee: true });
+});
+
+/* ---------- contrôle d'un import, contrôle après saisie, retour en arrière (22/12/2026) ---------- */
+const pl = (up, past = []) => ({ up, past });
+test('garde-fou : un match passé de « à venir » à « passés » n\'a pas disparu ; un match absent des deux, oui', () => {
+  const a = raw({ code: 'G1', le: '2026-12-19' }), b = raw({ code: 'G2' }), c = raw({ code: 'G3', le: '2026-12-05' });
+  assert.deepEqual(disparus(pl([a, b], [c]), pl([b], [a, c]), '2026-12-22'), { perdus: [], joues: [] });
+  assert.deepEqual(disparus(pl([a, b], [c]), pl([a]), '2026-12-22').perdus.map(m => m.code), ['G2', 'G3'], 'à venir et passés');
+  assert.equal(disparus(pl([a], [a]), pl([]), '2026-12-22').perdus.length, 1, 'présent dans les deux listes : compté une fois');
+});
+test('garde-fou : sans « Rencontres passées », un match déjà joué n\'est pas compté comme disparu', () => {
+  const j = raw({ code: 'J1', le: '2026-12-19' }), f = raw({ code: 'J2', le: '2027-01-09' }), d = disparus(pl([j, f]), pl([]), '2026-12-22', true);
+  assert.deepEqual([d.perdus.map(m => m.code), d.joues.map(m => m.code)], [['J2'], ['J1']]);
+});
+test('garde-fou : équipes vidées par un export filtré', () => {
+  const u13 = raw({ code: 'E1', comp: 'championnat -13 ans masculins' }), u11 = raw({ code: 'E2' }), u11b = raw({ code: 'E3' });
+  assert.deepEqual(equipesVidees(disparus(pl([u13, u11, u11b]), pl([u11]), '2026-12-22').perdus, pl([u11], [{ ...u13, code: 'E0' }])), ['U13A'], 'des matchs passés ne suffisent pas');
+});
+test('import : équipe non reconnue (compétition inconnue, ou match sans notre club)', () => {
+  assert.deepEqual(nonReconnus([raw({ code: 'R1' }), raw({ code: 'R2', comp: 'tournoi inconnu' }), raw({ code: 'R3', rec: 'X', vis: 'Y' })]).map(m => m.code), ['R2', 'R3']);
+});
+test('fil des imports : résumé d\'un import', () => {
+  const x = (ty, team) => ({ ty, team, k: team.slice(0, 3) });
+  assert.equal(resumeImport([x('conclu', 'U11B'), x('conclu', 'U11B'), x('nouveau', 'U18A')], [{ team: 'U13A', k: 'U13' }]), 'Dates fixées : U11B (2) · Nouveaux matchs : U18A · Résultats : U13A');
+  assert.equal(resumeImport([]), '');
+});
+test('retour en arrière : le commit d\'un import est le premier qui suit son heure', () => {
+  const c = [{ sha: 'c', date: '2026-12-22T08:54:01Z' }, { sha: 'b', date: '2026-12-19T12:18:17Z' }, { sha: 'a', date: '2026-12-18T14:55:54Z' }];
+  assert.equal(commitsDeImport(c, '2026-12-19T12:18:12.283Z')[0].sha, 'b'); assert.deepEqual(commitsDeImport(c, '2026-12-23T00:00:00Z'), []);
+});
+test('contrôle après saisie : conforme, écart, pas encore saisi, introuvable', () => {
+  const D = [{ code: 'S1', le: '2027-01-23', h: '14:00' }, { code: 'S2', le: '2027-01-24', h: '10:00' }, { code: 'S3', le: '2027-01-30', h: '14:00' }, { code: 'S4', le: '2027-01-31', h: '14:00' }];
+  const P = pl([raw({ code: 'S1', le: '2027-01-23', h: '14:00' }), raw({ code: 'S2', le: '2027-01-24', h: '10:30' }), raw({ code: 'S3', le: '', h: '' })]);
+  assert.deepEqual(controleSaisie(D, P).map(d => d.st), ['conforme', 'ecart', 'attente', 'absent']);
+  assert.equal(controleSaisie([D[0]], pl([raw({ code: 'S1', le: '2027-01-24', h: '14:00' })]))[0].st, 'ecart', 'même heure, autre jour');
+  assert.deepEqual(decidesAGarder(D, P, '2027-01-24').map(d => d.code), ['S2', 'S3', 'S4'], 'conforme déjà vu : oublié');
+  assert.deepEqual(decidesAGarder(D, P, '2027-01-25').map(d => d.code), ['S3', 'S4'], 'date passée : oublié');
+  assert.deepEqual(Object.keys(decidesAGarder(D, P, '2027-01-24')[0]), ['code', 'le', 'h'], 'rien d\'autre n\'est enregistré');
+});
+test('données du site : toutes les équipes sont reconnues', () => {
+  const p = JSON.parse(readFileSync(new URL('../data/planning.json', import.meta.url), 'utf8'));
+  assert.deepEqual(nonReconnus([...p.up, ...p.past]), []);
 });

@@ -63,6 +63,9 @@ export const COACHS_JOUEURS = ['U11A', 'U11C', 'U13A'];
 export const RELANCE = 7;
 // Encadrés « nouveau match », « date fixée », « changement » de Mon équipe : durée d'affichage après l'import, en jours (21/12/2026) ; ils disparaissent aussi dès que la date du match est passée
 export const JOURS_CHANGEMENTS = 6;
+// Garde-fou d'import (22/12/2026) : au-delà de ce nombre de matchs disparus d'un coup, l'import s'arrête et demande confirmation.
+// Du 07/12 au 22/12/2026, un import normal en faisait disparaître 3 au plus (brassages terminés, match de coupe recréé sous un autre code).
+export const DISPARUS_MAX = 5;
 
 /* ---------- Classements : page « équipe » de chaque équipe sur ffhandball.fr ----------
    Lue à chaque publication et chaque nuit par scripts/ffhb.mjs (classement de la poule de l'équipe, data/classements.json),

@@ -115,7 +115,7 @@ test('modules JS : chaque import relatif existe et exporte les noms demandés', 
 test('modules admin : aucun ne réaffecte un état importé (tout passe par S)', () => {
   for (const f of jsFiles(root + 'assets/admin')) {
     const src = readFileSync(f, 'utf8');
-    assert.doesNotMatch(src, /(^|[^.\w$])(TOKEN|ST|CH|HIST|IND|PRETS|RES|UP|AN|PENDING|EXT|ENT|N2S|MAIR|COA)\s*=[^=>]/m, f + ' : état partagé réaffecté hors de S');
+    assert.doesNotMatch(src, /(^|[^.\w$])(TOKEN|ST|CH|HIST|IND|PRETS|RES|UP|AN|PENDING|EXT|ENT|N2S|MAIR|COA|LIM|DEC)\s*=[^=>]/m, f + ' : état partagé réaffecté hors de S');
   }
 });
 

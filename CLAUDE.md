@@ -25,6 +25,9 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - Avant toute modification : `git pull --rebase`. Le dépôt doit être attaché à la session avec l'accès « push ».
 - Un réglage de saison va dans `reglages.js`, nulle part ailleurs (un test vérifie l'adresse du site, le jeton et les vacances).
 - Dates limites de saisie : importées du fichier Gesthand « EXPORT AGENDA » (onglet Importer) dans `settings.json` (`limites` : code du match → date ; l'export n'a pas de code, voir `majLimites` dans `imports.js`). Sans date lue, estimation à 3 semaines, marquée « estimé ».
+- Import (onglet Importer) : `preparer()` dans `assets/admin/importer.js` calcule ce qui serait publié et ses contrôles (`disparus`, `equipesVidees`, `nonReconnus` dans `imports.js`). Plus de `DISPARUS_MAX` matchs disparus : import arrêté, publication seulement après avoir vu la liste ; même garde-fou dans `appliquer-import.mjs` (`--confirmer`).
+- Créneaux décidés (bouton « Décidé » d'À conclure) : `settings.json`, clé `decides`, `{ code, le, h, at }`, comparés à Gesthand à l'import suivant (`controleSaisie`).
+- Retour arrière (onglet Historique) : relit `data/planning.json` et `data/changes.json` dans le commit de l'import choisi (`importedAt` et `at` doivent être ceux de l'import) ; `settings.json` n'est jamais touché. Ne pas réécrire l'historique de `main`.
 - Enregistrer `settings.json` uniquement par `saveSettings({ CLÉ: valeur }, message, texteOk)` : l'état `S` n'est modifié qu'une fois l'enregistrement accepté.
 - Garde-fou d'écrasement : `commitOnline` refuse (409) si un fichier de `data/` a changé sur `main` depuis la lecture ; l'envoi hors ligne passe `force`.
 - Variables locales : ne pas reprendre les noms des clés de `S` (TOKEN, ST, IND, MAIR, COA, DEM, BIL…).
