@@ -152,7 +152,7 @@ async function publish() {
     const r = await commit({ ...a.fichiers, ...(X.lim || dec.length !== S.DEC.length ? { 'data/settings.json': stOut(v) } : {}), 'data/planning.json': X.planning, 'data/changes.json': X.changes, 'data/imports.json': { imports: hist } }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + X.noms.join(', ') + (X.perdus.length > DISPARUS_MAX ? '\nConfirmé malgré ' + X.perdus.length + ' matchs disparus' : ''));
     S.ST = X.planning; S.CH = X.changes; S.HIST = hist; S.BIL = a.BIL; S.LIM = v.LIM; S.DEC = dec; F = vide(); voir = false; occupe = false;
     info = (r === 'queued' ? '<p><b>Enregistré sur cet appareil.</b> Pas de connexion avec GitHub : le site public n\'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue.</p>'
-      : '<p><b>Publié.</b> Le site et les agendas seront à jour d\'ici une à deux minutes.</p>') + '<p>Le message pour les coachs est prêt.</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div>';
+      : '<p><b>Publié.</b> Le site et les agendas seront à jour d\'ici une à deux minutes.</p>') + '<p>Les messages pour les coachs sont prêts.</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div>';
     app.render();
   } catch (err) { rate(); say(err.status === 409 ? err.message : err.status ? 'Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.' : 'Enregistrement impossible (' + err.message + ').'); }
 }

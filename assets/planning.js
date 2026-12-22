@@ -126,10 +126,36 @@ export function analyse(UP, IND, TODAY, ENT) {
     if (best.mal) { const apresAge = copie(); restaure(avant); const alt = essaiSemaine(L, parContrainte); if (alt.mal < best.mal) best = alt; else restaure(apresAge); }
     for (const [m, f] of best.r) sug[m.code] = f;
   }
+  // Créneaux à soumettre au coach : la proposition, puis un second qui tient aussi compte des autres propositions (même jour de préférence, sinon l'autre jour).
+  // Deux coachs d'une même semaine ne reçoivent jamais le même créneau : les matchs sont servis l'un après l'autre (`donnes`).
+  // `pris` : créneaux déjà décidés pour d'autres matchs, [{ code, le, h }]
+  const choix = (m, pris = []) => {
+    const donnes = [];
+    for (const o of A.todo.filter(x => x.wk === m.wk)) {
+      const l = choixUn(o, pris, donnes); if (o.code === m.code) return l;
+      if (!pris.some(x => x.code === o.code)) donnes.push(...l.map(c => [c.d, c.t, c.t + c.dur]));
+    }
+    return [];
+  };
+  const choixUn = (m, pris, donnes) => {
+    const s = sug[m.code]; if (!s) return [];
+    const sat = add(monOf(m.wk), 5), ev = C(m.team).filter(c => c.type === 'eviter'), dureeDe = new Map(UP.map(o => [o.code, o.dur]));
+    const occ = pris.filter(x => x.code !== m.code).map(x => [x.le, mins(x.h), mins(x.h) + (dureeDe.get(x.code) || 120)]).concat(donnes);
+    const libre = (d, t) => !(booked[d] || []).some(b => b[2].code !== m.code && t < b[1] && t + s.dur > b[0]) && !occ.some(([od, a, b]) => od === d && t < b && t + s.dur > a);
+    const L = [];
+    for (const d of [s.d, s.d === sat ? add(sat, 1) : sat]) {
+      const p = PLAGES[dow(d)], r = RULES[dow(d)][m.k]; if (ind.has(d) || d < TODAY || !r) continue;
+      const hi = Math.min(Math.max(p[1] - s.dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
+      for (let t = Math.max(p[0], r[0]); t <= hi; t += 15) if (libre(d, t) && horsPart(d, t, s.dur) && !ev.some(c => evite(c, UP, d, t, s.dur))) L.push({ d, t, dur: s.dur });
+    }
+    const un = libre(s.d, s.t) ? { d: s.d, t: s.t, dur: s.dur } : L[0]; if (!un) return [];
+    const deux = L.find(x => x.d === un.d && x.t >= un.t + un.dur) || L.find(x => x.d === un.d && x.t + x.dur <= un.t) || L.find(x => x.d !== un.d);
+    return deux ? [un, deux] : [un];
+  };
   // affichage de « À conclure » : ordre chronologique du créneau proposé (U11B 14h, U13A 15h, puis U11C le dimanche) ; sans créneau à la fin de la semaine
   const quand = m => rangCreneau(sug[m.code]);
   A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || quand(a).localeCompare(quand(b)) || parAge(a, b));
-  return { A, clash, sug, booked };
+  return { A, clash, sug, booked, choix };
 }
 
 /* ---------- Entraînements : mise à plat et placement (vues Par salle, Par jour et Vue globale de l'admin) ---------- */

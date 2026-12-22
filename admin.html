@@ -161,23 +161,23 @@
  </section>
  <section id="v-communication" hidden>
   <h2 class="t2">Communication</h2>
-  <h3 class="t3 serre">1. Message pour le groupe WhatsApp des coachs</h3>
-  <p class="note" id="chAt"></p>
-  <div class="wa" id="wa"></div>
-  <div class="hbtns mv"><button class="btn pri" id="waCopy">Copier le message</button><button class="btn" id="waDone" type="button">Marquer comme envoyé</button></div>
-  <hr class="sep">
-  <h3 class="t3 serre">2. Calendrier des matchs pour la mairie</h3>
+  <div class="cms" id="volets" role="group" aria-label="Destinataire"></div>
+  <div id="volet-coachs"><div class="cmc" id="coachs"></div></div>
+  <div id="volet-mairie" hidden>
+  <h3 class="t3 serre">Calendrier des matchs pour la mairie</h3>
   <p class="how">Le service des sports reçoit le calendrier mis à jour chaque semaine et demande de surligner en rouge les matchs ajoutés ou modifiés. Le document liste les matchs à domicile au Palais et aux Juilliottes. Après l'avoir envoyé, « Marquer comme envoyé » enregistre l'état : au prochain envoi, seuls les changements depuis cette date seront en rouge.</p>
   <p class="how" id="mairieInfo"></p>
   <div class="hbtns"><button class="btn" id="mairiePrint" type="button">Ouvrir le document (enregistrer en PDF)</button><button class="btn" id="mairieCopy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="mairieDone" type="button">Marquer comme envoyé</button></div>
   <div id="mairieDest"></div>
   <pre class="wa pre" id="mairieMail"></pre>
-  <hr class="sep">
-  <h3 class="t3 serre">3. Calendrier N2 pour la mairie</h3>
+  </div>
+  <div id="volet-n2" hidden>
+  <h3 class="t3 serre">Calendrier N2 pour la mairie</h3>
   <p class="how">À envoyer à la mairie dès que le calendrier de la Nationale 2 est connu (en juillet l'an dernier), pour qu'elle bloque les dates du Palais des Sports pour toute la saison. Le PDF est tiré des matchs du site et reste à jour : <a href="calendrier-n2.pdf" target="_blank" rel="noopener">ouvrir le PDF</a>. À renvoyer si une date à domicile change. Les matchs de Coupe de France à domicile sont listés à part : à signaler à la mairie dès que la date est connue.</p>
   <div class="hbtns"><button class="btn" id="n2Copy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="n2Done" type="button" hidden>Marquer comme envoyé</button></div>
   <div id="n2Dest"></div>
   <pre class="wa pre" id="n2Mail"></pre>
+  </div>
  </section>
 </main>
 </div>
