@@ -956,7 +956,6 @@ body:not(.pub){--avert:#b4540f}
 .jourt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:17px;line-height:24px}
 .grille{display:grid;gap:8px}
 .pile{gap:var(--ecart)}
-.sepmois{display:none}
 .colonnes{display:grid;gap:var(--ecart);align-items:start}
 .pub .rien{margin:0;padding:11px 12px;border:1px dashed #b9c3cf;border-radius:var(--coin);color:var(--gris);text-align:center}
 .pub .petit{margin:0;font-size:13px;color:var(--gris);text-align:left}
@@ -1218,7 +1217,6 @@ body:not(.pub){--avert:#b4540f}
  .grille.une{grid-template-columns:minmax(0,1fr)}
  .page.blocs,.pub #pEntr .blocs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:26px 20px;align-items:start}
  .blocs>:is(.large,.alertes,.rien){grid-column:1/-1}
- .blocs>.sepmois{display:block;grid-column:1/-1;width:100%;margin:0;border:0;border-top:3px solid #b9c1cc}
  .colonnes{grid-template-columns:repeat(2,minmax(0,1fr))}
  .colonnes>:only-child{grid-column:1/-1}
  .cotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
