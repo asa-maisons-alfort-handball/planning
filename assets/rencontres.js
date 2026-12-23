@@ -57,6 +57,21 @@ export function shade(k, team) {
   return [fond, k === 'U11' ? '#230508' : '#fff'];
 }
 export const catShade = k => shade(k, k === 'SEN' ? 'Seniors D1' : k === 'N2' ? 'N2 (Entente)' : CATS[k][0] + 'A');
+// Couleurs du haut de page d'une équipe (bandeau, bande d'onglets, onglet actif, grand maillot), tirées de sa couleur. Texte blanc : le bandeau
+// est assombri jusqu'à ce que le texte se lise (contraste d'au moins 4,6) ; texte foncé (U11) : la couleur reste telle quelle.
+const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const foncer = (h, p) => '#' + rvb(h).map(v => Math.round(v * (1 - p)).toString(16).padStart(2, '0')).join('');
+const lum = h => { const [r, v, b] = rvb(h).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * v + .0722 * b; };
+export const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+export function couleursBandeau(k, team) {
+  const [c, encre] = shade(k, team);
+  if (encre !== '#fff') return { fond: c, encre, bande: foncer(c, .1), actif: foncer(c, .24), dessin: foncer(c, .13) };
+  let fond = c; while (contraste(fond, '#ffffff') < 4.6) fond = foncer(fond, .02);
+  return { fond, encre: '#ffffff', bande: foncer(fond, .28), actif: foncer(fond, .47), dessin: foncer(fond, .16) };
+}
+// Deux équipes suivies : ardoise ; pages du club : noir
+export const BANDEAU_DUO = { fond: '#3d4b61', encre: '#ffffff', bande: '#2f3b4e', actif: '#1a2230', dessin: '' };
+export const BANDEAU_CLUB = { fond: '#1f1f1f', encre: '#ffffff', bande: '#3d3d3d', actif: '#141414', dessin: '#d8201b' };
 // style d'une pastille ou d'un bloc d'équipe (fond, texte) ; acc : couleur d'accent (barres, points)
 export const sty = s => `background:${s[0]};color:${s[1]}`;
 export const acc = s => s[0];

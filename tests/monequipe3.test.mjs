@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clashes, statsEquipes } from '../assets/ui.js';
+import { clashes, matchsAVenir } from '../assets/ui.js';
 import { ENCHAINEMENT, DUR } from '../assets/reglages.js';
 import { mk, away, t, TODAY } from './helpers.mjs';
 
@@ -35,19 +35,21 @@ test('enchaînement serré : même heure toujours signalé ; ni même équipe, n
   assert.ok(x.t < y.t, 'le premier match est le plus tôt');
 });
 
-test('chiffres clés de l\'en-tête : matchs à venir des équipes suivies, enchaînements seulement avec deux équipes', () => {
+test('matchs à venir des équipes suivies : ni passés, ni ceux des autres équipes', () => {
   const up = [u11('14:00'), u13('14:30'), u11('14:00', { le: '2027-01-16' }), mk({ le: '2026-11-07' })];
-  assert.deepEqual(statsEquipes(['U11A', 'U13A'], up, TODAY), { n: 3, serres: 1 });
-  assert.deepEqual(statsEquipes(['U11A'], up, TODAY), { n: 2, serres: 0 });
+  assert.equal(matchsAVenir(['U11A', 'U13A'], up, TODAY).length, 3); assert.equal(matchsAVenir(['U11A'], up, TODAY).length, 2);
 });
 
-test('page d\'équipe : sous-onglets collés en haut, bandeau et menu des équipes en place', () => {
-  const css = read('assets/style.css'), html = read('index.html');
-  assert.match(css, /\.eqsub\{position:sticky;top:0;/); assert.match(css, /@media \(min-width:700px\)\{\s*\.eqsub\{top:44px\}/);
-  assert.doesNotMatch(css, /\.eqtop|\.nhm|#eqband/, 'ancien haut de page retiré');
-  for (const id of ['eqb', 'eqmenu', 'eqsub', 'eqscrim']) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.doesNotMatch(html, /id="eqband"|id="eqscope"|class="eqtop"/);
-  const js = read('assets/public.js');
-  assert.doesNotMatch(js, /data-scope|data-edit|data-done|portee/, 'plus de portée ni de bouton Modifier');
+test('haut de page : le même bandeau et la même bande sur toutes les pages, la bande collée en haut', () => {
+  const css = read('assets/style.css'), html = read('index.html'), js = read('assets/public.js');
+  assert.match(css, /\.bande\{position:sticky;top:0;/); assert.match(css, /\n \.bande\{top:54px;/, 'sous les rubriques sur ordinateur');
+  for (const id of ['bandeau', 'bande', 'eqmenu', 'voile']) assert.match(html, new RegExp('id="' + id + '"'));
+  for (const v of ['mon-equipe', 'calendrier', 'week-end', 'entrainements', 'match', 'saison']) assert.match(js, new RegExp(`\\n  '?${v}'?(\\(\\) \\{|: \\(\\) =>)`), v + ' : haut de page');
   assert.ok(t('14:00') === 840);
+});
+test('bandeau à la couleur de l\'équipe : texte lisible sur le bandeau, la bande et l\'onglet actif', async () => {
+  const { couleursBandeau, contraste, BANDEAU_DUO, BANDEAU_CLUB } = await import('../assets/model.js');
+  const eq = [['N2', 'N2 (Entente)'], ['SEN', 'Seniors R1'], ['SEN', 'Seniors D1'], ['SEN', 'Seniors D3'], ...['U18', 'U15', 'U13', 'U11'].flatMap(k => ['A', 'B', 'C'].map(l => [k, k + l]))];
+  for (const [k, n] of eq) { const c = couleursBandeau(k, n); for (const x of ['fond', 'bande', 'actif']) assert.ok(contraste(c[x], c.encre === '#230508' ? c.encre : '#ffffff') >= 4.5, `${n} ${x} : ${contraste(c[x], c.encre)}`); }
+  for (const c of [BANDEAU_DUO, BANDEAU_CLUB]) for (const x of ['fond', 'bande', 'actif']) assert.ok(contraste(c[x], c.encre) >= 4.5);
 });

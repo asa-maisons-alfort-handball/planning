@@ -46,8 +46,8 @@ with sync_playwright() as p:
                              *[('entr-' + e, 'entrainements', {'equipes': DEUX, 'vue-entr': e}) for e in ['equipe', 'jour', 'salle', 'coach', 'globale']]]:
             pg.goto(BASE + 'index.html#' + v)
             pg.evaluate("p => { for (const k of ['equipes', 'sous', 'vue-entr']) k in p ? localStorage.setItem('asa-' + k, JSON.stringify(p[k])) : localStorage.removeItem('asa-' + k); }", pref)
-            pg.reload(); pg.wait_for_selector('#weeks .week, #weeks .empty', state='attached'); pg.wait_for_timeout(400)
-            if nom.endswith('menu'): pg.click('#eqb [data-menu]'); pg.wait_for_timeout(400)
+            pg.reload(); pg.wait_for_selector('#weeks .week, #weeks .rien', state='attached'); pg.wait_for_timeout(400)
+            if nom.endswith('menu'): pg.click('#bandeau [data-menu]'); pg.wait_for_timeout(400)
             pg.screenshot(path=f'{out}/pub-{nom}-{w}.png', full_page=not nom.endswith('menu'))
             report[f'pub-{nom}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
         P = json.loads(pathlib.Path(site, 'data/planning.json').read_text())

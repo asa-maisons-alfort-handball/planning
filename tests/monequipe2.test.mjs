@@ -2,40 +2,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { enteteHtml, jouesHtml, classementHtml } from '../assets/ui.js';
+import { titreEquipes, resultatsEq, teamHtml, sansMatch, classementHtml, sourceClassement, tuileMatch } from '../assets/ui.js';
+import { entrainementsHtml, VUES } from '../assets/entrainements-public.js';
 import { vuesEntr, VUES_ENTR, parCoach } from '../assets/entrainements-vues.js';
 import { ffhbClassement, lireClassements, fusionClassements, fusionMatchs } from '../scripts/ffhb-core.js';
 import { FFHB_EQUIPES, CONTACT } from '../assets/reglages.js';
-import { mk, TODAY } from './helpers.mjs';
+import { mk, undated, TODAY } from './helpers.mjs';
 
 globalThis.window = {};
 const json = f => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 
-test('en-tête : une équipe garde la ligne « Prochain match » et le compte à rebours, plusieurs équipes ne l\'ont plus', () => {
-  const m = mk({ le: '2027-01-09', sem: '2027-01' });
-  const h = enteteHtml([m.team], m, TODAY, { code: t => t });
-  assert.match(h, /Prochain match/); assert.match(h, /samedi 9 janv\./); assert.match(h, /14:00/); assert.match(h, /J-28/); assert.match(h, /data-menu/);
-  const h2 = enteteHtml(['U11A', 'U13A'], m, TODAY, { cats: { U11A: 'U11', U13A: 'U13' }, code: t => t, stats: { n: 12, serres: 1 } });
-  assert.doesNotMatch(h2, /Prochain match/); assert.doesNotMatch(h2, /J-28/); assert.doesNotMatch(h2, /Mes équipes/);
-  assert.match(h2, /U11A.*U13A/s); assert.match(h2, /12 matchs à venir · <b>1 enchaînement serré<\/b>/);
-  assert.equal((h2.match(/<i style="background:/g) || []).length, 2, 'un liseré par équipe');
-  assert.doesNotMatch(enteteHtml(['U11A', 'U13A'], null, TODAY, { stats: { n: 1, serres: 0 } }), /enchaînement/);
+test('haut de page : le nom ouvre le choix des équipes, une pastille par équipe quand il y en a deux', () => {
+  assert.match(titreEquipes(['U13A'], { cats: { U13A: 'U13' } }), /data-menu.*>U13A<svg/);
+  const h = titreEquipes(['Seniors R1', 'U13A'], { cats: { 'Seniors R1': 'SEN', U13A: 'U13' } });
+  assert.equal(h.match(/<i style="background:/g).length, 2); assert.match(h, /R1<em>\+<\/em>.*U13A/);
+});
+test('Mes équipes : un titre par week-end, « même jour », week-ends sans match sur une ligne', () => {
+  const m = (team, le, o = {}) => mk({ le, sem: '', comp: `championnat ${team} ans masculins`, ...o });
+  const up = [m('-13', '2027-01-09', { h: '15:00' }), m('-11', '2027-01-09', { h: '20:00' }), m('-13', '2027-02-06')];
+  const h = teamHtml(['U13A', 'U11A'], up, [], TODAY);
+  assert.match(h, /9-10 janv\..*class="fort">2 matchs · même jour/s); assert.match(h, /Pas de match les 16-17, 23-24 et 30-31 janv\./); assert.doesNotMatch(h, /Enchaînement serré/);
+  assert.match(teamHtml(['U13A', 'U11A'], [m('-13', '2027-01-09', { h: '15:00' }), m('-11', '2027-01-09', { h: '16:00' })], [], TODAY), /Enchaînement serré sam\. 9 janv\./);
+  assert.equal(sansMatch(['2027-05', '2027-09']), 'Pas de match les 6-7 févr. et 6-7 mars'); assert.equal(sansMatch(['2027-05']), 'Pas de match les 6-7 févr.');
 });
 
-test('matchs joués : du plus récent au plus ancien, avec le bilan', () => {
-  const a = mk({ le: '2026-11-07', scr: '20', scv: '10', vis: 'PREMIER' }), b = mk({ le: '2026-11-21', scr: '8', scv: '12', vis: 'SECOND' });
-  const h = jouesHtml([b, a], false);
-  assert.match(h, /2 matchs · 1 V 0 N 1 D/);
-  assert.ok(h.indexOf('Second') < h.indexOf('Premier'), 'ordre conservé : le plus récent en premier');
-  assert.equal(jouesHtml([], false), '');
+test('derniers résultats : cinq tuiles, les autres matchs joués repliés dessous avec le bilan', () => {
+  const l = [21, 14, 7].map((d, i) => mk({ code: 'C' + i, le: `2026-11-${String(d).padStart(2, '0')}`, scr: i ? '20' : '8', scv: '12' }));
+  const h = resultatsEq(l); assert.equal(h.split('class="tuile"').length, 4); assert.doesNotMatch(h, /<details/);
+  const six = resultatsEq([...l, ...l]); assert.match(six, /6 matchs, 4 victoires, 0 nul, 2 défaites/); assert.equal(six.split('<details')[0].split('class="tuile"').length, 6);
+  assert.equal(resultatsEq([]), '');
 });
 
 test('classement : notre ligne en évidence, lien vers la fédération, faute de données un message', () => {
   const C = { at: '2026-12-20T18:00:00Z', url: 'https://www.ffhandball.fr/x/equipe-1/', poule: 'DEPARTEMENTALE 3 POULE B', rows: [{ p: 1, e: 'AUTRE', pts: 6, j: 2, g: 2, n: 0, d: 0, diff: 10 }, { p: 2, e: 'ASA MAISONS ALFORT HB', pts: 4, j: 2, g: 1, n: 0, d: 1, diff: -2, nous: true }] };
-  const h = classementHtml('U13A', 'U13', C);
+  const h = classementHtml('U13A', 'U13', C) + sourceClassement([C]);
   assert.equal((h.match(/class="nous"/g) || []).length, 1);
-  assert.match(h, /Départementale 3 poule B/); assert.match(h, /href="https:\/\/www\.ffhandball\.fr\/x\/equipe-1\/"/); assert.match(h, /relevé le 20 déc\./); assert.match(h, /\+10/);
-  assert.match(classementHtml('U13A', 'U13', null), /pas encore disponible/);
+  assert.match(h, /Départementale 3 poule B/); assert.match(h, /href="https:\/\/www\.ffhandball\.fr\/x\/equipe-1\/"/); assert.match(h, /\+10/);
+  assert.match(h, /relevé le 20 déc\./); assert.match(classementHtml('U13A', 'U13', null), /pas encore disponible/);
+  C.rows[1].e = 'ENT. MAISONS-ALFORT - ST-MAUR 1B'; assert.match(classementHtml('Seniors R1', 'SEN', C), /ENT\. MAISONS-ALFORT STELLA/);
 });
 
 test('fédération : le classement est lu dans la page « équipe », notre ligne repérée par l\'équipe de la page', async () => {
@@ -87,7 +91,7 @@ test('panne de la fédération : bandeau d\'explication au-dessus du classement 
 test('site public : vouvoiement partout', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ');
   assert.doesNotMatch(html, /(?<![\p{L}-])(tu|ton|ta|tes|toi|touche|clique|colle|active|confirme)(?![\p{L}])|Ouvre cette|: ouvre cette/u);
-  for (const f of ['public.js', 'ui.js', 'entrainements-vues.js']) assert.doesNotMatch(readFileSync(new URL('../assets/' + f, import.meta.url), 'utf8'), /Réessaie |Recharge |(?<![\p{L}-])(tu peux|ton équipe|ton téléphone)/u, f);
+  for (const f of ['public.js', 'ui.js', 'entrainements-public.js', 'pages-matchs.js']) assert.doesNotMatch(readFileSync(new URL('../assets/' + f, import.meta.url), 'utf8'), /Réessaie |Recharge |(?<![\p{L}-])(tu peux|ton équipe|ton téléphone)/u, f);
 });
 
 test('fédération : adresses des équipes et classements publiés cohérents', () => {
@@ -102,24 +106,26 @@ test('fédération : adresses des équipes et classements publiés cohérents', 
 });
 
 test('entraînements publics : noms des entraîneurs dans la seule vue Par entraîneur, équipes non suivies en gris', () => {
-  const E = json('data/entrainements.json'), noms = E.equipes.flatMap(e => e.coachs);
-  for (const vue of ['equipe', 'jour', 'salle', 'globale']) for (const jour of [1, 2, 3, 4, 5, 6]) {
-    const h = vuesEntr(E, { vue, jour, salle: '' }, { coachs: false, mine: new Set(['U13A']) });
-    for (const n of noms) assert.ok(!h.includes(n), vue + ' : ' + n);
-  }
-  const pub = vuesEntr(E, { vue: 'coach', jour: 1, salle: '' }, { coachs: false, mine: new Set(['U13A']) });
-  for (const n of noms) assert.ok(pub.includes(n), 'coach : ' + n);
+  const E = json('data/entrainements.json'), noms = E.equipes.flatMap(e => e.coachs), mine = new Set(['U13A']), vue = (v, o) => entrainementsHtml(E, { vue: v, jour: 1, salle: '' }, { mine, ...o });
+  assert.deepEqual(VUES.map(v => v[0]), VUES_ENTR, 'mêmes vues et même ordre que dans l\'admin');
+  for (const v of ['equipe', 'jour', 'salle', 'globale']) for (const n of noms) assert.ok(!vue(v).includes(n), v + ' : ' + n);
+  const pub = vue('coach'); for (const n of noms) assert.ok(pub.includes(n), 'coach : ' + n);
   assert.doesNotMatch(pub, /joue en|préfère|enchaîne/, 'ni contrainte ni enchaînement côté public');
-  assert.match(pub, /class="ect off"/);
-  const g = vuesEntr(E, { vue: 'globale', jour: 1, salle: '' }, { coachs: false, mine: new Set(['U13A']) });
-  assert.match(g, /class="evt h off"/); assert.match(g, /class="evt h"/);
-  const adm = vuesEntr(E, { vue: 'equipe', jour: 1, salle: '' }, { coachs: true });
-  assert.match(adm, /Entraîneurs/);
+  for (const v of ['jour', 'salle', 'coach']) { assert.match(vue(v), /#e1e4e9/, v); assert.doesNotMatch(vue(v, { vif: false }), /#e1e4e9/, v + ' : interrupteur coupé'); }
+  assert.match(vue('globale'), /#dde1e7/); assert.match(vue('equipe'), /Votre équipe.*Toutes les équipes/s); assert.doesNotMatch(vue('equipe'), /data-vif|NaN/);
+  assert.doesNotMatch(entrainementsHtml(E, { vue: 'jour', jour: 1 }, { mine: new Set() }), /data-vif|#e1e4e9/, 'aucune équipe suivie');
+  assert.match(vuesEntr(E, { vue: 'equipe', jour: 1, salle: '' }, { coachs: true }), /Entraîneurs/);
+});
+test('tuile de match : heure, provisoire, sans date, score', () => {
+  const f = tuileMatch(mk({ code: 'A1', le: '2027-01-09', h: '15:15' })); assert.match(f, /href="#match=A1"/); assert.match(f, /sam\. 9<.*<b>15:15<\/b>/); assert.doesNotMatch(f, /prov/); assert.match(f, /tuile-b dom/);
+  const p = tuileMatch({ ...undated({ sem: '2027-04' }), sug: { d: '2027-01-31', t: 600 } }); assert.match(p, /class="tuile prov"/); assert.match(p, /dim\. 31<.*<b>10:00/); assert.match(p, /date et heure provisoires/);
+  const s = tuileMatch(undated({ sem: '2027-04' })); assert.match(s, /prov flou/); assert.match(s, /w\.-e\. 30-31/); assert.match(s, /<b>sans date<\/b>/);
+  const r = tuileMatch(mk({ le: '2026-12-12', scr: '37', scv: '10' }), { past: true }); assert.match(r, /<b>37-10<\/b>/); assert.match(r, /r-v">victoire/);
 });
 
 test('site public : quatre onglets (Mon équipe en tête), plus d\'onglet Agendas, contact = boîte générique du club', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), js = readFileSync(new URL('../assets/public.js', import.meta.url), 'utf8');
-  const tabs = [...html.matchAll(/class="tab" href="#([\w-]+)" data-v="\1"/g)].map(m => m[1]);
+  const tabs = [...html.matchAll(/class="rub" href="#([\w-]+)" data-v="\1"/g)].map(m => m[1]);
   assert.deepEqual(tabs, ['mon-equipe', 'calendrier', 'week-end', 'entrainements']);
   assert.match(js, /const VIEWS = \['mon-equipe', 'calendrier', 'week-end', 'entrainements'\]/);
   for (const v of tabs) assert.match(html, new RegExp(`<section id="v-${v}"`));
@@ -130,21 +136,16 @@ test('site public : quatre onglets (Mon équipe en tête), plus d\'onglet Agenda
 
 test('sous-onglets : un panneau masqué par hidden ne garde pas un display fixe', () => {
   const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8');
-  for (const id of ['eqm', 'eqc', 'eqi']) assert.ok(!new RegExp('(^|\\n)#' + id + '\\{[^}]*display:').test(css), '#' + id + ' : display écrase hidden');
+  assert.match(css, /\.pub \[hidden\]\{display:none!important\}/);
 });
 
 test('entraînements : vue Par entraîneur entre Par salle et Vue globale, créneau partagé en une tuile, enchaînement signalé', () => {
   assert.deepEqual(VUES_ENTR, ['equipe', 'jour', 'salle', 'coach', 'globale']);
-  for (const [f, a] of [['index.html', 'data-pvue'], ['admin.html', 'data-vue']]) {
-    const html = readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-    assert.deepEqual([...html.matchAll(new RegExp(`<button type="button" ${a}="(\\w+)"`, 'g'))].map(m => m[1]), VUES_ENTR, f);
-  }
+  assert.deepEqual([...readFileSync(new URL('../admin.html', import.meta.url), 'utf8').matchAll(/<button type="button" data-vue="(\w+)"/g)].map(m => m[1]), VUES_ENTR);
   const c = (team, j, t0, t1, coachs = ['A']) => ({ team, label: team, coachs, j, t0, t1, s: 'PDS', n: '' });
   const [a] = parCoach([c('U11C', 1, 1080, 1155), c('Seniors D3', 1, 1200, 1320), c('X', 6, 540, 660), c('Y', 6, 540, 660)]);
   assert.equal(a.cr.length, 3); assert.equal(a.cr[2].groupes.length, 2); assert.equal(a.enchaine.length, 1);
   assert.equal(parCoach([c('U11C', 1, 600, 660), c('U13A', 1, 900, 960)])[0].enchaine.length, 0, 'plus d\'une heure d\'écart');
-  const sem = vuesEntr(json('data/entrainements.json'), { vue: 'equipe', jour: 1, salle: '' }, { mine: new Set(['U11B']) });
-  assert.doesNotMatch(sem, /NaN|>0\dh/); assert.match(sem, /<b>9h-11h<\/b>/); assert.match(sem, /Votre équipe/); assert.match(sem, /class="semc s-PEG suivi"/);
   const adm = vuesEntr(json('data/entrainements.json'), { vue: 'coach', jour: 1, salle: '' }, { coachs: true });
   assert.match(adm, /Vincent R\. enchaîne deux groupes le lundi/); assert.match(adm, /joue en R1/);
 });

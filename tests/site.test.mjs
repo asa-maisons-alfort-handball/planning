@@ -33,7 +33,7 @@ test('polices référencées par la feuille de styles présentes', () => {
 
 test('textes d\'explication : aucune largeur limitée, justification générale', () => {
   const css = read('assets/style.css');
-  assert.match(css, /main p,main ol,\.foot p\{text-align:justify\}/);
+  assert.match(css, /main p,main ol\{text-align:justify\}/);
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!sel.split(',').some(s => /(^|[\s>+~])(p|ol)([.#:\[][^\s>+~]*)?$|\.how$/.test(s.trim()))) continue;
     assert.doesNotMatch(body, /max-width\s*:\s*(?!none)/, sel.trim() + ' limite la largeur d\'un texte');
@@ -206,15 +206,10 @@ test('pictogrammes : maison et bus définis une fois (pictos.js), repris par le 
 });
 
 /* ---------- tuiles de match : même hauteur partout ---------- */
-test('tuiles de match du calendrier : hauteur fixe, deux lignes sur une seule ligne chacune', () => {
-  const css = read('assets/style.css'), ui = read('assets/ui.js');
-  assert.match(css, /\.mrow\{[^}]*\bheight:\d+px/, 'hauteur fixe sur ordinateur');
-  assert.match(css, /\.dgrp \.mrow\{[^}]*\bheight:\d+px/, 'hauteur fixe sur téléphone');
-  assert.doesNotMatch(css, /\.mrow\{[^}]*min-height/, 'une hauteur minimale laisserait grandir les tuiles');
-  assert.match(css, /\.mrow \.vs2\{[^}]*white-space:nowrap/, 'ligne 1 : une seule ligne');
-  assert.match(css, /\.mrow \.meta>span\{[^}]*white-space:nowrap/, 'ligne 2 : une seule ligne');
-  assert.doesNotMatch(css, /\.mrow\.pds \.meta\{display:none/, 'le lieu s\'affiche aussi à domicile');
-  assert.match(ui, /const l2 = [\s\S]*lieuDe\(m\)/, 'ligne 2 : salle et ville, même à domicile');
+test('tuile unique : les pages publiques n\'ont pas d\'autre présentation d\'un match (règle n° 1, homogénéité)', () => {
+  const css = read('assets/style.css');
+  assert.match(css, /\.tuile\{display:flex;min-height:72px/); assert.match(css, /\.tuile-c\{flex:none;width:72px/); assert.match(css, /\.grand \.tuile-c\{width:150px/);
+  for (const f of ['ui.js', 'pages-matchs.js', 'entrainements-public.js', 'public.js']) for (const m of read('assets/' + f).matchAll(/class="tuile-h"/g)) assert.equal(f, 'ui.js', f + ' : passer par tuile() (ui.js) ' + m.index);
 });
 
 test('documentation : une constante citée avec son fichier (« CONGES dans assets/reglages.js ») y est bien définie', () => {
@@ -248,12 +243,12 @@ test('style.css : un seul arrondi pour tous les cadres (--coin), hors ronds, int
 });
 
 test('week-end : programme par jour, domicile et déplacements, provisoire signalé', async () => {
-  const { weekendHtml, weekendResteHtml } = await import('../assets/ui.js');
-  const b = { k: 'U13', team: 'U13A', opp: 'Club B', dated: true, pds: true, home: true, t: 900, code: 'A' };
-  const h = weekendHtml([{ ...b, t: 960, prop: true, code: 'C' }, b, { ...b, home: false, pds: false, villeN: 'Créteil', ville: 'CRETEIL', code: 'D' }], 'Samedi 9 janv.');
-  assert.match(h, /3 matchs/); assert.ok(h.indexOf('data-match="A"') < h.indexOf('data-match="C"'), 'tri par heure');
-  assert.equal(h.split('t-prov').length, 2); assert.match(h, /Créteil/); assert.match(h, /<small>Palais des Sports<\/small>/);
-  const deux = weekendHtml([b, { ...b, pds: false, salle: 'GYMNASE DES JUILLIOTTES', code: 'E' }], 'Samedi'); assert.equal(deux.split('Gymnase des Juilliottes').length, 2, 'deux salles : la salle sur chaque match');
-  assert.match(deux, /Aucun match en déplacement/);
-  assert.match(weekendHtml([], 'Dimanche'), /aucun match/); assert.equal(weekendResteHtml([]), '');
+  const { weekendHtml, weekendResteHtml, palaisHtml } = await import('../assets/ui.js');
+  const b = { k: 'U13', team: 'U13A', opp: 'Club B', dated: true, pds: true, home: true, le: '2027-01-09', t: 900, code: 'A', wk: '2027-01' }, J = 'GYMNASE DES JUILLIOTTES';
+  const h = weekendHtml([{ ...b, le: '', t: null, dated: false, sug: { d: '2027-01-09', t: 960 }, code: 'C' }, b, { ...b, home: false, pds: false, ville: 'CRETEIL', code: 'D' }], '2027-01-09');
+  assert.match(h, /3 matchs/); assert.ok(h.indexOf('#match=A') < h.indexOf('#match=C'), 'tri par heure'); assert.ok(h.indexOf('#match=C') < h.indexOf('#match=D'), 'domicile d\'abord');
+  assert.equal(h.split('date et heure provisoires').length, 2); assert.match(h, /Créteil/);
+  assert.match(weekendHtml([b], '2027-01-09'), /cote vide.*En déplacement.*Aucun match/s); assert.match(weekendHtml([], '2027-01-10'), /Dimanche 10 janv\..*aucun match/s); assert.equal(weekendResteHtml([]), '');
+  const ind = new Map([['2027-01-09', 'tournoi']]);
+  assert.match(palaisHtml('2027-01', [{ ...b, pds: false, salle: J }], ind), /class="info".*gymnase des Juilliottes/); assert.match(palaisHtml('2027-01', [b], ind), /class="warn"/); assert.equal(palaisHtml('2027-02', [b], ind), '');
 });
