@@ -8,7 +8,7 @@ export const VUES = [['equipe', 'Équipe'], ['jour', 'Jour'], ['salle', 'Salle']
 const J6 = [1, 2, 3, 4, 5, 6], jourL = j => maj(JOURS_L[j]);
 const nomE = e => e.team ? nomCourt(e.team, { seniors: false }) : e.label;
 const coul = e => shade(catEquipe(e.team), e.team || '');
-const salleC = nom => nom.replace(/^Gymnase (Charles )?/, '').replace(/ des Sports$/, '').replace(/ \(.*\)$/, '');
+const salleC = nom => nom.replace(/^Palais des Sports$/, 'PDS').replace(/^Gymnase (Charles )?/, '').replace(/ \(.*\)$/, '');
 const pl = n => n + (n > 1 ? ' créneaux' : ' créneau');
 const GRIS = ['#e1e4e9', '#3b4858'];
 // `mine` : équipes suivies (Set) mises en évidence, les autres en gris ; vide ou absent : toutes en couleur

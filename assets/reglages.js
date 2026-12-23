@@ -58,6 +58,9 @@ export const CONTRAINTES = [
 ];
 // Équipes dont l'entraîneur peut jouer en senior : à consulter par WhatsApp avant de conclure (conseil de Gilles, 10/12/2026).
 // Les U18 sont toujours à consulter (contraintes des joueurs) : règle dans aContacter (planning.js).
+// Nom affiché d'une équipe seule dans sa catégorie (le nom complet reste la clé des données et des adresses)
+export const NOM_SEUL = { U18A: 'U18' };
+
 export const COACHS_JOUEURS = ['U11A', 'U11C', 'U13A'];
 // Démarches : délai de relance sans réponse, en jours (procédures, 09/12/2026)
 export const RELANCE = 7;

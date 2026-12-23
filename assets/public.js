@@ -282,7 +282,7 @@ let vuePrec = null;
 const actif = () => { const v = document.body.dataset.view; return v === 'match' ? oTab || 'calendrier' : v === 'saison' && MOB.matches ? 'mon-equipe' : v; };
 // Lien d'une équipe (…/#U13A) : cette équipe seule, sur ses matchs ; retenue seulement si aucune n'était suivie (les choix de la personne restent) ; ancien onglet Agendas -> Mon équipe, Infos
 function lienEquipe(h) {
-  const t = teamsAll().find(x => code(x.team).toLowerCase() === h.toLowerCase() || slug(x.team) === h);
+  const t = teamsAll().find(x => [x.team, code(x.team)].some(n => n.toLowerCase() === h.toLowerCase()) || slug(x.team) === h);
   if (!t) return false;
   MY = [t.team]; if (!store.get('equipes')?.length) saveMy(); SUB = 'matchs'; store.set('sous', SUB); return true;
 }
@@ -348,7 +348,7 @@ document.addEventListener('click', async e => {
   if (d.loc) { filtrer({ loc: d.loc }); return; }
   if (d.st) { filtrer({ st: d.st }); return; }
   if (d.ics) { agendaMatch(d.ics); return; }
-  if (d.fpartage) { const m = [...UP, ...PAST].find(x => x.code === d.fpartage); partager(t.querySelector('span'), { title: m.team + ' ' + (m.home ? 'contre' : 'à') + ' ' + m.opp, url: ficheUrl(m.code) }); return; }
+  if (d.fpartage) { const m = [...UP, ...PAST].find(x => x.code === d.fpartage); partager(t.querySelector('span'), { title: code(m.team) + ' ' + (m.home ? 'contre' : 'à') + ' ' + m.opp, url: ficheUrl(m.code) }); return; }
   if (d.rspartage) { partager(t, { text: texteResultats(wkLabel(d.rspartage).big, resultatsWeekend(d.rspartage, PAST, UP, TODAY), SITE + '#resultats') }); return; }
   if (d.aide !== undefined) { const a = t.closest('.bloc').querySelector('.aide'); a.open = true; a.scrollIntoView({ block: 'nearest' }); return; }
   if (d.rtdl || d.rtpartage) { imageRetro(d.rtdl || d.rtpartage, !!d.rtpartage); return; }

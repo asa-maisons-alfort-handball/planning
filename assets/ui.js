@@ -66,10 +66,10 @@ export const rien = t => `<p class="rien">${t}</p>`;
 /* ---------- la tuile unique ---------- */
 // Carré à gauche (jour, chiffre en gros, équipe), texte au centre, bande à droite. `prov` : carré blanc entouré d'un ruban à la couleur de l'équipe.
 // couleurs : [fond, texte] ; haut, gros, bas, sous, note : texte ; corps, picto : HTML ; bande : classe de la bande de droite
-export function tuile({ couleurs, haut = '', gros = '', bas = '', corps, sous = '', note = '', bande = '', picto = '', prov = false, flou = false, grand = false, href = '', cls = '' }) {
+export function tuile({ couleurs, haut = '', gros = '', bas = '', corps, sous = '', note = '', bande = '', picto = '', prov = false, joue = false, flou = false, grand = false, href = '', cls = '' }) {
   const carre = `<span class="tuile-h">${esc(haut)}</span><b>${esc(gros)}</b><span class="tuile-e${bas.length > 8 ? ' long' : ''}">${esc(bas)}</span>`;
-  const c = ['tuile', grand && 'grand', prov && 'prov', flou && 'flou', cls].filter(Boolean).join(' ');
-  return `<${href ? `a href="${esc(href)}"` : 'div'} class="${c}"><span class="tuile-c" style="${prov ? '--c:' + couleurs[0] : sty(couleurs)}">${prov ? `<span class="tuile-r">${carre}</span>` : carre}</span>
+  const c = ['tuile', grand && 'grand', prov && 'prov', joue && 'joue', flou && 'flou', cls].filter(Boolean).join(' ');
+  return `<${href ? `a href="${esc(href)}"` : 'div'} class="${c}"><span class="tuile-c" style="${prov || joue ? '--c:' + couleurs[0] : sty(couleurs)}">${prov ? `<span class="tuile-r">${carre}</span>` : carre}</span>
   <span class="tuile-t"><span class="tuile-n">${corps}</span>${sous ? `<small>${sous}</small>` : ''}${note}</span>${picto ? `<span class="tuile-b ${bande}">${picto}</span>` : ''}</${href ? 'a' : 'div'}>`;
 }
 const jourC = d => { const x = D(d); return `${JOURS[x.getUTCDay()]} ${x.getUTCDate()}`; };
@@ -80,8 +80,8 @@ export function tuileMatch(m, { past = false, grand = false } = {}) {
   const sc = past || aScore(m) ? score(m) : { r: '' }, sug = !m.dated && !sc.r ? m.sug : null, d = sug ? sug.d : m.le, t = sug ? sug.t : m.t;
   const flou = !sc.r && t == null;
   return tuile({
-    couleurs: shade(m.k, m.team), grand, prov: !m.dated && !sc.r, flou, href: m.code ? '#match=' + encodeURIComponent(m.code) : '',
-    haut: d ? jourC(d) + (grand ? ' ' + MOIS[D(d).getUTCMonth()] : '') : weC(m.wk), gros: sc.r ? `${sc.a}-${sc.b}` : t != null ? hm(t) : d ? 'sans heure' : 'sans date', bas: court(m.team),
+    couleurs: shade(m.k, m.team), joue: !!sc.r || past, grand, prov: !m.dated && !sc.r, flou, href: m.code ? '#match=' + encodeURIComponent(m.code) : '',
+    haut: d ? (sc.r || past ? `${D(d).getUTCDate()} ${MOIS[D(d).getUTCMonth()]}` : jourC(d) + (grand ? ' ' + MOIS[D(d).getUTCMonth()] : '')) : weC(m.wk), gros: sc.r ? `${sc.a}-${sc.b}` : t != null ? hm(t) : d ? 'sans heure' : 'sans date', bas: court(m.team),
     corps: `${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b>`,
     sous: sc.r ? `<b class="r-${sc.r}">${RES[sc.r]}</b>` : flou ? (ours(m) ? 'date et horaire à fixer' : 'date fixée par ' + (m.home ? 'Saint-Maur' : 'l\'adversaire')) : esc(lieuDe(m)),
     note: sug ? '<small class="tuile-p">date et heure provisoires</small>' : past && !sc.r ? '<small>score à venir</small>' : enCours(m) ? '<small class="tuile-v"><i></i>en cours</small>' : '',

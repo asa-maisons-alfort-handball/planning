@@ -48,7 +48,7 @@ test('message : prénom, rubriques choisies, salle lisible, lien de chaque équi
 });
 test('question au coach : deux créneaux, un seul, limite dépassée ; lien WhatsApp sans numéro', () => {
   const c = [{ d: '2027-03-06', t: 840 }, { d: '2027-03-06', t: 960 }], m = { team: 'U18A', opp: 'HBC Arcueil' };
-  assert.equal(questionCoach(m, ['Julien M.'], c, '2027-02-13', J), 'Bonjour Julien, les U18A reçoivent HBC Arcueil au Palais des Sports. Tu préfères quoi ?\n*1.* samedi 6 mars à 14:00\n*2.* samedi 6 mars à 16:00\nÀ conclure avant le 13 février. Merci !');
+  assert.equal(questionCoach(m, ['Julien M.'], c, '2027-02-13', J), 'Bonjour Julien, les U18 reçoivent HBC Arcueil au Palais des Sports. Tu préfères quoi ?\n*1.* samedi 6 mars à 14:00\n*2.* samedi 6 mars à 16:00\nÀ conclure avant le 13 février. Merci !');
   assert.match(questionCoach({ team: 'Seniors D3', opp: 'X' }, [], c.slice(1), '2026-12-01', J), /^Bonjour, la D3 reçoit X .*Samedi 6 mars à 16:00, ça te va \?\nÀ conclure au plus vite/);
   assert.equal(questionCoach(m, [], [], J, J), ''); assert.equal(dateLongue('2027-05-01'), 'samedi 1er mai');
   assert.equal(lienWa('a & b\nc'), 'https://wa.me/?text=a%20%26%20b%0Ac');

@@ -28,8 +28,8 @@ test('Mes équipes : un titre par week-end, « même jour », week-ends sans mat
 
 test('derniers résultats : cinq tuiles, les autres matchs joués repliés dessous avec le bilan', () => {
   const l = [21, 14, 7].map((d, i) => mk({ code: 'C' + i, le: `2026-11-${String(d).padStart(2, '0')}`, scr: i ? '20' : '8', scv: '12' }));
-  const h = resultatsEq(l); assert.equal(h.split('class="tuile"').length, 4); assert.doesNotMatch(h, /<details/);
-  const six = resultatsEq([...l, ...l]); assert.match(six, /6 matchs, 4 victoires, 0 nul, 2 défaites/); assert.equal(six.split('<details')[0].split('class="tuile"').length, 6);
+  const h = resultatsEq(l); assert.equal(h.split('class="tuile joue"').length, 4); assert.doesNotMatch(h, /<details/);
+  const six = resultatsEq([...l, ...l]); assert.match(six, /6 matchs, 4 victoires, 0 nul, 2 défaites/); assert.equal(six.split('<details')[0].split('class="tuile joue"').length, 6);
   assert.equal(resultatsEq([]), '');
 });
 
@@ -148,4 +148,9 @@ test('entraînements : vue Par entraîneur entre Par salle et Vue globale, crén
   assert.equal(parCoach([c('U11C', 1, 600, 660), c('U13A', 1, 900, 960)])[0].enchaine.length, 0, 'plus d\'une heure d\'écart');
   const adm = vuesEntr(json('data/entrainements.json'), { vue: 'coach', jour: 1, salle: '' }, { coachs: true });
   assert.match(adm, /Vincent R\. enchaîne deux groupes le lundi/); assert.match(adm, /joue en R1/);
+});
+
+test('match joué : date avec le mois et carré clair ; « U18A » affiché « U18 »', () => {
+  const j = tuileMatch({ ...mk({ code: 'J1', le: '2026-12-19', h: '15:15', scr: '21', scv: '50' }), team: 'U18A', k: 'U18' }, { past: true });
+  assert.match(j, /class="tuile joue"/); assert.match(j, /"tuile-h">19 déc\./); assert.match(j, />U18</);
 });

@@ -101,7 +101,7 @@ test('import : équipe non reconnue (compétition inconnue, ou match sans notre 
 });
 test('fil des imports : résumé d\'un import', () => {
   const x = (ty, team) => ({ ty, team, k: team.slice(0, 3) });
-  assert.equal(resumeImport([x('conclu', 'U11B'), x('conclu', 'U11B'), x('nouveau', 'U18A')], [{ team: 'U13A', k: 'U13' }]), 'Dates fixées : U11B (2) · Nouveaux matchs : U18A · Résultats : U13A');
+  assert.equal(resumeImport([x('conclu', 'U11B'), x('conclu', 'U11B'), x('nouveau', 'U18A')], [{ team: 'U13A', k: 'U13' }]), 'Dates fixées : U11B (2) · Nouveaux matchs : U18 · Résultats : U13A');
   assert.equal(resumeImport([]), '');
 });
 test('retour en arrière : le commit d\'un import est le premier qui suit son heure', () => {

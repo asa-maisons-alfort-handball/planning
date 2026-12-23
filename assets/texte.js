@@ -1,11 +1,12 @@
 // Texte : codes de rencontre, échappement HTML, noms de clubs, rues et villes en casse lisible
 
 // code de rencontre : seuls lettres, chiffres et tirets sont gardés (il sert d'identifiant partout)
+import { NOM_SEUL } from './reglages.js';
 export const cleanCode = v => String(v ?? '').replace(/[^A-Za-z0-9-]/g, '');
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // nom d'équipe raccourci : « N2 (Entente) » -> « N2 » ; seniors:false retire aussi « Seniors » (« Seniors R1 » -> « R1 »)
 // pour les pastilles les plus étroites. Les équipes de jeunes (« U11A ») n'ont qu'un nom, le même partout.
-export const nomCourt = (team, { seniors = true } = {}) => { const t = String(team).replace(' (Entente)', ''); return seniors ? t : t.replace(/^Seniors /, ''); };
+export const nomCourt = (team, { seniors = true } = {}) => { const t = NOM_SEUL[team] || String(team).replace(' (Entente)', ''); return seniors ? t : t.replace(/^Seniors /, ''); };
 // « HBC CHOISY-LE-ROI » -> « HBC Choisy-le-Roi »
 const SIGLES = new Set(['HB', 'HBC', 'US', 'AS', 'CA', 'ES', 'EC', 'JS', 'SCO', 'ASV', 'CSA', 'ASM', 'CHB', 'RSC', 'AC', 'ASA', 'SC', 'CS', 'N2', 'PSG', 'USM', 'CSM', 'AAS', 'ACBB', 'UMS', 'MJC']);
 const PETITS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'sur', 'en', 'et', 'aux', 'au', 'sous']);

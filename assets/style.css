@@ -981,6 +981,8 @@ body:not(.pub){--avert:#b4540f}
 /* provisoire et sans date : ruban de 4 px en bandes obliques, à la couleur de l'équipe */
 .prov .tuile-c,.lg-c.ruban{padding:4px;background:repeating-linear-gradient(135deg,var(--c,#710023) 0 6px,#fff 6px 11px)}
 .tuile-r{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:var(--ink);overflow:hidden}
+/* match joué : carré clair bordé de la couleur de l'équipe (les matchs à jouer gardent le carré plein) */
+.joue .tuile-c{background:color-mix(in srgb,var(--c) 13%,#fff);box-shadow:inset 5px 0 0 var(--c);color:var(--ink);padding-left:5px}
 .flou .tuile-h{font-size:12px}
 .flou .tuile-c b{font-size:12.5px;line-height:1.5}
 .tuile-t .tuile-p{font-weight:700;color:var(--orink)}
