@@ -252,3 +252,10 @@ test('week-end : programme par jour, domicile et déplacements, provisoire signa
   const ind = new Map([['2027-01-09', 'tournoi']]);
   assert.match(palaisHtml('2027-01', [{ ...b, pds: false, salle: J }], ind), /class="info".*gymnase des Juilliottes/); assert.match(palaisHtml('2027-01', [b], ind), /class="warn"/); assert.equal(palaisHtml('2027-02', [b], ind), '');
 });
+
+test('un onglet ou un bouton actif ne change pas de largeur (ni gras ni bordure plus épaisse)', () => {
+  const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const fautifs = [...css.matchAll(/([^{}]*(?:aria-(?:current|selected|pressed)|button\.on\b|\.liste\.on\b|\.bande>\.actif)[^{}]*)\{([^}]*)\}/g)]
+    .filter(([, , r]) => /font-weight|(^|;)\s*border(-width)?:\s*\d/.test(r)).map(([, s]) => s.trim());
+  assert.deepEqual(fautifs, []);
+});
