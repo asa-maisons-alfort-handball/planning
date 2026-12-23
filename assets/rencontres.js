@@ -70,7 +70,7 @@ export function couleursBandeau(k, team) {
   return { fond, encre: '#ffffff', bande: foncer(fond, .28), actif: foncer(fond, .47), dessin: foncer(fond, .16) };
 }
 // Deux équipes suivies : ardoise ; pages du club : noir
-export const BANDEAU_DUO = { fond: '#3d4b61', encre: '#ffffff', bande: '#2f3b4e', actif: '#1a2230', dessin: '' };
+export const BANDEAU_DUO = { fond: '#3d4b61', encre: '#ffffff', bande: '#2f3b4e', actif: '#1a2230', dessin: '#d8201b' };
 export const BANDEAU_CLUB = { fond: '#1f1f1f', encre: '#ffffff', bande: '#3d3d3d', actif: '#141414', dessin: '#d8201b' };
 // style d'une pastille ou d'un bloc d'équipe (fond, texte) ; acc : couleur d'accent (barres, points)
 export const sty = s => `background:${s[0]};color:${s[1]}`;

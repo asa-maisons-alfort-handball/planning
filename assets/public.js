@@ -1,4 +1,4 @@
-import { analyse, avecCreneaux, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, acc, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fd, D, JOURS_L, MOIS, shade, catShade, catEquipe, couleursBandeau, BANDEAU_DUO, BANDEAU_CLUB, changementsRecents, sty, dow, ancre, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, prochainsFixes, enCours, pictoSvg } from './model.js';
+import { analyse, avecCreneaux, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fd, D, JOURS_L, MOIS, shade, catShade, catEquipe, couleursBandeau, BANDEAU_DUO, BANDEAU_CLUB, changementsRecents, sty, dow, ancre, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, prochainsFixes, enCours, pictoSvg } from './model.js';
 import { chiffresRetro, ficheMatch } from './matchs.js';
 import { dessinerRetro, fichierRetro } from './retro.js';
 import { ficheHtml, sousTitreMatch, resultatsHtml, saisonHtml, sousTitreSaison } from './pages-matchs.js';
@@ -60,7 +60,7 @@ const HAUT = {
     if (!MY.length) return { titre: 'Mon équipe', sous: 'Quelle équipe suivez-vous ?', dessin: DESSINS.equipe, c: BANDEAU_CLUB, bande: `<a href="#calendrier">${PIC.cal}<span>Voir tout le club</span></a>` };
     const l = suivies(), duo = l.length > 1, c = duo ? BANDEAU_DUO : couleursBandeau(cat(l[0]), l[0]);
     const rows = ((CLS.equipes || {})[l[0]] || {}).rows || [], nous = rows.find(r => r.nous);
-    return { titre: titreEquipes(l, { cats: cats(l), ouvert: !!MENU }), c, dessin: duo ? DESSINS.duo(...l.map(t => acc(shade(cat(t), t)))) : DESSINS.equipe,
+    return { titre: titreEquipes(l, { cats: cats(l), ouvert: !!MENU }), c, dessin: DESSINS.equipe,
       sous: UP.length ? sousTitreEquipes(l, { nx: prochainEq(l, UP, TODAY), n: matchsAVenir(l, UP, TODAY).length, rang: nous && nous.p, TODAY }) : '',
       bande: [['matchs', 'Matchs'], ['classement', 'Classement'], ['infos', 'Infos']].map(([v, t]) => onglet(`data-sub="${v}"`, t, { actif: SUB === v, role: 'tab' })).join('') };
   },

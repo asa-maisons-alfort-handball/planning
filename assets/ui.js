@@ -15,8 +15,6 @@ const CAL = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M
 export const DESSINS = {
   equipe: TRAIT(`<path d="${MAILLOT}"/>`, 150, 1.8), calendrier: TRAIT(CAL, 150, 1.8), weekend: TRAIT('<rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/>', 150, 1.8),
   entrainements: TRAIT(PLOT, 150), saison: TRAIT(COUPE, 150),
-  // maillot à deux couleurs : une moitié par équipe suivie
-  duo: (a, b) => `<svg width="150" height="150" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="clipDuo"><path d="${MAILLOT}"/></clipPath></defs><g clip-path="url(#clipDuo)"><path fill="${a}" d="M0 0h12v24H0z"/><path fill="${b}" d="M12 0h12v24H12z"/></g></svg>`
 };
 export const PIC = {
   plot: TRAIT(PLOT, 24), coupe: TRAIT(COUPE, 20), cal: TRAIT(CAL, 18), bas: t => TRAIT('<path d="M6 9l6 6 6-6"/>', t), gauche: TRAIT('<path d="M15 5l-7 7 7 7"/>', 18), droite: TRAIT('<path d="M9 5l7 7-7 7"/>', 18),
