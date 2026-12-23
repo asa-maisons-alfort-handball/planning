@@ -171,14 +171,16 @@ export function teamHtml(teams, up, past, TODAY) {
   const multi = teams.length > 1, fut = matchsAVenir(teams, up, TODAY), done = joues(teams, past);
   if (!fut.length && !done.length) return rien(`Aucun match pour ${multi ? 'ces équipes' : 'cette équipe'}.`);
   const par = new Map(); for (const m of fut) par.set(m.wk, [...(par.get(m.wk) || []), m]);
-  const ks = [...par.keys()].sort(), out = []; let vides = [];
+  const ks = [...par.keys()].sort(), out = []; let vides = [], mois = '';
   const vider = () => { if (vides.length) out.push(`<p class="rien large">${esc(sansMatch(vides))}</p>`); vides = []; };
   for (let k = ks[0], i = 0; ks.length && k <= ks[ks.length - 1] && i < 60; k = wkOf(add(monOf(k), 7)), i++) {
     const l = par.get(k); if (!l) { vides.push(k); continue; }
     vider();
     l.sort((a, b) => (jourDe(a) || '9').localeCompare(jourDe(b) || '9') || heureDe(a) - heureDe(b));
     const js = l.map(jourDe).filter(Boolean), meme = new Set(js).size < js.length, serre = multi ? clashes(l) : [];
-    out.push(`<section class="bloc">${titre(esc(wkLabel(k).big), multi || l.length > 1 ? nbMatchs(l.length) + (meme ? ' · même jour' : '') : '', l.length > 1)}${serre.map(([a, b]) => `<p class="serre"><b>Enchaînement serré ${esc(fd(a.le))} :</b> ${esc(court(a.team))} à ${hm(a.t)} et ${esc(court(b.team))} à ${hm(b.t)}</p>`).join('')}${l.map(m => tuileMatch(m)).join('')}</section>`);
+    // Un nouveau mois (celui du samedi) repart en début de ligne sur ordinateur, sous un filet (demandé le 23/12/2026)
+    const mm = wkLabel(k).sat.slice(0, 7); if (mois && mm !== mois) out.push('<hr class="sepmois">'); mois = mm;
+    out.push(`<section class="bloc large">${titre(esc(wkLabel(k).big), multi || l.length > 1 ? nbMatchs(l.length) + (meme ? ' · même jour' : '') : '', l.length > 1)}${serre.map(([a, b]) => `<p class="serre"><b>Enchaînement serré ${esc(fd(a.le))} :</b> ${esc(court(a.team))} à ${hm(a.t)} et ${esc(court(b.team))} à ${hm(b.t)}</p>`).join('')}${grille(l.map(m => tuileMatch(m)).join(''))}</section>`);
   }
   return (out.join('') || rien('Aucun match à venir.')) + resultatsEq(done);
 }

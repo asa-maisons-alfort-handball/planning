@@ -149,3 +149,9 @@ test('entraînements : vue Par entraîneur entre Par salle et Vue globale, crén
   const adm = vuesEntr(json('data/entrainements.json'), { vue: 'coach', jour: 1, salle: '' }, { coachs: true });
   assert.match(adm, /Vincent R\. enchaîne deux groupes le lundi/); assert.match(adm, /joue en R1/);
 });
+test('Mon équipe, Matchs : un filet à chaque changement de mois, jamais avant le premier', () => {
+  const m = (le, sem) => mk({ le, sem, comp: 'championnat -13 ans masculins' });
+  const h = teamHtml(['U13A'], [m('2027-01-23', '2027-03'), m('2027-01-30', '2027-04'), m('2027-02-06', '2027-05')], [], TODAY);
+  assert.equal(h.split('class="sepmois"').length - 1, 1);
+  assert.ok(h.indexOf('30-31 janv.') < h.indexOf('class="sepmois"') && h.indexOf('class="sepmois"') < h.indexOf('6-7 févr.'));
+});
