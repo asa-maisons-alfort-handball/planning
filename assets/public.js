@@ -280,11 +280,11 @@ const VIEWS = ['mon-equipe', 'calendrier', 'week-end', 'entrainements'];
 let vuePrec = null;
 // Onglet allumé : celui d'où l'on vient pour une fiche ou la saison
 const actif = () => { const v = document.body.dataset.view; return v === 'match' ? oTab || 'calendrier' : v === 'saison' && MOB.matches ? 'mon-equipe' : v; };
-// Lien d'une équipe (…/#U13A) : l'équipe passe en tête des équipes suivies et s'affiche sur ses matchs (pas le dernier onglet consulté) ; ancien onglet Agendas -> Mon équipe, Infos
+// Lien d'une équipe (…/#U13A) : cette équipe seule, sur ses matchs ; retenue seulement si aucune n'était suivie (les choix de la personne restent) ; ancien onglet Agendas -> Mon équipe, Infos
 function lienEquipe(h) {
   const t = teamsAll().find(x => code(x.team).toLowerCase() === h.toLowerCase() || slug(x.team) === h);
   if (!t) return false;
-  MY = [t.team, ...MY.filter(y => y !== t.team)].slice(0, 2); saveMy(); SUB = 'matchs'; store.set('sous', SUB); return true;
+  MY = [t.team]; if (!store.get('equipes')?.length) saveMy(); SUB = 'matchs'; store.set('sous', SUB); return true;
 }
 function route() {
   let h = ancre(location.hash);
