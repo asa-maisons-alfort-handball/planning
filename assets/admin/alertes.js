@@ -33,9 +33,9 @@ function fiche(m) {
   const limite = (dc ? 'À saisir avant le ' : 'À conclure avant le ') + jourMois(d) + ' · ' + delai(d) + (estimee ? ' · date estimée' : ''), pied = competition(m);
   const data = `data-dec="${esc(m.code)}" data-le="${cr ? esc(cr.le) : ''}" data-h="${cr ? esc(cr.h) : ''}"`;
   if (SAISIE === m.code) return ficheHtml({ m, creneau: cr, limite, pied, corps: `<div class="a-saisie"><label>Date<input class="rcom rcd" type="date" value="${cr ? esc(cr.le) : ''}"></label><label>Heure<input class="rcom rch" type="time" step="900" value="${cr ? esc(cr.h) : ''}"></label></div>`,
-    boutons: [{ t: 'Valider', attr: `data-decok="${esc(m.code)}"` }, { t: 'Annuler', attr: 'data-decx="1"' }] });
+    boutons: [{ t: 'Valider', attr: `data-decok="${esc(m.code)}"` }, { t: 'Annuler', attr: 'data-decx="1"' }], paire: true });
   if (CONFIRME === m.code && cr && !dc) return ficheHtml({ m, creneau: cr, limite, pied, texte: 'Noter ce créneau comme décidé ?',
-    boutons: [{ t: 'Confirmer', attr: `data-decconf="${esc(m.code)}" data-le="${esc(cr.le)}" data-h="${esc(cr.h)}"` }, { t: 'Annuler', attr: 'data-decx="1"' }] });
+    boutons: [{ t: 'Confirmer', attr: `data-decconf="${esc(m.code)}" data-le="${esc(cr.le)}" data-h="${esc(cr.h)}"` }, { t: 'Annuler', attr: 'data-decx="1"' }], paire: true });
   const copier = cr && { t: 'Copier', attr: `data-copy="${esc(ligneGesthand(m, cr))}"` };
   const wa = q && { t: 'Demander au coach', href: lienWa(q), attr: `target="_blank" rel="noopener" title="${esc(q)}"` };
   if (dc) return ficheHtml({ m, creneau: cr, limite, pied, etat: signal('fait', 'Créneau décidé, à saisir dans Gesthand. Le prochain import vérifiera.'),

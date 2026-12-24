@@ -63,6 +63,7 @@ with sync_playwright() as p:
         ok('démarche depuis un conflit', g.url.endswith('#demarches') and g.locator('#demNew').is_visible() and P['up'][0]['code'] in g.locator('#demCodes').input_value())
         go('a-conclure')
         first=g.locator('#ccL [data-k]').first.get_attribute('data-k'); ligne('ccL',first); clic('#ccF [data-dec]:not([data-decno])'); n=len(writes); ok('décidé demande confirmation', g.locator('#ccF [data-decconf]').count()==1)
+        ok('confirmer et annuler de même largeur', len({round(x.bounding_box()['width']) for x in g.locator('#ccF .a-bts .btn').all()})==1)
         clic('#ccF [data-decx]'); ok('annuler n\'enregistre rien', len(writes)==n and g.locator('#ccF [data-decconf]').count()==0)
         clic('#ccF [data-dec]:not([data-decno])'); clic('#ccF [data-decconf]')
         ligne('ccL',first); ok('décidé visible', g.locator('#ccF [data-decno]').count()==1)
