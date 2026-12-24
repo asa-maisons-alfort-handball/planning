@@ -11,6 +11,7 @@ import { questionCoach, coachsDe, lienWa, jourMois } from './messages.js';
 const ecran = duo('cc', 'Match');
 const ALT = {}; // code -> autre créneau choisi dans la fiche, pas enregistré : « Décidé » ou « Copier » le prennent
 let SAISIE = null; // code du match dont la date et l'heure sont en cours de saisie
+let CONFIRME = null; // code du match dont « Décidé » attend sa confirmation
 export const ligneGesthand = (m, cr) => `${m.code} ; ${cr.le.split('-').reverse().join('/')} ; ${cr.h} ; Palais des Sports`;
 const decide = m => S.DEC.find(x => x.code === m.code);
 const propose = m => { const s = S.AN.sug[m.code]; return s ? { le: s.d, h: hm(s.t) } : null; };
@@ -33,6 +34,8 @@ function fiche(m) {
   const data = `data-dec="${esc(m.code)}" data-le="${cr ? esc(cr.le) : ''}" data-h="${cr ? esc(cr.h) : ''}"`;
   if (SAISIE === m.code) return ficheHtml({ m, creneau: cr, limite, pied, corps: `<div class="a-saisie"><label>Date<input class="rcom rcd" type="date" value="${cr ? esc(cr.le) : ''}"></label><label>Heure<input class="rcom rch" type="time" step="900" value="${cr ? esc(cr.h) : ''}"></label></div>`,
     boutons: [{ t: 'Valider', attr: `data-decok="${esc(m.code)}"` }, { t: 'Annuler', attr: 'data-decx="1"' }] });
+  if (CONFIRME === m.code && cr && !dc) return ficheHtml({ m, creneau: cr, limite, pied, texte: 'Noter ce créneau comme décidé ?',
+    boutons: [{ t: 'Confirmer', attr: `data-decconf="${esc(m.code)}" data-le="${esc(cr.le)}" data-h="${esc(cr.h)}"` }, { t: 'Annuler', attr: 'data-decx="1"' }] });
   const copier = cr && { t: 'Copier', attr: `data-copy="${esc(ligneGesthand(m, cr))}"` };
   const wa = q && { t: 'Demander au coach', href: lienWa(q), attr: `target="_blank" rel="noopener" title="${esc(q)}"` };
   if (dc) return ficheHtml({ m, creneau: cr, limite, pied, etat: signal('fait', 'Créneau décidé, à saisir dans Gesthand. Le prochain import vérifiera.'),
@@ -69,7 +72,7 @@ function suivant(c) {
 async function noter(c, le, h) {
   const m = S.UP.find(x => x.code === c), apres = suivant(c);
   if (!await saveSettings({ DEC: S.DEC.filter(d => d.code !== c).concat([{ code: c, le, h, at: TODAY }]) }, 'Créneau décidé', 'Créneau ' + (m ? deEquipe(m.team) + ' ' : '') + 'enregistré.')) return;
-  delete ALT[c]; SAISIE = null;
+  delete ALT[c]; SAISIE = CONFIRME = null;
   if (apres) ecran.choisir(apres); else ecran.rafraichir();
 }
 export function alertes() {
@@ -113,13 +116,15 @@ document.addEventListener('click', e => {
   else if (t.dataset.reopen) saveRes(S.RES.filter(r => r.k !== t.dataset.reopen), 'conflit rouvert');
 });
 // Créneau décidé, avant sa saisie dans Gesthand : noté dans settings.json, contrôlé à l'import suivant (assets/admin/importer.js).
-// « Décidé » enregistre le créneau affiché ; « Changer l'horaire » (ou « Décidé » sans créneau) ouvre la saisie de la date et de l'heure.
+// « Décidé » demande confirmation dans la fiche, puis enregistre le créneau affiché ; « Changer l'horaire » (ou « Décidé » sans créneau) ouvre la saisie de la date et de l'heure.
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-dec],[data-decok],[data-decno],[data-decx],[data-alt]'); if (!t) return;
+  const t = e.target.closest('[data-dec],[data-decconf],[data-decok],[data-decno],[data-decx],[data-alt],#ccL [data-k]'); if (!t) return;
   const x = t.dataset;
-  if (x.alt) { const p = S.AN.sug[x.alt]; if (p && p.d === x.le && hm(p.t) === x.h) delete ALT[x.alt]; else ALT[x.alt] = { le: x.le, h: x.h }; aConclure(); }
-  else if (x.dec) { if (x.le && x.h && !S.DEC.some(d => d.code === x.dec)) noter(x.dec, x.le, x.h); else { SAISIE = x.dec; ecran.rafraichir(); $('#ccF input')?.focus(); } }
-  else if (x.decx) { SAISIE = null; ecran.rafraichir(); }
+  if (x.k) { if (CONFIRME || SAISIE) { CONFIRME = SAISIE = null; ecran.rafraichir(); } } // autre ligne touchée : la demande en cours est abandonnée
+  else if (x.decconf) noter(x.decconf, x.le, x.h);
+  else if (x.alt) { const p = S.AN.sug[x.alt]; if (p && p.d === x.le && hm(p.t) === x.h) delete ALT[x.alt]; else ALT[x.alt] = { le: x.le, h: x.h }; aConclure(); }
+  else if (x.dec) { if (x.le && x.h && !S.DEC.some(d => d.code === x.dec)) { CONFIRME = x.dec; ecran.rafraichir(); $('#ccF .btn')?.focus(); } else { SAISIE = x.dec; ecran.rafraichir(); $('#ccF input')?.focus(); } }
+  else if (x.decx) { SAISIE = CONFIRME = null; ecran.rafraichir(); }
   else if (x.decok) {
     const [le, h] = [...t.closest('.a-fiche').querySelectorAll('input')].map(i => i.value);
     if (!le || !h) { bloque('Il manque la date ou l\'heure.', 'Indique les deux, puis valide.', { orange: true }); return; }
