@@ -1,8 +1,7 @@
-import { esc, add, limiteSaisie, fd, fds, hm, DEM_TY, DEM_ST } from '../model.js';
-import { chip, ha } from '../ui.js';
-import { $, TODAY, S, app, saveSettings, pretOf, sansPret } from './core.js';
+import { esc, add, maj, nomCourt, limiteSaisie, fd, fds, hm, DEM_TY, DEM_ST } from '../model.js';
+import { $, TODAY, S, saveSettings, pretOf, sansPret } from './core.js';
 import { demDe } from './demandes.js';
-import { ligneMatch, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
+import { ligneMatch, ligne, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
 import { duo } from './duo.js';
 import { nb } from './changements.js';
 import { jourMois } from './messages.js';
@@ -42,43 +41,67 @@ function suivant(c) {
   const m = L.slice(i + 1).concat(L.slice(0, i)).find(m => !decide(m));
   return m ? m.code : null;
 }
-export function alertes() {
-  aConclure();
-  const line = (m, extra, act) => `<div class="it"><div class="what">${chip(m.k, m.team)} ${ha(m)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b><small>${m.dated ? fd(m.le) + ' à ' + hm(m.t) + ' · ' : 'semaine ' + esc(m.wk.slice(5)) + ' · '}${esc(m.kind)} ${esc(m.poule)} · code ${esc(m.code)}${extra ? ' · ' + extra : ''}</small></div><div class="act">${act || ''}</div></div>`;
-  const sec = (t, n, note, body) => n ? `<div class="al"><h3>${t}<small>${n}</small></h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>` : '';
-  const C = conflitsOuverts(), bt = c => `<button class="cp" data-res="${esc(c.k)}" data-d="${esc(c.desc)}" data-ty="${c.ty}">Résolu</button>`, suivi = c => { if (c.ty !== 'ind') return ''; const d = demDe(c.m.code); return d ? `<a class="cp dml" href="#demarches">Démarche en cours : ${esc(DEM_TY[d.ty] || d.ty)}, ${esc(DEM_ST[d.st] || '').toLowerCase()}</a>` : `<button class="cp" data-suivre="${esc(c.m.code)}">Créer une démarche</button><button class="cp" type="button" data-rep="${esc(c.m.code)}">Trouver une date</button>`; },
-    rows = l => l.map(c => line(c.m, c.extra, suivi(c) + bt(c))).join('');
-  const hist = S.RES.length ? `<div class="al"><h3>Conflits résolus<small>${S.RES.length}</small></h3><p class="note">Gardés ici pour mémoire. « Rouvrir » le remet dans la liste des conflits.</p>${[...S.RES].sort((x, y) => (y.at || '').localeCompare(x.at || '')).map(r => `<div class="it"><div class="what">${esc(r.desc)}<small>${esc(CT[r.ty] || '')} · résolu le ${r.at ? fds(r.at) : ''}${r.c ? ' · ' + esc(r.c) : ''}</small></div><div class="act"><button class="cp" data-reopen="${esc(r.k)}">Rouvrir</button></div></div>`).join('')}</div>` : '';
-  const open = sec('Contraintes des entraîneurs', C.coach.length, 'Matchs déjà fixés qui tombent sur un entraînement (de l\'équipe, de son entraîneur, ou au Palais), ou qui ne respectent pas une contrainte d\'entraîneur (liste CONTRAINTES dans assets/reglages.js).', rows(C.coach))
-    + sec('Chevauchements au Palais des Sports', C.clash.length, '', rows(C.clash))
-    + sec('Sur une indisponibilité du Palais des Sports', C.ind.length, 'À moins d\'un mois : en discuter avec la mairie et demander le gymnase des Juilliottes (horaires souhaités). Sinon, inversion ou report à demander au club adverse, COC en copie, avec le courrier de la mairie.', rows(C.ind))
-    + sec('Aux Juilliottes sans créneau prêté', C.jui.length, 'Match prévu au gymnase des Juilliottes sans créneau prêté par la mairie ce jour-là, ou en dehors du créneau. À noter dans Disponibilités une fois confirmé.', rows(C.jui))
-    + sec('Horaire hors règlement', C.rule.length, 'Heures de début autorisées par les instances (tableau Planification).', rows(C.rule))
-    + sec('Hors des plages du Palais des Sports', C.plage.length, '', rows(C.plage));
-  $('#conflits').innerHTML = (open || (hist ? '<p class="empty">Aucun conflit en cours.</p>' : '<p class="empty">Aucun conflit.</p>')) + hist;
-}
-// Conflits ouverts (hors ceux déclarés résolus). La clé change si le match change de date ou d'heure : un nouveau conflit réapparaît alors.
+/* ---------- Conflits : la liste (« Maintenant », puis les résolus) et la fiche ---------- */
 const CT = { coach: 'Contrainte d\'entraîneur', clash: 'Chevauchement au Palais', ind: 'Palais indisponible', jui: 'Juilliottes sans créneau prêté', rule: 'Horaire hors règlement', plage: 'Hors des plages du Palais' };
+const COURT = { coach: 'Entraîneur', clash: 'Chevauchement', ind: 'Palais indisponible', jui: 'Sans créneau prêté', rule: 'Horaire hors règlement', plage: 'Hors des plages' };
+const conf = duo('co', 'Conflit');
+let RESOUT = null; // conflit en train d'être déclaré résolu (commentaire facultatif)
+const phrase = t => maj(t) + (/[.!?]$/.test(t) ? '' : '.');
+function ficheConflit(c) {
+  const m = c.m, pied = competition(m);
+  if (RESOUT === c.k) return ficheHtml({ m, pied, corps: '<div class="a-saisie"><label>Commentaire (facultatif)<input class="a-com" type="text" maxlength="200"></label></div>', paire: true,
+    boutons: [{ t: 'Valider', attr: `data-resok="${esc(c.k)}"` }, { t: 'Annuler', attr: 'data-resno="1"' }] });
+  const d = c.ty === 'ind' && demDe(m.code), resolu = { t: 'Résolu', attr: `data-res="${esc(c.k)}"` };
+  const boutons = c.ty !== 'ind' ? [resolu] : [d ? { t: 'Voir la démarche en cours', href: '#demarches', attr: `data-aller="d:${esc(d.id)}"` } : { t: 'Créer une démarche', attr: `data-suivre="${esc(m.code)}"` }, { t: 'Trouver une date', attr: `data-rep="${esc(m.code)}"` }, resolu];
+  const conseil = c.ty === 'ind' && !d && m.le < add(TODAY, 30) ? '<p class="a-gris">À moins d\'un mois : demander les Juilliottes à la mairie. Sinon, inversion ou report avec l\'adversaire, COC en copie.</p>' : '';
+  return ficheHtml({ m, pied, boutons, corps: `<p class="a-rge">${esc(c.extra)}</p>${d ? `<p class="a-gris">Démarche en cours : ${esc(DEM_TY[d.ty] || d.ty)}, ${esc((DEM_ST[d.st] || '').toLowerCase())}.</p>` : conseil}` });
+}
+// Conflit résolu : la clé garde le code, la date et l'heure qu'avait le match
+const ligneResolue = (r, F) => {
+  const [, code, le, t] = r.k.split('|'), m = S.UP.find(x => x.code === code), cr = le ? { le, h: hm(+t) } : null, attr = `data-k="${esc('r:' + r.k)}"`;
+  const quandR = r.at ? signal('info', 'le ' + jourMois(r.at)) : '', corps = r.c ? `<p class="a-gris">${esc(r.c)}</p>` : '';
+  const texte = `${CT[r.ty] || 'Conflit'}${r.at ? ', résolu le ' + fd(r.at) : ''}.`, boutons = [{ t: 'Rouvrir', attr: `data-reopen="${esc(r.k)}"` }];
+  F.set('r:' + r.k, () => ficheHtml(m ? { m, creneau: cr, texte, corps, boutons, principal: false, pied: competition(m) } : { titre: r.desc, texte, corps, boutons, principal: false }));
+  return m ? ligneMatch(m, { creneau: cr, sig: quandR, attr }) : ligne({ texte: r.desc, sig: quandR, attr });
+};
+function conflits() {
+  const L = Object.values(conflitsOuverts()).flat(), F = new Map();
+  const now = L.map(c => { F.set(c.k, () => ficheConflit(c)); return ligneMatch(c.m, { sig: signal('urgent', COURT[c.ty]), attr: `data-k="${esc(c.k)}"` }); }).join('');
+  let html = section('Maintenant', L.length ? bloc(now) : vide('Rien à régler : salles, horaires et entraîneurs sont bons.', true));
+  if (S.RES.length) {
+    const vus = [...S.RES].sort((x, y) => (y.at || '').localeCompare(x.at || '')).map(r => ligneResolue(r, F)).join('');
+    html += L.length ? `<section class="a-sec">${bloc(repli('Résolus', String(S.RES.length), vus))}</section>` : section('Résolus', bloc(vus));
+  }
+  conf.montrer(html, F, L.length ? L[0].k : F.keys().next().value);
+}
+export function alertes() { aConclure(); conflits(); }
+// Conflits ouverts (hors ceux déclarés résolus). La clé change si le match change de date ou d'heure : un nouveau conflit réapparaît alors.
 export const conflitsN = C => Object.values(C).reduce((n, l) => n + l.length, 0);
 export function conflitsOuverts() {
   const A = S.AN.A, who = m => `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp} · ${fds(m.le)} ${hm(m.t)}`, k = (ty, m, ...x) => [ty, m.code, m.le, m.t, ...x].join('|');
   const mk = (ty, m, extra, x = '', more = '') => ({ ty, m, extra, k: k(ty, m, x), desc: who(m) + more });
   const C = {
-    coach: A.coach.map(([m, why]) => mk('coach', m, esc(why), why)),
-    clash: A.clash.map(([a, b]) => mk('clash', a, 'chevauche ' + esc(b.team) + ' à ' + hm(b.t), b.code + '|' + b.t, ' / ' + b.team + ' ' + hm(b.t))),
-    ind: A.ind.map(m => mk('ind', m, esc((S.IND.find(i => i.d === m.le) || {}).m || '') + (m.le < add(TODAY, 30) ? ' · <b class="avert">moins d\'un mois : demander les Juilliottes</b>' : ''))),
-    jui: sansPret().map(m => { const p = pretOf(m.le); return mk('jui', m, p ? 'prêté de ' + p.de + (p.a ? ' à ' + p.a : '') : 'aucun créneau prêté ce jour-là'); }),
-    rule: A.rule.map(m => mk('rule', m, '')),
-    plage: A.plage.map(m => mk('plage', m, 'fin à ' + hm(m.t + m.dur)))
+    coach: A.coach.map(([m, why]) => mk('coach', m, phrase(why), why)),
+    clash: A.clash.map(([a, b]) => mk('clash', a, `Chevauche ${nomCourt(b.team)} à ${hm(b.t)} au Palais.`, b.code + '|' + b.t, ' / ' + b.team + ' ' + hm(b.t))),
+    ind: A.ind.map(m => { const motif = (S.IND.find(i => i.d === m.le) || {}).m; return mk('ind', m, 'Palais des Sports indisponible ce jour-là' + (motif ? ' : ' + phrase(motif) : '.')); }),
+    jui: sansPret().map(m => { const p = pretOf(m.le); return mk('jui', m, p ? `Hors du créneau prêté aux Juilliottes : de ${p.de}${p.a ? ' à ' + p.a : ''}.` : 'Aucun créneau prêté aux Juilliottes ce jour-là.'); }),
+    rule: A.rule.map(m => mk('rule', m, 'Heure de début hors règlement.')),
+    plage: A.plage.map(m => mk('plage', m, `Fin à ${hm(m.t + m.dur)}, hors des plages du Palais des Sports.`))
   };
   for (const t in C) C[t] = C[t].filter(c => !S.RES.some(r => r.k === c.k));
   return C;
 }
 const saveRes = (res, what) => saveSettings({ RES: res }, 'Conflits : ' + what, 'Enregistré. Le site sera à jour d\'ici une à deux minutes.');
-document.addEventListener('click', e => {
+// autre ligne touchée : la saisie en cours est abandonnée (avant que duo.js affiche la fiche)
+document.addEventListener('click', e => { if (e.target.closest('#coL [data-k]')) RESOUT = null; }, true);
+document.addEventListener('click', async e => {
   const t = e.target.closest('[data-res],[data-resok],[data-resno],[data-reopen]'); if (!t) return;
-  if (t.dataset.res) { const act = t.closest('.act'); act.innerHTML = `<input class="rcom" type="text" maxlength="200" placeholder="Commentaire (facultatif)"><button class="cp" data-resok="${esc(t.dataset.res)}" data-d="${esc(t.dataset.d)}" data-ty="${esc(t.dataset.ty)}">Valider</button><button class="cp" data-resno="1">Annuler</button>`; act.style.flexWrap = 'wrap'; act.querySelector('input').focus(); }
-  else if (t.dataset.resno) app.render();
-  else if (t.dataset.resok) { const c = t.closest('.act').querySelector('input').value.trim(); saveRes(S.RES.filter(r => r.k !== t.dataset.resok).concat([{ k: t.dataset.resok, ty: t.dataset.ty, desc: t.dataset.d, at: TODAY, c }]), 'conflit résolu'); }
-  else if (t.dataset.reopen) saveRes(S.RES.filter(r => r.k !== t.dataset.reopen), 'conflit rouvert');
+  if (t.dataset.res) { RESOUT = t.dataset.res; conf.rafraichir(); $('#coF .a-com')?.focus(); }
+  else if (t.dataset.resno) { RESOUT = null; conf.rafraichir(); }
+  else if (t.dataset.resok) {
+    const k = t.dataset.resok, c = Object.values(conflitsOuverts()).flat().find(x => x.k === k); if (!c) return;
+    const com = t.closest('.a-fiche').querySelector('.a-com').value.trim();
+    RESOUT = null;
+    if (!await saveRes(S.RES.filter(r => r.k !== k).concat([{ k, ty: c.ty, desc: c.desc, at: TODAY, c: com }]), 'conflit résolu')) RESOUT = k;
+  } else saveRes(S.RES.filter(r => r.k !== t.dataset.reopen), 'conflit rouvert');
 });

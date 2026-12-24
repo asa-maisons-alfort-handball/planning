@@ -1,29 +1,51 @@
 import { esc, diff, disparus, commitsDeImport, nomActuel } from '../model.js';
-import { lignes, lignesPerdus, nb } from './changements.js';
+import { changements, perdusEn, phrases, nb } from './changements.js';
 import { sauvegardes } from './rappels.js';
+import { ligneImport, section, bloc, vide, signal, ficheHtml } from './socle.js';
+import { duo } from './duo.js';
 import { $, S, TODAY, BRANCH, app, gh, say, bloque, echec, commit, local, avecBilan } from './core.js';
 
 const jour = iso => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 const heure = iso => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const LONG = 10; // imports affichés avant « Voir les imports plus anciens »
-let tout = false;
+const ecran = duo('hi', 'Import');
+const DET = new Map(); // import → détail lu dans GitHub : { c } ou { msg }
+let tout = false, ret = null; // ret : retour en arrière en cours de vérification
+export const retourEnCours = () => ret && ret.planning ? jour(ret.at) : '';
 
-/* ---------- fil des imports ---------- */
+/* ---------- liste des imports, et la fiche de l'import choisi ---------- */
+const enLigne = i => !i.vers && i.at === S.ST.importedAt;
+const resume = i => i.vers ? 'Retour au ' + jour(i.vers) : [i.changes ? nb(i.changes, 'changement') : '', i.results ? nb(i.results, 'résultat') : ''].filter(Boolean).join(' · ') || 'Aucun changement';
 export function historique() {
-  const ago = iso => { const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? 'il y a moins d\'une heure' : h < 48 ? 'il y a ' + Math.round(h) + ' h' : 'il y a ' + Math.round(h / 24) + ' jours'; };
-  const dernier = S.HIST.find(i => !i.vers), enLigne = i => !i.vers && i.at === S.ST.importedAt;
-  $('#histNow').textContent = dernier ? 'dernier ' + ago(dernier.at) : 'aucun import enregistré';
-  $('#histList').innerHTML = S.HIST.slice(0, tout ? 100 : LONG).map(i => {
-    const titre = i.vers ? 'Retour en arrière' : i.changes ? nb(i.changes, 'changement') : 'Aucun changement';
-    return `<li class="${enLigne(i) ? 'on' : ''}"><div class="hsd"><b>${esc(jour(i.at))}</b><small>${esc(heure(i.at))}</small></div><div class="hsm"><p><b>${titre}</b>${i.results ? ' · ' + nb(i.results, 'résultat') : ''}${enLigne(i) ? ' <span class="ixt ixf">en ligne</span>' : ''}</p>${i.changes ? `<i class="hsj" style="--w:${Math.min(i.changes, 12) / 12 * 100}%"></i>` : ''}
-    <small>${i.vers ? 'Site remis dans l\'état de l\'import du ' + esc(jour(i.vers)) + ' à ' + esc(heure(i.vers)) : [esc(i.resume || ''), `${i.up} à venir, ${i.past} passés`, i.disparus ? nb(i.disparus, 'match disparu', 'matchs disparus') : '', i.source === 'fichiers' ? '' : esc(i.source)].filter(Boolean).join(' · ')}</small></div>
-    ${!i.vers && (i.changes || i.results) ? `<button class="cp" type="button" data-imp="${esc(i.at)}" aria-expanded="false">Voir le détail</button>` : ''}<div class="hsx"></div></li>`; }).join('');
-  $('#histPlus').style.display = !tout && S.HIST.length > LONG ? '' : 'none';
-  const sel = $('#retS'), garde = sel.value, L = S.HIST.filter(i => !i.vers && !enLigne(i));
-  sel.innerHTML = L.map(i => `<option value="${esc(i.at)}">${esc(jour(i.at) + ' à ' + heure(i.at) + ' · ' + (i.up + i.past) + ' matchs')}</option>`).join('');
-  if (L.some(i => i.at === garde)) sel.value = garde;
-  $('#retVoir').disabled = !L.length; $('#retV').innerHTML = ''; cible = null;
+  ret = null;
+  const L = S.HIST.slice(0, tout ? 100 : LONG), F = new Map();
+  const rangees = L.map(i => { F.set(i.at, () => fiche(i)); return ligneImport({ date: jour(i.at), heure: heure(i.at), texte: resume(i), enLigne: enLigne(i), attr: `data-k="${esc(i.at)}"` }); }).join('');
+  const plus = !tout && S.HIST.length > LONG ? '<div class="a-encore"><button class="btn" id="histPlus" type="button">Voir les imports plus anciens</button></div>' : '';
+  ecran.montrer(section('Imports', L.length ? bloc(rangees + plus) : vide('Aucun import enregistré.')), F, L[0] && L[0].at);
   sauvegardes();
+}
+// Ce qu'un import a changé : lu dans GitHub quand sa fiche est affichée
+function detail(i) {
+  const garde = i.resume ? `<p class="a-gris">${esc(i.resume)}</p>` : '';
+  if (i.vers || !(i.changes || i.results)) return garde;
+  const d = i.at === S.CH.at ? { c: S.CH } : DET.get(i.at);
+  if (!d) { DET.set(i.at, {}); lireDetail(i.at); }
+  if (d && d.c) { const c = actuels(d.c); return phrases(changements(c.items, c.results)); }
+  return garde + `<p class="a-gris">${d && d.msg ? esc(d.msg) : 'Lecture…'}</p>`;
+}
+async function lireDetail(at) {
+  try { const c = await versionDe('data/changes.json', at, 'at'); DET.set(at, c ? { c } : { msg: 'Le détail de cet import n\'a pas été conservé.' }); }
+  catch (err) { DET.set(at, { msg: RATE(err) }); }
+  if (ecran.sel === at && !ret) ecran.rafraichir();
+}
+function fiche(i) {
+  if (ret && ret.at === i.at) return ficheRetour();
+  if (i.vers) return ficheHtml({ titre: 'Retour en arrière du ' + jour(i.at), texte: `${heure(i.at)} · site remis dans l'état de l'import du ${jour(i.vers)} à ${heure(i.vers)}.`, pied: `${i.up} à venir, ${i.past} passés` });
+  const source = i.source && i.source !== 'fichiers' ? ' · ' + i.source : '';
+  return ficheHtml({ titre: 'Import du ' + jour(i.at), texte: `${heure(i.at)} · ${i.up} à venir, ${i.past} passés${source}`,
+    corps: `<p><b>${esc([resume(i), i.disparus ? nb(i.disparus, 'match disparu', 'matchs disparus') : ''].filter(Boolean).join(', '))}</b></p>${detail(i)}`,
+    boutons: enLigne(i) ? [] : [{ t: 'Revenir à cet import', attr: `data-ret="${esc(i.at)}"` }], principal: false,
+    apres: enLigne(i) ? '<p class="a-gris">C\'est la version en ligne.</p>' : '<p class="a-gris">Tu verras d\'abord ce qui changerait.</p>' });
 }
 
 /* ---------- anciennes versions, lues dans l'historique de GitHub ----------
@@ -45,36 +67,34 @@ async function versionDe(fichier, at, champ) {
 const actuels = c => { const r = l => (l || []).map(x => ({ ...x, team: nomActuel(x.team) })); return { ...c, items: r(c.items), results: r(c.results), ...(c.cumul ? { cumul: r(c.cumul) } : {}) }; };
 const RATE = err => local() || !err.status ? 'Pas de connexion avec GitHub : les anciennes versions ne sont pas sur cet appareil.' : 'Lecture refusée par GitHub (' + err.message + ').';
 
-async function detail(b) {
-  const x = b.closest('li').querySelector('.hsx'), ouvert = b.getAttribute('aria-expanded') === 'true';
-  b.setAttribute('aria-expanded', !ouvert); b.textContent = ouvert ? 'Voir le détail' : 'Masquer';
-  if (ouvert) { x.innerHTML = ''; return; }
-  x.innerHTML = '<p class="note">Lecture…</p>';
-  let h;
-  try { const c = b.dataset.imp === S.CH.at ? S.CH : await versionDe('data/changes.json', b.dataset.imp, 'at'); h = c ? `<ul class="ix">${lignes(actuels(c).items, actuels(c).results)}</ul>` : '<p class="note">Le détail de cet import n\'a pas été conservé.</p>'; }
-  catch (err) { h = `<p class="note">${esc(RATE(err))}</p>`; }
-  if (b.getAttribute('aria-expanded') === 'true') x.innerHTML = h;
-}
-
 /* ---------- retour arrière : seuls les matchs et leurs changements reviennent ; settings.json n'est jamais touché ---------- */
-let cible = null;
-async function comparer() {
-  const at = $('#retS').value, z = $('#retV'); cible = null; z.innerHTML = '<p class="note">Lecture…</p>';
+function ficheRetour() {
+  const titre = `Revenir au ${jour(ret.at)} ?`, non = { t: 'Annuler', attr: 'id="retNon"' };
+  if (!ret.planning) return ficheHtml({ titre, texte: ret.msg || 'Lecture…', boutons: [non], principal: false });
+  return ficheHtml({ titre, etat: signal(ret.n ? 'verif' : 'info', ret.titre), corps: ret.corps, paire: true,
+    boutons: [{ t: 'Confirmer le retour', attr: 'id="retOk"' }, non],
+    apres: '<p class="a-gris">Disponibilités, démarches et conflits résolus ne changent pas. Ce retour pourra lui-même être annulé. Le prochain import remettra les données de Gesthand.</p>' });
+}
+const montrerRetour = () => { ecran.rafraichir(); app.etat(); };
+async function comparer(at) {
+  const moi = ret = { at }; montrerRetour();
   try {
     if (local()) throw new Error('hors ligne');
     const [planning, changes] = await Promise.all([versionDe('data/planning.json', at, 'importedAt'), versionDe('data/changes.json', at, 'at')]);
-    if (at !== $('#retS').value) return;
-    if (!planning) { z.innerHTML = '<p class="note">Les matchs de cet import n\'ont pas été conservés : choisis-en un autre.</p>'; return; }
-    cible = { at, planning, changes: actuels(changes || { at, items: [], results: [] }) };
+    if (ret !== moi) return;
+    if (!planning) { moi.msg = 'Les matchs de cet import n\'ont pas été conservés : choisis-en un autre.'; return montrerRetour(); }
     const d = diff(S.ST.up, planning.up, S.ST.past, null), { perdus } = disparus(S.ST, planning, TODAY), la = new Set([...S.ST.up, ...S.ST.past].map(m => m.code));
     const items = d.items.filter(x => x.ty !== 'nouveau' || !la.has(x.code)), joues = planning.up.filter(m => S.ST.past.some(p => p.code === m.code) && !S.ST.up.some(p => p.code === m.code)).length;
-    const n = items.length + perdus.length;
-    z.innerHTML = `<p><b>${n ? nb(n, 'match changerait', 'matchs changeraient') : 'Aucune date ne changerait'}</b> sur le site${joues ? `, et ${nb(joues, 'match joué redeviendrait', 'matchs joués redeviendraient')} « à venir »` : ''}.</p>${n ? `<ul class="ix">${lignes(items, [], S.ST.up)}${lignesPerdus(perdus).replaceAll('plus dans l\'export', 'pas encore là')}</ul>` : ''}
-    <p class="note">Le prochain import remettra les données de Gesthand. Pour annuler ce retour, choisis ensuite ici l'import actuellement en ligne.</p><div class="acts"><button class="btn pri" id="retOk" type="button">Revenir au ${esc(jour(at))} à ${esc(heure(at))}</button><button class="btn" id="retNon" type="button">Annuler</button></div>`;
-  } catch (err) { z.innerHTML = `<p class="note">${esc(RATE(err))}</p>`; }
+    const n = items.length + perdus.length, sansDate = items.length && items.every(x => /^date retirée/.test(x.txt)) && !perdus.length;
+    Object.assign(moi, { planning, changes: actuels(changes || { at, items: [], results: [] }), n: n + joues,
+      titre: [!n ? 'Aucune date ne changerait' : sansDate ? nb(n, 'match redeviendrait', 'matchs redeviendraient') + ' sans date' : nb(n, 'match changerait', 'matchs changeraient'),
+        joues ? nb(joues, 'match joué redeviendrait', 'matchs joués redeviendraient') + ' « à venir »' : ''].filter(Boolean).join(', '),
+      corps: phrases(changements(items, [], S.ST.up).concat(perdusEn(perdus, 'pas encore là'))) });
+  } catch (err) { if (ret !== moi) return; moi.msg = RATE(err); }
+  montrerRetour();
 }
 async function revenir() {
-  const b = $('#retOk'), c = cible; if (!c) return;
+  const b = $('#retOk'), c = ret; if (!c || !c.planning) return;
   if (local()) { bloque('Pas de connexion avec GitHub.', 'Le retour en arrière se fait en ligne.', { orange: true }); return; }
   b.disabled = true; b.textContent = 'Publication…';
   try {
@@ -86,12 +106,16 @@ async function revenir() {
     say('Le site est revenu à l\'import du ' + jour(c.at) + ' à ' + heure(c.at) + '. Il sera à jour d\'ici une à deux minutes.');
   } catch (err) { b.disabled = false; b.textContent = 'Réessayer'; echec(err, 'Retour impossible.'); }
 }
+// Une autre ligne touchée : la demande en cours est abandonnée, et une lecture ratée est retentée (avant que duo.js affiche la fiche)
+document.addEventListener('click', e => {
+  const l = e.target.closest('#hiL [data-k]'); if (!l) return;
+  if (ret) { ret = null; app.etat(); }
+  if (DET.get(l.dataset.k)?.msg) DET.delete(l.dataset.k);
+}, true);
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.imp) detail(t);
-  else if (t.id === 'histPlus') { tout = true; historique(); }
-  else if (t.id === 'retVoir') comparer();
+  if (t.id === 'histPlus') { tout = true; historique(); }
+  else if (t.dataset.ret) comparer(t.dataset.ret);
   else if (t.id === 'retOk') revenir();
-  else if (t.id === 'retNon') { cible = null; $('#retV').innerHTML = ''; }
+  else if (t.id === 'retNon') { ret = null; montrerRetour(); }
 });
-$('#retS').addEventListener('change', () => { cible = null; $('#retV').innerHTML = ''; });

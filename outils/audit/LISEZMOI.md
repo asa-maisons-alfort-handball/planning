@@ -33,6 +33,9 @@ python3 outils/audit/onglets.py /tmp/new-site
 # 3 sexies. Planification et Date de report : essais, glisser-déposer, clavier, décisions, Juilliottes, indisponibilités, mail (375, 820, 1180, 1280 px)
 python3 outils/audit/planification.py /tmp/new-site /tmp/captures   # dossier de captures facultatif
 
+# 3 septies. Importer, Conflits, Historique, Connexion : états, garde-fou, actions des fiches, à 390, 820 et 1440 px (dépôt complet nécessaire)
+python3 outils/audit/lot4.py /tmp/new-site /tmp/captures   # dossier de captures facultatif
+
 # 4. variables inutilisées ou non définies
 npm i --no-save eslint globals && npx eslint -c outils/audit/eslint.config.mjs --ignore-pattern 'assets/vendor/**' assets scripts tests
 

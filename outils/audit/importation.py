@@ -35,27 +35,33 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block'); ctx.add_init_script("localStorage.setItem('asa-admin-token','github_pat_test')"); ctx.route('https://api.github.com/**', gh)
-        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: (errs.append(str(e)), print('PAGE', e, file=sys.stderr)))
         pg.clock.install(time='2026-12-23T10:00:00+01:00'); pg.goto(B + '#importer'); pg.wait_for_selector('#app[data-pret]', state='attached')
         lit = lambda s: ' '.join((pg.text_content(s) or '').split())
-        # 1. export filtré : import arrêté, rien ne part
-        pg.set_input_files('#file', export('filtre.csv', P['up'][:20], UP)); pg.wait_for_selector('.gf'); r['garde_fou'] = lit('.gf h3'); r['garde_fou_publier'] = pg.locator('#publish').count()
-        pg.click('#gfNon'); r['abandon'] = pg.locator('.gf').count()
+        # 1. export filtré : import arrêté, rien ne part ; « Publier quand même » seulement après la liste des disparus
+        filtre = export('filtre.csv', P['up'][:20], UP)
+        pg.set_input_files('#file', filtre); pg.wait_for_selector('#imp.a-stop'); r['garde_fou'] = lit('#im3 h2'); r['garde_fou_publier'] = pg.locator('#publish').count()
+        r['garde_fou_noir'] = lit('#im3 .btn.pri'); pg.click('#gfVoir'); r['liste_vue'] = pg.locator('#im3 .a-phr li').count(); r['publier_apres_liste'] = pg.locator('#publish').count()
+        pg.click('#gfNon'); r['abandon'] = pg.locator('#imp.a-stop, #prev > *').count() + len(commits)
+        pg.set_input_files('#file', [filtre, filtre]); pg.wait_for_selector('#bloc b'); r['deux_fichiers'] = lit('#bloc')
         # 2. import complet avec une date fixée
-        pg.set_input_files('#file', [export('avenir.csv', neuf, UP), export('passes.csv', P['past'], PA)]); pg.wait_for_selector('#publish'); r['apercu'] = lit('#imV p')
-        pg.click('#publish'); pg.wait_for_timeout(700); r['publie'] = lit('#imV p'); r['fichiers'] = sorted(t['path'] for t in commits[-1])
+        pg.set_input_files('#file', [export('avenir.csv', neuf, UP), export('passes.csv', P['past'], PA)]); pg.wait_for_selector('#publish'); r['apercu'] = lit('#prev') + ' | ' + lit('#im3 ul')
+        pg.click('#publish'); pg.wait_for_timeout(700); r['publie'] = lit('#im3 p'); r['fichiers'] = sorted(t['path'] for t in commits[-1])
         r['journal'] = len(json.loads(ecrits['data/journal.json'])['evts']) - J0; r['passes_identiques'] = json.loads(ecrits['data/planning.json'])['past'] == P['past']
         # 3. retour à l'import précédent, celui de la version publiée : les données doivent être exactement les mêmes
-        reg = lire('data/settings.json'); pg.goto(B + '#historique'); pg.wait_for_timeout(300)
-        pg.select_option('#retS', P['importedAt']); pg.click('#retVoir'); pg.wait_for_selector('#retOk'); r['retour_apercu'] = lit('#retV p')
+        reg = lire('data/settings.json'); pg.goto(B + '#historique'); pg.wait_for_selector('#hiL [data-k]')
+        if pg.locator('#histPlus').count(): pg.click('#histPlus')
+        pg.click(f'#hiL [data-k="{P["importedAt"]}"]'); pg.click('#hiF [data-ret]'); pg.wait_for_selector('#retOk'); r['retour_apercu'] = lit('#hiF')
+        n = len(commits); pg.click('#retNon'); r['retour_annule'] = pg.locator('#retOk').count() + len(commits) - n
+        pg.click('#hiF [data-ret]'); pg.wait_for_selector('#retOk')
         pg.click('#retOk'); pg.wait_for_timeout(700); r['retour_msg'] = lit('#msg'); r['retour_exact'] = json.loads(ecrits['data/planning.json']) == P; r['reglages_intacts'] = lire('data/settings.json') == reg
-        r['fil'] = lit('#histList li:first-child'); r['fil_en_ligne'] = pg.locator('#histList li.on').count()
+        r['fil'] = lit('#hiL [data-k] >> nth=0'); r['fil_en_ligne'] = pg.locator('#hiL .a-enl').count()
         # 4. nouvel import après le retour : l'événement annulé n'est pas compté deux fois dans le journal
         pg.goto(B + '#importer'); pg.set_input_files('#file', [export('avenir.csv', neuf, UP), export('passes.csv', P['past'], PA)]); pg.wait_for_selector('#publish'); pg.click('#publish'); pg.wait_for_timeout(700)
         r['journal_apres_retour'] = len(json.loads(ecrits['data/journal.json'])['evts']) - J0
         # 5. import hors ligne : gardé sur l'appareil, puis conflit signalé avec un nom lisible pour chaque fichier
         mode['off'] = True; neuf[0]['h'] = '19:00'
-        pg.set_input_files('#file', [export('avenir.csv', neuf, UP), export('passes.csv', P['past'], PA)]); pg.wait_for_selector('#publish'); pg.click('#publish'); pg.wait_for_timeout(700); r['hors_ligne'] = lit('#imV p')
+        pg.set_input_files('#file', [export('avenir.csv', neuf, UP), export('passes.csv', P['past'], PA)]); pg.wait_for_selector('#publish'); pg.click('#publish'); pg.wait_for_timeout(700); r['hors_ligne'] = lit('#im3 p')
         mode['off'] = False
         for f in ('planning', 'journal'): ecrits[f'data/{f}.json'] += ' '
         pg.click('#hlSend'); pg.wait_for_timeout(700); r['conflit'] = lit('#hl p')

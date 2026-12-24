@@ -26,6 +26,10 @@ export function ligneMatch(m, { creneau = null, sig = '', ...o } = {}) {
 }
 // Toute autre ligne : texte, précision en gris, signal ou échéance à droite, flèche si elle mène ailleurs
 export const ligne = ({ texte, detail = '', sig = '', fleche = false, fort = false, ...o }) => bouton('a-lt', `<span class="a-tx">${fort ? `<b>${esc(texte)}</b>` : esc(texte)}${detail ? ` <small>${esc(detail)}</small>` : ''}</span>${sig}${fleche ? `<i class="a-fl">${CHEVRON}</i>` : ''}`, o);
+// Ligne d'un changement d'import : équipe, maison ou bus, adversaire, avant → après (dessous sur téléphone et tablette)
+export const ligneChange = (m, { avant = '', apres, niveau = '' }) => `<div class="a-lg a-ch">${equipe(m)}<span class="a-chm">${lieu(m)}<span class="a-adv">${esc(m.opp)}</span></span><span class="a-av">${avant ? `<span>${esc(avant)}</span> <i role="img" aria-label="devient">→</i> ` : ''}<b${niveau ? ` class="a-${niveau}"` : ''}>${esc(apres)}</b></span></div>`;
+// Ligne d'un import : date · heure, ce qu'il a changé, « En ligne »
+export const ligneImport = ({ date, heure, texte, enLigne = false, ...o }) => bouton('a-li', `<span class="a-qd"><b>${esc(date)}</b> · ${esc(heure)}</span><span class="a-tx">${esc(texte)}</span>${enLigne ? '<span class="a-enl">En ligne</span>' : ''}`, o);
 // Échéance repliée de « Plus tard »
 export const repli = (titre, detail, lignes, ouvert = false) => `<details class="a-rp"${ouvert ? ' open' : ''}><summary><b>${esc(titre)}</b><small>${esc(detail)}</small><i class="a-fl">${CHEVRON}</i></summary>${lignes}</details>`;
 export const bloc = (lignes, cl = '') => `<div class="a-bloc${cl ? ' ' + cl : ''}">${lignes}</div>`;

@@ -59,7 +59,7 @@ with sync_playwright() as p:
             g.locator('#demL [data-k]').first.click(); g.wait_for_timeout(200); ok('ligne ferme le formulaire', g.locator('#demNew').is_hidden() and g.locator('#demF').is_visible())
         else: g.keyboard.press('Escape'); g.wait_for_timeout(300); ok('échap ferme le formulaire', g.locator('#demNew').is_hidden())
         # « Créer une démarche » d'un conflit ou d'une date de report : le formulaire s'ouvre prérempli
-        go('conflits'); g.evaluate("c=>{const b=document.createElement('button'); b.dataset.suivre=c; b.id='essai'; b.textContent='essai'; document.querySelector('#conflits').append(b)}", P['up'][0]['code']); g.locator('#essai').click(); g.wait_for_timeout(500)
+        go('conflits'); g.evaluate("c=>{const b=document.createElement('button'); b.dataset.suivre=c; b.id='essai'; b.textContent='essai'; document.querySelector('#v-conflits').append(b)}", P['up'][0]['code']); g.locator('#essai').click(); g.wait_for_timeout(500)
         ok('démarche depuis un conflit', g.url.endswith('#demarches') and g.locator('#demNew').is_visible() and P['up'][0]['code'] in g.locator('#demCodes').input_value())
         go('a-conclure')
         first=g.locator('#ccL [data-k]').first.get_attribute('data-k'); ligne('ccL',first); clic('#ccF [data-dec]:not([data-decno])'); n=len(writes); ok('décidé demande confirmation', g.locator('#ccF [data-decconf]').count()==1)

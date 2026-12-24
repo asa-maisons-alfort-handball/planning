@@ -24,7 +24,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system
 h1,h2,h3{font-family:Roboto,Roboto,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 a{color:inherit}
 button,select,input,textarea{font:inherit;color:inherit}
-.wrap{max-width:1240px;margin:0 auto}
 .btn{min-height:44px;padding:0 16px;border-radius:var(--coin);border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;line-height:25px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -41,10 +40,6 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 @keyframes ldp{50%{opacity:.25}}
 @media (max-width:699px){
  :root{--t-page:24px}
-}
-@media (min-width:700px){
- /* Ordinateur : le contenu s'aligne sur l'en-tête (même largeur utile de 1240 px, marges en dehors) */
- main.wrap{box-sizing:content-box}
 }
 @media (prefers-color-scheme:dark){
  :root:not([data-theme=light]){--ld1:#0b1726;--ld2:#e6eef7;--ld3:#93a6bc;--ld4:#1f3349;--ld5:#11243a;--ld6:#0f0f0f;--ld7:#1f1f1f;--ld8:#ffa463;--ld9:#5fd39b;--ld10:#123a29;--ld11:#12283d;--ld12:rgba(255,255,255,.25);--ld13:#3a2210;--ld14:#8a4a1c;--ld15:#0b0f14;--ld16:#6b7280;--ld17:#4b5563;--ld18:#1a2230;--ld19:#1c1c1c;--ld20:#cfcfcf}
@@ -98,7 +93,6 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 /* boutons d'agenda selon l'appareil */
 /* Android : sans boutons, la place suffit pour le nom complet (« Seniors R1 ») */
 /* ===== Administration ===== */
-.it .what>.tm{display:inline-block;min-width:106px;text-align:center;box-sizing:border-box}
 /* très petits téléphones : les quatre onglets restent sur une ligne */
 /* ===== Habillage du site du club ===== */
 /* bandeau et logo aux dimensions du site du club */
@@ -110,7 +104,6 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  body{min-height:100vh}
 }
 /* admin, toutes largeurs : fond, titres, cadres et tableaux identiques sur téléphone, tablette et ordinateur (22/12/2026) */
-body:not(.pub) :is(.drop,.login){background:#fff}
 body:not(.pub) :is(.hist,.trt){background:transparent}
 body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 /* ===== Admin : éléments propres à l'admin (anciennement dans admin.html, 14/12/2026) =====
@@ -121,19 +114,6 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
  :root:not([data-theme=light]){--ld21:#4a2a12}
 }
 :root[data-theme=dark]{--ld21:#4a2a12}
-:where(body:not(.pub)) .login{max-width:560px;margin:8vh auto;padding:28px;border:1px solid var(--line);border-radius:var(--coin)}
-:where(body:not(.pub)) .login h1{font-size:30px;margin-bottom:8px}
-:where(body:not(.pub)) .login input[type=password]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:var(--coin);padding:0 12px;font-size:16px;background:var(--bg);margin:12px 0}
-:where(body:not(.pub)) .login label{display:flex;gap:8px;align-items:center;margin-bottom:16px}
-:where(body:not(.pub)) .drop{border:2px dashed var(--line);border-radius:var(--coin);padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
-:where(body:not(.pub)) .drop.over{border-color:var(--ink);background:var(--soft)}
-:where(body:not(.pub)) .al{margin-bottom:30px}
-:where(body:not(.pub)) .al h3{font-size:var(--t-section);padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;gap:10px;align-items:baseline}
-:where(body:not(.pub)) .al h3 small{font:500 14px Roboto,sans-serif;color:var(--mut)}
-:where(body:not(.pub)) .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
-:where(body:not(.pub)) .it .what{font-size:15px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-:where(body:not(.pub)) .it .what small{flex-basis:100%;color:var(--mut);font-size:13px}
-:where(body:not(.pub)) .it .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 :where(body:not(.pub)) .cp{min-height:36px;padding:0 12px;border-radius:var(--coin);border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
 :where(body:not(.pub)) table.fixe{table-layout:fixed}
 :where(body:not(.pub)) .indf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -176,7 +156,6 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 .trt tbody tr.trsep td{padding:0;height:0;line-height:0;font-size:0;background:transparent;border-top:1px solid #c9d1da}
 .trl .trs{min-width:190px;text-align:center;box-sizing:border-box}
 
-:where(body:not(.pub)) .cp.dml{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 
 :where(body:not(.pub)) .bilbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0 4px}
 :where(body:not(.pub)) #bilS{min-height:44px;min-width:9em;border:1px solid var(--line);padding:0 10px;font-size:15px;background:var(--bg);color:var(--ink)}
@@ -196,7 +175,6 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 :where(body:not(.pub)) .hbtns{display:flex;gap:8px;flex-wrap:wrap}
 :where(body:not(.pub)) .pre{white-space:pre-wrap;margin-top:10px}
 :where(body:not(.pub)) .fld.l240{flex:1 1 240px}
-:where(body:not(.pub)) .avert{color:var(--avert)}
 :where(body:not(.pub)) .rcom{min-height:36px;min-width:220px;border:1px solid var(--line);border-radius:var(--coin);padding:0 10px;font-size:14px;background:var(--bg);color:var(--ink)}
 /* Admin : entraînements en quatre vues (sélecteur, par jour, par salle, vue globale) */
 .evsel{display:flex;flex-wrap:wrap;margin:0 0 14px}
@@ -275,116 +253,12 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 /* agenda de tout le club et PDF, sous le calendrier */
 /* QR code imprimé seul */
 /* ===== Admin : import en trois étapes, contrôles, fil des imports et retour en arrière (22/12/2026) ===== */
-.ims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
-.imc,.imw,.hsb{background:#fff;border:1px solid var(--line);border-radius:var(--coin);padding:16px;min-width:0;box-sizing:border-box}
-.imc p,.hsc p,.hsm,.gf p,.ix li{text-align:left}
-.imc p{margin:0 0 12px;font-size:14px;line-height:1.5}
-.imh{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:18px}
-.imn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#1f1f1f;color:#fff;font:500 18px/1 var(--disp,Oswald,sans-serif)}
-.imn svg{width:18px;height:18px}
-.imc.ok .imn{background:var(--ok)}
-.imc .drop{padding:16px 10px;gap:4px;cursor:pointer}
-.imf{list-style:none;margin:10px 0 0;padding:0}
-.imf li{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
-.imf li svg{flex:none;width:16px;height:16px;color:var(--ok)}
-.imf li i{flex:none;box-sizing:border-box;width:12px;height:12px;margin:0 2px;border-radius:50%;border:2px solid #c9d1da}
-.imf li.ko i{border-color:var(--avert);background:var(--avert)}
-.imf li b{flex:1;min-width:0;font-weight:600}
-.imf li:is(.ok,.ko) b{color:var(--ink)}
-.imf li span{font-size:13px;text-align:right}
-.ims .acts,.gf .acts,.hs .acts{display:flex;flex-wrap:wrap;gap:10px}
-.imb{margin-top:26px}
-.imb>h3{margin:0 0 10px;font-size:var(--t-carte)}
-.imb>.note{margin:0 0 10px}
-.imks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.imk b{display:block;font:500 28px/1.2 Oswald,sans-serif}
-.imk span{display:block;font-size:13px;line-height:1.4;color:var(--mut)}
-.imk.ok b{color:var(--ok)}
-.imk.ko b{color:#c4161c}
-.imw p{margin:12px 0 0;font-size:14px}
-/* garde-fou : import arrêté */
-.gf{display:flex;gap:14px;margin-top:20px;padding:18px;background:#fff3e6;border:1px solid #ffb877;border-radius:var(--coin)}
-.gf>svg{flex:none;color:#a34a00}
-.gf>div{flex:1;min-width:0}
-.gf h3{margin:0;font-size:var(--t-carte);color:#a34a00}
-.gf p{margin:4px 0 12px;font-size:14px;line-height:1.5}
-.gf .ix{margin:14px 0}
-/* lignes « avant → après » */
-.ix{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
-.ix li{display:flex;align-items:center;gap:8px 12px;padding:11px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4}
+.hsb{background:#fff;border:1px solid var(--line);border-radius:var(--coin);padding:16px;min-width:0;box-sizing:border-box}
 .ixt{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;min-height:24px;padding:0 9px;border-radius:var(--coin);font-size:12px;line-height:1;font-weight:600;white-space:nowrap}
-.ix .ixt{min-width:88px}
-.ixn{background:#e8f1fb;color:#123a63}
 .ixf{background:#e3f5ec;color:#0f7a4a}
 .ixm{background:#fff3e6;color:#a34a00}
-.ixp{background:#fdeaea;color:#a31016}
 .ixr{background:#eef0f3;color:#2b3d55}
-.ixo{flex:1;min-width:0}
-.ixq{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.ixq>span,.ixq svg{color:var(--mut)}
-.ixq svg{flex:none}
-.hsc .ixq{flex-basis:100%;flex-wrap:wrap;gap:0 8px}
-/* contrôle après saisie */
-.cs{list-style:none;margin:0;padding:0}
-.cs li{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr) minmax(250px,auto);gap:10px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
-.cs li.csh{background:transparent;border-bottom:2px solid var(--ink);font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase}
-.cs small{display:none}
-.csr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-/* historique */
-.hs{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:18px;align-items:start}
-.hsc{display:grid;gap:14px;min-width:0}
-.hst{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:var(--t-carte)}
-.hst small{font:400 13px Roboto,sans-serif;text-transform:none;letter-spacing:0;color:var(--mut)}
-.hsl{list-style:none;margin:0 0 6px;padding:0}
-.hsl>li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;column-gap:46px;align-items:center;position:relative}
-.hsl>li::before{content:"";position:absolute;left:84px;top:0;bottom:0;width:2px;background:#c9d1da}
-.hsl>li::after{content:"";position:absolute;left:79px;top:16px;width:12px;height:12px;border-radius:50%;background:#1f1f1f}
-.hsl>li.on::after{background:#c4161c}
-.hsl>li>.cp{margin-left:-30px}
-.hsd{align-self:start;padding:10px 0;text-align:right}
-.hsd b{display:block;font:500 17px/1.3 Oswald,sans-serif;white-space:nowrap}
-.hsd small,.hsm small{font-size:13px;line-height:1.45;color:var(--mut)}
-.hsm{padding:10px 0}
-.hsm p{margin:0;font-size:15px}
-.hsj{display:block;height:8px;margin:5px 0;width:var(--w);max-width:312px;background:#1f1f1f}
-.hsx{grid-column:2/-1}
-.hsx:empty{display:none}
-.hsx .ix{margin:2px 0 14px}
-.hs .hsx .ix li,.hsc .ix li{flex-wrap:wrap;padding:9px 0}
-.hsc p{margin:0 0 12px;font-size:14px;line-height:1.5}
-.hsc .note{margin:10px 0}
-.hsc .btn{width:100%}
-.hsc .fld{margin-bottom:10px}
-.hsc select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:var(--coin);padding:0 10px;background:var(--bg);font-size:15px}
-#retV{margin-top:14px}
-#retV .ix{margin-bottom:12px}
-.it .act .rcom:is(.rcd,.rch){width:auto;min-width:0;flex:none}
-@media (max-width:999px){
- .hs{grid-template-columns:minmax(0,1fr)}
-}
-@media (max-width:899px){
- .ims{grid-template-columns:minmax(0,1fr)}
-}
 @media (max-width:699px){
- #alerts .it{grid-template-columns:minmax(0,1fr)}
- #alerts .it .act{justify-content:flex-start}
- .hst{flex-wrap:wrap;gap:0 10px}
- .imks{grid-template-columns:repeat(2,minmax(0,1fr))}
- .ix li{flex-wrap:wrap}
- .ixo{flex:1 1 150px}
- .ixq{flex-basis:100%;white-space:normal}
- .gf>svg{display:none}
- .cs li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px}
- .cs li.csh{display:none}
- .cs li:nth-child(2){border-top:2px solid var(--ink)}
- .cs small{display:block;font-size:12px;color:var(--mut)}
- .cs li>:first-child{order:-2}
- .cs li>.csr{order:-1;justify-content:flex-end}
- .hsl>li{grid-template-columns:52px minmax(0,1fr);column-gap:32px}
- .hsl>li::before{left:67px}
- .hsl>li::after{left:62px}
- .hsl>li>.cp{margin:0 0 10px;grid-column:2;justify-self:start}
- .hsx{grid-column:1/-1;position:relative;z-index:1;background:#fff}
 }
 /* ---------- Entraînements : la semaine de chaque équipe (site public) ---------- */
 /* ---------- Entraînements : par entraîneur ---------- */
@@ -476,13 +350,6 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 .r-d i{color:var(--club)}
 .r-n i{color:var(--mut)}
 /* ===== Week-end : programme par jour, tuiles à bloc de couleur (22/12/2026) ===== */
-/* Historique : « L'histoire d'un match », ligne de temps */
-:where(body:not(.pub)) .hsg{display:grid;gap:14px;min-width:0}
-:where(body:not(.pub)) #hmBloc .fld select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:var(--coin);padding:0 10px;background:var(--bg);font-size:15px}
-:where(body:not(.pub)) .hml{list-style:none;margin:12px 0;padding:0}
-:where(body:not(.pub)) .hml li{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:14px;padding:0 0 14px;position:relative}
-:where(body:not(.pub)) .hml small{grid-row:span 2;color:var(--mut);border-right:2px solid var(--line)}
-:where(body:not(.pub)) .hml span{font-size:14px;color:var(--mut)}
 /* ===== Site public : un seul haut de page, une seule tuile (maquette 3, décembre 2026) =====
    Téléphone d'abord, ordinateur à partir de 700 px. Classes propres au site public et au studio d'affiches ; l'admin n'en utilise aucune. */
 .pub{--disp:'Oswald','Arial Narrow',sans-serif;--gris:#526275;--bord:14px;--ecart:22px;background:#f4f4f2;font-size:14px;line-height:1.35;padding-bottom:calc(64px + env(safe-area-inset-bottom))}

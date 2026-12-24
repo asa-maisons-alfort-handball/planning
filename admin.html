@@ -21,14 +21,15 @@
 </head>
 <body>
 <section id="login" class="login" hidden>
- <h1>Administration du planning</h1>
- <p>Réservée aux gestionnaires du planning. Colle ici ton jeton d'accès GitHub (il commence par <code>github_pat_</code>). La procédure pour l'obtenir est dans le README du projet.</p>
+ <p class="a-nom">ASA Handball</p>
+ <h1>Planning, espace réservé</h1>
  <form id="loginF">
-  <input type="password" id="tok" autocomplete="off" placeholder="github_pat_…" aria-label="Jeton d'accès GitHub" required>
-  <label><input type="checkbox" id="remember" checked> Se souvenir de moi sur cet appareil</label>
-  <button class="btn pri" type="submit">Se connecter</button>
+  <label class="a-jeton">Jeton d'accès GitHub<input type="password" id="tok" autocomplete="off" placeholder="github_pat_…" required></label>
+  <label class="a-souvenir"><input type="checkbox" id="remember" checked> Se souvenir de moi sur cet appareil</label>
+  <p id="loginMsg" role="status"></p>
+  <button class="btn pri" type="submit" id="loginB">Se connecter</button>
  </form>
- <p class="note" id="loginMsg" role="status"></p>
+ <p class="a-gris">Le jeton commence par github_pat_. La marche à suivre est dans le README du projet.</p>
 </section>
 
 <div id="app" hidden>
@@ -68,27 +69,24 @@
   <div class="a-liens"><a href="./">Voir le site public</a><a href="calendrier.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="affiches.html" target="_blank" rel="noopener">Studio d'affiches</a><a href="#" class="logout">Se déconnecter</a><span data-import></span></div>
  </section>
  <section id="v-accueil" hidden><div class="a-duo"><div id="accL"></div><aside class="a-fiche" id="accF" aria-label="Fiche"></aside></div></section>
- <section id="v-importer" hidden>
-  <div class="ims">
-   <div class="imc" id="im1">
-    <h3 class="imh"><span class="imn" aria-hidden="true">1</span>Exporter</h3>
-    <p>Dans Gesthand, rubrique Compétitions&nbsp;: «&nbsp;Rencontres à venir&nbsp;» et «&nbsp;Rencontres passées&nbsp;». Et «&nbsp;EXPORT AGENDA&nbsp;» pour les dates limites de saisie.</p>
-    <a class="btn" href="https://extraction.gesthand.net/" target="_blank" rel="noopener">Ouvrir Gesthand</a>
-   </div>
-   <div class="imc" id="im2">
-    <h3 class="imh"><span class="imn" aria-hidden="true">2</span>Déposer</h3>
-    <label class="drop" id="drop" for="file"><b>Dépose les fichiers ici</b><span class="note">ou clique pour les choisir (.csv ou .xlsx)</span></label>
+ <section id="v-importer" hidden><div class="a-imp" id="imp">
+  <div class="a-et" id="im1">
+   <h2 class="a-eh"><span class="a-num" aria-hidden="true">1</span><span>Exporter depuis Gesthand</span></h2>
+   <div class="a-ec"><p class="a-gris">« Rencontres à venir », « Rencontres passées » et, si besoin, « EXPORT AGENDA ».</p>
+   <a class="btn" href="https://extraction.gesthand.net/" target="_blank" rel="noopener">Ouvrir Gesthand</a></div>
+  </div>
+  <div class="a-et" id="im2">
+   <h2 class="a-eh"><span class="a-num" aria-hidden="true">2</span><span>Déposer les fichiers</span></h2>
+   <div class="a-ec">
+    <label class="a-drop" id="drop" for="file" tabindex="0"><b class="a-dl">Dépose les fichiers ici</b><span class="a-dl">ou clique pour les choisir</span><b class="a-dt">Choisir les fichiers</b><b class="a-da">Ajouter un fichier</b><b class="a-dr">Lecture des fichiers…</b></label>
     <input id="file" type="file" accept=".csv,.xlsx,.xls,.xlsm" multiple hidden>
-    <ul class="imf" id="imF"></ul>
-   </div>
-   <div class="imc" id="im3">
-    <h3 class="imh"><span class="imn" aria-hidden="true">3</span>Vérifier et publier</h3>
-    <div id="imV" role="status"></div>
+    <ul class="a-kv" id="imF"></ul>
    </div>
   </div>
   <div id="prev"></div>
   <div id="ctl"></div>
- </section>
+  <div class="a-et a-et3" id="im3" role="status"></div>
+ </div></section>
  <section id="v-a-conclure" hidden><div class="a-duo"><div id="ccL"></div><aside class="a-fiche" id="ccF" aria-label="Fiche"></aside></div></section>
  <section id="v-demarches" hidden>
   <div class="a-duo"><div id="demL"></div><aside class="a-fiche" id="demF" aria-label="Fiche"></aside>
@@ -107,7 +105,7 @@
    </form>
   </div></div>
  </section>
- <section id="v-conflits" hidden><div id="conflits"></div></section>
+ <section id="v-conflits" hidden><div class="a-duo"><div id="coL"></div><aside class="a-fiche" id="coF" aria-label="Fiche"></aside></div></section>
  <section id="v-planification" hidden>
   <div id="plSel" class="evsel" role="group" aria-label="Planification"><button type="button" data-pv="semaine" aria-pressed="true">Par week-end</button><button type="button" data-pv="report" aria-pressed="false">Date de report</button></div>
   <div id="pds"><div class="a-duo a-plan"><div id="plN"></div><div id="plL"></div><aside class="a-fiche" id="plF" aria-label="Fiche"></aside></div></div>
@@ -136,38 +134,20 @@
   <div class="bilbar"><label class="fld">Saison<select id="bilS"></select></label><button class="btn pri" id="bilPrint" type="button">Document à imprimer ou enregistrer en PDF</button></div>
   <div id="bil"></div>
  </section>
- <section id="v-historique" hidden>
-  <div class="hs">
-   <div class="hsg">
-   <div class="hsb">
-    <h3 class="hst">Fil des imports<small id="histNow"></small></h3>
-    <ol class="hsl" id="histList"></ol>
-    <button class="btn" id="histPlus" type="button">Voir les imports plus anciens</button>
-   </div>
-   <div class="hsb" id="hmBloc">
-    <h3 class="hst">L'histoire d'un match</h3>
-    <p>Toutes les étapes d'un match, utile face à la COC ou à un club qui conteste.</p>
-    <label class="fld">Match<select id="hmS"></select></label>
-    <div id="hmV" role="status"></div>
-   </div>
-   </div>
-   <div class="hsc">
-    <div class="hsb">
-     <h3 class="hst">Sauvegardes</h3>
-     <div id="histSauv"></div>
-     <p class="note">Le .zip contient les données du site telles qu'elles sont maintenant.</p>
-     <button class="btn" id="saveData" type="button">Télécharger (.zip)</button>
-    </div>
-    <div class="hsb">
-     <h3 class="hst">Revenir en arrière</h3>
-     <p>Remettre les matchs du site dans l'état d'un import précédent, sans toucher à tes réglages (indisponibilités, démarches, conflits résolus…).</p>
-     <label class="fld">Import<select id="retS"></select></label>
-     <button class="btn" id="retVoir" type="button">Voir ce qui changerait</button>
-     <div id="retV" role="status"></div>
-    </div>
-   </div>
+ <section id="v-historique" hidden><div class="a-duo">
+  <div class="a-gauche">
+   <div id="hiL"></div>
+   <section class="a-sec" id="hmBloc">
+    <div class="a-st"><h2>Histoire d'un match</h2></div>
+    <div class="a-bloc a-dans"><select id="hmS" aria-label="Match"></select><div id="hmV" role="status"></div></div>
+   </section>
+   <section class="a-sec">
+    <div class="a-st"><h2>Sauvegardes</h2><button class="btn" id="saveData" type="button">Télécharger (.zip)</button></div>
+    <div id="histSauv"></div>
+   </section>
   </div>
- </section>
+  <aside class="a-fiche" id="hiF" aria-label="Fiche"></aside>
+ </div></section>
  <section id="v-communication" hidden>
   <div class="cms" id="volets" role="group" aria-label="Destinataire"></div>
   <div id="volet-coachs"><div class="cmc" id="coachs"></div></div>

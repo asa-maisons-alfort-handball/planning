@@ -1,6 +1,6 @@
-import { rappelJeton, rappelConges, sauvegardeEnRetard, CONGES, esc } from '../model.js';
+import { rappelJeton, rappelConges, sauvegardeEnRetard, CONGES, esc, maj } from '../model.js';
 import { ICO } from '../ui.js';
-import { JETONS } from './socle.js';
+import { JETONS, bloc, vide } from './socle.js';
 import { nb } from './changements.js';
 import { $, TODAY, S, JETON_EXPIRE, ETAT, SAUVEGARDES, app } from './core.js';
 
@@ -38,10 +38,10 @@ export function rappels(jour = TODAY, expiration = JETON_EXPIRE, conges = CONGES
   return R;
 }
 
-/* ---------- carte « Sauvegardes » de l'onglet Historique ---------- */
+/* ---------- « Sauvegardes » de l'onglet Historique ---------- */
 export function sauvegardes() {
   const depuis = d => Math.round((Date.parse(TODAY) - Date.parse(d)) / 864e5);
   const z = $('#histSauv'); if (!z) return;
-  z.innerHTML = S.SAUV ? `<ul class="imf">${S.SAUV.map(s => { const n = s.date ? depuis(s.date) : null, ok = !sauvegardeEnRetard(TODAY, s.date);
-    return `<li class="${ok ? 'ok' : 'ko'}">${ok ? ICO.ok : '<i></i>'}<b>Sauvegarde ${esc(s.nom)}</b><span>${n === null ? 'jamais signalée' : n <= 0 ? 'aujourd\'hui' : 'il y a ' + nb(n, 'jour')}</span></li>`; }).join('')}</ul>` : '<p class="note">État des sauvegardes automatiques : non lu (hors ligne ?).</p>';
+  z.innerHTML = S.SAUV ? bloc(S.SAUV.map(s => { const n = s.date ? depuis(s.date) : null, ok = !sauvegardeEnRetard(TODAY, s.date);
+    return `<div class="a-lg a-sa ${ok ? 'a-ok' : 'a-verif'}">${ok ? ICO.ok : '<i></i>'}<span>${esc(maj(s.nom.replace('du ', '')))}</span><small>${n === null ? 'jamais signalée' : n <= 0 ? 'aujourd\'hui' : 'il y a ' + nb(n, 'jour')}</small></div>`; }).join('')) : vide('État des sauvegardes automatiques : non lu (hors ligne ?).');
 }

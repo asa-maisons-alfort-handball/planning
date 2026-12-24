@@ -1,5 +1,6 @@
 // Onglet Historique, « L'histoire d'un match » : ses étapes (imports, démarches, créneau décidé) sur une ligne de temps
-import { esc, fds, enrich, histoireMatch, journalEnLigne, quandTxt } from '../model.js';
+import { esc, fd, nomCourt, enrich, histoireMatch, journalEnLigne, quandTxt } from '../model.js';
+import { joli } from './changements.js';
 import { $, S } from './core.js';
 
 let choisi = '';
@@ -9,14 +10,14 @@ export function histoire() {
   // Seuls les matchs qui ont une histoire : un changement noté, une démarche ou un créneau décidé
   const codes = new Set([...evts.map(e => e.code), ...S.DEM.flatMap(d => d.codes || []), ...S.DEC.map(d => d.code)]);
   const L = [...codes].map(c => matchs.get(c)).filter(Boolean).sort((a, b) => (a.team + a.le).localeCompare(b.team + b.le, 'fr', { numeric: true }));
-  sel.innerHTML = '<option value="">Choisir un match</option>' + L.map(m => `<option value="${esc(m.code)}">${esc(`${m.team} ${m.home ? 'contre' : 'à'} ${m.opp}${m.le ? ' · ' + fds(m.le) : ''}`)}</option>`).join('');
+  sel.innerHTML = '<option value="">Choisir un match</option>' + L.map(m => `<option value="${esc(m.code)}">${esc(`${nomCourt(m.team, { seniors: false })} ${m.home ? 'contre' : 'à'} ${m.opp}${m.le ? ' · ' + fd(m.le) : ''}`)}</option>`).join('');
   sel.value = matchs.has(choisi) && codes.has(choisi) ? choisi : '';
   const m = matchs.get(sel.value), z = $('#hmV');
   if (!m) { z.innerHTML = ''; return; }
   const H = histoireMatch(m.code, { evts, demandes: S.DEM, decides: S.DEC });
-  z.innerHTML = `<p><b>${esc(m.team)} ${m.home ? 'contre' : 'à'} ${esc(m.opp)}</b><br><span class="note">${esc(m.comp || '')} · code ${esc(m.code)} · aujourd'hui : ${esc(quandTxt(m))}</span></p>
-  ${H.length ? `<ol class="hml">${H.map(x => `<li><small>${esc(fds(x.at))}</small><b>${esc(x.titre)}</b><span>${x.avant ? `<s>${esc(x.avant)}</s> → ` : ''}${esc(x.detail)}</span></li>`).join('')}</ol>` : '<p class="note">Aucune étape notée pour ce match.</p>'}
-  <p class="note">Reconstituée à partir de vos imports (depuis le 7 décembre) et de vos démarches. La date d'une étape d'import est celle de l'import.</p>`;
+  const t = x => esc(joli(x, m.le || x.at));
+  z.innerHTML = `${H.length ? `<ol class="a-hm">${H.map(x => `<li><small>${esc(fd(x.at))}</small><span><b>${esc(x.titre)}</b> : ${x.avant ? `<s>${t(x.avant)}</s> → ` : ''}${t(x.detail)}</span></li>`).join('')}</ol>` : '<p class="a-gris">Aucune étape notée pour ce match.</p>'}
+  <p class="a-gris">${esc([m.comp, m.code].filter(Boolean).join(' · '))} · aujourd'hui : ${t(quandTxt(m))}</p>`;
 }
 $('#hmS').addEventListener('change', () => { choisi = $('#hmS').value; histoire(); });
 // Depuis une démarche : « Histoire » ouvre l'onglet sur ce match
