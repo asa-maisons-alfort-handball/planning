@@ -1,6 +1,8 @@
 import { withExt, enrich, analyse, today } from './model.js';
+import { demarrerSocle, fermerPanneau, bloque, debloque, RECHARGER, JETONS } from './admin/socle.js';
+import { cadre, etatPage } from './admin/cadre.js';
 import { $, TODAY, S, app, say, gh, readJson, Q, net, local, unreachable, DATA, head, BRANCH } from './admin/core.js';
-import { figs, alertes } from './admin/alertes.js';
+import { alertes } from './admin/alertes.js';
 import { palais } from './admin/palais.js';
 import { reports } from './admin/reports.js';
 import { entrainements } from './admin/entrainements.js';
@@ -16,6 +18,8 @@ import { accueil } from './admin/accueil.js';
 import './admin/sauvegarde.js';
 import { banner } from './admin/hors-ligne.js';
 
+demarrerSocle();
+
 /* ---------- connexion ---------- */
 const store = { get() { try { return localStorage.getItem('asa-admin-token'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('asa-admin-token', v) : localStorage.removeItem('asa-admin-token'); } catch { } } };
 async function login(tok, remember) {
@@ -30,8 +34,8 @@ async function login(tok, remember) {
     net.off = true;
   }
   if (remember) store.set(tok);
-  if (/^ghp_/.test(tok)) setTimeout(() => say('Ce jeton est un jeton « classique » qui ouvre tous les dépôts du compte : mieux vaut un jeton « fine-grained » limité au dépôt planning, avec une date d\'expiration.'), 1500);
-  $('#login').hidden = true; $('#app').hidden = false; centrerOnglet();
+  if (/^ghp_/.test(tok)) setTimeout(() => bloque('Ce jeton ouvre tous les dépôts du compte.', 'Mieux vaut un jeton « fine-grained » limité au dépôt planning, avec une date d\'expiration.', { b: JETONS, orange: true, reste: true }), 1500);
+  $('#login').hidden = true; $('#app').hidden = false;
   await load();
 }
 $('#loginF').addEventListener('submit', async e => {
@@ -42,7 +46,7 @@ $('#loginF').addEventListener('submit', async e => {
 document.querySelectorAll('.logout').forEach(b => b.addEventListener('click', e => { e.preventDefault(); store.set(null); S.TOKEN = null; location.hash = ''; location.reload(); }));
 
 async function load() {
-  say('Chargement des données…');
+  $('#etat').textContent = 'Chargement des données…';
   // version de main lue en premier : les fichiers sont lus à cette version précise (voir head dans core.js)
   head.sha = null;
   if (!local()) { try { head.sha = (await gh('/git/ref/heads/' + BRANCH)).object.sha; } catch (e) { if (!unreachable(e)) throw e; net.off = true; } }
@@ -56,26 +60,37 @@ async function load() {
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); S.EXT = r.ok ? await r.json() : {}; } catch { S.EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); S.ENT = r.ok ? await r.json() : null; } catch { S.ENT = null; }
-  say(''); render();
+  render();
   if (!local()) lireSauvegardes(); // sans attendre : l'admin ne dépend pas de cette lecture
 }
 
-function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT, S.DEC); figs(); alertes(); palais(); reports(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); histoire(); bilanAdmin(); importer(); accueil(); }
-app.render = render; app.reload = load; app.accueil = accueil;
+function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT, S.DEC); alertes(); palais(); reports(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); histoire(); bilanAdmin(); importer(); accueil(); cadre(); $('#app').dataset.pret = '1'; }
+app.render = render; app.reload = load; app.accueil = () => { accueil(); etatPage(); };
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets
 document.addEventListener('click', async e => {
-  const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'Copié'; } catch { cp.textContent = 'Copie refusée'; } return; }
+  const cp = e.target.closest('[data-copy]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); say('Copié.'); } catch { bloque('Copie refusée par le navigateur.', 'Sélectionne le texte et copie-le à la main.'); } return; }
 });
 
-const VIEWS = ['accueil', 'importer', 'a-conclure', 'demarches', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'bilan', 'historique'];
+const VIEWS = ['accueil', 'a-conclure', 'planification', 'demarches', 'importer', 'conflits', 'entrainements', 'indispos', 'communication', 'bilan', 'historique', 'plus'];
+const BARRE = VIEWS.slice(0, 4); // barre du bas (téléphone et tablette) ; les sept autres onglets sont dans « Plus »
+const ANCIENS = { '#a-traiter': '#a-conclure', '#demandes': '#demarches', '#message': '#communication', '#palais': '#planification' };
 let vuePrec = null;
-function route() { if (location.hash === '#a-traiter') history.replaceState(null, '', '#a-conclure'); if (location.hash === '#demandes') history.replaceState(null, '', '#demarches'); if (location.hash === '#message') history.replaceState(null, '', '#communication'); if (location.hash === '#palais') history.replaceState(null, '', '#planification'); const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil'; if (vuePrec !== null && v !== vuePrec) window.scrollTo(0, 0); vuePrec = v; /* nouvel onglet : retour en haut de page */ for (const x of VIEWS) $('#v-' + x).hidden = x !== v; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.v === v ? 'page' : 'false')); const vt = $('#vt'), ta = document.querySelector('.tab[data-v="' + v + '"]'); if (vt && ta) vt.textContent = ta.firstChild.textContent; centrerOnglet(); }
-// téléphone : la barre d'onglets défile ; l'onglet actif y est centré (aussi à l'ouverture, une fois l'admin affichée)
-function centrerOnglet() { const ta = document.querySelector('.tab[aria-current="page"]'), nav = ta && ta.parentElement; if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += ta.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - ta.offsetWidth) / 2; }
+function route() {
+  if (ANCIENS[location.hash]) history.replaceState(null, '', ANCIENS[location.hash]);
+  const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'accueil';
+  fermerPanneau();
+  if (vuePrec !== null && v !== vuePrec) { window.scrollTo(0, 0); debloque(); } // nouvel onglet : retour en haut de page
+  vuePrec = v;
+  for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
+  const marque = (sel, a) => document.querySelectorAll(sel + ' [data-v]').forEach(t => { if (t.dataset.v === a) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  marque('.a-menu', v); marque('.a-barre', BARRE.includes(v) ? v : 'plus');
+  const o = document.querySelector('.a-menu [data-v="' + v + '"] span'); $('#vt').textContent = o ? o.textContent : 'Plus';
+  etatPage(v);
+}
 window.addEventListener('hashchange', route); route();
 // page restée ouverte au-delà de minuit : conflits et propositions sont calculés avec la date du chargement
-const jour = () => { if (today() !== TODAY && !$('#app').hidden) say('La date a changé depuis l\'ouverture de la page : recharge-la pour mettre à jour les conflits et les créneaux proposés.'); };
+const jour = () => { if (today() !== TODAY && !$('#app').hidden) bloque('La date a changé depuis l\'ouverture de la page.', 'Recharge-la pour mettre à jour les conflits et les créneaux proposés.', { b: RECHARGER, orange: true, reste: true }); };
 addEventListener('focus', jour); document.addEventListener('visibilitychange', () => { if (!document.hidden) jour(); });
 
 (async () => {

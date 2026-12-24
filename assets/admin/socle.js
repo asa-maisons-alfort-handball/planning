@@ -1,0 +1,116 @@
+// Socle de l'admin (décembre 2026) : ligne, signal, fiche, panneau du bas, messages. Un seul modèle pour tous les onglets, style dans assets/admin.css.
+// Aucun accès à la page au chargement : les textes HTML sont testables, le reste démarre avec demarrerSocle().
+import { esc, fd, hm, maj, nomCourt, pictoSvg, wkLabel } from '../model.js';
+import { chip } from '../ui.js';
+
+const $ = s => document.querySelector(s);
+const TR = (d, t = 18, e = 2) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const COCHE = TR('M5 12.5l4.5 4.5L19 7.5', 18, 3), CHEVRON = TR('M9 5l7 7-7 7', 16), CROIX = TR('M6 6l12 12M18 6L6 18', 22);
+
+/* ---------- lignes ----------
+   attr : attributs du bouton, déjà échappés (ex. data-sel="WAGTVXK"). choisi : ligne dont la fiche est affichée. */
+const NIV = ['verif', 'urgent', 'fait', 'info'];
+// Signal : rien quand tout va bien ; verif = orange, urgent = rouge, fait = vert, info = gris (texte seul, pour une échéance)
+export const signal = (niveau, texte) => !niveau || !texte ? '' : `<span class="a-sig a-${NIV.includes(niveau) ? niveau : 'info'}">${esc(texte)}</span>`;
+const lieu = m => `<span class="a-pic ${m.home ? 'a-dom' : 'a-ext'}" role="img" aria-label="${m.home ? 'à domicile' : 'à l\'extérieur'}">${pictoSvg(m.home, 20)}</span>`;
+const equipe = m => chip(m.k, m.team, nomCourt(m.team, { seniors: false }));
+// Date et heure d'un match : celles de Gesthand, ou un créneau { le, h } proposé ou décidé ; sinon le week-end
+const quand = (m, cr) => cr ? [fd(cr.le), cr.h] : m.dated ? [fd(m.le), hm(m.t)] : [m.wk ? wkLabel(m.wk).big : 'Sans date', ''];
+const bouton = (cl, dedans, { attr = '', choisi = false, href = '' } = {}) => href
+  ? `<a class="a-lg ${cl}" href="${esc(href)}"${attr ? ' ' + attr : ''}>${dedans}</a>`
+  : `<button type="button" class="a-lg ${cl}"${choisi ? ' aria-current="true"' : ''}${attr ? ' ' + attr : ''}>${dedans}</button>`;
+// Ligne de match, partout dans cet ordre : équipe, date · heure, maison ou bus, adversaire, signal
+export function ligneMatch(m, { creneau = null, sig = '', ...o } = {}) {
+  const [d, h] = quand(m, creneau);
+  return bouton('a-lm', `${equipe(m)}<span class="a-qd"><b>${esc(d)}</b>${h ? ' · ' + esc(h) : ''}</span>${lieu(m)}<span class="a-adv">${esc(m.opp)}</span>${sig}`, o);
+}
+// Toute autre ligne : texte, précision en gris, signal ou échéance à droite, flèche si elle mène ailleurs
+export const ligne = ({ texte, detail = '', sig = '', fleche = false, fort = false, ...o }) => bouton('a-lt', `<span class="a-tx">${fort ? `<b>${esc(texte)}</b>` : esc(texte)}${detail ? ` <small>${esc(detail)}</small>` : ''}</span>${sig}${fleche ? `<i class="a-fl">${CHEVRON}</i>` : ''}`, o);
+// Échéance repliée de « Plus tard »
+export const repli = (titre, detail, lignes, ouvert = false) => `<details class="a-rp"${ouvert ? ' open' : ''}><summary><b>${esc(titre)}</b><small>${esc(detail)}</small><i class="a-fl">${CHEVRON}</i></summary>${lignes}</details>`;
+export const bloc = (lignes, cl = '') => `<div class="a-bloc${cl ? ' ' + cl : ''}">${lignes}</div>`;
+export const section = (titre, corps, action = '') => `<section class="a-sec"><div class="a-st"><h2>${esc(titre)}</h2>${action}</div>${corps}</section>`;
+// Bloc vide : en vert si c'est une bonne nouvelle, en gris sinon
+export const vide = (texte, bonne = false) => `<div class="a-bloc a-vide${bonne ? ' a-ok' : ''}">${bonne ? COCHE : ''}${esc(texte)}</div>`;
+
+/* ---------- fiche ----------
+   Partout dans cet ordre : équipe, date et heure, adversaire, ce qui est à vérifier, boutons, autres créneaux, date limite, compétition et code.
+   Le premier bouton est l'action conseillée : c'est le seul en noir. */
+export const btn = (b, principal = false) => b.href
+  ? `<a class="btn${principal ? ' pri' : ''}" href="${esc(b.href)}"${b.attr ? ' ' + b.attr : ''}>${esc(b.t)}</a>`
+  : `<button class="btn${principal ? ' pri' : ''}" type="button"${b.attr ? ' ' + b.attr : ''}>${esc(b.t)}</button>`;
+export function ficheHtml({ m = null, creneau = null, titre = '', etat = '', points = [], texte = '', boutons = [], autres = [], limite = '', pied = '', corps = '' }) {
+  const [d, h] = m ? quand(m, creneau) : [];
+  const verif = points.length > 1 ? `<ul class="a-verif">${points.map(p => `<li>${esc(maj(p))}</li>`).join('')}</ul>` : points.length ? `<p class="a-verif">${esc(maj(points[0]))}</p>` : '';
+  return `<div class="a-ft">${m ? equipe(m) : ''}<h2>${m ? esc(d + (h ? ' à ' + h : '')) : esc(titre)}</h2></div>${m ? `<p class="a-fa">${lieu(m)}${m.home ? 'contre' : 'à'} ${esc(m.opp)}</p>` : ''}${etat ? `<p class="a-fe">${etat}</p>` : ''}${verif}${texte ? `<p>${esc(texte)}</p>` : ''}${corps}`
+    + (boutons.length ? `<div class="a-bts">${boutons.map((b, i) => btn(b, !i)).join('')}</div>` : '')
+    + (autres.length ? `<h3>Autres créneaux</h3><div class="a-cr">${autres.map(b => btn(b)).join('')}</div>` : '')
+    + (limite || pied ? `<div class="a-pied">${limite ? `<p>${esc(limite)}</p>` : ''}${pied ? `<p>${esc(pied)}</p>` : ''}</div>` : '');
+}
+
+/* ---------- panneau du bas (téléphone) ----------
+   Fiche : <aside class="a-fiche"> placé à droite de la liste (.a-duo), dans admin.html ou créé une seule fois : l'onglet réécrit son contenu, jamais l'élément.
+   Sur téléphone, montrerFiche() le déplace dans le <dialog> du bas ; à la fermeture, il reprend sa place. Même chose pour un formulaire avec ouvrirPanneau(). */
+export const telephone = () => matchMedia('(max-width:699px)').matches;
+let P = null; // { el, repere, ferme } : élément montré dans le panneau, sa place d'origine, rappel à la fermeture
+export function ouvrirPanneau(el, { titre = 'Détail', ferme = null } = {}) {
+  const d = $('#panneau');
+  if (P && P.el === el) { d.scrollTop = 0; return; }
+  fermerPanneau();
+  const repere = document.createComment('panneau'); el.before(repere);
+  P = { el, repere, ferme };
+  $('#panC').append(el); d.setAttribute('aria-label', titre);
+  $('#panM').append($('#bloc'), $('#msg')); // les messages restent lisibles par-dessus le fond grisé
+  d.showModal(); d.scrollTop = 0;
+}
+export function fermerPanneau() { const d = $('#panneau'); if (d && d.open) d.close(); rendre(); }
+// remet tout en place ; appelée aussi par l'évènement « close » (Échap, bouton Retour d'Android)
+function rendre() {
+  if (!P) return; const { el, repere, ferme } = P; P = null;
+  if (repere.isConnected) repere.replaceWith(el); else el.remove();
+  $('#mesH').append($('#bloc')); document.body.append($('#msg'));
+  if (ferme) ferme();
+}
+export function montrerFiche(el, titre) { if (telephone()) ouvrirPanneau(el, { titre }); }
+
+/* ---------- messages ----------
+   say : ce qui est fait, en bas pendant quelques secondes. bloque : ce qui bloque ou attend, en haut avec son bouton. */
+let minuteur = 0, RESTE = false;
+export function say(t) {
+  const m = $('#msg'); clearTimeout(minuteur);
+  m.innerHTML = t ? COCHE + '<span>' + esc(t) + '</span>' : ''; m.classList.toggle('on', !!t);
+  debloque();
+  if (t) minuteur = setTimeout(() => { m.classList.remove('on'); m.textContent = ''; }, Math.min(12000, 3000 + 55 * t.length));
+}
+export const RECHARGER = { t: 'Recharger la page', attr: 'data-recharger="1"', pri: true };
+export const JETONS = { t: 'Page des jetons GitHub', href: 'https://github.com/settings/personal-access-tokens', attr: 'target="_blank" rel="noopener"' };
+// reste : le message survit au changement d'onglet et aux enregistrements suivants
+export function bloque(titre, texte = '', { b = null, orange = false, reste = false } = {}) {
+  const m = $('#msg'); clearTimeout(minuteur); m.classList.remove('on'); m.textContent = '';
+  const z = $('#bloc'); RESTE = reste;
+  z.innerHTML = `<div class="a-mes${orange ? '' : ' a-rouge'}"><p><b>${esc(titre)}</b> ${esc(texte)}</p>${b ? btn(b, !!b.pri) : ''}</div>`;
+  if (P) $('#panneau').scrollTop = 0; else if (z.getBoundingClientRect().top < 0) scrollTo(0, 0);
+}
+export function debloque() { const z = $('#bloc'); if (z && !RESTE) z.innerHTML = ''; }
+
+/* ---------- bouton en cours : « Enregistrement… », grisé ---------- */
+let CLIC = null; // dernier bouton touché
+export function enCours(texte = 'Enregistrement…') {
+  const b = CLIC && Date.now() - CLIC.at < 1000 && CLIC.b.isConnected ? CLIC.b : null; CLIC = null;
+  if (!b || b.disabled) return () => { };
+  const h = b.innerHTML; b.disabled = true; b.textContent = texte;
+  return () => { if (b.textContent !== texte) return; b.disabled = false; b.innerHTML = h; if (b.isConnected && document.activeElement === document.body) b.focus({ preventScroll: true }); };
+}
+
+export function demarrerSocle() {
+  const d = $('#panneau');
+  $('#panX').innerHTML = CROIX;
+  $('#panX').addEventListener('click', fermerPanneau);
+  d.addEventListener('close', rendre);
+  // fond grisé : clic en dehors du cadre
+  d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) fermerPanneau(); });
+  // écran agrandi ou tourné : la fiche reprend sa place à droite
+  matchMedia('(max-width:699px)').addEventListener('change', e => { if (!e.matches) fermerPanneau(); });
+  document.addEventListener('click', e => { const b = e.target.closest('button.btn,button.cp'); CLIC = b ? { b, at: Date.now() } : null; if (e.target.closest('[data-recharger]')) location.reload(); }, true);
+  document.addEventListener('change', () => { CLIC = null; }, true);
+}

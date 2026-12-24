@@ -60,7 +60,7 @@ Les indisponibilités du Palais des Sports se gèrent depuis la page d'administr
 
 Organisation détaillée du code, règles et méthode de vérification : `CLAUDE.md`.
 
-- `index.html`, `admin.html` et `assets/` : les pages, sans dépendance à installer. Tout le style est dans `assets/style.css` ; la logique dans `assets/model.js` et les modules qu'il réexporte.
+- `index.html`, `admin.html` et `assets/` : les pages, sans dépendance à installer. Le style est dans `assets/style.css` (et `assets/admin.css` pour l'administration seulement) ; la logique dans `assets/model.js` et les modules qu'il réexporte.
 - `data/planning.json` : les rencontres à venir et passées, écrites par la page d'administration.
 - `data/changes.json` : les changements du dernier import (message WhatsApp).
 - `data/bilans.json` : l'archive des saisons de l'onglet « Bilan » (matchs à domicile joués, indisponibilités, démarches), complétée à chaque import et enregistrement. Indisponibilités et démarches sont gardées jusqu'au 31 juillet.

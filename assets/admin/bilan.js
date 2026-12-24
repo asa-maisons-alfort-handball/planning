@@ -1,5 +1,5 @@
 import { esc, maj, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArchive, prochains, monOf, nomCourt, shade, acc, catEquipe } from '../model.js';
-import { $, TODAY, S, say } from './core.js';
+import { $, TODAY, S, bloque } from './core.js';
 import { chip } from '../ui.js';
 import { nb } from './changements.js';
 
@@ -72,6 +72,6 @@ export function bilanAdmin() {
 }
 $('#bilS').addEventListener('change', e => { choix = e.target.value; bilanAdmin(); });
 $('#bilPrint').addEventListener('click', () => {
-  const w = window.open('', '_blank'); if (!w) { say('Le navigateur a bloqué la fenêtre : autorise-la puis recommence.'); return; }
+  const w = window.open('', '_blank'); if (!w) { bloque('Fenêtre bloquée.', 'Le navigateur l\'a refusée : autorise les fenêtres de ce site, puis recommence.', { orange: true }); return; }
   w.document.write(documentHtml(choix)); w.document.close(); setTimeout(() => w.print(), 500);
 });

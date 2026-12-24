@@ -2,7 +2,8 @@ import { keepPlaces, majLimites, enrich, esc, hm, mn, pad, diff, cleanCode, cumu
 import { JOURS_CHANGEMENTS, DISPARUS_MAX } from '../reglages.js';
 import { chip, ICO } from '../ui.js';
 import { lignes, lignesPerdus, etat, nb } from './changements.js';
-import { $, S, TODAY, app, say, commit, local, avecBilan, stOut, saveSettings } from './core.js';
+import { pastille } from './cadre.js';
+import { $, S, TODAY, app, say, echec, commit, local, avecBilan, stOut, saveSettings } from './core.js';
 
 /* ---------- import ---------- */
 let XL = null;
@@ -129,7 +130,7 @@ const RS = { conforme: ['ixf', 'conforme'], ecart: ['ixm', 'à vérifier'], atte
 function controle() {
   const neuf = !!P && !!P.planning && P.perdus.length <= DISPARUS_MAX; // import arrêté : on compare au planning en ligne
   const L = controleSaisie(S.DEC, neuf ? P.planning : S.ST), ko = L.filter(d => d.st === 'ecart' || d.st === 'absent').length;
-  $('#nIm').textContent = ko || '';
+  pastille('importer', ko);
   $('#ctl').innerHTML = L.length ? `<div class="imb"><h3>Contrôle après saisie</h3><p class="note">Le créneau noté « Décidé » dans À conclure, comparé à ${neuf ? 'ce que Gesthand renvoie dans les fichiers déposés' : 'ce que Gesthand contenait au dernier import'}.${ko ? ' En cas d\'écart, corrige la saisie dans Gesthand ; si c\'est Gesthand qui a raison, « Garder Gesthand ».' : ''}</p>
    <ul class="cs"><li class="csh"><span>Équipe</span><span>Décidé</span><span>Lu dans Gesthand</span><span>Résultat</span></li>${L.map(d => `<li><span>${(m => m ? chip(m.k, m.team, nomCourt(m.team)) : esc(d.code))(d.m || S.UP.find(m => m.code === d.code))}</span><span><small>Décidé</small>${fds(d.le)} à ${esc(d.h)}</span><span><small>Gesthand</small>${!d.m ? 'absent de l\'export' : d.st === 'attente' ? 'sans date' : d.st === 'ecart' ? '<b>' + etat(d.m) + '</b>' : etat(d.m)}</span><span class="csr"><span class="ixt ${RS[d.st][0]}">${RS[d.st][1]}</span>${d.st === 'ecart' || d.st === 'absent' ? `<button class="cp" data-decno="${esc(d.code)}">${d.st === 'ecart' ? 'Garder Gesthand' : 'Retirer'}</button>` : ''}</span></li>`).join('')}</ul></div>` : '';
 }
@@ -155,7 +156,7 @@ async function publish() {
     info = (r === 'queued' ? '<p><b>Enregistré sur cet appareil.</b> Pas de connexion avec GitHub : le site public n\'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue.</p>'
       : '<p><b>Publié.</b> Le site et les agendas seront à jour d\'ici une à deux minutes.</p>') + '<p>Les messages pour les coachs sont prêts.</p><div class="acts"><a class="btn pri" href="#communication">Voir le message</a></div>';
     app.render();
-  } catch (err) { rate(); say(err.status === 409 ? err.message : err.status ? 'Publication refusée par GitHub (' + err.message + '). Vérifie que ton jeton n\'a pas expiré.' : 'Enregistrement impossible (' + err.message + ').'); }
+  } catch (err) { rate(); echec(err, 'Publication impossible.'); }
 }
 const drop = $('#drop');
 $('#file').addEventListener('change', e => { onFiles([...e.target.files]); e.target.value = ''; });

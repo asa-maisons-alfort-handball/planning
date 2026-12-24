@@ -1,17 +1,9 @@
 import { aContacter, esc, add, limiteSaisie, fd, fds, hm, nomCourt, DEM_TY, DEM_ST } from '../model.js';
 import { chip, ha } from '../ui.js';
-import { $, TODAY, S, app, say, saveSettings, pretOf, sansPret } from './core.js';
+import { $, TODAY, S, app, bloque, saveSettings, pretOf, sansPret } from './core.js';
 import { demDe } from './demandes.js';
 import { questionCoach, coachsDe, lienWa, jourMois } from './messages.js';
 
-export function figs() {
-  const A = S.AN.A, C = conflitsOuverts(), nX = Object.values(C).reduce((n, l) => n + l.length, 0);
-  $('#figs').innerHTML = `<div class="fig1 ${A.todo.length ? 'hot' : ''}"><b>${A.todo.length}</b><span>matchs à domicile<br class="dbr"> à conclure</span></div>
-  <div class="fig1 ${nX ? 'hot' : ''}"><b>${nX}</b><span>conflits<br class="dbr"> (salles, horaires, entraîneurs)</span></div>
-  <div class="fig1"><b>${A.wait.length}</b><span>déplacements en attente<br class="dbr"> de l'adversaire</span></div>`;
-  $('#nAl').textContent = A.todo.length || ''; $('#nCf').textContent = nX || '';
-  const whoT = S.ST.importedAt ? 'Dernier import : ' + new Date(S.ST.importedAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : 'Aucun import pour l\'instant'; document.querySelectorAll('#who,.who2').forEach(e => { e.textContent = whoT; });
-}
 /* ---------- À conclure : une colonne par date limite de saisie, la plus proche d'abord ---------- */
 let TOUT = false; // colonnes au-delà des trois premières
 const COLS = 3;
@@ -58,6 +50,7 @@ export function alertes() {
 }
 // Conflits ouverts (hors ceux déclarés résolus). La clé change si le match change de date ou d'heure : un nouveau conflit réapparaît alors.
 const CT = { coach: 'Contrainte d\'entraîneur', clash: 'Chevauchement au Palais', ind: 'Palais indisponible', jui: 'Juilliottes sans créneau prêté', rule: 'Horaire hors règlement', plage: 'Hors des plages du Palais' };
+export const conflitsN = C => Object.values(C).reduce((n, l) => n + l.length, 0);
 export function conflitsOuverts() {
   const A = S.AN.A, who = m => `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp} · ${fds(m.le)} ${hm(m.t)}`, k = (ty, m, ...x) => [ty, m.code, m.le, m.t, ...x].join('|');
   const mk = (ty, m, extra, x = '', more = '') => ({ ty, m, extra, k: k(ty, m, x), desc: who(m) + more });
@@ -89,7 +82,7 @@ document.addEventListener('click', e => {
     act.querySelector('input').focus();
   } else if (t.dataset.decok) {
     const [le, h] = [...t.closest('.act').querySelectorAll('input')].map(i => i.value);
-    if (!le || !h) { say('Indique la date et l\'heure décidées.'); return; }
+    if (!le || !h) { bloque('Il manque la date ou l\'heure.', 'Indique les deux, puis valide.', { orange: true }); return; }
     saveSettings({ DEC: S.DEC.filter(d => d.code !== t.dataset.decok).concat([{ code: t.dataset.decok, le, h, at: TODAY }]) }, 'Créneau décidé', 'Créneau noté. Il reste à le saisir dans Gesthand ; le prochain import vérifiera la saisie.');
   } else saveSettings({ DEC: S.DEC.filter(d => d.code !== t.dataset.decno) }, 'Créneau décidé retiré', 'Créneau retiré du contrôle.');
 });

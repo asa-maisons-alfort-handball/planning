@@ -56,22 +56,20 @@ with sync_playwright() as p:
                           ('match-provisoire', 'index.html#match=' + code([m for m in P['up'] if not m['le'] and 'MAISONS' in m['rec']])), ('saison', 'index.html#saison'), ('resultats', 'index.html#resultats'), ('affiches', 'affiches.html')]:
             pg.goto('about:blank'); pg.goto(BASE + page); pg.wait_for_timeout(900)
             pg.screenshot(path=f'{out}/pub-{nom}-{w}.png', full_page=True)
-        for v in ['accueil', 'importer', 'a-conclure', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'historique', 'demarches', 'bilan']:
-            pg.goto(BASE + 'admin.html#' + v); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
+        for v in ['accueil', 'importer', 'a-conclure', 'conflits', 'planification', 'entrainements', 'indispos', 'communication', 'historique', 'demarches', 'bilan', 'plus']:
+            pg.goto(BASE + 'admin.html#' + v); pg.wait_for_selector('#app[data-pret]', state='attached'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{out}/adm-{v}-{w}.png', full_page=True)
             report[f'adm-{v}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
         for ev in ['jour', 'salle', 'coach', 'globale']:
             pg.evaluate(f"localStorage.setItem('asa-admin-vue-entr','{ev}')")
-            pg.goto(BASE + 'admin.html#entrainements'); pg.reload(); pg.wait_for_selector('#figs .fig1', state='attached'); pg.wait_for_timeout(300)
+            pg.goto(BASE + 'admin.html#entrainements'); pg.reload(); pg.wait_for_selector('#app[data-pret]', state='attached'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{out}/adm-entr-{ev}-{w}.png', full_page=True)
             report[f'adm-entr-{ev}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
         pg.evaluate("localStorage.removeItem('asa-admin-vue-entr')")
-        pg.goto(BASE + 'admin.html#planification'); pg.reload(); pg.wait_for_selector('#figs .fig1', state='attached'); pg.click('#plSel [data-pv=report]')
+        pg.goto(BASE + 'admin.html#planification'); pg.reload(); pg.wait_for_selector('#app[data-pret]', state='attached'); pg.click('#plSel [data-pv=report]')
         pg.select_option('#repM', index=3); pg.wait_for_timeout(300)
         pg.screenshot(path=f'{out}/adm-report-{w}.png', full_page=True)
         report[f'adm-report-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
-        tabs = pg.evaluate("(()=>{const n=document.querySelector('nav.tabs');return n?[n.scrollWidth,n.clientWidth]:null})()")
-        report[f'adm-tabs-{w}'] = tabs
         report[f'errors-{w}'] = errs
         ctx.close()
     b.close()

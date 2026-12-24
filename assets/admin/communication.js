@@ -1,6 +1,6 @@
 import { withExt, esc, fd, hm, dow, nomCourt } from '../model.js';
 import { REGLAGES, destinatairesCoachs, nouveautes, texteCoach, masquees, marquerEnvoye, etatEnvoye, prenoms, lienWa } from './messages.js';
-import { $, TODAY, S, say, saveSettings, atJ, SITE } from './core.js';
+import { $, TODAY, S, say, bloque, saveSettings, atJ, SITE } from './core.js';
 
 /* ---------- Planning pour la mairie (envoi hebdomadaire) ----------
    Matchs à domicile au Palais des Sports et aux Juilliottes. Les matchs ajoutés ou modifiés depuis le dernier envoi sont en rouge
@@ -39,7 +39,7 @@ export function destinataires() {
     el.innerHTML = `<p class="dest"><b>À :</b> <span class="da">${esc(d.a.join('; '))}</span> <button class="cp" type="button" data-copy="${esc(d.a.join('; '))}">Copier</button><br><b>Cc :</b> <span class="dc">${esc(ccClub.get() || '—')}</span> <button class="cp" type="button" data-ccb="${id}">Copier</button><br><label class="dl">Cc du club, facultatif (gardé dans ce navigateur) <input class="ccin" type="text" value="${esc(ccClub.get())}" placeholder="adresses séparées par des points-virgules"></label></p>`; }
 }
 document.addEventListener('input', e => { if (!e.target.classList.contains('ccin')) return; ccClub.set(e.target.value.trim()); document.querySelectorAll('.ccin').forEach(i => { if (i !== e.target) i.value = e.target.value; }); document.querySelectorAll('.dest .dc').forEach(x => { x.textContent = e.target.value.trim() || '—'; }); });
-document.addEventListener('click', async e => { const b = e.target.closest('[data-ccb]'); if (!b) return; const d = DEST[b.dataset.ccb], t = [...d.cc, ...(ccClub.get() ? [ccClub.get()] : [])].join('; '); try { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; } catch { b.textContent = 'Copie refusée'; } });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-ccb]'); if (!b) return; const d = DEST[b.dataset.ccb], t = [...d.cc, ...(ccClub.get() ? [ccClub.get()] : [])].join('; '); try { await navigator.clipboard.writeText(t); say('Copié.'); } catch { bloque('Copie refusée par le navigateur.', 'Sélectionne le texte et copie-le à la main.'); } });
 export function mairie() {
   const el = $('#mairieInfo'); if (!el) return;
   const E = mairieEtat(), n = E.ajoutes.length + E.modifies.length + E.retires.length;
@@ -50,7 +50,7 @@ export function mairie() {
   $('#mairieMail').textContent = t; $('#mairieCopy').dataset.copy = t;
 }
 document.addEventListener('click', async e => {
-  if (e.target.id === 'mairiePrint') { const w = window.open('', '_blank'); if (!w) { say('Le navigateur a bloqué la fenêtre : autorise-la puis recommence.'); return; } w.document.write(mairieHtml(mairieEtat())); w.document.close(); setTimeout(() => w.print(), 500); }
+  if (e.target.id === 'mairiePrint') { const w = window.open('', '_blank'); if (!w) { bloque('Fenêtre bloquée.', 'Le navigateur l\'a refusée : autorise les fenêtres de ce site, puis recommence.', { orange: true }); return; } w.document.write(mairieHtml(mairieEtat())); w.document.close(); setTimeout(() => w.print(), 500); }
   if (e.target.id === 'mairieDone') {
     const L = mairieMatchs(), snap = { le: TODAY, m: Object.fromEntries(L.map(m => [m.code, { k: cleM(m), team: m.team, opp: m.opp }])) };
     await saveSettings({ MAIR: snap }, 'Calendrier envoyé à la mairie (' + TODAY + ')', 'Enregistré : les prochains changements seront comptés à partir d\'aujourd\'hui.');

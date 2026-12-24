@@ -11,6 +11,8 @@ const codesOf = v => [...new Set(String(v || '').toUpperCase().split(/[\s,;]+/).
 const avant = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)|^sem\. \d{4}-(\d\d)/); return !m ? 'inconnu' : (m[1] ? fds(m[1]) + ' ' + m[2] : 'semaine ' + m[3] + ', non fixé') + (/dom\.$/.test(s) ? ', à domicile' : ', à l\'extérieur'); };
 // demandes qui attendent une action : relance due, ou match modifié dans Gesthand
 export const demAFaire = () => S.DEM.filter(d => demEnCours(d) && (d.st === 'envoyer' || aRelancer(d, TODAY) || demChange(d, S.UP).length));
+// tout ce qui est à traiter maintenant : ces démarches, et les demandes des Juilliottes à envoyer sans attendre (la mairie veut un mois de délai)
+export const demMaintenant = () => demAFaire().length + groupees().filter(w => add(w.jours[0].d, -30) <= TODAY).length;
 export const demDe = code => S.DEM.find(d => demEnCours(d) && (d.codes || []).includes(code));
 
 // « envoyée il y a 10 jours », « relancée hier »
@@ -40,7 +42,6 @@ export function demandes() {
   // à traiter d'abord, puis la plus ancienne sans nouvelles
   ouv.sort((a, b) => (af.includes(b) - af.includes(a)) || dernierContact(a).localeCompare(dernierContact(b)));
   fin.sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
-  $('#nDm').textContent = af.length || '';
   const de = st => ouv.filter(d => d.st === st).map(carte);
   const cols = [['envoyer', 'À envoyer', [...de('envoyer'), ...G.map(proposee)], 'Rien à envoyer.'], ['attente', 'En attente', de('attente'), 'Aucune réponse attendue.'],
     ['acceptee', 'Acceptée, à saisir', de('acceptee'), 'Rien à saisir dans Gesthand.'], ['fin', 'Terminée', fin.map(carte), 'Aucune pour l\'instant.']];

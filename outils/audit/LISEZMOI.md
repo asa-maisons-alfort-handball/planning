@@ -24,6 +24,9 @@ python3 outils/audit/public.py /tmp/new-site
 # 3 ter. import (garde-fou, publication, hors ligne) et retour en arrière, sur le vrai historique du dépôt (dépôt complet nécessaire : git fetch --unshallow)
 python3 outils/audit/importation.py /tmp/new-site
 
+# 3 quater. socle de l'admin : panneau du bas, messages, trois largeurs (planche.html, avec les vraies données du dépôt)
+python3 outils/audit/socle.py /tmp/socle   # dossier de captures facultatif, à créer avant
+
 # 4. variables inutilisées ou non définies
 npm i --no-save eslint globals && npx eslint -c outils/audit/eslint.config.mjs --ignore-pattern 'assets/vendor/**' assets scripts tests
 
@@ -31,6 +34,6 @@ npm i --no-save eslint globals && npx eslint -c outils/audit/eslint.config.mjs -
 diff <(sed 's/?v=[0-9a-f]*//g' /tmp/ref-site/calendrier-imprimable.html) <(sed 's/?v=[0-9a-f]*//g' _site/calendrier-imprimable.html)
 ```
 
-`capture.py` : 21 vues publiques (fiche d'un match joué, fixé ou provisoire, saison, résultats, studio d'affiches, Calendrier, Week-end, page d'équipe avec une et deux équipes et ses trois sous-onglets, liste des équipes ouverte, choix de l'équipe, cinq vues d'entraînements), 11 onglets de l'admin 4 vues d'entraînements supplémentaires et la date de report, à 375, 800, 999, 1000, 1280 et 1440 px, horloge figée au 14/12/2026 10h, GitHub et le dépôt d'état des sauvegardes simulés ; `report.json` donne le débordement horizontal de chaque vue (-15 = barre de défilement seule, normal) et les erreurs de script ; `trop_larges` liste les images plus larges que l'écran (à corriger : `scrollWidth` ne suffit pas à voir ce débordement). Les équipes retenues dans « Mon équipe » sont volontairement sous l'ancien nom (« U13 · équipe 1 ») : la vue doit en montrer deux.
+`capture.py` : 21 vues publiques (fiche d'un match joué, fixé ou provisoire, saison, résultats, studio d'affiches, Calendrier, Week-end, page d'équipe avec une et deux équipes et ses trois sous-onglets, liste des équipes ouverte, choix de l'équipe, cinq vues d'entraînements), 11 onglets de l'admin et « Plus », 4 vues d'entraînements supplémentaires et la date de report, à 375, 800, 999, 1000, 1280 et 1440 px, horloge figée au 14/12/2026 10h, GitHub et le dépôt d'état des sauvegardes simulés ; `report.json` donne le débordement horizontal de chaque vue (-15 = barre de défilement seule, normal) et les erreurs de script ; `trop_larges` liste les images plus larges que l'écran (à corriger : `scrollWidth` ne suffit pas à voir ce débordement). Les équipes retenues dans « Mon équipe » sont volontairement sous l'ancien nom (« U13 · équipe 1 ») : la vue doit en montrer deux.
 
 Arrêter les serveurs restés ouverts : `pkill -f 'http.server 87'`.

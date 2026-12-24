@@ -62,6 +62,6 @@ test('PDF : chaque objet est à la position annoncée', () => {
 test('page non référencée : aucun lien depuis le calendrier, pas d\'indexation ; lien dans l\'admin à toutes les largeurs', () => {
   assert.match(read('affiches.html'), /<meta name="robots" content="noindex/);
   for (const f of ['index.html', 'assets/public.js', 'assets/ui.js', 'assets/pages-matchs.js']) assert.doesNotMatch(read(f), /affiches\.html/, f);
-  assert.equal(read('admin.html').split('href="affiches.html"').length - 1, 3, 'barre latérale, bandeau de la tablette, en-tête du téléphone');
+  assert.equal(read('admin.html').split('href="affiches.html"').length - 1, 2, 'menu de gauche (ordinateur), page Plus (tablette et téléphone)');
   assert.match(read('scripts/build.mjs'), /cpSync/); assert.match(read('scripts/build.mjs'), /'affiches\.html', 'manifest-admin\.webmanifest', 'assets'/);
 });

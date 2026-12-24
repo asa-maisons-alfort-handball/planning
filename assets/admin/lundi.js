@@ -1,4 +1,4 @@
-import { PLAGES, add, dow, mins, hm, fds, fdc, wkOf, monOf, saisonDe } from '../model.js';
+import { PLAGES, add, dow, mins, hm, fds, fdc, wkOf, monOf, saisonDe, limiteSaisie, pad, MOIS, today } from '../model.js';
 // Accueil « lundi matin » : calculs et textes, sans accès à la page (testés dans tests/lundi.test.mjs).
 
 const lundiDe = d => add(d, -((dow(d) + 6) % 7));
@@ -90,4 +90,19 @@ export function prochainWeekend(UP, today) {
   if (!futurs.length) return null;
   const wk = futurs[0], L = UP.filter(m => (m.dated ? m.le >= today && wkOf(m.le) === wk : m.wk === wk));
   return { wk, dom: L.filter(m => m.dated && m.home).sort((a, b) => a.le.localeCompare(b.le) || a.t - b.t), ext: L.filter(m => m.dated && !m.home).length, sans: L.filter(m => !m.dated).length };
+}
+
+/* ---------- cadre de l'admin : pastilles et phrases d'état (affichage dans cadre.js) ---------- */
+// Matchs de la prochaine date limite de saisie : ce que comptent la pastille « À conclure » et les phrases d'état
+export function prochaineLimite(todo, lim, dec) {
+  if (!todo.length) return null;
+  const L = todo.map(m => [limiteSaisie(m, lim).d, m]), d = L.map(x => x[0]).sort()[0], M = L.filter(x => x[0] === d).map(x => x[1]);
+  return { d, n: M.length, dec: M.filter(m => dec.some(x => x.code === m.code)).length };
+}
+// « aujourd'hui à 15:48 », « hier à 15:48 », « le 23 déc. à 15:48 »
+// heure d'un import, à l'heure de l'appareil
+export const moment = at => { const d = new Date(at); return { j: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), le: d.getDate() + ' ' + MOIS[d.getMonth()], h: pad(d.getHours()) + ':' + pad(d.getMinutes()) }; };
+export function quandImport(at, jour = today()) {
+  const m = moment(at);
+  return (m.j === jour ? 'aujourd\'hui' : m.j === add(jour, -1) ? 'hier' : 'le ' + m.le) + ' à ' + m.h;
 }

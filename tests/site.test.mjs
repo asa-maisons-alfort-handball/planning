@@ -140,12 +140,15 @@ test('site public : chaque module de model.js est préchargé (sinon chargement 
     assert.match(html, new RegExp('<link rel="modulepreload" href="assets/' + f.replace('.', '\\.') + '">'), f + ' non préchargé dans index.html');
 });
 
-test('design : un seul fichier de style, aucun style écrit dans les pages', () => {
+test('design : style.css pour les deux sites, admin.css pour l\'admin seulement, aucun style écrit dans les pages', () => {
   for (const page of ['index.html', 'admin.html']) {
     const html = read(page);
     assert.doesNotMatch(html, /<style[\s>]/, page + ' contient un bloc <style> : le mettre dans assets/style.css');
     assert.doesNotMatch(html, /\sstyle="/, page + ' contient un attribut style : utiliser une classe de assets/style.css');
   }
+  const feuilles = page => [...read(page).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(feuilles('index.html'), ['assets/style.css']); assert.deepEqual(feuilles('affiches.html'), ['assets/style.css']);
+  assert.deepEqual(feuilles('admin.html'), ['assets/style.css', 'assets/admin.css'], 'admin.css passe après style.css');
 });
 
 /* ---------- construction et documents imprimés (venus de audit.test.mjs) ---------- */
@@ -234,8 +237,8 @@ test('style.css : le préfixe des règles de l\'admin n\'est jamais collé à un
   for (const c of css.match(/\/\*[\s\S]*?\*\//g)) assert.doesNotMatch(c, /,:where\(body/, c.slice(0, 60));
 });
 
-test('style.css : un seul arrondi pour tous les cadres (--coin), hors ronds, interrupteurs, traits et bulle WhatsApp', () => {
-  const css = read('assets/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+test('style.css et admin.css : un seul arrondi pour tous les cadres (--coin), hors ronds, interrupteurs, traits et bulle WhatsApp', () => {
+  const css = (read('assets/style.css') + read('assets/admin.css')).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /:root\{--coin:\d+px;/);
   const permis = /grab::before|\.frise::before|\.upbox \.wn [bi]$|\.tgl$|\.cmt i$|\.cmb$/;
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const [, v] of body.matchAll(/border-radius:([^;]+)/g))
@@ -254,7 +257,7 @@ test('week-end : programme par jour, domicile et déplacements, provisoire signa
 });
 
 test('un onglet ou un bouton actif ne change pas de largeur (ni gras ni bordure plus épaisse)', () => {
-  const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = (read('assets/style.css') + read('assets/admin.css')).replace(/\/\*[\s\S]*?\*\//g, '');
   const fautifs = [...css.matchAll(/([^{}]*(?:aria-(?:current|selected|pressed)|button\.on\b|\.liste\.on\b|\.bande>\.actif)[^{}]*)\{([^}]*)\}/g)]
     .filter(([, , r]) => /font-weight|(^|;)\s*border(-width)?:\s*\d/.test(r)).map(([, s]) => s.trim());
   assert.deepEqual(fautifs, []);

@@ -36,7 +36,7 @@ try:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         ctx = b.new_context(viewport={'width': 1280, 'height': 900}, service_workers='block'); ctx.add_init_script("localStorage.setItem('asa-admin-token','github_pat_test')"); ctx.route('https://api.github.com/**', gh)
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.clock.install(time='2026-12-23T10:00:00+01:00'); pg.goto(B + '#importer'); pg.wait_for_selector('#figs .fig1', state='attached')
+        pg.clock.install(time='2026-12-23T10:00:00+01:00'); pg.goto(B + '#importer'); pg.wait_for_selector('#app[data-pret]', state='attached')
         lit = lambda s: ' '.join((pg.text_content(s) or '').split())
         # 1. export filtré : import arrêté, rien ne part
         pg.set_input_files('#file', export('filtre.csv', P['up'][:20], UP)); pg.wait_for_selector('.gf'); r['garde_fou'] = lit('.gf h3'); r['garde_fou_publier'] = pg.locator('#publish').count()

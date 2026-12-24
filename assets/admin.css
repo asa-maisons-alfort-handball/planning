@@ -1,0 +1,206 @@
+/* ===== Admin : nouveau design (décembre 2026) =====
+   Chargé par admin.html seulement, après style.css : rien ici ne peut toucher le site public.
+   Classes neuves en « a- » (cadre et modèles de socle.js). Référence : « Habillage site ASA », section « Design de l'admin ».
+   Trois largeurs : téléphone (699 px et moins), tablette (700 à 1279 px), ordinateur (1280 px et plus). */
+body{--mut:#5a6878;--line:#e4e8ed;--trait:#b9c3cf;--fond:#eef0f2;--choisi:#e6e9ee;--noir:#1f1f1f;--rouge:#c4161c;--vert:#0b6a3f;--orange:#ee7a1a;--orange-t:#a34a00;--avert:#a34a00;--disp:Roboto,system-ui,sans-serif;--barre:66px;--pg:28px;--fi:22px;--se:18px;
+ min-height:100vh;background:var(--fond);line-height:24px}
+@media (max-width:1279px){body{--pg:25px;--fi:21px;--se:17px}}
+
+/* ---------- cadre : menu de gauche, barre du bas ---------- */
+.a-menu{display:none}
+.a-page{box-sizing:border-box;min-height:100vh;padding:18px 14px calc(var(--barre) + 28px + env(safe-area-inset-bottom))}
+main{padding:0;min-height:0}
+.a-ong{color:var(--mut);text-decoration:none}
+.a-ong[aria-current=page]{color:var(--ink)}
+.a-ong[aria-current=page] span{-webkit-text-stroke:.45px}
+.a-n:empty{display:none}
+.a-barre{position:fixed;z-index:60;left:0;right:0;bottom:0;height:calc(var(--barre) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1px solid #d5dbe3}
+.a-barre .a-ong{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-top:3px solid transparent;font:500 12px/16px Roboto,sans-serif;white-space:nowrap}
+.a-barre .a-ong[aria-current=page]{border-top-color:var(--rouge)}
+.a-barre svg{flex:none}
+.a-barre .a-n{position:absolute;top:5px;left:calc(50% + 6px);box-sizing:border-box;min-width:19px;height:19px;padding:0 5px;border-radius:50vh;background:var(--rouge);color:#fff;font:700 12px/19px Roboto,sans-serif;text-align:center}
+.a-ong:focus-visible{outline-offset:-3px}
+.a-liens{display:flex;flex-direction:column;color:var(--mut)}
+.a-liens a{text-decoration:none}
+.a-liens a:hover{text-decoration:underline}
+#v-plus .a-liens{margin-top:18px;padding:0 12px}
+#v-plus .a-liens>*{display:flex;align-items:center;min-height:44px}
+#v-plus .a-lt .a-n{color:var(--rouge);font-size:14px}
+/* pages courtes : « Studio d'affiches » et PDF s'ouvrent dans un autre onglet du navigateur */
+@media (min-width:700px){.a-page{padding:24px 24px calc(var(--barre) + 32px)}}
+@media (min-width:1280px){
+ .a-barre{display:none}
+ .a-menu{position:fixed;z-index:60;left:0;top:0;bottom:0;box-sizing:border-box;width:200px;display:flex;flex-direction:column;overflow-y:auto;background:#fff}
+ .a-nom{margin:0;padding:26px 24px 20px;font:700 16px/22px Roboto,sans-serif;color:var(--rouge);text-align:left}
+ .a-ongs{padding-top:12px}
+ .a-ongs hr{height:1px;margin:12px 24px;border:0;background:#d5dbe2}
+ .a-menu .a-ong{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 24px;color:var(--ink)}
+ .a-menu .a-ong:hover{background:#f4f6f8}
+ .a-menu .a-ong[aria-current=page]{background:var(--choisi)}
+ .a-menu .a-n{font-size:14px;color:var(--rouge)}
+ .a-menu .a-liens{margin-top:auto;padding:20px 24px;gap:6px;font-size:13px;line-height:18px}
+ .a-page{margin-left:200px;padding:32px 48px 56px;max-width:1416px}
+}
+
+/* ---------- titre de la page et phrase d'état ---------- */
+.a-tete{margin-bottom:22px}
+.a-tete h1{font:700 var(--pg)/1.29 Roboto,sans-serif}
+.a-tete p{margin:0;font-size:16px;line-height:24px;color:var(--mut)}
+@media (min-width:1280px){.a-tete{margin-bottom:28px}.a-tete p{font-size:17px;line-height:26px}}
+
+/* ---------- boutons ----------
+   Un seul bouton noir par fiche, l'action conseillée ; les autres en blanc à contour. 44 px au moins partout. */
+.btn,.cp{min-height:44px;padding:10px 14px;border:1px solid var(--trait);background:#fff;color:var(--ink);font:500 15px/20px Roboto,sans-serif}
+.btn:hover,.cp:hover{border-color:#8a97a6}
+body .btn.pri{border-color:var(--noir);background:var(--noir);color:#fff;font-weight:600}
+.btn:disabled,.cp:disabled{opacity:1;color:var(--mut);cursor:default}
+body .btn.pri:disabled{border-color:#6b7888;background:#6b7888;color:#fff}
+main :is(select,textarea,input:not([type=checkbox],[type=file])),.a-pan :is(select,textarea,input:not([type=checkbox])),.login input[type=password]{border-color:var(--trait)}
+
+/* ---------- blocs, sections, lignes ---------- */
+.a-sec+.a-sec{margin-top:24px}
+.a-st{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;min-height:44px;padding-bottom:8px}
+.a-st h2{font:700 var(--se)/26px Roboto,sans-serif}
+.a-bloc{box-sizing:border-box;padding:4px 6px;border-radius:var(--coin);background:#fff}
+.a-lg{display:grid;align-items:center;box-sizing:border-box;width:100%;min-height:54px;padding:8px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:400 16px/23px Roboto,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+.a-lg:first-child{border-top-color:transparent}
+.a-lg:hover{background:#f6f7f9}
+.a-lg[aria-current=true]{background:var(--choisi)}
+.a-lg:focus-visible,.a-rp summary:focus-visible,.a-pan button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+/* ligne de match sur deux niveaux : téléphone et tablette */
+.a-lm{grid-template:"eq qd qd" auto "eq pi ad" auto "eq si si" auto/56px 20px minmax(0,1fr);column-gap:7px;min-height:64px}
+.a-lm .tm{grid-area:eq;box-sizing:border-box;width:56px;margin-right:5px;padding:5px 0;font-size:14px;line-height:19px;text-align:center}
+.a-qd{grid-area:qd;margin-left:5px}
+.a-pic{grid-area:pi;display:inline-flex;flex:none;margin-left:5px}
+.a-pic.a-dom{color:#8a6400}
+.a-pic.a-ext{color:var(--ext-encre)}
+.a-adv{grid-area:ad;margin-left:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-lm .a-sig{grid-area:si;margin-left:5px}
+/* autre ligne : le texte, puis l'échéance dessous (à droite sur ordinateur) */
+.a-lt{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center}
+.a-lt .a-tx{grid-column:1}
+.a-lt .a-sig{grid-column:1}
+.a-fl{grid-column:2;grid-row:1/span 2;display:flex;color:#8a97a6;font-style:normal}
+.a-lt .a-n{grid-column:2;margin-right:26px}
+.a-lt .a-n~.a-fl{justify-self:end}
+.a-tx small,.a-rp summary small{margin-left:8px;font-size:15px;font-weight:400;color:var(--mut)}
+/* signal : rien quand tout va bien */
+.a-sig{display:inline-flex;align-items:center;gap:7px;font-size:15px;line-height:22px}
+.a-sig::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:currentColor}
+.a-sig.a-verif{color:var(--orange-t)}
+.a-sig.a-verif::before{background:var(--orange)}
+.a-sig.a-urgent{color:var(--rouge)}
+.a-sig.a-fait{color:var(--vert)}
+.a-sig.a-info{color:var(--mut)}
+.a-sig.a-info::before,.a-lt .a-sig::before{display:none}
+/* échéance repliée */
+.a-rp+.a-rp{border-top:1px solid var(--line)}
+.a-rp summary{display:flex;align-items:center;min-height:54px;padding:0 12px;list-style:none;cursor:pointer}
+.a-rp summary::-webkit-details-marker{display:none}
+.a-rp summary small{flex:1}
+.a-rp .a-fl svg{transition:transform .15s}
+.a-rp[open]>summary .a-fl svg{transform:rotate(90deg)}
+/* bloc vide */
+.a-vide{display:flex;gap:10px;padding:26px 24px;font-size:15px;line-height:22px;color:var(--mut)}
+.a-vide svg{flex:none;margin-top:2px}
+.a-vide.a-ok{color:var(--vert);font-size:16px;font-weight:500}
+@media (min-width:1280px){
+ .a-sec+.a-sec{margin-top:28px}
+ .a-bloc{padding:6px 12px}
+ .a-lm{grid-template:"eq qd pi ad si" auto/62px 170px 22px minmax(0,1fr) auto;column-gap:12px;min-height:54px;padding:0 12px}
+ .a-lm .tm{width:62px;margin:0;padding:4px 0}
+ .a-lm>:not(.tm){margin-left:0}
+ .a-lt .a-sig{grid-column:2;text-align:right}
+ .a-lt .a-sig~.a-fl{grid-column:3}
+}
+
+/* ---------- liste à gauche, fiche à droite ; sur téléphone, la fiche s'ouvre dans le panneau du bas ---------- */
+.a-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.a-duo>.a-fiche{display:none}
+@media (min-width:700px){
+ .a-duo{grid-template-columns:minmax(0,4fr) minmax(0,3fr)}
+ .a-duo>.a-fiche{display:block;position:sticky;top:18px;box-sizing:border-box;max-height:calc(100vh - var(--barre) - 36px);overflow-y:auto;margin-top:52px;padding:20px 18px;border-radius:var(--coin);background:#fff}
+}
+@media (min-width:1280px){
+ .a-duo{grid-template-columns:minmax(0,659fr) minmax(0,453fr);gap:32px}
+ .a-duo>.a-fiche{top:24px;max-height:calc(100vh - 48px);padding:26px 28px}
+}
+.a-fiche p{margin:14px 0 0;text-align:left}
+.a-ft{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.a-ft h2{font:700 var(--fi)/1.33 Roboto,sans-serif}
+.a-ft .tm{padding:4px 10px;font-size:15px;line-height:19px}
+.a-fiche .a-fa{display:flex;align-items:center;gap:7px;margin-top:4px}
+.a-fa .a-pic{margin:0}
+.a-fiche .a-fe{margin-top:4px}
+.a-fiche .a-verif{color:var(--orange-t)}
+.a-fiche ul.a-verif{margin:14px 0 0;padding-left:20px}
+.a-fiche h3{margin:18px 0 8px;font:600 16px/24px Roboto,sans-serif}
+.a-bts,.a-cr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.a-bts{margin-top:16px}
+.a-bts .pri{grid-column:1/-1}
+.a-pied{margin-top:16px;font-size:15px;line-height:22px;color:var(--mut)}
+.a-pied p{margin:0}
+@media (min-width:1280px){
+ .a-ft .tm{flex:none}
+ .a-ft:has(.tm) h2{flex-basis:100%;margin-top:6px}
+ .a-bts{grid-template-columns:minmax(0,1fr)}
+ .a-pied p+p{margin-top:12px}
+}
+
+/* ---------- panneau du bas (téléphone) ---------- */
+.a-pan{box-sizing:border-box;position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:76vh;max-height:76dvh;margin:0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;border:0;border-top:3px solid var(--noir);background:#fff;color:var(--ink)}
+.a-pan::backdrop{background:rgba(16,34,58,.38)}
+.a-pan[open]{animation:a-monte .18s ease-out}
+@keyframes a-monte{from{translate:0 40px;opacity:.4}}
+#panX{position:absolute;z-index:1;right:6px;top:6px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:transparent;cursor:pointer}
+#panC .a-ft{padding-right:44px}
+#panM .a-mes{margin:0 44px 14px 0}
+html:has(.a-pan[open]){overflow:hidden}
+
+/* ---------- messages ----------
+   En haut, avec le bouton : ce qui bloque ou attend. En bas, quelques secondes : ce qui est fait. */
+.a-mes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-sizing:border-box;margin-bottom:18px;padding:14px;border-radius:var(--coin);background:#fff0dc;color:#7a3700}
+.a-mes.a-rouge{background:#fbe3e3;color:#8f0f14}
+.a-mes>:first-child{flex:1 1 260px;margin:0}
+.a-mes p{margin:0;text-align:left}
+.a-mes ul{margin:4px 0 0;padding-left:20px}
+#msg{display:none}
+#msg.on{position:fixed;z-index:120;left:50%;bottom:calc(var(--barre) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;box-sizing:border-box;width:max-content;max-width:min(92vw,640px);margin:0;padding:13px 20px;border:0;border-radius:var(--coin);background:var(--noir);color:#fff;font-size:16px;box-shadow:none;text-align:left}
+#msg svg{flex:none;color:#7fe0ad}
+@media (max-width:699px){.a-mes .btn{flex:1 1 100%}}
+@media (min-width:1280px){
+ .a-mes{gap:10px 18px;margin-bottom:28px;padding:14px 20px}
+ #msg.on{left:calc(50% + 100px);bottom:28px}
+}
+
+/* ===== Onglets pas encore repris (lots 2 à 6) =====
+   Ancien contenu dans le nouveau cadre : polices, titres, filets, sous-onglets. À retirer au fur et à mesure des lots. */
+main p,main ol{text-align:left}
+main section>:first-child{margin-top:0}
+main :is(h2,h3,h4),.evside h4,.sgp,.sgd,.cmh,.ccq,#pds .pnq,.rph,.hist th,.cs li.csh,.sgt th,.trt thead th{font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
+main h3,.cmh,body main .al h3,.t3,#bil h3{font-size:var(--se);font-weight:700;line-height:26px}
+#pds .pln h2{font:700 var(--fi)/1.33 Roboto,sans-serif!important}
+#pds .pnq,.ccq{font-weight:700}
+.plf .blk>b,.imn,.imk b,.hsd b,.sct b,.evbig,.evstat b,.evdl,.evch,.plh{font-family:Roboto,sans-serif;font-weight:700;text-transform:none}
+.sct b,.imk b{font-size:28px}
+.ccl h3{border-bottom-width:1px}
+body .al h3{border-bottom:1px solid #d5dbe2}
+.it,.act_ li{min-height:44px}
+:is(.dst,.rcom,.plw button,.ccin){min-height:44px}
+/* listes et tableaux : blocs blancs sur le fond gris */
+main .hist.hist,.al .it,main .sgw,main .indl,main .trw{background:#fff}
+main .hist.hist th{border-bottom:1px solid #d5dbe2}
+.al .it,main .indl li{padding:10px 12px}
+main .trw{padding:6px 12px;border-radius:var(--coin)}
+main .empty{padding:26px 24px;border:0;background:#fff;text-align:left;font-size:15px}
+/* sous-onglets : toujours sous le titre, le choisi souligné de rouge */
+.evsel{gap:0 24px;margin:0 0 20px}
+.evsel button{flex:none;min-height:44px;margin:0;padding:0;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mut);font:400 16px/24px Roboto,sans-serif}
+.evsel button[aria-pressed="true"]{border-color:transparent transparent var(--rouge);background:transparent;color:var(--ink);-webkit-text-stroke:.45px}
+.evsel button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.rap{border:0;background:#fff0dc;color:#7a3700;margin:0 0 18px}
+.login{margin:16vh auto 0;max-width:460px;box-sizing:border-box;padding:36px 40px;border:0}
+.login h1{font:700 28px/36px Roboto,sans-serif}
+.login p{text-align:left}
+.login .btn{width:100%}
+@media (max-width:699px){.login{margin:10vh 14px 0;padding:24px 20px}}

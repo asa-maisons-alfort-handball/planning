@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planche du socle de l'admin</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/admin.css">
+</head>
+<body>
+<!-- Modèles de assets/admin/socle.js avec les vraies données : à ouvrir depuis la racine du dépôt (python3 -m http.server), jamais publié. -->
+<nav class="a-menu" aria-label="Onglets"><p class="a-nom">ASA Handball<br>Planning</p></nav>
+<div class="a-page">
+ <div id="mesH"><div id="bloc" role="alert"></div></div>
+ <header class="a-tete"><h1>Planche du socle</h1><p>Lignes, fiche, panneau et messages, avec les vrais matchs.</p></header>
+ <main><div class="a-duo"><div id="liste"></div><aside class="a-fiche" id="fiche" aria-label="Fiche"></aside></div></main>
+</div>
+<dialog id="panneau" class="a-pan"><button type="button" id="panX" aria-label="Fermer"></button><div id="panM"></div><div id="panC"></div></dialog>
+<p id="msg" role="status"></p>
+<script type="module" src="planche.js"></script>
+</body>
+</html>

@@ -18,9 +18,9 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     ctx=b.new_context(service_workers='block'); ctx.add_init_script("localStorage.setItem('asa-admin-token','github_pat_test')"); ctx.route('https://api.github.com/**',gh)
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-    pg.goto('http://localhost:8768/admin.html#indispos'); pg.wait_for_selector('#figs .fig1',state='attached')
-    st['down']=True; pg.reload(); pg.wait_for_selector('#figs .fig1',state='attached'); pg.wait_for_timeout(300)
-    r['bandeau']=pg.is_visible('#hl'); r['donnees']=pg.text_content('#figs')[:30]
+    pg.goto('http://localhost:8768/admin.html#indispos'); pg.wait_for_selector('#app[data-pret]',state='attached')
+    st['down']=True; pg.reload(); pg.wait_for_selector('#app[data-pret]',state='attached'); pg.wait_for_timeout(300)
+    r['bandeau']=pg.is_visible('#hl'); r['donnees']=pg.text_content('#etat')
     pg.fill('#indD','2027-03-06'); pg.fill('#indM','Hors ligne'); pg.click('#indForm .btn'); pg.wait_for_timeout(400)
     r['msg']=pg.text_content('#msg')[:40]; r['attente']=pg.text_content('#hl')[:80]
     st['down']=False; st['ref']='b'; calls.clear(); pg.click('#hlSend'); pg.wait_for_timeout(800)

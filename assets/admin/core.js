@@ -1,5 +1,8 @@
 import { today, mins, majArchive, SITE, JETON_EXPIRE } from '../model.js';
 import { createQueue, ser } from '../queue.js';
+import { say, bloque, enCours, RECHARGER, JETONS } from './socle.js';
+
+export { say, bloque };
 
 export const OWNER = 'asa-maisons-alfort-handball', REPO = 'planning';
 export const BRANCH = 'main';
@@ -72,7 +75,13 @@ export async function commit(files, message) {
   }
   Q.queue(files, message); app.banner(); return 'queued';
 }
-export const saved = t => say(Q.count() ? 'Enregistré sur cet appareil. Il sera envoyé à GitHub quand tu cliqueras sur « Envoyer à GitHub », en haut de la page.' : t);
+export const saved = t => say(Q.count() ? 'Enregistré sur cet appareil.' : t); // le bandeau « Hors ligne » dit déjà comment l'envoyer
+// Enregistrement refusé ou impossible : message en haut de page, avec ce qu'il faut faire
+export function echec(err, titre = 'Enregistrement impossible.') {
+  if (err.status === 409) bloque('Rien n\'a été enregistré.', 'Les données ont changé sur un autre appareil. Recharge la page, puis recommence.', { b: RECHARGER });
+  else if (err.status) bloque(titre, err.message + '. Vérifie que ton jeton n\'a pas expiré.', { b: JETONS });
+  else bloque(titre, err.message);
+}
 
 // contenu complet de data/settings.json (chaque enregistrement le réécrit en entier) ; v : état S, avec les changements à enregistrer
 export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.DEM && v.DEM.length ? { demandes: v.DEM } : {}), ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}), ...(v.LIM ? { limites: v.LIM } : {}), ...(v.DEC && v.DEC.length ? { decides: v.DEC } : {}) });
@@ -85,14 +94,13 @@ export function avecBilan(v = S) {
 }
 // Enregistre un changement des réglages (ex. { RES: [...] }) : l'état S n'est modifié qu'une fois l'enregistrement accepté (GitHub ou file d'attente)
 export async function saveSettings(patch, message, ok) {
-  const v = { ...S, ...patch }, a = avecBilan(v);
+  const v = { ...S, ...patch }, a = avecBilan(v), fini = enCours();
   try { await commit({ 'data/settings.json': stOut(v), ...a.fichiers }, message); }
-  catch (err) { say(err.status === 409 ? err.message : (err.status ? 'Enregistrement refusé par GitHub (' : 'Enregistrement impossible (') + err.message + ').'); return false; }
-  Object.assign(S, patch, { BIL: a.BIL }); app.render(); saved(ok); return true;
+  catch (err) { fini(); echec(err); return false; }
+  Object.assign(S, patch, { BIL: a.BIL }); fini(); app.render(); saved(ok); return true;
 }
 export const atJ = m => m.home && !m.pds && /juilliott/i.test(m.salle || '');
 export { mins };
 export const pretOf = d => S.PRETS.find(p => p.d === d);
 export const couvre = m => { const p = pretOf(m.le); return !!p && m.t >= mins(p.de) && (!p.a || m.t + m.dur <= mins(p.a)); };
-export function say(t) { const m = $('#msg'); m.textContent = t; m.classList.toggle('on', !!t); }
 export const sansPret = () => S.UP.filter(m => atJ(m) && m.dated && m.le >= TODAY && !couvre(m));

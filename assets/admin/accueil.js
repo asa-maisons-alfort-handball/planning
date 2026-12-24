@@ -2,7 +2,7 @@ import { CONGES, add, dow, esc, fds, hm, limiteSaisie, nomCourt, wkLabel, rappel
 import { chip, ICO } from '../ui.js';
 import { $, TODAY, S, JETON_EXPIRE } from './core.js';
 import { mairieMatchs, listeCoachs } from './communication.js';
-import { conflitsOuverts } from './alertes.js';
+import { conflitsOuverts, conflitsN } from './alertes.js';
 import { demAFaire, groupees } from './demandes.js';
 import { reviennent } from './indispos.js';
 import { mairieDue, alertesVacances, prochainWeekend, mailJuilliottes, liste } from './lundi.js';
@@ -16,7 +16,7 @@ const copier = (texte, t) => `<button class="cp" type="button" data-copy="${esc(
 // due : date avant laquelle agir (sert au tri) ; quand : l'étiquette
 const tache = (due, titre, detail, action, quand) => ({ due, titre, detail, action, quand: quand || (due <= TODAY ? 'Aujourd\'hui' : 'Avant le ' + jourMois(due)) });
 
-function taches() {
+export function taches() {
   const T = [], A = S.AN.A;
   if (mairieDue(S.MAIR, TODAY) && mairieMatchs().length) T.push(tache(TODAY, 'Envoyer le planning à la mairie', nb(mairieMatchs().length, 'match') + ' à domicile' + (S.MAIR ? ' · dernier envoi le ' + fds(S.MAIR.le) : ' · aucun envoi enregistré'), lien('#communication', 'Préparer', 'mairie'), dow(TODAY) === 1 ? '' : 'Cette semaine'));
   if (A.todo.length) {
@@ -31,7 +31,7 @@ function taches() {
   }
   const neufs = listeCoachs().filter(c => c.N.items.length), n = neufs.reduce((k, c) => k + c.N.items.length, 0);
   if (neufs.length) T.push(tache(add(TODAY, (7 - dow(TODAY)) % 7), 'Prévenir les coachs', nb(n, 'nouveauté') + ' pour ' + nb(neufs.length, 'coach'), lien('#communication', 'Voir les messages', 'coachs'), 'Cette semaine'));
-  const nc = Object.values(conflitsOuverts()).reduce((k, l) => k + l.length, 0);
+  const nc = conflitsN(conflitsOuverts());
   if (nc) T.push(tache(add(TODAY, 7), 'Régler ' + nb(nc, 'conflit'), 'Salles, horaires ou entraîneurs', lien('#conflits', 'Voir'), 'Cette semaine'));
   const mo = +TODAY.slice(5, 7), R = reviennent(), reste = R.lignes.filter(x => !x.notee);
   if (mo >= 5 && mo <= 9 && reste.length) T.push(tache(add(TODAY, 30), 'Demander les dates qui reviennent (' + R.saison + ')', liste(reste.map(x => x.nom)), lien('#indispos', 'Voir'), 'Avant la sortie des calendriers'));

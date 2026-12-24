@@ -1,7 +1,7 @@
 import { esc, diff, disparus, commitsDeImport, nomActuel } from '../model.js';
 import { lignes, lignesPerdus, nb } from './changements.js';
 import { sauvegardes } from './rappels.js';
-import { $, S, TODAY, BRANCH, app, gh, say, commit, local, avecBilan } from './core.js';
+import { $, S, TODAY, BRANCH, app, gh, say, bloque, echec, commit, local, avecBilan } from './core.js';
 
 const jour = iso => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 const heure = iso => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -75,7 +75,7 @@ async function comparer() {
 }
 async function revenir() {
   const b = $('#retOk'), c = cible; if (!c) return;
-  if (local()) { say('Pas de connexion avec GitHub : le retour en arrière se fait en ligne.'); return; }
+  if (local()) { bloque('Pas de connexion avec GitHub.', 'Le retour en arrière se fait en ligne.', { orange: true }); return; }
   b.disabled = true; b.textContent = 'Publication…';
   try {
     const planning = c.planning;
@@ -84,7 +84,7 @@ async function revenir() {
     await commit({ ...a.fichiers, 'data/planning.json': planning, 'data/changes.json': c.changes, 'data/imports.json': { imports: hist } }, 'Retour à l\'import du ' + new Date(c.at).toLocaleString('fr-FR'));
     S.ST = planning; S.CH = c.changes; S.HIST = hist; S.BIL = a.BIL; app.render();
     say('Le site est revenu à l\'import du ' + jour(c.at) + ' à ' + heure(c.at) + '. Il sera à jour d\'ici une à deux minutes.');
-  } catch (err) { b.disabled = false; b.textContent = 'Réessayer'; say(err.status === 409 ? err.message : 'Retour impossible (' + err.message + ').'); }
+  } catch (err) { b.disabled = false; b.textContent = 'Réessayer'; echec(err, 'Retour impossible.'); }
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;

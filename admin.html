@@ -17,6 +17,7 @@
 <link rel="preload" href="assets/fonts/roboto-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/roboto-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/admin.css">
 </head>
 <body>
 <section id="login" class="login" hidden>
@@ -31,38 +32,43 @@
 </section>
 
 <div id="app" hidden>
-<div id="hl" class="hl" role="status" hidden></div>
-<div class="fresh astrip"><span class="fdot"></span><span class="who2"></span><span class="alinks"><a href="./">Voir le site public</a><a href="calendrier.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="affiches.html" target="_blank" rel="noopener">Studio d'affiches</a><a href="#" class="logout">Se déconnecter</a></span></div>
-<aside class="side" aria-label="Navigation de l'administration">
- <div class="sbrand"><p>Espace réservé au club</p><p class="sname">ASA Handball<br>Planning · admin</p></div>
- <div class="sfoot"><span class="who2"></span><a href="./">Voir le site public</a><a href="calendrier.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="affiches.html" target="_blank" rel="noopener">Studio d'affiches</a><a href="#" class="logout">Se déconnecter</a></div>
-</aside>
-<header class="top">
- <div class="wrap">
-  <div class="head">
-   <div><p class="club"><span class="dot"></span>Espace réservé au club</p><h1>Administration du planning</h1><p class="vt" id="vt" aria-hidden="true"></p><p class="sub" id="who"></p></div>
-   <div class="hbtns"><a class="btn" href="./">Voir le site public</a><a class="btn" href="calendrier.pdf" target="_blank" rel="noopener" title="Généré à chaque publication">PDF du calendrier</a><a class="btn" href="affiches.html" target="_blank" rel="noopener">Studio d'affiches</a><button class="btn logout" id="logout">Se déconnecter</button></div>
-  </div>
-  <div class="figs" id="figs"></div>
-  <p id="msg" role="status"></p>
-  <nav class="tabs">
-   <a class="tab" href="#accueil" data-v="accueil">Accueil</a>
-   <a class="tab" href="#importer" data-v="importer">Importer<span class="n" id="nIm"></span></a>
-   <a class="tab" href="#conflits" data-v="conflits">Conflits<span class="n" id="nCf"></span></a>
-   <a class="tab" href="#planification" data-v="planification">Planification</a>
-   <a class="tab" href="#a-conclure" data-v="a-conclure">À conclure<span class="n" id="nAl"></span></a>
-   <a class="tab" href="#demarches" data-v="demarches">Démarches<span class="n" id="nDm"></span></a>
-   <a class="tab" href="#entrainements" data-v="entrainements">Entraînements</a>
-   <a class="tab" href="#indispos" data-v="indispos">Disponibilités</a>
-   <a class="tab" href="#communication" data-v="communication">Communication</a>
-   <a class="tab" href="#bilan" data-v="bilan">Bilan</a>
-   <a class="tab" href="#historique" data-v="historique">Historique</a>
-  </nav>
+<nav class="a-menu" aria-label="Onglets">
+ <p class="a-nom">ASA Handball<br>Planning</p>
+ <div class="a-ongs">
+  <a class="a-ong" href="#accueil" data-v="accueil"><span>Accueil</span></a>
+  <a class="a-ong" href="#a-conclure" data-v="a-conclure"><span>À conclure</span><b class="a-n" data-n="a-conclure"></b></a>
+  <a class="a-ong" href="#planification" data-v="planification"><span>Planification</span></a>
+  <a class="a-ong" href="#demarches" data-v="demarches"><span>Démarches</span><b class="a-n" data-n="demarches"></b></a>
+  <hr>
+  <a class="a-ong" href="#importer" data-v="importer"><span>Importer</span><b class="a-n" data-n="importer"></b></a>
+  <a class="a-ong" href="#conflits" data-v="conflits"><span>Conflits</span><b class="a-n" data-n="conflits"></b></a>
+  <a class="a-ong" href="#entrainements" data-v="entrainements"><span>Entraînements</span></a>
+  <a class="a-ong" href="#indispos" data-v="indispos"><span>Disponibilités</span></a>
+  <a class="a-ong" href="#communication" data-v="communication"><span>Communication</span></a>
+  <a class="a-ong" href="#bilan" data-v="bilan"><span>Bilan</span></a>
+  <a class="a-ong" href="#historique" data-v="historique"><span>Historique</span></a>
  </div>
-</header>
-<main class="wrap">
+ <div class="a-liens"><span data-import></span><a href="./">Voir le site public</a><a href="calendrier.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="affiches.html" target="_blank" rel="noopener">Studio d'affiches</a><a href="#" class="logout">Se déconnecter</a></div>
+</nav>
+<div class="a-page">
+ <div id="hl" role="status" hidden></div>
+ <div id="mesH"><div id="bloc" role="alert"></div></div>
+ <header class="a-tete"><h1 id="vt">Accueil</h1><p id="etat"></p></header>
+<main>
  <div id="rappelTech"></div>
  <div id="rappel"></div>
+ <section id="v-plus" hidden>
+  <div class="a-bloc">
+   <a class="a-lg a-lt" href="#importer"><span class="a-tx">Importer</span><b class="a-n" data-n="importer"></b><i class="a-fl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></a>
+   <a class="a-lg a-lt" href="#conflits"><span class="a-tx">Conflits</span><b class="a-n" data-n="conflits"></b><i class="a-fl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></a>
+   <a class="a-lg a-lt" href="#entrainements"><span class="a-tx">Entraînements</span><i class="a-fl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></a>
+   <a class="a-lg a-lt" href="#indispos"><span class="a-tx">Disponibilités</span><i class="a-fl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></a>
+   <a class="a-lg a-lt" href="#communication"><span class="a-tx">Communication</span><i class="a-fl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></a>
+   <a class="a-lg a-lt" href="#bilan"><span class="a-tx">Bilan</span><i class="a-fl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></a>
+   <a class="a-lg a-lt" href="#historique"><span class="a-tx">Historique</span><i class="a-fl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></a>
+  </div>
+  <div class="a-liens"><a href="./">Voir le site public</a><a href="calendrier.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="affiches.html" target="_blank" rel="noopener">Studio d'affiches</a><a href="#" class="logout">Se déconnecter</a><span data-import></span></div>
+ </section>
  <section id="v-accueil" hidden><div id="acc"></div></section>
  <section id="v-importer" hidden>
   <div class="ims">
@@ -87,7 +93,6 @@
  </section>
  <section id="v-a-conclure" hidden><div id="alerts"></div></section>
  <section id="v-demarches" hidden>
-  <h2 class="t2">Démarches en cours</h2>
   <p class="how">Inversions, reports, demandes du gymnase des Juilliottes et relances de la mairie. Une demande préparée mais pas partie reste dans « À envoyer ». Sans réponse, on relance chaque semaine : « À relancer » apparaît sept jours après l'envoi ou la dernière relance. Une inversion ou un report accepté reste en cours jusqu'à sa saisie dans Gesthand ; si un match de la démarche change dans Gesthand (date, heure ou lieu), c'est signalé ici. Les données du site sont publiques : indique le club ou le service, jamais un nom de personne ni une adresse mail.</p>
   <div class="demnew">
   <h3 class="t3 haut" id="demT">Nouvelle démarche</h3>
@@ -113,12 +118,10 @@
   <div id="rep" hidden></div>
  </section>
  <section id="v-entrainements" hidden>
-  <h2 class="ptitle">Entraînements de la saison</h2>
   <div id="entSel" class="evsel" role="group" aria-label="Affichage des entraînements"><button type="button" data-vue="equipe" aria-pressed="true">Par équipe</button><button type="button" data-vue="jour" aria-pressed="false">Par jour</button><button type="button" data-vue="salle" aria-pressed="false">Par salle</button><button type="button" data-vue="coach" aria-pressed="false">Par entraîneur</button><button type="button" data-vue="globale" aria-pressed="false">Vue globale</button></div>
   <div id="entr"></div>
  </section>
  <section id="v-indispos" hidden>
-  <h2 class="t2">Disponibilités des salles</h2>
   <p class="how">Le Palais des Sports est disponible par défaut : on note ses indisponibilités. Le gymnase des Juilliottes, seule autre salle homologuée, ne l'est que sur les créneaux prêtés par la mairie. Les dates passées ne sont plus affichées ; elles restent comptées dans le Bilan.</p>
   <ul class="indl" id="indList"></ul>
   <h3 class="t3">Ajouter une date</h3>
@@ -133,7 +136,6 @@
   <div id="recur"></div>
  </section>
  <section id="v-bilan" hidden>
-  <h2 class="t2">Bilan de saison</h2>
   <p class="how">Chiffres pour l'assemblée générale et la mairie, sur les matchs à domicile programmés par le club (la R1, programmée par Saint-Maur, n'est pas comptée). Il se complète tout seul à chaque import et à chaque enregistrement, et chaque saison reste consultable ensuite.</p>
   <div class="bilbar"><label class="fld">Saison<select id="bilS"></select></label><button class="btn pri" id="bilPrint" type="button">Document à imprimer ou enregistrer en PDF</button></div>
   <div id="bil"></div>
@@ -171,7 +173,6 @@
   </div>
  </section>
  <section id="v-communication" hidden>
-  <h2 class="t2">Communication</h2>
   <div class="cms" id="volets" role="group" aria-label="Destinataire"></div>
   <div id="volet-coachs"><div class="cmc" id="coachs"></div></div>
   <div id="volet-mairie" hidden>
@@ -192,8 +193,17 @@
  </section>
 </main>
 </div>
+<nav class="a-barre" aria-label="Onglets">
+ <a class="a-ong" href="#accueil" data-v="accueil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span></a>
+ <a class="a-ong" href="#a-conclure" data-v="a-conclure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l2 2 3-4M4 13l2 2 3-4M4 20h4M13 6h8M13 13h8M13 20h8"/></svg><span>À conclure</span><b class="a-n" data-n="a-conclure"></b></a>
+ <a class="a-ong" href="#planification" data-v="planification"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Planification</span></a>
+ <a class="a-ong" href="#demarches" data-v="demarches"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l18-8-6 17-4-7z"/></svg><span>Démarches</span><b class="a-n" data-n="demarches"></b></a>
+ <a class="a-ong" href="#plus" data-v="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1"/></svg><span>Plus</span></a>
+</nav>
+</div>
+<dialog id="panneau" class="a-pan"><button type="button" id="panX" aria-label="Fermer"></button><div id="panM"></div><div id="panC"></div></dialog>
+<p id="msg" role="status"></p>
 <script type="module" src="assets/admin.js"></script>
-<script src="assets/sticky.js" defer></script>
 <script src="assets/pwa.js" defer></script>
 </body>
 </html>
