@@ -137,6 +137,7 @@ main :is(select,textarea,input:not([type=checkbox],[type=file])),.a-pan :is(sele
 .a-fiche h3{margin:18px 0 8px;font:600 16px/24px Roboto,sans-serif}
 .a-bts,.a-cr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .a-bts{margin-top:16px}
+.a-bts .btn{text-align:center}
 .a-bts .pri{grid-column:1/-1}
 .a-paire .pri{grid-column:auto} /* valider et annuler : même largeur */
 .a-pied{margin-top:16px;font-size:15px;line-height:22px;color:var(--mut)}
@@ -203,22 +204,147 @@ html:has(.a-pan[open]){overflow:hidden}
 }
 @media (min-width:1280px){.a-duo>.a-form{top:24px;max-height:calc(100vh - 48px);padding:26px 28px}}
 
-/* ===== Onglets pas encore repris (lots 2 à 6) =====
+/* ---------- Planification : week-end choisi, frise (ordinateur), week-end à la verticale (tablette et téléphone) ----------
+   --d : début, --l : longueur, en % de la plage affichée ; de gauche à droite sur la frise, de haut en bas à la verticale. */
+#pds,#rep{margin-top:20px}
+.a-plan{grid-template-rows:auto 1fr}
+.a-plan>.a-fiche{margin-top:0}
+@media (min-width:700px) and (max-width:1279px){.a-plan>div{grid-column:1}.a-plan>.a-fiche{grid-area:1/2/span 2}}
+.a-nav{display:flex;gap:8px}
+.a-nav .btn{flex:none;display:flex;align-items:center;justify-content:center;width:46px;padding:0}
+.a-nav .btn:disabled{color:#a9b3bf}
+.a-nav select,.a-choix select{box-sizing:border-box;min-width:0;height:44px;padding:0 10px;border:1px solid var(--trait);border-radius:var(--coin);background:#fff;color:var(--ink);font:400 15px/20px Roboto,sans-serif}
+.a-nav>select{flex:1;font-size:16px;font-weight:700}
+.a-ess{margin-top:14px;padding:14px 16px}
+.a-ess p{margin:0}
+.a-ess .a-bts{margin-top:12px}
+/* bloc d'un match : couleur de l'équipe s'il est fixé, contour s'il est à conclure */
+.a-pv{position:absolute;z-index:2;box-sizing:border-box;margin:0;border:0;border-radius:var(--coin);color:var(--ink);overflow:hidden;font:400 14px/19px Roboto,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
+.a-pv b{font-weight:700}
+.a-pv.a-pro{border:2px solid var(--ink);background:#fff}
+.a-pv.a-sv{border-color:#d9620a;background:#fff0e0}
+.a-pv.a-essai{border-style:dashed;border-color:var(--ink);background:#fff}
+.a-pv.a-dec{border-color:var(--vert)}
+.a-pv.a-imp{border-color:var(--rouge);background:#fbe3e3}
+.a-pv.a-clash{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rouge)}
+.a-pv[aria-current=true],.a-bt[aria-current=true],.a-bv[aria-current=true]{outline:2px solid var(--ink);outline-offset:1px}
+.a-pv:focus-visible,.a-bt:focus-visible,.a-bv:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+/* heures indisponibles ou à éviter, à la couleur de l'équipe où joue l'entraîneur */
+.a-zn{position:absolute;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c,#5b6776) 28%,#fff) 0 8px,#fff 8px 16px)}
+.a-zt,.a-bt{box-sizing:border-box;max-width:100%;padding:3px 10px;border:0;border-radius:var(--coin);background:#fff;color:var(--orange-t);font:600 12.5px/18px Roboto,sans-serif;text-align:center}
+.a-tr{position:absolute;background:#dfe7ef}
+.a-axe{position:relative;font-size:12px;line-height:17px;color:#526275}
+.a-axe span{position:absolute}
+/* frise : une ligne par jour */
+.a-frise{padding:18px 22px}
+.a-jr+.a-jr{margin-top:14px}
+.a-jr h3{display:flex;flex-wrap:wrap;gap:0 14px;font-size:16px;font-weight:500;line-height:24px}
+.a-frise .a-axe{height:18px;margin-bottom:4px}
+.a-frise .a-axe span{left:var(--d);transform:translateX(-50%)}
+.a-frise .a-axe .a-un{transform:none}
+.a-frise .a-axe .a-der{transform:translateX(-100%)}
+.a-fr{position:relative;height:66px;border:1px solid #dfe7ef;background:#fff}
+.a-frise .a-tr{left:var(--d);top:0;bottom:0;width:1px}
+.a-fr>.a-pv{left:calc(var(--d) + 1px);width:calc(var(--l) - 2px);top:5px;bottom:5px;padding:0;container-type:inline-size}
+.a-fr>.a-pv b,.a-fr>.a-pv .a-ph{display:block;padding:0 6px}
+@container (max-width:52px){.a-pv b,.a-pv .a-ph{padding:0 3px!important;font-size:12.5px}}
+.a-frise .a-zn{left:var(--d);width:var(--l);top:0;bottom:0}
+.a-bd{position:relative;display:flex;align-items:center;justify-content:center;height:44px;margin-top:8px;border:1px solid #dfe7ef}
+.a-bd .a-bt{position:relative;z-index:1}
+.a-bd button.a-bt{min-height:44px;background:linear-gradient(#fff,#fff) center/100% 26px no-repeat;cursor:pointer}
+.a-bd button.a-bt:hover{text-decoration:underline}
+.a-jj{margin:8px 0 4px;font-size:14px;line-height:20px}
+.a-jj small{margin-left:6px;font-size:14px;color:var(--mut)}
+.a-leg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:15px;line-height:22px;color:var(--mut)}
+.a-leg span{display:flex;align-items:center;gap:7px}
+.a-leg .a-pv{position:static;flex:none;width:18px;height:14px}
+.a-leg .a-fixe{background:#710023}
+.a-aide{margin:16px 0 0;font-size:15px;line-height:22px;color:var(--mut)}
+#pds .a-frise [data-gl],#pds .a-lg[data-gl]{cursor:grab;touch-action:none}
+/* glisser-déposer */
+.a-lib{position:absolute;top:0;bottom:0;left:var(--d);width:var(--l);background:#dff1e6}
+body.a-glisse,body.a-glisse *{cursor:grabbing!important;user-select:none}
+.a-pv.a-vol{z-index:5;opacity:.94;pointer-events:none}
+.a-pv.a-dehors{opacity:.45}
+.a-frise+.a-sec{margin-top:28px}
+/* à la verticale : samedi et dimanche côte à côte, 30 px par heure */
+.a-week{padding:12px 12px 14px}
+.a-vert{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:8px 6px}
+.a-vert h3{font-size:16px;font-weight:500;line-height:24px}
+.a-vert .a-axe,.a-col{height:calc(var(--h)*30px)}
+.a-vert .a-axe span{right:0;top:var(--d);margin-top:-9px}
+.a-col{--lb:34px;position:relative;box-sizing:border-box;border:1px solid #dfe7ef}
+.a-vert .a-tr{left:0;right:0;top:var(--d);height:1px;background:#e6ecf2}
+.a-col>.a-pv{left:3px;right:calc(3px + var(--n)*var(--lb));top:calc(var(--d) + 1px);height:calc(var(--l) - 2px);padding:0 7px;font-weight:600;line-height:18px}
+.a-col>.a-pv b{font-weight:600}
+.a-col .a-zn{left:0;right:0;top:var(--d);height:var(--l)}
+.a-col>.a-zn{right:calc(var(--n)*var(--lb))}
+.a-col .a-zt{padding:3px 6px;overflow-wrap:anywhere}
+.a-bv{position:absolute;z-index:1;top:0;bottom:0;right:calc(var(--i)*var(--lb));width:var(--lb);display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:transparent}
+button.a-bv{cursor:pointer}
+.a-bv .a-bt{position:relative;padding:6px 1px;writing-mode:vertical-rl;font-size:13px;white-space:nowrap}
+.a-week+.a-sec{margin-top:22px}
+@media (min-width:1280px){
+ #pds,#rep{margin-top:28px}
+ .a-plan>#plN{grid-column:1/-1}
+ .a-nav{align-items:center;justify-content:space-between;gap:16px}
+ .a-nav>div{display:flex;align-items:center;gap:14px}
+ .a-nav h2{font:700 20px/28px Roboto,sans-serif}
+ .a-nav label{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mut)}
+ .a-ess{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 22px}
+ .a-ess .a-bts{flex:none;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+}
+@media (max-width:699px){.a-col[style*="--n:2"]{--lb:24px}}
+
+/* ---------- Date de report ---------- */
+#rpF .a-bts{grid-template-columns:minmax(0,1fr)}
+.a-choix label{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:19px;color:var(--mut)}
+.a-choix select{width:100%;font-size:16px}
+.a-recap{display:none}
+#rpM{margin-bottom:20px}
+.a-cw{display:grid;grid-template:"ca cd ce" auto "ca li li" auto "ca si si" auto/22px auto minmax(0,1fr);gap:0 14px;align-items:center;align-content:center;min-height:60px;box-sizing:border-box;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer}
+.a-cw:first-child{border-top-color:transparent}
+.a-cw:hover{background:#f6f7f9}
+.a-cw input{grid-area:ca;width:22px;height:22px;margin:0;accent-color:var(--noir)}
+.a-cd{grid-area:cd}
+.a-cw b{font-weight:500}
+.a-ce{grid-area:ce;display:flex;flex-wrap:wrap;gap:0 10px;color:var(--mut);font-size:15px}
+.a-ce span{white-space:nowrap}
+.a-ce .a-cons{color:var(--vert);font-size:16px}
+.a-cw small{grid-area:li;font-size:15px;line-height:22px;color:var(--mut)}
+.a-cw .a-sig{grid-area:si;align-items:baseline}
+.a-suite{padding:8px 12px;border-top:1px solid var(--line)}
+.a-mail{margin:14px 0 0;padding:14px 16px;border-radius:var(--coin);background:#f5f6f8;font:400 15px/22px Roboto,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.a-ecrire{display:none;width:100%;margin-top:20px}
+@media (max-width:699px){.a-ecrire{display:block}}
+@media (min-width:1280px){
+ #rpM{margin-bottom:28px}
+ .a-choix{display:flex;align-items:center;gap:22px;padding:14px 22px;border-radius:var(--coin);background:#fff}
+ .a-choix label{flex:1 1 420px;min-width:0;flex-direction:row;align-items:center;gap:10px;font-size:16px;color:var(--ink)}
+ .a-choix select{flex:1;font-size:15px}
+ .a-recap{display:flex;align-items:center;gap:10px;min-width:0}
+ .a-recap>*{margin:0;flex:none}
+ .a-recap .a-adv{flex:0 1 auto}
+ .a-recap .tm{padding:4px 10px;font-size:14px;line-height:19px}
+ .a-cw{grid-template:"ca cd ce li" auto "ca si si si" auto/20px minmax(120px,auto) auto minmax(0,1fr);min-height:54px;padding:6px 12px}
+ .a-cw small{text-align:right}
+ .a-cw input{width:20px;height:20px}
+}
+
+/* ===== Onglets pas encore repris (lots 4 à 6) =====
    Ancien contenu dans le nouveau cadre : polices, titres, filets, sous-onglets. À retirer au fur et à mesure des lots. */
 main p,main ol{text-align:left}
 main section>:first-child{margin-top:0}
-main :is(h2,h3,h4),.evside h4,.sgp,.sgd,.cmh,#pds .pnq,.rph,.hist th,.cs li.csh,.sgt th,.trt thead th{font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
+main :is(h2,h3,h4),.evside h4,.cmh,.hist th,.cs li.csh,.trt thead th{font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
 main h3,.cmh,body main .al h3,.t3,#bil h3{font-size:var(--se);font-weight:700;line-height:26px}
-#pds .pln h2{font:700 var(--fi)/1.33 Roboto,sans-serif!important}
-#pds .pnq{font-weight:700}
-.plf .blk>b,.imn,.imk b,.hsd b,.sct b,.evbig,.evstat b,.evdl,.evch,.plh{font-family:Roboto,sans-serif;font-weight:700;text-transform:none}
+.imn,.imk b,.hsd b,.sct b,.evbig,.evstat b,.evdl,.evch{font-family:Roboto,sans-serif;font-weight:700;text-transform:none}
 .sct b,.imk b{font-size:28px}
 
 body .al h3{border-bottom:1px solid #d5dbe2}
 .it{min-height:44px}
-:is(.rcom,.plw button,.ccin){min-height:44px}
+:is(.rcom,.ccin){min-height:44px}
 /* listes et tableaux : blocs blancs sur le fond gris */
-main .hist.hist,.al .it,main .sgw,main .indl,main .trw{background:#fff}
+main .hist.hist,.al .it,main .indl,main .trw{background:#fff}
 main .hist.hist th{border-bottom:1px solid #d5dbe2}
 .al .it,main .indl li{padding:10px 12px}
 main .trw{padding:6px 12px;border-radius:var(--coin)}

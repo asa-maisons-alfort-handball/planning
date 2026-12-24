@@ -60,3 +60,15 @@ test('Accueil, À conclure, Démarches : une liste et une fiche créée une seul
   for (const n of ['acc', 'cc', 'dem']) assert.match(html, new RegExp('<div class="a-duo"><div id="' + n + 'L"></div><aside class="a-fiche" id="' + n + 'F"'));
   assert.doesNotMatch(html.slice(html.indexOf('id="v-demarches"'), html.indexOf('id="v-conflits"')), /class="how"/);
 });
+test('Planification et Date de report : une liste et une fiche créée une seule fois, plus de texte d\'explication', () => {
+  const html = read('admin.html'), z = html.slice(html.indexOf('id="v-planification"'), html.indexOf('id="v-entrainements"'));
+  for (const n of ['pl', 'rp']) assert.match(z, new RegExp('<div id="' + n + 'L"></div><aside class="a-fiche" id="' + n + 'F"'));
+  assert.doesNotMatch(z, /class="how"|class="note"/);
+});
+test('« Décidé », « Copier » et la ligne Gesthand : un seul modèle pour À conclure et Planification', () => {
+  for (const f of ['alertes', 'palais']) { const js = read('assets/admin/' + f + '.js'); assert.match(js, /= conclure\(ecran, '(cc|pl)'/); assert.doesNotMatch(js, /data-decconf|Palais des Sports`/); }
+});
+test('Planification : glisser-déposer à la souris et sur ordinateur seulement', () => {
+  const js = read('assets/admin/palais.js');
+  assert.match(js, /const grand = matchMedia\('\(min-width:1280px\)'\)/); assert.match(js, /pointerType !== 'mouse' \|\| e\.button \|\| !grand\.matches/);
+});

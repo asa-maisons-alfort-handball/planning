@@ -65,7 +65,7 @@ async function load() {
 }
 
 function render() { banner(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT, S.DEC); alertes(); palais(); reports(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); histoire(); bilanAdmin(); importer(); accueil(); cadre(); $('#app').dataset.pret = '1'; }
-app.render = render; app.reload = load; app.accueil = () => { accueil(); etatPage(); };
+app.render = render; app.reload = load; app.etat = () => etatPage(); app.accueil = () => { accueil(); etatPage(); };
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets
 document.addEventListener('click', async e => {

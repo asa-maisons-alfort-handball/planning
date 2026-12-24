@@ -2,6 +2,8 @@
 import { sauvegardeEnRetard } from '../model.js';
 import { $, TODAY, S } from './core.js';
 import { conflitsOuverts, conflitsN } from './alertes.js';
+import { essais } from './palais.js';
+import { volet } from './reports.js';
 import { demMaintenant } from './demandes.js';
 import { taches } from './accueil.js';
 import { listeCoachs } from './communication.js';
@@ -18,7 +20,8 @@ const conclure = () => {
 // Une phrase par onglet, sous le titre
 const ETAT = {
   accueil: () => { const n = taches().filter(t => t.due <= TODAY).length; return n ? nb(n, 'chose') + ' à faire maintenant.' : 'Rien à faire maintenant.'; },
-  'a-conclure': conclure, planification: conclure,
+  'a-conclure': conclure,
+  planification: () => { const n = essais(); return volet() === 'report' ? 'Trouver une date pour un match à reporter.' : conclure().replace(/\.$/, '') + (n ? ', ' + nb(n, 'horaire') + ' à l\'essai' : '') + '.'; },
   demarches: () => { const n = demMaintenant(); return n ? nb(n, 'démarche') + ' à traiter maintenant.' : 'Rien à traiter maintenant.'; },
   importer: dernierImport,
   conflits: () => { const n = conflitsN(conflitsOuverts()); return n ? nb(n, 'conflit') + ' à régler.' : 'Aucun conflit en cours.'; },
