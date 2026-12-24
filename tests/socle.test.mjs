@@ -43,4 +43,8 @@ test('navigation : les onze onglets dans le menu, et tous accessibles par la bar
   const barre = de('class="a-barre"', '</nav>'); assert.equal(barre.length, 5); assert.equal(barre.pop(), 'plus');
   assert.deepEqual([...barre, ...de('id="v-plus"', '</section>')].sort(), vues);
 });
+test('conflits ouverts : comptés dans le menu, dans la page « Plus » et sur le bouton « Plus » de la barre du bas', () => {
+  const html = read('admin.html'); assert.equal(html.split('data-n="conflits"').length - 1, 3);
+  assert.match(html, /<a class="a-ong" href="#plus"[^\n]*data-n="conflits"/);
+});
 test('admin : Roboto seulement, ni Oswald ni majuscules dans admin.css', () => { const css = read('assets/admin.css').replace(/\/\*[\s\S]*?\*\//g, ''); assert.doesNotMatch(css, /Oswald|text-transform:uppercase/); });
