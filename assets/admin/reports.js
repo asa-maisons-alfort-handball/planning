@@ -24,10 +24,12 @@ export function libre(x) {
 const ligneWe = (x, mieux) => `<label class="a-cw"><input type="checkbox" data-coch="${x.wk}"${COCH.has(x.wk) ? ' checked' : ''}><span class="a-cd"><b>${esc(x.big)}</b>${x.creneau ? ` <span>${esc(fd(x.creneau.d).split(' ')[0])} ${hm(x.creneau.t)}</span>` : ''}</span>`
   + `<span class="a-ce">${mieux ? '<span class="a-cons">Conseillé</span>' : ''}</span><small>${libre(x)}</small>${x.notes.length ? signal(possible(x) ? 'verif' : 'urgent', [x.meme ? 'même week-end' : '', ...x.notes].filter(Boolean).join(' ; ')) : x.meme ? signal('info', 'même week-end') : ''}</label>`;
 
+// démarche à ne pas oublier, sous le mail
+const RAPPEL = m => m.k === 'N2' ? 'À moins de 60 jours du match : report à faire valider par la COC fédérale.' : 'Autre semaine : envoyer un justificatif à la COC.';
 function mail(m) {
   const L = coches(m), n = L.length, d = demDe(m.code), txt = mailReport(m, L);
   $('#rpF').innerHTML = ficheHtml({ titre: 'Proposer au club adverse', etat: signal('info', (n ? nb(n, 'week-end') + (n > 1 ? ' cochés' : ' coché') : 'Aucun week-end coché') + ', COC en copie'),
-    corps: `<pre class="a-mail" id="repMail" tabindex="0" aria-label="Texte du mail">${esc(txt)}</pre>`,
+    corps: `<pre class="a-mail" id="repMail" tabindex="0" aria-label="Texte du mail">${esc(txt)}</pre><p>${RAPPEL(m)}</p>`,
     boutons: [{ t: 'Copier le mail', attr: `id="repCop" data-copy="${esc(txt)}"${n ? '' : ' disabled'}` }, d ? { t: 'Voir la démarche en cours', href: '#demarches' } : { t: 'Noter dans Démarches', attr: `data-suivre="${esc(m.code)}" data-ty="report"` }] });
   const b = $('#rpEcr'); b.textContent = 'Écrire au club adverse' + (n ? ` (${nb(n, 'date')})` : ''); b.disabled = !n;
 }
@@ -45,7 +47,7 @@ export function reports() {
   const mieux = L.find(possible), vus = TOUT ? L : L.slice(0, VUS);
   $('#rpL').innerHTML = section('Week-ends possibles', bloc(vus.map(x => ligneWe(x, x === mieux)).join('') + (L.length > VUS ? `<div class="a-suite">${btn({ t: TOUT ? 'N\'afficher que les meilleurs' : 'Voir les ' + (L.length - VUS) + ' autres week-ends', attr: 'data-rtout="1"' })}</div>` : '')))
     + '<button type="button" class="btn pri a-ecrire" id="rpEcr"></button>';
-  $('#rpN').textContent = `Le site ne connaît pas le calendrier${m.home ? '' : ' ni la salle'} du club adverse. Seuls les week-ends sont étudiés.${m.k === 'N2' ? ' Nationale 2 : à moins de 60 jours du match, le report doit être validé par la COC fédérale.' : ''}`;
+  $('#rpN').textContent = `Le site ne connaît pas le calendrier${m.home ? '' : ' ni la salle'} du club adverse. Seuls les week-ends sont étudiés.`;
   mail(m);
 }
 document.addEventListener('click', e => {

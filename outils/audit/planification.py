@@ -96,6 +96,7 @@ try:
         go(); clic('#plSel [data-pv=report]'); ok('aucun match choisi', 'Choisis un match' in g.inner_text('#rpL') or g.locator('#repM').input_value() != ''); g.select_option('#repM', 'WAHBOPR'); g.wait_for_timeout(250); shot('report'); deborde('report'); petits('report')
         ok('six week-ends, un conseillé', g.locator('.a-cw').count() == 6 and g.locator('.a-cons').count() == 1)
         ok('mail à droite, ou dans le panneau sur téléphone', g.locator('#rpF').is_visible() == (not tel) and g.locator('#rpEcr').is_visible() == tel)
+        ok('rappel du justificatif', 'justificatif à la COC' in g.locator('#rpF').text_content())
         nb = g.locator('#rpF [data-copy]').get_attribute('data-copy').count('•'); g.locator('.a-cw input').nth(3).check(); ok('date cochée ajoutée au mail', g.locator('#rpF [data-copy]').get_attribute('data-copy').count('•') == nb + 1 and g.evaluate("document.activeElement.dataset.coch!==undefined"))
         if tel: g.click('#rpEcr'); g.wait_for_timeout(300); ok('panneau du mail', g.locator('#panneau[open] #repCop').is_visible()); shot('mail')
         g.click('#repCop'); g.wait_for_timeout(200); ok('mail copié', 'Bonjour' in g.evaluate('navigator.clipboard.readText()') and g.locator('#msg.on').is_visible())
