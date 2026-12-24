@@ -191,14 +191,14 @@ html:has(.a-pan[open]){overflow:hidden}
 .a-jours{margin:10px 0 0;padding:0;list-style:none;font-size:15px;line-height:24px}
 /* formulaire d'une démarche : à la place de la fiche, ou dans le panneau du bas */
 .a-form h2{font:700 var(--fi)/1.33 Roboto,sans-serif}
-#demForm{flex-direction:column;align-items:stretch;gap:12px;margin:16px 0 0}
-#demForm .fld{font-size:13px}
-#demForm :is(input,select){box-sizing:border-box;width:100%;min-height:44px}
+:is(#demForm,#indForm){flex-direction:column;align-items:stretch;gap:12px;margin:16px 0 0}
+:is(#demForm,#indForm) .fld{font-size:13px}
+:is(#demForm,#indForm) :is(input,select){box-sizing:border-box;width:100%;min-height:44px}
 #demForm .dpas{flex-direction:row;align-items:center;gap:10px;min-height:44px}
 #demForm .dpas input{order:-1;width:22px;height:22px;min-height:0}
 #demForm #demMsg{margin:0;color:var(--orange-t)}
 #demForm #demMsg:empty{display:none}
-#demForm .a-bts{margin-top:4px}
+:is(#demForm,#indForm) .a-bts{margin-top:4px}
 @media (min-width:700px){
  .a-duo>.a-form{box-sizing:border-box;position:sticky;top:18px;max-height:calc(100vh - var(--barre) - 36px);overflow-y:auto;margin-top:52px;padding:20px 18px;border-radius:var(--coin);background:#fff}
 }
@@ -449,24 +449,125 @@ button.a-bv{cursor:pointer}
 .login .btn{width:100%}
 @media (max-width:699px){.login{margin:10vh 14px 0;padding:24px 20px}}
 
-/* ===== Onglets pas encore repris (lots 5 et 6) =====
-   Ancien contenu dans le nouveau cadre : polices, titres, filets, sous-onglets. À retirer au fur et à mesure des lots. */
+/* ---------- sous-onglets (Planification, Entraînements) : toujours sous le titre, le choisi souligné de rouge ---------- */
+.evsel{display:flex;flex-wrap:wrap;gap:0 24px;margin:0 0 20px}
+.evsel button{min-height:44px;padding:0;border:0;border-radius:var(--coin);border-bottom:3px solid transparent;background:transparent;color:var(--mut);font:400 16px/24px Roboto,sans-serif;cursor:pointer}
+.evsel button[aria-pressed="true"]{border-bottom-color:var(--rouge);color:var(--ink);-webkit-text-stroke:.45px}
+.evsel button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.a-court{display:none}
+@media (max-width:1279px){.a-long{display:none}.a-court{display:inline}}
+@media (max-width:699px){#entSel{justify-content:space-between;gap:0 8px}#entSel button{min-width:44px}}
+
+/* ---------- Entraînements : pas de fiche. Étiquettes d'équipe d'une seule largeur, étiquettes de salle aussi ---------- */
+.a-en-eq,.a-en-salle,.a-en-cr{box-sizing:border-box;display:block;flex:none;height:27px;border-radius:var(--coin);font:400 14px/27px Roboto,sans-serif;text-align:center;white-space:nowrap;overflow:hidden}
+.a-en-eq{width:102px;font-weight:700}
+.a-en-salle{width:94px;color:#2a1f00}
+.a-en-cr{width:102px;height:28px;line-height:28px;color:#1b2430;font-weight:500}
+.a-en-qui{color:var(--mut);font-size:15px;line-height:22px}
+.a-en-l{display:grid;align-items:center;column-gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
+.a-en-l:first-child{border-top-color:transparent}
+.a-en-l.a-en-cat{border-top-color:var(--trait)}
+/* par jour */
+.a-en-jours{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 18px;align-items:start}
+.a-en-jours>.a-sec{margin:0}
+.a-en-lj{grid-template:"eq h salle" auto "eq qui qui" auto/102px minmax(0,1fr) 94px;column-gap:8px;min-height:54px}
+.a-en-lj .a-en-eq{grid-area:eq}
+.a-en-h{grid-area:h;font-weight:500;white-space:nowrap}
+.a-en-lj .a-en-salle{grid-area:salle}
+.a-en-lj .a-en-qui{grid-area:qui}
+@media (max-width:374px){.a-en-lj{grid-template:"eq h" auto "eq salle" auto "eq qui" auto/102px minmax(0,1fr);row-gap:4px}}
+/* par équipe, par entraîneur : tableau sur ordinateur, liste ailleurs */
+.a-en-large{display:none}
+.a-en-le{grid-template-columns:102px minmax(0,1fr);column-gap:12px}
+.a-en-le>div{display:flex;flex-wrap:wrap;gap:6px 8px}
+.a-en-le .a-en-cr{width:136px}
+.a-en-le .a-en-qui{flex-basis:100%}
+.a-en-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;line-height:20px}
+.a-en-leg span{display:flex;align-items:center;gap:7px}
+.a-en-leg span::before,.a-en-sa h2::before{content:"";flex:none;width:16px;height:16px;border-radius:var(--coin);background:var(--sc)}
+/* par salle */
+.a-en-sa+.a-en-sa{margin-top:24px}
+.a-en-sa .a-st{justify-content:flex-start}
+.a-en-sa h2{display:flex;align-items:center;gap:10px}
+.a-en-sa .a-st small{font-size:15px;color:var(--mut)}
+.a-en-ls{grid-template-columns:82px minmax(0,1fr);align-items:start;min-height:44px}
+.a-en-ls>b{font-weight:500;line-height:27px}
+.a-en-ls>div{display:flex;flex-direction:column;gap:6px}
+.a-en-un{display:flex;align-items:center;gap:8px;white-space:nowrap}
+@media (max-width:359px){.a-en-ls{grid-template-columns:minmax(0,1fr);row-gap:6px}}
+/* par entraîneur */
+.a-en-lc{grid-template-columns:minmax(0,1fr) minmax(0,190px);align-items:start;column-gap:12px}
+.a-en-lc>div:last-child{display:flex;flex-direction:column;gap:6px}
+.a-en-nom b,.a-en-tc th b{display:block;font-weight:500}
+.a-en-nom small,.a-en-tc th small{display:block;font-size:14px;font-weight:400;line-height:20px;color:var(--orange-t)}
+.a-en-co{box-sizing:border-box;display:block;width:100%;padding:4px 8px;border-radius:var(--coin);font-size:14px;line-height:19px;text-align:center}
+.a-en-co span,.a-en-co small{display:block}
+.a-en-co small{font-size:12px;line-height:16px}
+/* vue globale : une piste par groupe présent en même temps */
+.a-en-jg{padding:8px 12px 10px}
+.a-en-axe{font-size:12px;line-height:17px;color:var(--mut)}
+.a-en-axe>div{position:relative;height:20px}
+.a-en-axe span{position:absolute}
+.a-en-la{margin-top:6px}
+.a-en-ns{display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px}
+.a-en-ns::before{content:"";flex:none;width:13px;height:13px;border-radius:var(--coin);background:var(--sc)}
+.a-en-pi{position:relative;height:30px;margin-top:3px;background:repeating-linear-gradient(90deg,#e4e8ed 0 1px,#f6f7f9 1px var(--pas))}
+.a-en-bl{box-sizing:border-box;position:absolute;top:1px;height:28px;padding:0 6px;border-radius:var(--coin);font-size:13px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-en-bl span,.a-en-pi i{display:none}
+.a-en-libres{margin:8px 0 0;font-size:14px;color:var(--mut)}
+.a-en-rien{display:none}
+@media (min-width:700px){
+ .a-en-jours{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .a-en-ls>div{flex-direction:row;flex-wrap:wrap;gap:8px 18px}
+ .a-en-un{min-width:200px}
+ .a-en-lc{grid-template-columns:minmax(0,1fr) minmax(0,220px)}
+ .a-en-axe{margin-left:170px}
+ .a-en-la,.a-en-rien{display:grid;grid-template-columns:170px minmax(0,1fr);margin:0;border-top:1px solid var(--line)}
+ .a-en-ns{align-items:flex-start;padding:7px 10px;background:var(--sc);color:#1b2430;font-size:13px;line-height:18px}
+ .a-en-ns::before{display:none}
+ .a-en-pi{margin:0;padding:0;height:31px;background:repeating-linear-gradient(90deg,#e4e8ed 0 1px,#fff 1px var(--pas))}
+ .a-en-pi i{display:block;padding-left:10px;font-size:12px;font-style:normal;line-height:30px;color:var(--mut)}
+ .a-en-bl{top:2px;height:27px;line-height:27px}
+ .a-en-bl span{display:inline}
+ .a-en-libres{display:none}
+}
+@media (min-width:1280px){
+ .evsel{margin-bottom:24px}
+ .a-en-jours{grid-template-columns:minmax(0,1fr);gap:28px}
+ .a-en-lj{grid-template:"eq h salle qui" auto/102px 120px 94px minmax(0,1fr);column-gap:24px;min-height:46px}
+ .a-en-etroit{display:none}
+ .a-en-large{display:block}
+ .a-en-tb{width:100%;table-layout:fixed;border-collapse:collapse}
+ .a-en-tb th,.a-en-tb td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:14px}
+ .a-en-tb tbody tr:last-child>*{border-bottom:0}
+ .a-en-tb thead th{font-weight:400;color:var(--mut)}
+ .a-en-tb tr>:first-child{padding-left:12px}
+ .a-en-te tr>:first-child{width:126px}
+ .a-en-te td .a-en-cr{width:100px}
+ .a-en-te td .a-en-cr+.a-en-cr{margin-top:4px}
+ .a-en-te thead tr>:last-child{width:170px}
+ .a-en-te td.a-en-qui{color:var(--ink);line-height:19px}
+ .a-en-te tr.a-en-cat>*{border-top:1px solid var(--trait)}
+ .a-en-tc tr>:first-child{width:190px}
+ .a-en-co+.a-en-co{margin-top:4px}
+ .a-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+/* ---------- Disponibilités ---------- */
+#dpL .a-lt .a-tx small{color:var(--ink);font-size:16px}
+@media (min-width:1280px){#dpL .a-lt .a-tx b{display:inline-block;min-width:130px}}
+#v-indispos>.a-bas{margin-top:20px}
+
+/* ===== Onglets pas encore repris (lot 6) =====
+   Ancien contenu dans le nouveau cadre : polices, titres, filets. À retirer avec le dernier lot. */
 main p,main ol{text-align:left}
 main section>:first-child{margin-top:0}
-main :is(h2,h3,h4),.evside h4,.cmh,.hist th,.trt thead th{font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
+main :is(h2,h3,h4),.cmh,.hist th{font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
 main h3,.cmh,.t3,#bil h3{font-size:var(--se);font-weight:700;line-height:26px}
-.sct b,.evbig,.evstat b,.evdl,.evch{font-family:Roboto,sans-serif;font-weight:700;text-transform:none}
-.sct b{font-size:28px}
+.sct b{font-family:Roboto,sans-serif;font-weight:700;font-size:28px;text-transform:none}
 
 .ccin{min-height:44px}
 /* listes et tableaux : blocs blancs sur le fond gris */
-main .hist.hist,main .indl,main .trw{background:#fff}
+main .hist.hist{background:#fff}
 main .hist.hist th{border-bottom:1px solid #d5dbe2}
-main .indl li{padding:10px 12px}
-main .trw{padding:6px 12px;border-radius:var(--coin)}
 main .empty{padding:26px 24px;border:0;background:#fff;text-align:left;font-size:15px}
-/* sous-onglets : toujours sous le titre, le choisi souligné de rouge */
-.evsel{gap:0 24px;margin:0 0 20px}
-.evsel button{flex:none;min-height:44px;margin:0;padding:0;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mut);font:400 16px/24px Roboto,sans-serif}
-.evsel button[aria-pressed="true"]{border-color:transparent transparent var(--rouge);background:transparent;color:var(--ink);-webkit-text-stroke:.45px}
-.evsel button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}

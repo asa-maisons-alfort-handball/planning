@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { titreEquipes, resultatsEq, teamHtml, sansMatch, classementHtml, sourceClassement, tuileMatch } from '../assets/ui.js';
 import { entrainementsHtml, VUES } from '../assets/entrainements-public.js';
-import { vuesEntr, VUES_ENTR, parCoach } from '../assets/entrainements-vues.js';
+import { VUES_ENTR, parCoach } from '../assets/entrainements-vues.js';
+import { vuesEntr, phraseEntr } from '../assets/admin/entrainements-vues.js';
 import { ffhbClassement, lireClassements, fusionClassements, fusionMatchs } from '../scripts/ffhb-core.js';
 import { FFHB_EQUIPES, CONTACT } from '../assets/reglages.js';
 import { mk, undated, TODAY } from './helpers.mjs';
@@ -146,11 +147,19 @@ test('entraînements : vue Par entraîneur entre Par salle et Vue globale, crén
   const [a] = parCoach([c('U11C', 1, 1080, 1155), c('Seniors D3', 1, 1200, 1320), c('X', 6, 540, 660), c('Y', 6, 540, 660)]);
   assert.equal(a.cr.length, 3); assert.equal(a.cr[2].groupes.length, 2); assert.equal(a.enchaine.length, 1);
   assert.equal(parCoach([c('U11C', 1, 600, 660), c('U13A', 1, 900, 960)])[0].enchaine.length, 0, 'plus d\'une heure d\'écart');
-  const adm = vuesEntr(json('data/entrainements.json'), { vue: 'coach', jour: 1, salle: '' }, { coachs: true });
-  assert.match(adm, /Vincent R\. enchaîne deux groupes le lundi/); assert.match(adm, /joue en R1/);
+  const E = json('data/entrainements.json');
+  assert.match(phraseEntr(E, 'coach'), /Vincent R\. enchaîne deux groupes le lundi au Palais\./); assert.match(vuesEntr(E, 'coach'), /joue en R1/);
 });
 
 test('match joué : date avec le mois et carré clair ; « U18A » affiché « U18 »', () => {
   const j = tuileMatch({ ...mk({ code: 'J1', le: '2026-12-19', h: '15:15', scr: '21', scv: '50' }), team: 'U18A', k: 'U18' }, { past: true });
   assert.match(j, /class="tuile joue"/); assert.match(j, /"tuile-h">19 déc\./); assert.match(j, />U18</);
+});
+
+test('entraînements de l\'admin : « Muscu », six jours à la suite, « Libre », aucun total d\'heures ni texte d\'explication', () => {
+  const E = json('data/entrainements.json');
+  for (const v of VUES_ENTR) { const h = vuesEntr(E, v); assert.doesNotMatch(h, />Musculation<|\d h\b|Source :|Matchs qui tombent/, v); if (v !== 'coach') assert.match(h, /Muscu/, v); assert.match(h, /\* selon disponibilité/, v); }
+  assert.equal(vuesEntr(E, 'jour').match(/class="a-sec"/g).length, 6);
+  assert.match(vuesEntr(E, 'globale'), /Libre : Delacroix/);
+  assert.equal(phraseEntr(E, 'salle'), '26 créneaux par semaine, dans 4 salles.');
 });

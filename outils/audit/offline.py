@@ -21,7 +21,7 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8768/admin.html#indispos'); pg.wait_for_selector('#app[data-pret]',state='attached')
     st['down']=True; pg.reload(); pg.wait_for_selector('#app[data-pret]',state='attached'); pg.wait_for_timeout(300)
     r['bandeau']=pg.is_visible('#hl'); r['donnees']=pg.text_content('#etat')
-    pg.fill('#indD','2027-03-06'); pg.fill('#indM','Hors ligne'); pg.click('#indForm .btn'); pg.wait_for_timeout(400)
+    pg.click('#dpNouv'); pg.fill('#indD','2027-03-06'); pg.fill('#indM','Hors ligne'); pg.click('#indForm .btn'); pg.wait_for_timeout(400)
     r['msg']=pg.text_content('#msg')[:40]; r['attente']=pg.text_content('#hl')[:80]
     st['down']=False; st['ref']='b'; calls.clear(); pg.click('#hlSend'); pg.wait_for_timeout(800)
     r['envoi_msg']=pg.text_content('#msg'); r['patch']=any(c.startswith('PATCH') for c in calls); r['compare_appelé']=any('/compare/' in c for c in calls)

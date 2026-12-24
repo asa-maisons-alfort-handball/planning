@@ -112,22 +112,23 @@
   <div id="rep" hidden><div id="rpM"></div><div class="a-duo"><div id="rpL"></div><aside class="a-fiche" id="rpF" aria-label="Proposer au club adverse"></aside></div><p class="a-bas" id="rpN"></p></div>
  </section>
  <section id="v-entrainements" hidden>
-  <div id="entSel" class="evsel" role="group" aria-label="Affichage des entraînements"><button type="button" data-vue="equipe" aria-pressed="true">Par équipe</button><button type="button" data-vue="jour" aria-pressed="false">Par jour</button><button type="button" data-vue="salle" aria-pressed="false">Par salle</button><button type="button" data-vue="coach" aria-pressed="false">Par entraîneur</button><button type="button" data-vue="globale" aria-pressed="false">Vue globale</button></div>
+  <div id="entSel" class="evsel" role="group" aria-label="Affichage des entraînements"><button type="button" data-vue="equipe" aria-pressed="true"><span class="a-long">Par équipe</span><span class="a-court">Équipe</span></button><button type="button" data-vue="jour" aria-pressed="false"><span class="a-long">Par jour</span><span class="a-court">Jour</span></button><button type="button" data-vue="salle" aria-pressed="false"><span class="a-long">Par salle</span><span class="a-court">Salle</span></button><button type="button" data-vue="coach" aria-pressed="false"><span class="a-long">Par entraîneur</span><span class="a-court">Coach</span></button><button type="button" data-vue="globale" aria-pressed="false"><span class="a-long">Vue globale</span><span class="a-court">Globale</span></button></div>
   <div id="entr"></div>
  </section>
  <section id="v-indispos" hidden>
-  <p class="how">Le Palais des Sports est disponible par défaut : on note ses indisponibilités. Le gymnase des Juilliottes, seule autre salle homologuée, ne l'est que sur les créneaux prêtés par la mairie. Les dates passées ne sont plus affichées ; elles restent comptées dans le Bilan.</p>
-  <ul class="indl" id="indList"></ul>
-  <h3 class="t3">Ajouter une date</h3>
-  <form class="indf" id="indForm">
-   <label class="fld">Salle<select id="indS"><option value="pds">Palais des Sports : indisponible</option><option value="jui">Gymnase des Juilliottes : créneau prêté</option></select></label>
-   <label class="fld">Date<input type="date" id="indD" required></label>
-   <label class="fld jo"><span id="lDe">De (facultatif)</span><input type="time" id="indDe" step="900"></label>
-   <label class="fld jo">À (facultatif)<input type="time" id="indA" step="900"></label>
-   <label class="fld l240">Motif<input id="indM" placeholder="Tournoi de badminton, mail de M. Deniel du 07/12…"></label>
-   <button class="btn pri" type="submit">Ajouter et publier</button>
-  </form>
-  <div id="recur"></div>
+  <div class="a-duo"><div id="dpL"></div><aside class="a-fiche" id="dpF" aria-label="Fiche"></aside>
+  <div class="a-form" id="dpNew" hidden>
+   <div class="a-ft"><h2>Ajouter une date</h2></div>
+   <form class="indf" id="indForm">
+    <label class="fld">Salle<select id="indS"><option value="pds">Palais des Sports : indisponible</option><option value="jui">Gymnase des Juilliottes : créneau prêté</option></select></label>
+    <label class="fld">Date<input type="date" id="indD" required></label>
+    <label class="fld jo"><span id="lDe">De (facultatif)</span><input type="time" id="indDe" step="900"></label>
+    <label class="fld jo">À (facultatif)<input type="time" id="indA" step="900"></label>
+    <label class="fld">Motif<input id="indM" placeholder="Tournoi de badminton…"></label>
+    <div class="a-bts a-paire"><button class="btn pri" type="submit">Ajouter et publier</button><button class="btn" type="button" id="indNo">Annuler</button></div>
+   </form>
+  </div></div>
+  <p class="a-bas">Le Palais est libre par défaut. Les Juilliottes ne le sont que sur les créneaux prêtés.</p>
  </section>
  <section id="v-bilan" hidden>
   <p class="how">Chiffres pour l'assemblée générale et la mairie, sur les matchs à domicile programmés par le club (la R1, programmée par Saint-Maur, n'est pas comptée). Il se complète tout seul à chaque import et à chaque enregistrement, et chaque saison reste consultable ensuite.</p>

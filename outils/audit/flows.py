@@ -24,13 +24,13 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8767/admin.html#indispos'); pg.wait_for_selector('#app[data-pret]',state='attached')
     # 1. refus non réseau (422) : message d'erreur, saisie conservée, rien en attente
     mode['post']=422
-    pg.fill('#indD','2027-02-06'); pg.fill('#indM','Test refus'); pg.click('#indForm button[type=submit], #indForm .btn')
+    pg.click('#dpNouv'); pg.fill('#indD','2027-02-06'); pg.fill('#indM','Test refus'); pg.click('#indForm button[type=submit], #indForm .btn')
     pg.wait_for_timeout(500)
-    res['refus_msg']=pg.text_content('#bloc'); res['refus_saisie']=pg.input_value('#indM'); res['refus_liste']='Test refus' in pg.text_content('#indList')
+    res['refus_msg']=pg.text_content('#bloc'); res['refus_saisie']=pg.input_value('#indM'); res['refus_liste']='Test refus' in pg.text_content('#dpL')
     # 2. succès en ligne : liste à jour, formulaire vidé, contenu envoyé
     mode['post']=200
     pg.click('#indForm button[type=submit], #indForm .btn'); pg.wait_for_timeout(500)
-    res['ok_msg']=pg.text_content('#msg'); res['ok_saisie']=pg.input_value('#indM'); res['ok_liste']='Test refus' in pg.text_content('#indList')
+    res['ok_msg']=pg.text_content('#msg'); res['ok_saisie']=pg.input_value('#indM'); res['ok_liste']='Test refus' in pg.text_content('#dpL')
     t=commits[-1]['tree'][0]; res['ok_fichier']=t['path']; res['ok_cles']=list(json.loads(t['content']).keys())
     # 3. conflit résolu puis rouvert (s'il y en a) ; N2 : pas de bouton hors saison
     pg.goto('http://localhost:8767/admin.html#communication'); pg.wait_for_selector('#app[data-pret]',state='attached')

@@ -7,7 +7,7 @@ import { palais } from './admin/palais.js';
 import { reports } from './admin/reports.js';
 import { entrainements } from './admin/entrainements.js';
 import { mailN2, mairie, destinataires, message } from './admin/communication.js';
-import { indispos } from './admin/indispos.js';
+import { indispos, fermerDate } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
 import { histoire } from './admin/histoire.js';
 import { demandes, fermerForm } from './admin/demandes.js';
@@ -81,7 +81,7 @@ function route() {
   if (ANCIENS[location.hash]) history.replaceState(null, '', ANCIENS[location.hash]);
   const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'accueil';
   fermerPanneau();
-  if (vuePrec !== null && v !== vuePrec) { fermerForm(); window.scrollTo(0, 0); debloque(); } // nouvel onglet : retour en haut de page
+  if (vuePrec !== null && v !== vuePrec) { fermerForm(); fermerDate(); window.scrollTo(0, 0); debloque(); } // nouvel onglet : retour en haut de page
   vuePrec = v;
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
   const marque = (sel, a) => document.querySelectorAll(sel + ' [data-v]').forEach(t => { if (t.dataset.v === a) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
