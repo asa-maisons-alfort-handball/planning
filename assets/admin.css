@@ -50,10 +50,10 @@ main{padding:0;min-height:0}
 
 /* ---------- boutons ----------
    Un seul bouton noir par fiche, l'action conseillée ; les autres en blanc à contour. 44 px au moins partout. */
-.btn,.cp{min-height:44px;padding:10px 14px;border:1px solid var(--trait);background:#fff;color:var(--ink);font:500 15px/20px Roboto,sans-serif}
-.btn:hover,.cp:hover{border-color:#8a97a6}
+.btn{min-height:44px;padding:10px 14px;border:1px solid var(--trait);background:#fff;color:var(--ink);font:500 15px/20px Roboto,sans-serif}
+.btn:hover{border-color:#8a97a6}
 body .btn.pri{border-color:var(--noir);background:var(--noir);color:#fff;font-weight:600}
-.btn:disabled,.cp:disabled{opacity:1;color:var(--mut);cursor:default}
+.btn:disabled{opacity:1;color:var(--mut);cursor:default}
 body .btn.pri:disabled{border-color:#6b7888;background:#6b7888;color:#fff}
 main :is(select,textarea,input:not([type=checkbox],[type=file])),.a-pan :is(select,textarea,input:not([type=checkbox])),.login input[type=password]{border-color:var(--trait)}
 
@@ -558,16 +558,70 @@ button.a-bv{cursor:pointer}
 @media (min-width:1280px){#dpL .a-lt .a-tx b{display:inline-block;min-width:130px}}
 #v-indispos>.a-bas{margin-top:20px}
 
-/* ===== Onglets pas encore repris (lot 6) =====
-   Ancien contenu dans le nouveau cadre : polices, titres, filets. À retirer avec le dernier lot. */
+/* ---------- titres et textes du contenu : Roboto, sans majuscules ---------- */
 main p,main ol{text-align:left}
 main section>:first-child{margin-top:0}
-main :is(h2,h3,h4),.cmh,.hist th{font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
-main h3,.cmh,.t3,#bil h3{font-size:var(--se);font-weight:700;line-height:26px}
-.sct b{font-family:Roboto,sans-serif;font-weight:700;font-size:28px;text-transform:none}
+main :is(h2,h3,h4){font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
+main h3{font-size:var(--se);font-weight:700;line-height:26px}
 
-.ccin{min-height:44px}
-/* listes et tableaux : blocs blancs sur le fond gris */
-main .hist.hist{background:#fff}
-main .hist.hist th{border-bottom:1px solid #d5dbe2}
-main .empty{padding:26px 24px;border:0;background:#fff;text-align:left;font-size:15px}
+/* ---------- Communication : un message par coach (liste et fiche) ; mairie et N2 (le mail, et ce qu'on en fait) ---------- */
+#volets{gap:0 24px}
+@media (max-width:699px){#volets{justify-content:space-between;gap:0 8px}}
+#comF .a-gris{margin-top:8px}
+.a-regl{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.a-fiche .a-regl h3{margin:0 0 2px}
+.a-regl label{display:flex;align-items:center;gap:14px;min-height:44px;cursor:pointer}
+.a-regl input{flex:none;width:20px;height:20px;margin:0 0 0 4px;accent-color:var(--noir)}
+.a-envoi{display:flex;flex-direction:column;gap:22px}
+.a-carte{box-sizing:border-box;min-width:0;order:-1;padding:20px 18px;border-radius:var(--coin);background:#fff}
+.a-carte .a-gris{margin-top:10px}
+.a-carte .a-bts .btn:last-child:nth-child(even),#comF .a-bts .btn:last-child:nth-child(even){grid-column:1/-1}
+.a-courrier{padding:16px 18px 18px}
+.a-courrier .a-objet{margin:0;font-weight:700;overflow-wrap:anywhere}
+.a-dest{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.a-dest label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mut)}
+.a-dr1{display:flex;align-items:center;gap:10px}
+.a-dr1 p{flex:1;min-width:0;margin:0}
+.a-dr1 small{display:block;font-size:13px;line-height:18px;color:var(--mut);overflow-wrap:anywhere}
+.a-dr1 input{box-sizing:border-box;flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--trait);border-radius:var(--coin);background:#fff;color:var(--ink);font:400 16px Roboto,sans-serif}
+.a-dr1 .btn{flex:none}
+@media (min-width:700px){
+ .a-envoi{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr);gap:18px;align-items:start}
+ .a-carte{order:0;margin-top:52px}
+}
+@media (min-width:1280px){
+ .a-envoi{grid-template-columns:minmax(0,659fr) minmax(0,453fr);gap:32px}
+ .a-carte{padding:26px 28px}
+}
+
+/* ---------- Bilan : pas de fiche ---------- */
+.a-tete{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px 24px}
+.a-bilbar{display:flex;gap:10px}
+.a-bilbar[hidden]{display:none}
+.a-bilbar select{box-sizing:border-box;min-height:44px;padding:0 10px;border:1px solid var(--trait);border-radius:var(--coin);background:#fff;color:var(--ink);font:400 15px/20px Roboto,sans-serif}
+.a-tc{display:none}
+@media (max-width:699px){.a-bilbar{width:100%}.a-bilbar .btn{flex:1}.a-tl{display:none}.a-tc{display:inline}}
+.a-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.a-tuiles div{box-sizing:border-box;min-width:0;padding:16px;border-radius:var(--coin);background:#fff}
+.a-tuiles b{display:block;font-size:26px;line-height:32px}
+.a-tuiles span{display:block;font-size:15px;line-height:22px;color:var(--mut)}
+.a-graphes{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 20px;margin-bottom:24px}
+.a-graphes .a-sec{display:flex;flex-direction:column;margin:0}
+.a-bes{padding:12px 16px}
+.a-be{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;gap:12px;align-items:center;min-height:34px}
+.a-be .tm{box-sizing:border-box;padding:3px 0;font-size:14px;line-height:19px;text-align:center}
+.a-be>span:not(.tm),.a-be i{display:block;height:14px}
+.a-bloc.a-bh{display:flex;align-items:flex-end;gap:6px;padding:16px}
+.a-bh div{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.a-bh i{display:block;width:100%;background:#3d4b61}
+.a-bh span{margin-top:4px;font-size:13px;color:var(--mut)}
+.a-bi,.a-bi:hover{grid-template-columns:minmax(0,1fr);align-content:center;background:transparent;cursor:default}
+.a-bi b{font-weight:600}
+.a-dire{margin:22px 0 0}
+@media (min-width:700px){
+ .a-tuiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:28px}
+ .a-tuiles div{padding:18px 22px}
+ .a-tuiles b{font-size:30px;line-height:36px}
+ .a-graphes{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:28px}
+ .a-bi,.a-bi:hover{grid-template-columns:200px minmax(0,1fr);column-gap:16px}
+}

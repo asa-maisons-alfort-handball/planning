@@ -89,7 +89,6 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 @media (min-width:600px){
  main p,main ol{text-align:justify}
 }
-.how li{margin:8px 0}
 /* boutons d'agenda selon l'appareil */
 /* Android : sans boutons, la place suffit pour le nom complet (« Seniors R1 ») */
 /* ===== Administration ===== */
@@ -104,55 +103,27 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  body{min-height:100vh}
 }
 /* admin, toutes largeurs : fond, titres, cadres et tableaux identiques sur téléphone, tablette et ordinateur (22/12/2026) */
-body:not(.pub) .hist{background:transparent}
-body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 /* ===== Admin : éléments propres à l'admin (anciennement dans admin.html, 14/12/2026) =====
    Placés en fin de fichier : ils passent après toutes les règles ci-dessus, comme avant.
-   Limités à l'admin par :where(body:not(.pub)), qui n'ajoute aucune priorité (certaines classes, comme .cp, existent aussi sur le site public). */
+   Limités à l'admin par :where(body:not(.pub)), qui n'ajoute aucune priorité (certaines classes existent aussi sur le site public). */
 :root{--ld21:#ffe1cc}
 @media (prefers-color-scheme:dark){
  :root:not([data-theme=light]){--ld21:#4a2a12}
 }
 :root[data-theme=dark]{--ld21:#4a2a12}
-:where(body:not(.pub)) .cp{min-height:36px;padding:0 12px;border-radius:var(--coin);border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
-:where(body:not(.pub)) table.fixe{table-layout:fixed}
 :where(body:not(.pub)) .indf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 :where(body:not(.pub)) .fld{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}
 :where(body:not(.pub)) .fld[hidden]{display:none}
 :where(body:not(.pub)) .indf select{min-height:44px;border:1px solid var(--line);border-radius:var(--coin);padding:0 10px;background:var(--bg);font-size:15px}
 :where(body:not(.pub)) .indf{align-items:flex-end}
 :where(body:not(.pub)) .indf input{min-height:44px;border:1px solid var(--line);border-radius:var(--coin);padding:0 12px;background:var(--bg);font-size:16px}
-:where(body:not(.pub)) .hist{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
-:where(body:not(.pub)) .hist th,:where(body:not(.pub)) .hist td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
-:where(body:not(.pub)) .hist th{font-size:13px;color:var(--mut);font-weight:600}
-:where(body:not(.pub)) .hist .num{text-align:right;font-variant-numeric:tabular-nums}
-:where(body:not(.pub)) .hist tbody tr:first-child{font-weight:600}
-:where(body:not(.pub)) .wa{white-space:pre-wrap;background:var(--soft);border-radius:var(--coin);padding:16px;font-size:15px;border:1px solid var(--line);max-width:70ch}
 /* couleur de chaque salle d'entraînement (clés de data/entrainements.json), écrite une seule fois : s- colore l'élément, k- la passe à l'en-tête de colonne */
 :is(.s-PDS,.k-PDS){--sc:#fce094}
 :is(.s-DEL,.k-DEL){--sc:#d9c9ad}
 :is(.s-PEG,.k-PEG){--sc:#cdbfe0}
 :is(.s-BRO,.k-BRO){--sc:#86d1c4}
 :is(.s-PDS,.s-DEL,.s-PEG,.s-BRO){background:var(--sc)}
-
-
-:where(body:not(.pub)) .bilbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0 4px}
-:where(body:not(.pub)) #bilS{min-height:44px;min-width:9em;border:1px solid var(--line);padding:0 10px;font-size:15px;background:var(--bg);color:var(--ink)}
-:where(body:not(.pub)) #bil h3{margin:26px 0 6px;font-size:18px}
-:where(body:not(.pub)) #bil td.num,:where(body:not(.pub)) #bil th.num{text-align:right}
-:where(body:not(.pub)) #bil .hist tbody tr:first-child{font-weight:400}
-:where(body:not(.pub)) #bil col.nm{width:140px}
-@media (max-width:699px){
- :where(body:not(.pub)) #bil col.nm{width:84px}
-}
-:where(body:not(.pub)) .dest{text-align:left;font-size:13.5px;line-height:1.9;margin:12px 0 0}
-:where(body:not(.pub)) .dest .da,:where(body:not(.pub)) .dest .dc{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
-:where(body:not(.pub)) .dest .dl{display:block;margin-top:4px;font-size:12.5px;color:var(--mut)}
-:where(body:not(.pub)) .dest .ccin{display:block;width:100%;max-width:520px;min-height:36px;margin-top:3px;padding:0 10px;border:1px solid var(--line);border-radius:var(--coin);font:inherit}
 /* titres, rangées de boutons et champs de l'admin (remplacent les styles écrits dans admin.html) ; limités à l'admin */
-:where(body:not(.pub)) .t3{margin:28px 0 4px;font-size:18px}:where(body:not(.pub)) .t3.serre{margin-top:22px}:where(body:not(.pub)) .t3.haut{margin-top:0}
-:where(body:not(.pub)) .hbtns{display:flex;gap:8px;flex-wrap:wrap}
-:where(body:not(.pub)) .pre{white-space:pre-wrap;margin-top:10px}
 :where(body:not(.pub)) .rcom{min-height:36px;min-width:220px;border:1px solid var(--line);border-radius:var(--coin);padding:0 10px;font-size:14px;background:var(--bg);color:var(--ink)}
 /* Admin : entraînements en quatre vues (sélecteur, par jour, par salle, vue globale) */
 /* ===== Site public : quatre onglets (Mon équipe en tête) et page d'équipe à sous-onglets (20/12/2026) ===== */
@@ -178,67 +149,11 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 /* agenda de tout le club et PDF, sous le calendrier */
 /* QR code imprimé seul */
 /* ===== Admin : import en trois étapes, contrôles, fil des imports et retour en arrière (22/12/2026) ===== */
-.hsb{background:#fff;border:1px solid var(--line);border-radius:var(--coin);padding:16px;min-width:0;box-sizing:border-box}
-.ixt{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;min-height:24px;padding:0 9px;border-radius:var(--coin);font-size:12px;line-height:1;font-weight:600;white-space:nowrap}
-.ixf{background:#e3f5ec;color:#0f7a4a}
-.ixm{background:#fff3e6;color:#a34a00}
-.ixr{background:#eef0f3;color:#2b3d55}
-@media (max-width:699px){
-}
 /* ---------- Entraînements : la semaine de chaque équipe (site public) ---------- */
 /* ---------- Entraînements : par entraîneur ---------- */
 /* ===== Admin : À conclure par date limite, un message par coach (22/12/2026) ===== */
-.ccb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;margin-bottom:20px;background:#fff;border:1px solid var(--line);border-radius:var(--coin)}
-.ccb>div{flex:1;min-width:230px}
-.ccb b{display:block;font-size:16px;line-height:1.5}
-.ccb span{font-size:13px;line-height:1.5;color:var(--mut)}
-
-.cms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 22px}
-.cmv{display:block;padding:15px;background:#fff;border:1px solid var(--line);border-radius:var(--coin);color:var(--ink);font:400 14px/1.5 Roboto,sans-serif;text-align:left;cursor:pointer}
-.cmv[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-2px}
-.cmv b,.cmv small{display:block}
-.cmv small{font-size:13px;color:var(--mut)}
-.cmh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin-bottom:6px;font:500 var(--t-carte)/1.2 var(--disp,Oswald,sans-serif);text-transform:uppercase}
-.cmh .ixt,.cmq .ixt{font:600 12px/1 Roboto,sans-serif;text-transform:none}
-.cmc{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,1.9fr) minmax(220px,1fr);gap:18px;align-items:start}
-.cmc h3{margin:0 0 10px;font-size:var(--t-carte)}
-.cma .note{margin:0 0 10px}
-.cmr .note{margin:10px 0 0;text-align:left}
-.cmq{display:grid;gap:6px;margin-bottom:12px}
-.cmq button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:48px;padding:7px 11px;background:#fff;border:1px solid var(--line);border-radius:var(--coin);color:var(--ink);font:400 14px/1.35 Roboto,sans-serif;text-align:left;cursor:pointer}
-.cmq button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-2px}
-.cmq span{grid-row:2;font-size:12.5px;color:var(--mut)}
-.cmq em{grid-row:1/3;grid-column:2;font-style:normal}
-.cmo{font-size:12px;color:var(--mut)}
-.cmw{padding:18px;background:#e7e2da;border-radius:var(--coin)}
-.cmb{max-width:460px;margin-left:auto;padding:13px 15px;background:#d9f5d0;border-radius:8px 8px 0 8px;color:#1f1f1f;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.cmt{display:flex;align-items:center;gap:11px;min-height:40px;font-size:14px;cursor:pointer}
-.cmt input{position:absolute;opacity:0}
-.cmt i{position:relative;flex:none;width:38px;height:22px;border-radius:11px;background:#7d8998}
-.cmt i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}
-.cmt input:checked+i{background:#1f1f1f}
-.cmt input:checked+i::after{left:19px}
-.cmt input:focus-visible+i{outline:3px solid var(--focus);outline-offset:2px}
-.cmx{display:grid;gap:8px;margin-top:12px}
-@media (max-width:1249px){
-
- .cmc{grid-template-columns:minmax(200px,1fr) minmax(0,1.9fr)}
- .cmc{grid-template-rows:auto 1fr}
- .cml{grid-row:1/3}
- .cmr{grid-column:2}
-}
-@media (max-width:699px){
- .cms,.cmc{grid-template-columns:minmax(0,1fr)}
- .cmc{grid-template-rows:none}
- .cml{grid-row:auto}
- .cmr{grid-column:auto}
- .cmq{grid-template-columns:repeat(2,minmax(0,1fr))}
- .cmv{padding:11px 13px}
-}
 /* ===== Admin : accueil « lundi matin » et démarches en colonnes (22/12/2026) ===== */
-
 .dpas input{width:22px;height:22px}
-
 /* ===== Pages des matchs : fiche, résultats du week-end ===== */
 .r-v i{color:var(--ok)}
 .r-d i{color:var(--club)}
@@ -662,26 +577,3 @@ body.affi{min-height:0;padding-bottom:0}
  .afp{padding:14px}
 }
 /* ---------- saison du club, bilan en graphiques, rétro d'équipe ---------- */
-.scts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
-.sct{background:#fff;border:1px solid var(--line);border-radius:var(--coin);padding:16px}
-.sct b{display:block;font:500 40px/1.1 Oswald,sans-serif}
-.sct span{font-size:14px}
-@media (max-width:699px){.scts{grid-template-columns:repeat(2,minmax(0,1fr))}.sct{padding:12px}.sct b{font-size:34px}}
-:where(body:not(.pub)) .bilg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
-:where(body:not(.pub)) .bilc{background:#fff;border:1px solid var(--line);border-radius:var(--coin);padding:16px;min-width:0}
-:where(body:not(.pub)) #bil .bilc h3{margin:0 0 12px}
-:where(body:not(.pub)) .bilr{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;gap:10px;align-items:center;margin:6px 0}
-:where(body:not(.pub)) .bilr .tm{text-align:center}
-:where(body:not(.pub)) .bilr b{text-align:right}
-:where(body:not(.pub)) .bilt{background:#e8e9ec;height:16px}
-:where(body:not(.pub)) .bilt i{display:block;height:100%}
-:where(body:not(.pub)) .bilh{display:flex;align-items:flex-end;gap:6px}
-:where(body:not(.pub)) .bilh div{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
-:where(body:not(.pub)) .bilh i{display:block;width:100%;background:#b8860b}
-:where(body:not(.pub)) .bilh span{font-size:12px;color:#5a6b80;margin-top:4px}
-:where(body:not(.pub)) .bilt2 .sct{grid-column:span 2}
-:where(body:not(.pub)) .bilp{height:10px;margin:12px 0 6px;background:#e8e9ec}
-:where(body:not(.pub)) .bilp i{display:block;height:100%;background:#b8860b}
-:where(body:not(.pub)) .bils p{display:flex;justify-content:space-between;margin:0}
-:where(body:not(.pub)) .bils p b{display:inline;font:700 16px Roboto,sans-serif}
-@media (max-width:699px){:where(body:not(.pub)) .bilt2 .sct{grid-column:1/-1}}

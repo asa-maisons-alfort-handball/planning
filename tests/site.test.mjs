@@ -240,7 +240,7 @@ test('style.css : le préfixe des règles de l\'admin n\'est jamais collé à un
 test('style.css et admin.css : un seul arrondi pour tous les cadres (--coin), hors ronds, interrupteurs, traits et bulle WhatsApp', () => {
   const css = (read('assets/style.css') + read('assets/admin.css')).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /:root\{--coin:\d+px;/);
-  const permis = /grab::before|\.frise::before|\.upbox \.wn [bi]$|\.tgl$|\.cmt i$|\.cmb$/;
+  const permis = /grab::before|\.frise::before|\.upbox \.wn [bi]$|\.tgl$/;
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const [, v] of body.matchAll(/border-radius:([^;]+)/g))
     if (/\d*[1-9]\d*px/.test(v)) assert.match(sel.trim(), permis, sel.trim() + ' : border-radius:' + v + ', utiliser var(--coin)');
 });
@@ -261,4 +261,9 @@ test('un onglet ou un bouton actif ne change pas de largeur (ni gras ni bordure 
   const fautifs = [...css.matchAll(/([^{}]*(?:aria-(?:current|selected|pressed)|button\.on\b|\.liste\.on\b|\.bande>\.actif)[^{}]*)\{([^}]*)\}/g)]
     .filter(([, , r]) => /font-weight|(^|;)\s*border(-width)?:\s*\d/.test(r)).map(([, s]) => s.trim());
   assert.deepEqual(fautifs, []);
+});
+
+test('communication : les deux adresses de la mairie restent, et aucune autre adresse dans la page', () => {
+  const code = read('assets/admin/communication.js');
+  assert.deepEqual(code.match(/[\w.+-]+@[\w-]+\.\w+/g), ['marc.deniel@maisons-alfort.fr', 'frederique.molle@maisons-alfort.fr']);
 });

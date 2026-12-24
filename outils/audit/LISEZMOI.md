@@ -36,6 +36,9 @@ python3 outils/audit/planification.py /tmp/new-site /tmp/captures   # dossier de
 # 3 septies. Importer, Conflits, Historique, Connexion : états, garde-fou, actions des fiches, à 390, 820 et 1440 px (dépôt complet nécessaire)
 python3 outils/audit/lot4.py /tmp/new-site /tmp/captures   # dossier de captures facultatif
 
+# 3 octies. Communication et Bilan : actions, enregistrements, documents à imprimer, à 390, 820 et 1440 px (N2 en juin)
+python3 outils/audit/lot6.py /tmp/new-site /tmp/captures   # dossier de captures facultatif
+
 # 4. variables inutilisées ou non définies
 npm i --no-save eslint globals && npx eslint -c outils/audit/eslint.config.mjs --ignore-pattern 'assets/vendor/**' assets scripts tests
 

@@ -115,6 +115,6 @@ export function demarrerSocle() {
   d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) fermerPanneau(); });
   // écran agrandi ou tourné : la fiche reprend sa place à droite
   matchMedia('(max-width:699px)').addEventListener('change', e => { if (!e.matches) fermerPanneau(); });
-  document.addEventListener('click', e => { const b = e.target.closest('button.btn,button.cp'); CLIC = b ? { b, at: Date.now() } : null; if (e.target.closest('[data-recharger]')) location.reload(); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('button.btn'); CLIC = b ? { b, at: Date.now() } : null; if (e.target.closest('[data-recharger]')) location.reload(); }, true);
   document.addEventListener('change', () => { CLIC = null; }, true);
 }

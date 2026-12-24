@@ -2,6 +2,7 @@ import { esc, maj, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArc
 import { $, TODAY, S, bloque } from './core.js';
 import { chip } from '../ui.js';
 import { nb } from './changements.js';
+import { section, bloc, vide } from './socle.js';
 
 /* ---------- bilan de saison ---------- */
 let choix = null; // saison choisie dans la liste
@@ -12,18 +13,21 @@ const saisons = () => majArchive(S.BIL, { past: S.ST.past, indispos: S.IND, pret
 const table = (tete, lignes, cales) => `<div class="scroll"><table class="hist${cales ? ' fixe' : ''}">${cales ? '<colgroup><col>' + '<col class="nm">'.repeat(tete.length - 1) + '</colgroup>' : ''}<thead><tr>${tete.map(([t, num]) => `<th${num ? ' class="num"' : ''}>${t}</th>`).join('')}</tr></thead><tbody>${lignes.map(l => `<tr>${l.map((c, i) => `<td${tete[i][1] ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const jour = d => esc(fd(d)) + ' ' + d.slice(0, 4);
 
-// Corps du bilan, commun à l'écran et au document imprimé
-function corps(nom, ecran) {
-  const B = bilan(saisons()[nom]), courante = nom === COURANTE, L = Object.keys(LIEUX).filter(k => B.lieux[k]);
-  const aVenir = courante ? prochains(S.UP.filter(m => m.home && !m.ext), TODAY).filter(m => saisonDe(m.le || monOf(m.wk)) === nom).length : 0;
-  // écran : les tuiles donnent déjà les totaux ; seul le document imprimé les écrit en toutes lettres
-  let h = ecran ? graphiques(nom) : `<p><b>${nb(B.total, 'match')} à domicile ${B.total > 1 ? 'joués' : 'joué'}</b>${L.length ? ' : ' + L.map(k => B.lieux[k] + ' ' + (k === 'pds' ? 'au Palais des Sports' : k === 'jui' ? 'au gymnase des Juilliottes' : 'dans une autre salle')).join(', ') : ''}.${aVenir ? ` Il reste ${nb(aVenir, 'match')} à domicile à jouer, horaires non fixés compris.` : ''}</p>`;
+// Matchs à domicile encore à jouer (saison en cours seulement)
+const aJouer = nom => nom === COURANTE ? prochains(S.UP.filter(m => m.home && !m.ext), TODAY).filter(m => saisonDe(m.le || monOf(m.wk)) === nom).length : 0;
+// le suivi a commencé en cours de saison 2026-2027
+const DEBUT = '2026-2027';
+
+// Corps du document imprimé
+function corps(nom) {
+  const B = bilan(saisons()[nom]), L = Object.keys(LIEUX).filter(k => B.lieux[k]), aVenir = aJouer(nom);
+  let h = `<p><b>${nb(B.total, 'match')} à domicile ${B.total > 1 ? 'joués' : 'joué'}</b>${L.length ? ' : ' + L.map(k => B.lieux[k] + ' ' + (k === 'pds' ? 'au Palais des Sports' : k === 'jui' ? 'au gymnase des Juilliottes' : 'dans une autre salle')).join(', ') : ''}.${aVenir ? ` Il reste ${nb(aVenir, 'match')} à domicile à jouer, horaires non fixés compris.` : ''}</p>`;
   // les deux tableaux de matchs ont le même nombre de colonnes : Palais au-dessus de Samedi, Total au-dessus de Dimanche
   const J = [6, ...new Set(B.creneaux.map(c => c.j).filter(j => j !== 6 && j !== 0)), 0];
   const n = Math.max(L.length + 1, J.length);
   const cale = (l, vide) => [...l.slice(0, -1), ...Array(n - l.length).fill(vide), l[l.length - 1]];
-  if (!ecran && B.equipes.length) h += '<h3>Matchs à domicile par équipe et par salle</h3>' + table([['Équipe'], ...cale([...L.map(k => [LIEUX[k], 1]), ['Total', 1]], ['', 1])], B.equipes.map(e => [esc(e.team), ...cale([...L.map(k => e[k] || 0), e.total], '')]), true);
-  if (!ecran && B.creneaux.length) {
+  if (B.equipes.length) h += '<h3>Matchs à domicile par équipe et par salle</h3>' + table([['Équipe'], ...cale([...L.map(k => [LIEUX[k], 1]), ['Total', 1]], ['', 1])], B.equipes.map(e => [esc(e.team), ...cale([...L.map(k => e[k] || 0), e.total], '')]), true);
+  if (B.creneaux.length) {
     const H = [...new Set(B.creneaux.map(c => c.h))].sort();
     h += '<h3>Occupation par créneau</h3>' + table([['Début du match'], ...cale(J.map(j => [maj(JOURS_L[j]), 1]), ['', 1])], H.map(x => [fh(mins(x)), ...cale(J.map(j => (B.creneaux.find(c => c.j === j && c.h === x) || { n: '' }).n), '')]), true);
   }
@@ -36,25 +40,30 @@ function corps(nom, ecran) {
   if (B.prets.length) h += `<p>Gymnase des Juilliottes prêté par la mairie : ${nb(B.prets.length, 'jour')}.</p>`;
   h += '<h3>Inversions, reports et autres démarches</h3>';
   h += B.demandes.length ? table([['Démarche'], ['Nombre', 1], ['Acceptées', 1], ['Refusées', 1], ['En attente', 1]], B.demandes.map(d => [esc(DEM_TY[d.ty]), d.total, d.ok, d.non, d.attente])) : '<p class="note">Aucune démarche notée.</p>';
-  // le suivi a commencé en cours de saison 2026-2027
-  if (nom === '2026-2027') h += '<p class="note">Les démarches et les indisponibilités sont suivies depuis décembre 2026 : celles d\'avant n\'y figurent pas.</p>';
+  if (nom === DEBUT) h += '<p class="note">Les démarches et les indisponibilités sont suivies depuis décembre 2026 : celles d\'avant n\'y figurent pas.</p>';
   return h;
 }
-// Écran : deux tuiles et deux graphiques (le document imprimé garde les tableaux complets)
-function graphiques(nom) {
-  const B = bilan(saisons()[nom]), courante = nom === COURANTE;
-  const aVenir = courante ? prochains(S.UP.filter(m => m.home && !m.ext), TODAY).filter(m => saisonDe(m.le || monOf(m.wk)) === nom).length : 0;
+
+// « sam. 16 et dim. 17 janv. » : le mois une seule fois
+const joursCourts = l => l.map((d, i) => i < l.length - 1 && l[i + 1].slice(0, 7) === d.slice(0, 7) ? fd(d).replace(/ [^ \d]+$/, '') : fd(d)).join(' et ');
+const rang = (a, b) => `<div class="a-lg a-bi"><b>${esc(a)}</b><span>${esc(b)}</span></div>`;
+
+// Écran : quatre tuiles, deux graphiques, les indisponibilités et les démarches (le document imprimé garde les tableaux complets)
+function ecranHtml(nom) {
+  const B = bilan(saisons()[nom]), aVenir = aJouer(nom), total = B.total + aVenir;
   const jours = B.weekends.reduce((t, w) => t + w.jours.length, 0) + B.semaine.length;
+  const tuile = (n, t) => `<div><b>${n}</b><span>${t}</span></div>`;
+  let h = `<div class="a-tuiles">${tuile(total, total > 1 ? 'matchs à domicile' : 'match à domicile')}${tuile(B.total, B.total > 1 ? 'joués' : 'joué')}${tuile(aVenir, 'à jouer')}${tuile(jours, (jours > 1 ? 'jours' : 'jour') + ' sans le Palais')}</div>`;
   const max = Math.max(1, ...B.equipes.map(e => e.total)), H = Object.keys(B.heuresSamedi).map(Number).sort((a, b) => a - b), hMax = Math.max(1, ...Object.values(B.heuresSamedi));
-  // une tuile pour la saison (jouée et à venir sur une même barre), une pour le Palais
-  const total = B.total + aVenir;
-  const saisonT = `<div class="sct bils"><b>${total}</b><span>${total > 1 ? 'matchs' : 'match'} à domicile ${courante ? 'cette saison' : 'sur la saison'}</span>${aVenir ? `<div class="bilp"><i style="width:${B.total / total * 100}%"></i></div><p><span><b>${B.total}</b> ${B.total > 1 ? 'joués' : 'joué'}</span><span><b>${aVenir}</b> à jouer</span></p>` : ''}</div>`;
-  let h = `<div class="scts bilt2">${saisonT}<div class="sct"><b>${jours}</b><span>${jours > 1 ? 'journées' : 'journée'} d'indisponibilité du Palais</span></div></div><div class="bilg">`;
-  if (B.equipes.length) h += `<div class="bilc"><h3>Matchs joués à domicile, par équipe</h3>${B.equipes.map(e => { const k = catEquipe(e.team); return `<div class="bilr">${chip(k, e.team, nomCourt(e.team, { seniors: false }))}<span class="bilt"><i style="width:${e.total / max * 100}%;background:${acc(shade(k, e.team))}"></i></span><b>${e.total}</b></div>`; }).join('')}</div>`;
-  if (H.length) { const tous = Array.from({ length: H[H.length - 1] - H[0] + 1 }, (_, i) => H[0] + i);
-    h += `<div class="bilc"><h3>Heure de début, le samedi</h3><div class="bilh">${tous.map(x => { const n = B.heuresSamedi[x] || 0; return `<div><b>${n || ''}</b><i style="height:${n / hMax * 150}px"></i><span>${x}h</span></div>`; }).join('')}</div></div>`; }
+  const parEquipe = B.equipes.length ? bloc(B.equipes.map(e => { const k = catEquipe(e.team); return `<div class="a-be">${chip(k, e.team, nomCourt(e.team, { seniors: false }))}<span><i style="width:${e.total / max * 100}%;background:${acc(shade(k, e.team))}"></i></span><b>${e.total}</b></div>`; }).join(''), 'a-bes') : vide('Aucun match à domicile joué.');
+  h += '<div class="a-graphes">' + section('Joués à domicile, par équipe', parEquipe);
+  if (H.length) h += section('Heure de début, le samedi', bloc(Array.from({ length: H[H.length - 1] - H[0] + 1 }, (_, i) => H[0] + i).map(x => { const n = B.heuresSamedi[x] || 0; return `<div><b>${n || ''}</b><i style="height:${n / hMax * 196}px"></i><span>${x}h</span></div>`; }).join(''), 'a-bh'));
   h += '</div>';
-  if (B.total && B.samedi * 2 > B.total) h += `<p class="info"><b>À dire à la mairie :</b> ${B.samedi} matchs sur ${B.total} se jouent le samedi. Une indisponibilité ce jour-là touche donc le plus de matchs.</p>`;
+  const indispos = [...B.weekends.map(w => [w.sam, joursCourts(w.jours), w.motifs.join(' ; ')]), ...B.semaine.map(i => [i.d, fd(i.d), i.m || ''])].sort((a, b) => a[0].localeCompare(b[0]));
+  const notes = [B.prets.length ? 'Juilliottes prêtées : ' + nb(B.prets.length, 'jour') + '.' : '', B.demandes.length ? '' : 'Démarches : aucune.', nom === DEBUT ? 'Suivi depuis décembre 2026.' : ''].filter(Boolean).join(' ');
+  h += section('Palais des Sports indisponible', bloc((indispos.length ? indispos.map(([, j, m]) => rang(j, m)).join('') : '<p class="a-note">Aucune indisponibilité notée.</p>') + (notes ? `<p class="a-note">${notes}</p>` : '')));
+  if (B.demandes.length) h += section('Inversions, reports et autres démarches', bloc(B.demandes.map(d => rang(DEM_TY[d.ty] + ' : ' + d.total, [d.ok ? nb(d.ok, 'acceptée') : '', d.non ? nb(d.non, 'refusée') : '', d.attente ? d.attente + ' en attente' : ''].filter(Boolean).join(', '))).join('')));
+  if (B.total && B.samedi * 2 > B.total) h += `<p class="a-dire"><b>À dire à la mairie :</b> ${B.samedi} matchs sur ${B.total} se jouent le samedi, c'est donc le jour où une indisponibilité gêne le plus.</p>`;
   return h;
 }
 function documentHtml(nom) {
@@ -68,7 +77,7 @@ export function bilanAdmin() {
   const noms = [...new Set([COURANTE, ...Object.keys(saisons())])].sort().reverse();
   if (!noms.includes(choix)) choix = noms[0];
   $('#bilS').innerHTML = noms.map(n => `<option${n === choix ? ' selected' : ''}>${esc(n)}</option>`).join('');
-  $('#bil').innerHTML = corps(choix, true);
+  $('#bil').innerHTML = ecranHtml(choix);
 }
 $('#bilS').addEventListener('change', e => { choix = e.target.value; bilanAdmin(); });
 $('#bilPrint').addEventListener('click', () => {

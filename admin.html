@@ -54,7 +54,10 @@
 <div class="a-page">
  <div id="hl" role="status" hidden></div>
  <div id="mesH"><div id="bloc" role="alert"></div></div>
- <header class="a-tete"><h1 id="vt">Accueil</h1><p id="etat"></p></header>
+ <header class="a-tete">
+  <div><h1 id="vt">Accueil</h1><p id="etat"></p></div>
+  <div class="a-bilbar" id="bilbar" hidden><select id="bilS" aria-label="Saison"></select><button class="btn pri" id="bilPrint" type="button"><span class="a-tl">Imprimer ou enregistrer en PDF</span><span class="a-tc">Imprimer ou PDF</span></button></div>
+ </header>
 <main>
  <section id="v-plus" hidden>
   <div class="a-bloc">
@@ -130,11 +133,7 @@
   </div></div>
   <p class="a-bas">Le Palais est libre par défaut. Les Juilliottes ne le sont que sur les créneaux prêtés.</p>
  </section>
- <section id="v-bilan" hidden>
-  <p class="how">Chiffres pour l'assemblée générale et la mairie, sur les matchs à domicile programmés par le club (la R1, programmée par Saint-Maur, n'est pas comptée). Il se complète tout seul à chaque import et à chaque enregistrement, et chaque saison reste consultable ensuite.</p>
-  <div class="bilbar"><label class="fld">Saison<select id="bilS"></select></label><button class="btn pri" id="bilPrint" type="button">Document à imprimer ou enregistrer en PDF</button></div>
-  <div id="bil"></div>
- </section>
+ <section id="v-bilan" hidden><div id="bil"></div></section>
  <section id="v-historique" hidden><div class="a-duo">
   <div class="a-gauche">
    <div id="hiL"></div>
@@ -150,23 +149,10 @@
   <aside class="a-fiche" id="hiF" aria-label="Fiche"></aside>
  </div></section>
  <section id="v-communication" hidden>
-  <div class="cms" id="volets" role="group" aria-label="Destinataire"></div>
-  <div id="volet-coachs"><div class="cmc" id="coachs"></div></div>
-  <div id="volet-mairie" hidden>
-  <h3 class="t3 serre">Calendrier des matchs pour la mairie</h3>
-  <p class="how">Le service des sports reçoit le calendrier mis à jour chaque semaine et demande de surligner en rouge les matchs ajoutés ou modifiés. Le document liste les matchs à domicile au Palais et aux Juilliottes. Après l'avoir envoyé, « Marquer comme envoyé » enregistre l'état : au prochain envoi, seuls les changements depuis cette date seront en rouge.</p>
-  <p class="how" id="mairieInfo"></p>
-  <div class="hbtns"><button class="btn" id="mairiePrint" type="button">Ouvrir le document (enregistrer en PDF)</button><button class="btn" id="mairieCopy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="mairieDone" type="button">Marquer comme envoyé</button></div>
-  <div id="mairieDest"></div>
-  <pre class="wa pre" id="mairieMail"></pre>
-  </div>
-  <div id="volet-n2" hidden>
-  <h3 class="t3 serre">Calendrier N2 pour la mairie</h3>
-  <p class="how">À envoyer à la mairie dès que le calendrier de la Nationale 2 est connu (en juillet l'an dernier), pour qu'elle bloque les dates du Palais des Sports pour toute la saison. Le PDF est tiré des matchs du site et reste à jour : <a href="calendrier-n2.pdf" target="_blank" rel="noopener">ouvrir le PDF</a>. À renvoyer si une date à domicile change. Les matchs de Coupe de France à domicile sont listés à part : à signaler à la mairie dès que la date est connue.</p>
-  <div class="hbtns"><button class="btn" id="n2Copy" type="button" data-copy="">Copier le texte du mail</button><button class="btn" id="n2Done" type="button" hidden>Marquer comme envoyé</button></div>
-  <div id="n2Dest"></div>
-  <pre class="wa pre" id="n2Mail"></pre>
-  </div>
+  <div id="volets" class="evsel" role="group" aria-label="Destinataire"></div>
+  <div id="volet-coachs"><div class="a-duo"><div id="comL"></div><aside class="a-fiche" id="comF" aria-label="Fiche"></aside></div></div>
+  <div id="volet-mairie" hidden><div class="a-envoi"><div id="mairieL"></div><div class="a-carte" id="mairieF"></div></div></div>
+  <div id="volet-n2" hidden><div class="a-envoi"><div id="n2L"></div><div class="a-carte" id="n2F"></div></div></div>
  </section>
 </main>
 </div>
