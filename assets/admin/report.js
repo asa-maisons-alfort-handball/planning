@@ -1,4 +1,4 @@
-import { CONTRAINTES, ENCHAINEMENT, REPORT_DELAI, add, dow, monOf, wkOf, wkLabel, fds, hm, nomCourt } from '../model.js';
+import { CONTRAINTES, ENCHAINEMENT, REPORT_DELAI, add, dow, monOf, wkOf, wkLabel, fds, hm, nomCourt, ecartHabituel } from '../model.js';
 import { congeDe } from './lundi.js';
 import { coachsDe, dateLongue, jourMois } from './messages.js';
 // Trouver une date de report : calculs et texte, sans accès à la page (testés dans tests/planifier.test.mjs).
@@ -29,7 +29,7 @@ export function datesReport(m, { UP, AN, ENT, conges, today, delai = REPORT_DELA
       const tous = AN.libres(m, jours);
       const compatibles = tous.filter(c => !fixes.some(o => { if (!entraine.includes(o.team) || o.le !== c.d) return false; const mg = o.home ? ENCHAINEMENT.dom : ENCHAINEMENT.ext; return c.t < o.t + o.dur + mg && c.t + c.dur > o.t - mg; }));
       x.palais = tous.length ? 'ok' : 'non';
-      x.creneau = [...compatibles].sort((a, b) => a.sv.length - b.sv.length)[0] || null;
+      x.creneau = [...compatibles].sort((a, b) => a.sv.length - b.sv.length || (a.d === b.d ? ecartHabituel(m.k, a.d, a.t) - ecartHabituel(m.k, b.d, b.t) : 0))[0] || null;
       if (!tous.length) notes.push('aucun créneau libre au Palais des Sports');
       else if (!compatibles.length) x.coach = 'non';
       if (x.creneau) notes.push(...x.creneau.sv);

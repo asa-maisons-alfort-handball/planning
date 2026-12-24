@@ -1,4 +1,4 @@
-import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS, ORDRE_AGE, DUR_CONFORT } from './reglages.js';
+import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS, ORDRE_AGE, DUR_CONFORT, HABITUEL } from './reglages.js';
 import { add, dow, monOf, wkOf, fds, hm, fh, mins, JOURS } from './dates.js';
 import { nice, hh, nomCourt } from './texte.js';
 // Planification : règles horaires, contraintes des entraîneurs, conflits, créneaux proposés
@@ -11,8 +11,8 @@ export function plageOk(m) { const p = PLAGES[dow(m.le)]; if (!p) return true; r
    eviter  : ne pas programmer l'équipe à domicile en même temps que les matchs d'une autre équipe
              (avant/apres : marge en minutes ; un déplacement de l'autre équipe bloque toute la journée)
    prefere : jour et plage d'heures de début préférés pour les matchs à domicile de l'équipe */
-// Coach à consulter avant de conclure : U18 (contraintes des joueurs) et COACHS_JOUEURS (reglages.js)
-export const aContacter = m => m.k === 'U18' ? 'Coach à solliciter : il connaît les contraintes de ses joueurs (17h30 ou autre ?)'
+// Coach à consulter quand le créneau est à surveiller : U18 (contraintes des joueurs) et COACHS_JOUEURS (reglages.js)
+export const aContacter = m => m.k === 'U18' ? 'Coach à solliciter : il connaît les contraintes de ses joueurs'
   : (COACHS_JOUEURS.includes(m.team) ? 'Coach pouvant jouer en senior : demander son souhait par WhatsApp' : '');
 const evite = (c, UP, d, t, dur) => { // vrai si le créneau gêne l'autre équipe
   for (const o of UP) if (o.team === c.avec && o.dated && o.le === d) {
@@ -23,6 +23,8 @@ const evite = (c, UP, d, t, dur) => { // vrai si le créneau gêne l'autre équi
   }
   return false;
 };
+// Écart d'un horaire avec les horaires habituels de sa catégorie (0 : dedans, ou catégorie sans horaire habituel) ; sert à classer les créneaux d'un même jour
+export const ecartHabituel = (k, d, t) => { const h = HABITUEL[k]; return h && dow(d) === h.jour ? Math.max(h.de - t, t - h.a, 0) : 0; };
 const prefOk = (c, d, t) => dow(d) === c.jour && t >= c.de && t <= c.a;
 
 // Repère conflits, horaires hors règles, matchs sur indisponibilités et contraintes d'entraîneurs,
@@ -77,6 +79,8 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
   const age = m => { const i = ORDRE_AGE.indexOf(m.k); return i < 0 ? ORDRE_AGE.length : i; };
   const parAge = (a, b) => age(a) - age(b) || b.team.localeCompare(a.team);
   const parContrainte = (a, b) => C(b.team).length - C(a.team).length || parAge(a, b);
+  // Les catégories à horaires habituels (U18) réservent leur créneau avant tout le monde, quel que soit l'ordre
+  const reserve = cmp => (a, b) => !!HABITUEL[b.k] - !!HABITUEL[a.k] || cmp(a, b);
   A.todo.sort((a, b) => a.wk.localeCompare(b.wk) || parAge(a, b));
   const sug = {}, occupe = (d, t, dur) => (booked[d] || []).some(b => t < b[1] && t + dur > b[0]);
   const epingles = DEC.map(x => ({ x, m: A.todo.find(m => m.code === x.code) })).filter(e => e.m && e.x.le && e.x.h);
@@ -119,7 +123,10 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
         const p = PLAGES[dow(d)], r = (RULES[dow(d)] || {})[m.k]; if (!p || !r) continue;
         for (const dur of durs) {
           const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
-          for (let t = lo; t <= hi; t += 15) {
+          const heuresDe = [];
+          for (let t = lo; t <= hi; t += 15) heuresDe.push(t);
+          heuresDe.sort((a, b) => ecartHabituel(m.k, d, a) - ecartHabituel(m.k, d, b)); // à écart égal, le plus tôt d'abord
+          for (const t of heuresDe) {
             if (occupe(d, t, dur)) continue;
             if (!horsPart(d, t, dur)) continue;
             if (ev.some(c => evite(c, UP, d, t, dur))) continue;
@@ -135,6 +142,12 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
     if (!found && pref) { found = essai(false); if (found) { found.note = 'le ' + pref.libelle + ' est complet ou impossible'; found.sv = found.repli = true; } }
     if (found) {
       // sv : le créneau demande un contrôle avant de conclure (repli sur un autre jour, match d'une équipe de l'entraîneur pas encore fixé ou publié) ; inc : équipes dont l'horaire est encore inconnu
+      const hab = HABITUEL[m.k];
+      if (hab) {
+        const plage = fh(hab.de) + '-' + fh(hab.a);
+        if (dow(found.d) !== hab.jour) { found.sv = true; found.note = 'le samedi est complet ou impossible'; }
+        else found.note = (ecartHabituel(m.k, found.d, found.t) ? 'hors de l\'horaire habituel' : 'horaire habituel') + ' des ' + m.k + ' (' + plage + ')';
+      }
       const { txt, inc } = infoAutres(ev, m.wk);
       if (txt) found.note = (found.note ? found.note + ' ; ' : '') + txt;
       found.inc = [...new Set(inc)]; found.team = m.team; found.sv = !!(found.sv || found.inc.length);
@@ -145,6 +158,24 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
   const copie = () => Object.fromEntries(Object.entries(booked).map(([k, v]) => [k, v.slice()]));
   const restaure = c => { for (const k in booked) delete booked[k]; Object.assign(booked, c); };
   const essaiSemaine = (L, cmp) => { const r = [...L].sort(cmp).map(m => [m, placer(m)]); return { r, mal: r.filter(([, f]) => !f).length * 100 + r.filter(([, f]) => f && f.repli).length }; };
+  // Samedi trop chargé : un match envoyé au dimanche parce qu'une catégorie à horaires habituels (U18) garde son samedi est à surveiller, pour arbitrage
+  const signalerDecales = wk => {
+    const sat = add(monOf(wk), 5), reserves = (booked[sat] || []).filter(b => b[2].wk === wk && HABITUEL[b[2].k]);
+    if (!reserves.length) return;
+    for (const m of A.todo.filter(x => x.wk === wk && !HABITUEL[x.k])) {
+      const s = sug[m.code];
+      if (!s || s.pin || dow(s.d) !== 0 || C(m.team).some(c => c.type === 'prefere' && c.jour === 0)) continue;
+      // le samedi aurait-il été possible sans ce créneau réservé ?
+      const r = (RULES[6] || {})[m.k], ev = C(m.team).filter(c => c.type === 'eviter'), autres = (booked[sat] || []).filter(b => !reserves.includes(b));
+      let possible = false;
+      for (let t = r[0]; t <= r[1] && !possible; t += 15) possible = !ind.has(sat) && horsPart(sat, t, m.dur) && plageOk({ le: sat, t, dur: m.dur, k: m.k })
+        && !autres.some(b => t < b[1] && t + m.dur > b[0]) && !ev.some(c => evite(c, UP, sat, t, m.dur));
+      if (!possible) continue;
+      const motif = 'décalé au dimanche : les ' + [...new Set(reserves.map(b => b[2].k))].join(', ') + ' gardent le samedi';
+      s.sv = true; s.note = s.note ? motif + ' ; ' + s.note : motif;
+      for (const b of booked[s.d]) if (b[2].code === m.code) b[2].sv = true;
+    }
+  };
   // créneaux décidés ou essayés : durée de confort si rien ne la gêne, puis contrôle
   for (const { x, m } of epingles) {
     const t = mins(x.h), b = booked[x.le].find(e => e[2].code === m.code), conf = DUR_CONFORT[m.k] || m.dur;
@@ -157,9 +188,10 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
   const semaines = [...new Set(libresTodo.map(m => m.wk))].sort();
   for (const wk of semaines) {
     const L = libresTodo.filter(m => m.wk === wk), avant = copie();
-    let best = essaiSemaine(L, parAge);
-    if (best.mal) { const apresAge = copie(); restaure(avant); const alt = essaiSemaine(L, parContrainte); if (alt.mal < best.mal) best = alt; else restaure(apresAge); }
+    let best = essaiSemaine(L, reserve(parAge));
+    if (best.mal) { const apresAge = copie(); restaure(avant); const alt = essaiSemaine(L, reserve(parContrainte)); if (alt.mal < best.mal) best = alt; else restaure(apresAge); }
     for (const [m, f] of best.r) sug[m.code] = f;
+    signalerDecales(wk);
   }
   // Créneaux à soumettre au coach : la proposition, puis un second qui tient aussi compte des autres propositions (même jour de préférence, sinon l'autre jour).
   // Deux coachs d'une même semaine ne reçoivent jamais le même créneau : les matchs sont servis l'un après l'autre (`donnes`).

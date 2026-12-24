@@ -16,7 +16,7 @@ export function figs() {
 let TOUT = false; // colonnes au-delà des trois premières
 const COLS = 3;
 function carte(m) {
-  const s = S.AN.sug[m.code], dc = S.DEC.find(x => x.code === m.code), cr = dc || (s && { le: s.d, h: hm(s.t) }), ac = !dc && (m.k === 'U18' || !s || s.sv) ? aContacter(m) : '';
+  const s = S.AN.sug[m.code], dc = S.DEC.find(x => x.code === m.code), cr = dc || (s && { le: s.d, h: hm(s.t) }), ac = !dc && (!s || s.sv) ? aContacter(m) : '';
   const etat = dc ? ['ixf', 'décidé'] : !s ? ['ixp', 'aucun créneau libre'] : s.sv ? ['ixm', 'à surveiller'] : ['ixr', 'sans contrainte'];
   const q = dc ? '' : questionCoach(m, coachsDe(S.ENT, m.team), S.AN.choix(m, S.DEC), limiteSaisie(m, S.LIM).d, TODAY);
   return `<li class="cc"><div class="cch">${chip(m.k, m.team, nomCourt(m.team))}<span class="ccq">${cr ? fds(cr.le) + ' · ' + esc(cr.h) : 'sem. ' + +m.wk.slice(5)}</span></div>
