@@ -30,7 +30,7 @@ function mail(m) {
   const L = coches(m), n = L.length, d = demDe(m.code), txt = mailReport(m, L);
   $('#rpF').innerHTML = ficheHtml({ titre: 'Proposer au club adverse', etat: signal('info', (n ? nb(n, 'week-end') + (n > 1 ? ' cochés' : ' coché') : 'Aucun week-end coché') + ', COC en copie'),
     corps: `<pre class="a-mail" id="repMail" tabindex="0" aria-label="Texte du mail">${esc(txt)}</pre><p>${RAPPEL(m)}</p>`,
-    boutons: [{ t: 'Copier le mail', attr: `id="repCop" data-copy="${esc(txt)}"${n ? '' : ' disabled'}` }, d ? { t: 'Voir la démarche en cours', href: '#demarches' } : { t: 'Noter dans Démarches', attr: `data-suivre="${esc(m.code)}" data-ty="report"` }] });
+    boutons: [{ t: 'Copier le mail', attr: `id="repCop" data-copy="${esc(txt)}"${n ? '' : ' disabled'}` }, d ? { t: 'Voir la démarche en cours', href: '#demarches', attr: `data-aller="d:${esc(d.id)}"` } : { t: 'Noter dans Démarches', attr: `data-suivre="${esc(m.code)}" data-ty="report"` }] });
   const b = $('#rpEcr'); b.textContent = 'Écrire au club adverse' + (n ? ` (${nb(n, 'date')})` : ''); b.disabled = !n;
 }
 export function reports() {

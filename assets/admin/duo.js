@@ -28,7 +28,8 @@ export function duo(nom, titre) {
   return {
     get sel() { return sel; },
     // choisir une ligne depuis le code (après « Décidé », depuis un autre onglet)
-    choisir(k, { montre = false } = {}) { sel = k; if (!liste() || !fiches.size) return; fiche(); voir(); if (montre) { aside().scrollTop = 0; montrerFiche(aside(), titre); } },
+    // une clé sans fiche (date passée, absente de la liste) laisse la sélection en place
+    choisir(k, { montre = false } = {}) { if (fiches.size && !fiches.has(k)) return; sel = k; if (!liste() || !fiches.size) return; fiche(); voir(); if (montre) { aside().scrollTop = 0; montrerFiche(aside(), titre); } },
     rafraichir: () => fiche(),
     // F : clé -> fonction qui rend le HTML de la fiche ; premier : clé choisie par défaut
     montrer(html, F, premier) {

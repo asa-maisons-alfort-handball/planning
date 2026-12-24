@@ -1,10 +1,10 @@
-import { NOM_SEUL } from './reglages.js';
+import { nomLong } from './texte.js';
 import { add, monOf, hm } from './dates.js';
 import { resultat } from './rencontres.js';
 import { EMOJI } from './pictos.js';
 // Agendas (.ics et Google)
 
-export const evTitle = m => `${m.home ? EMOJI.dom : EMOJI.ext} ${NOM_SEUL[m.team] || m.team} ${m.home ? 'contre' : 'à'} ${m.opp}` + (resultat(m) ? ' · ' + resultat(m) : m.dated ? '' : ' (date à confirmer)');
+export const evTitle = m => `${m.home ? EMOJI.dom : EMOJI.ext} ${nomLong(m.team)} ${m.home ? 'contre' : 'à'} ${m.opp}` + (resultat(m) ? ' · ' + resultat(m) : m.dated ? '' : ' (date à confirmer)');
 export const evDesc = (m, site) => `${resultat(m) ? resultat(m) + '\n' : ''}${m.home ? 'Domicile' : 'Extérieur'} · ${m.kind} · ${m.comp} · ${m.poule}\nCode rencontre : ${m.code}${site ? '\n\nCalendrier complet : ' + site : ''}`;
 // Rencontres à mettre dans les agendas : à venir et passées (les passées gardent leur score)
 export function agendaList(up, past) {
@@ -22,7 +22,7 @@ const fold = l => { // lignes de 75 octets au plus (norme iCalendar)
 const st = d => d.replace(/-/g, '');
 export function ics(list, name, stamp) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ASA Maisons-Alfort Handball//Planning//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    'X-WR-CALNAME:' + ie('ASA Handball – ' + name), 'X-WR-TIMEZONE:Europe/Paris', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
+    'X-WR-CALNAME:' + ie('ASA Handball – ' + nomLong(name)), 'X-WR-TIMEZONE:Europe/Paris', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
     'BEGIN:VTIMEZONE', 'TZID:Europe/Paris', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
     'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
   for (const m of list) {

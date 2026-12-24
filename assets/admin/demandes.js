@@ -1,4 +1,4 @@
-import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, demEnCours, changerStatut, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt } from '../model.js';
+import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, demEnCours, changerStatut, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt, nomLong } from '../model.js';
 import { demandesGroupees, mailJuilliottes, liste } from './lundi.js';
 import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
@@ -123,7 +123,7 @@ const maj = async (id, f, what, ok) => { const d = S.DEM.find(x => x.id === id);
 function suivre(code, ty) {
   const m = matchOf(code); if (!m) return;
   const rep = ty === 'report', jui = !rep && m.le < add(TODAY, 30); vider();
-  remplir({ ty: rep ? 'report' : jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (rep ? 'Report de ' : jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + m.team + (m.home ? ' contre ' : ' à ') + m.opp + ' (' + (m.dated ? fds(m.le) : 'semaine ' + m.wk.slice(5)) + ')', codes: [m.code], ...(rep ? { st: 'envoyer' } : {}) });
+  remplir({ ty: rep ? 'report' : jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (rep ? 'Report de ' : jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + nomLong(m.team) + (m.home ? ' contre ' : ' à ') + m.opp + ' (' + (m.dated ? fds(m.le) : 'semaine ' + m.wk.slice(5)) + ')', codes: [m.code], ...(rep ? { st: 'envoyer' } : {}) });
   location.hash = '#demarches'; setTimeout(ouvrir, 60); /* après le changement d'onglet, qui ferme le panneau */
 }
 document.addEventListener('click', e => {

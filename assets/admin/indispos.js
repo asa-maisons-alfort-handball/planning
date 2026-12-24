@@ -1,6 +1,6 @@
 import { esc, fd, debutSaison, RECURRENTES } from '../model.js';
-import { recurrentes, mailRecurrentes } from './lundi.js';
-import { $, TODAY, S, saveSettings } from './core.js';
+import { recurrentes, mailRecurrentes, erreurDate } from './lundi.js';
+import { $, TODAY, S, bloque, saveSettings } from './core.js';
 import { ligne, signal, section, bloc, vide, ficheHtml, btn, telephone, ouvrirPanneau, fermerPanneau } from './socle.js';
 import { duo } from './duo.js';
 
@@ -54,8 +54,9 @@ $('#dpNew').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dp
 $('#dpL').addEventListener('click', e => { if (e.target.closest('[data-k]')) fermerDate(); }, true); // toucher une ligne : la fiche reprend la place du formulaire
 $('#indForm').addEventListener('submit', async e => {
   e.preventDefault(); const d = $('#indD').value; if (!d) return;
+  const ko = erreurDate({ d, de: $('#indDe').value, a: $('#indA').value }, debutSaison(TODAY)); if (ko) { bloque(...ko, { orange: true }); return; }
   let ok, k;
-  if ($('#indS').value === 'pds') { const m = $('#indM').value.trim() || 'Indisponible', de = $('#indDe').value || null, a = de ? $('#indA').value || null : null; k = 'i:pds|' + d; ok = await saveDisp(S.IND.filter(i => i.d !== d).concat([de ? { d, m, de, a } : { d, m }]), S.PRETS, 'Palais indisponible le ' + d); }
+  if ($('#indS').value === 'pds') { const m = $('#indM').value.trim() || 'Indisponible', de = $('#indDe').value || null, a = $('#indA').value || null; k = 'i:pds|' + d; ok = await saveDisp(S.IND.filter(i => i.d !== d).concat([de ? { d, m, de, a } : { d, m }]), S.PRETS, 'Palais indisponible le ' + d); }
   else { const de = $('#indDe').value || '13:00', a = $('#indA').value || null, m = $('#indM').value.trim(); k = 'i:jui|' + d; ok = await saveDisp(S.IND, S.PRETS.filter(i => i.d !== d).concat([{ d, s: 'Juilliottes', de, a, m }]), 'Juilliottes prêtées le ' + d); }
   if (ok) { fermerDate(); $('#indForm').reset(); juiF(); ecran.choisir(k); } // en cas d'échec, la saisie reste dans le formulaire
 });

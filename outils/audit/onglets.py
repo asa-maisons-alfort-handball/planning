@@ -73,6 +73,15 @@ with sync_playwright() as p:
         clic('#ccF [data-dec]'); clic('#ccF [data-decconf]'); ok('décidé sur l\'autre créneau', any(d['code']==u13 and d['h']!='10:00' for d in dernier()['decides']))
         att=g.locator('#ccL details').last.locator('[data-k]').first.get_attribute('data-k'); ligne('ccL',att); ok('déplacement en attente', 'qui reçoit' in g.locator('#ccF').inner_text())
         ok('repli resté ouvert', g.locator('#ccL details[open]').count()>=1)
+        # « Histoire du match » : l'onglet Historique défile jusqu'à elle
+        go('demarches'); ligne('demL','d:x1'); clic('#demF [data-hist]'); y=g.evaluate("document.querySelector('#hmBloc').getBoundingClientRect().top"); vis=g.evaluate("(document.querySelector('#hmV').getBoundingClientRect().top) < innerHeight"); ok(f'histoire du match visible ({y:.0f} px)', g.url.endswith('#historique') and vis)
+        # « Voir la démarche en cours » depuis une date de report : la bonne fiche
+        go('planification'); g.click('#plSel [data-pv=report]'); g.select_option('#repM', dem[0]['codes'][0]); g.wait_for_timeout(200)
+        if w==375: g.locator('#rpEcr').click(); g.wait_for_timeout(200)
+        clic('#rpF [data-aller]'); ok('report : fiche de la démarche', g.url.endswith('#demarches') and 'Report du match D3' in g.locator('#demF').inner_text())
+        # Disponibilités : heures incohérentes refusées, date passée enregistrée sans vider la fiche
+        go('indispos'); clic('#dpNouv'); g.fill('#indD','2027-02-06'); g.fill('#indA','13:00'); n=len(writes); clic('#indForm [type=submit]'); ok('fin sans début refusée', len(writes)==n and 'heure de début' in g.locator('#bloc').inner_text())
+        g.fill('#indA',''); g.fill('#indD','2026-12-05'); clic('#indForm [type=submit]'); ok('date passée enregistrée', any(i['d']=='2026-12-05' for i in dernier()['indispos'])); ok('la fiche reste affichée', g.locator('#dpF h2').count()==1)
         go('accueil')
         g.locator('#accL [data-k="t:mairie"]').click(); g.wait_for_timeout(200); clic('#accF a[data-volet="mairie"]'); ok('préparer -> communication mairie', g.url.endswith('#communication') and g.locator('#panneau[open]').count()==0)
         c.close()

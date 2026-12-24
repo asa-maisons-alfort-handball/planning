@@ -1,11 +1,10 @@
-// Morceaux d'affichage du site public (haut de page, tuile unique, titres, listes) et quelques pastilles partagées avec l'admin (chip, ha, ICO, score).
+// Morceaux d'affichage du site public (haut de page, tuile unique, titres, listes) et quelques pastilles partagées avec l'admin (chip, ICO).
 import { pictoSvg, CAT_ORDER, TEAM_CAT_ORDER, CATS, sortTeams, rankTeam, esc, nomCourt, shade, sty, acc, hm, stOf, add, monOf, fd, wkOf, wkLabel, D, JOURS, JOURS_L, MOIS, maj, fdc, rue, ville, nowMin, enCours, rang, aScore, ENCHAINEMENT, prochainsFixes } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
 
 export const chip = (k, team, texte = team) => { const s = shade(k, team); return `<span class="tm" style="${sty(s)}">${esc(texte)}</span>`; };
-export const ha = m => `<span class="ha ${m.home ? 'h' : 'a'}">${pictoSvg(m.home, 15)}${m.home ? 'Domicile' : 'Extérieur'}</span>`;
 
 /* ---------- dessins au trait du site public ---------- */
 const TRAIT = (p, t, e = 2) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;

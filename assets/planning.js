@@ -259,7 +259,6 @@ export function crPlat(ENT) {
   for (const e of (ENT && ENT.equipes) || []) for (const c of e.cr) out.push({ team: e.team, label: e.label, coachs: e.coachs || [], j: c.j, de: c.de, a: c.a, s: c.s, n: c.n || '', t0: mins(c.de), t1: mins(c.a) });
   return out.sort((x, y) => x.j - y.j || x.t0 - y.t0 || x.t1 - y.t1 || x.label.localeCompare(y.label));
 }
-export const crChevauche = (x, y) => x !== y && x.j === y.j && x.s === y.s && x.t0 < y.t1 && y.t0 < x.t1;
 // Pour des créneaux d'une même salle et d'un même jour : ajoute col (colonne, à partir de 0) et cols (nombre de colonnes du groupe de créneaux qui se chevauchent), pour les afficher côte à côte
 export function crColonnes(list) {
   const L = [...list].sort((x, y) => x.t0 - y.t0 || x.t1 - y.t1), out = [];
@@ -277,10 +276,4 @@ export function crColonnes(list) {
 export function crFenetre(list) {
   if (!list.length) return null;
   return [Math.floor(Math.min(...list.map(c => c.t0)) / 60) * 60, Math.ceil(Math.max(...list.map(c => c.t1)) / 60) * 60];
-}
-// Créneaux de deux équipes (ou plus) sur la même salle au même moment : [[a, b, début, fin], …]
-export function crSimultanes(list) {
-  const out = [];
-  for (let i = 0; i < list.length; i++) for (let k = i + 1; k < list.length; k++) if (crChevauche(list[i], list[k])) out.push([list[i], list[k], Math.max(list[i].t0, list[k].t0), Math.min(list[i].t1, list[k].t1)]);
-  return out;
 }

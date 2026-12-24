@@ -1,6 +1,6 @@
 import { fds, hm, add, monOf, mn } from './dates.js';
 import { enrich, aScore, us, sortTeams } from './rencontres.js';
-import { nomCourt } from './texte.js';
+import { nomCourt, nomLong } from './texte.js';
 // Imports Gesthand : différences entre deux imports, message WhatsApp, salles reprises des anciennes listes
 
 /* ---------- Différences entre deux imports ---------- */
@@ -46,7 +46,7 @@ function dateDuTexte(txt, at) {
 }
 export function waText(CH, url) {
   if (!CH || !CH.at) return 'Le message sera prêt après le prochain import.';
-  const g = ty => CH.items.filter(x => x.ty === ty), b = a => a.map(x => `• ${x.team} ${x.home ? 'contre' : 'à'} ${x.opp} : ${x.txt}`).join('\n');
+  const g = ty => CH.items.filter(x => x.ty === ty), b = a => a.map(x => `• ${nomLong(x.team)} ${x.home ? 'contre' : 'à'} ${x.opp} : ${x.txt}`).join('\n');
   let t = `*Calendrier ASA Handball – mise à jour du ${new Date(CH.at).toLocaleDateString('fr-FR')}*`;
   if (g('conclu').length) t += '\n\n*Nouvelles conclusions*\n' + b(g('conclu'));
   if (g('modif').length) t += '\n\n*Changements*\n' + b(g('modif'));

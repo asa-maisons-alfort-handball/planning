@@ -31,9 +31,6 @@ button,select,input,textarea{font:inherit;color:inherit}
 .note{font-size:14px;color:var(--mut)}
 .empty{padding:28px;border:1px dashed var(--line);border-radius:var(--coin);color:var(--mut);text-align:center}
 main{padding:24px clamp(16px,5vw,64px) 64px;min-height:100vh}
-.ha{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:13px;padding:3px 10px;border-radius:var(--coin);white-space:nowrap}
-.ha.h{background:var(--dom-pastille);color:#fff}
-.ha.a{border:2px solid var(--ext-trait);color:var(--ext-encre);padding:1px 8px}
 .tm{display:inline-block;padding:3px 10px;border-radius:var(--coin);font-weight:600;font-size:13px;line-height:21px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 /* Réserve toujours la place de la barre de défilement : la page ne bouge plus d'un onglet à l'autre */
 html{scrollbar-gutter:stable;overflow-y:scroll}

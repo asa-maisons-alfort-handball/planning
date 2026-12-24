@@ -46,6 +46,9 @@ export const PALETTE = {
   U18: ['#be0e29', '#ab0221', '#97001b'], SEN: ['#82082c', '#710023', '#5e001b'], N2: ['#470c20', '#470c20', '#470c20']
 };
 
+// Nom affiché d'une équipe seule dans sa catégorie (le nom complet reste la clé des données et des adresses)
+export const NOM_SEUL = { U18A: 'U18' };
+
 /* ---------- Horaires habituels d'une catégorie (validés par Vincent le 24/12/2026) ----------
    Jour, et plage d'heures de début (en minutes) ; le début de la plage est essayé d'abord. La catégorie est placée avant les autres
    pour garder ce créneau ; si c'est impossible, un autre créneau autorisé est proposé, au plus près de la plage le même jour. */
@@ -63,9 +66,6 @@ export const CONTRAINTES = [
 ];
 // Équipes dont l'entraîneur peut jouer en senior : à consulter par WhatsApp avant de conclure (conseil de Gilles, 10/12/2026).
 // Les U18 le sont aussi (contraintes des joueurs, règle dans aContacter, planning.js), mais seulement quand le créneau est à surveiller (24/12/2026).
-// Nom affiché d'une équipe seule dans sa catégorie (le nom complet reste la clé des données et des adresses)
-export const NOM_SEUL = { U18A: 'U18' };
-
 export const COACHS_JOUEURS = ['U11A', 'U11C', 'U13A'];
 // Démarches : délai de relance sans réponse, en jours (procédures, 09/12/2026)
 export const RELANCE = 7;

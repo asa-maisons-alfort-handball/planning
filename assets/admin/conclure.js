@@ -1,7 +1,7 @@
 // Conclure un match : même fiche et mêmes actions dans « À conclure » et « Planification ».
 // Créneau décidé, avant sa saisie dans Gesthand : noté dans settings.json, contrôlé à l'import suivant (assets/admin/importer.js).
 // « Décidé » demande confirmation, puis enregistre le créneau affiché ; « Changer l'horaire » (ou « Décidé » sans créneau) ouvre la saisie de la date et de l'heure.
-import { aContacter, esc, limiteSaisie, fd, hm, mins, maj, deEquipe } from '../model.js';
+import { aContacter, esc, limiteSaisie, fd, hm, mins, maj, deEquipe, nomCourt } from '../model.js';
 import { pouleTxt } from '../ui.js';
 import { $, TODAY, S, bloque, saveSettings } from './core.js';
 import { signal, ficheHtml } from './socle.js';
@@ -50,7 +50,7 @@ export function conclure(ecran, nom, { vue, choisir, suivant, note = () => { } }
   }
   async function noter(c, le, h) {
     const m = S.UP.find(x => x.code === c), apres = suivant(c);
-    if (!await saveSettings({ DEC: S.DEC.filter(d => d.code !== c).concat([{ code: c, le, h, at: TODAY }]) }, 'Créneau décidé', 'Créneau ' + (m ? deEquipe(m.team) + ' ' : '') + 'enregistré.')) return;
+    if (!await saveSettings({ DEC: S.DEC.filter(d => d.code !== c).concat([{ code: c, le, h, at: TODAY }]) }, 'Créneau décidé', 'Créneau ' + (m ? deEquipe(nomCourt(m.team, { seniors: false })) + ' ' : '') + 'enregistré.')) return;
     SAISIE = CONFIRME = null; note(c);
     if (apres) ecran.choisir(apres); else ecran.rafraichir();
   }

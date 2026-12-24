@@ -17,7 +17,7 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - `assets/style.css` : **style du site public** et socle commun aux deux (le reste de l'admin est dans `admin.css`), aucun `<style>` ni attribut `style` dans les pages (un test le refuse). Règles propres à l'admin limitées par `:where(body:not(.pub))` (sans effet sur les priorités), règles propres au public par `.pub`.
 - Sauvegardes : `ETAT` et `SAUVEGARDES` dans `assets/admin/core.js` (dépôts de sauvegarde et dépôt d'état lus par l'admin).
 - `scripts/` : `build.mjs` (construit `_site/`, versionne les imports avec `versions.mjs`), `imprimable.mjs` (PDF du calendrier), `calendrier-n2.mjs`, `ffhb.mjs` (lecture de la fédération : R1 et `data/classements.json`, une date de lecture `at` par équipe ; fédération en panne : dernière version publiée en ligne gardée, `panne: true` = bandeau « classement figé »), `appliquer-import.mjs`, `gesthand-extraction.js` (à coller dans Gesthand, ne peut rien importer).
-- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe` à `monequipe3`, `matchs`, `audit4`, `audit5`, `messages`, `lundi`, `planifier`, `affiches`, `socle`, `site`, `zip`).
+- `tests/` : un fichier par thème (`dates`, `rencontres`, `planning`, `imports`, `demarches`, `saisons`, `rappels`, `admin-enregistrement`, `hors-ligne`, `monequipe` à `monequipe3`, `matchs`, `audit4` à `audit6`, `messages`, `lundi`, `planifier`, `affiches`, `socle`, `site`, `zip`).
 
 ## Commandes
 - `npm test` : tous les tests (obligatoires : la publication s'arrête au premier échec).
@@ -71,6 +71,8 @@ Vocabulaire : « planning » = le travail de planification (dépôt, admin) ; «
 - Site public : changer l'adresse sans nouvelle page par `adresse()` (public.js), jamais par `history.replaceState(null…)` : le retour des fiches lit la profondeur, la page d'origine et son onglet gardés là.
 - Site public : les créneaux provisoires passent par `avecCreneaux()` (`planning.js`), qui range un match décidé un autre week-end à sa vraie semaine.
 - Statut d'une démarche : le changer par `changerStatut()` (`demarches.js`), sinon elle peut manquer au bilan.
+- Nom d'équipe écrit dans un document, un mail ou un agenda : `nomLong` ou `nomCourt` (`texte.js`), jamais `m.team` seul (la clé « U18A » s'afficherait).
+- Admin : défiler jusqu'à un bloc après un changement d'onglet se fait 60 ms plus tard, sinon `route()` remet la page en haut.
 - Classe CSS retirée du code : retirer aussi sa règle dans `style.css` (un test refuse les classes sans usage).
 
 ## Vérifier un changement

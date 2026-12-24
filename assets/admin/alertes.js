@@ -1,4 +1,4 @@
-import { esc, add, maj, nomCourt, limiteSaisie, fd, fds, hm, DEM_TY, DEM_ST } from '../model.js';
+import { esc, add, maj, nomCourt, nomLong, limiteSaisie, fd, fds, hm, DEM_TY, DEM_ST } from '../model.js';
 import { $, TODAY, S, saveSettings, pretOf, sansPret } from './core.js';
 import { demDe } from './demandes.js';
 import { ligneMatch, ligne, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
@@ -78,11 +78,11 @@ export function alertes() { aConclure(); conflits(); }
 // Conflits ouverts (hors ceux déclarés résolus). La clé change si le match change de date ou d'heure : un nouveau conflit réapparaît alors.
 export const conflitsN = C => Object.values(C).reduce((n, l) => n + l.length, 0);
 export function conflitsOuverts() {
-  const A = S.AN.A, who = m => `${m.team} ${m.home ? 'contre' : 'à'} ${m.opp} · ${fds(m.le)} ${hm(m.t)}`, k = (ty, m, ...x) => [ty, m.code, m.le, m.t, ...x].join('|');
+  const A = S.AN.A, who = m => `${nomLong(m.team)} ${m.home ? 'contre' : 'à'} ${m.opp} · ${fds(m.le)} ${hm(m.t)}`, k = (ty, m, ...x) => [ty, m.code, m.le, m.t, ...x].join('|');
   const mk = (ty, m, extra, x = '', more = '') => ({ ty, m, extra, k: k(ty, m, x), desc: who(m) + more });
   const C = {
     coach: A.coach.map(([m, why]) => mk('coach', m, phrase(why), why)),
-    clash: A.clash.map(([a, b]) => mk('clash', a, `Chevauche ${nomCourt(b.team)} à ${hm(b.t)} au Palais.`, b.code + '|' + b.t, ' / ' + b.team + ' ' + hm(b.t))),
+    clash: A.clash.map(([a, b]) => mk('clash', a, `Chevauche ${nomCourt(b.team)} à ${hm(b.t)} au Palais.`, b.code + '|' + b.t, ' / ' + nomLong(b.team) + ' ' + hm(b.t))),
     ind: A.ind.map(m => { const motif = (S.IND.find(i => i.d === m.le) || {}).m; return mk('ind', m, 'Palais des Sports indisponible ce jour-là' + (motif ? ' : ' + phrase(motif) : '.')); }),
     jui: sansPret().map(m => { const p = pretOf(m.le); return mk('jui', m, p ? `Hors du créneau prêté aux Juilliottes : de ${p.de}${p.a ? ' à ' + p.a : ''}.` : 'Aucun créneau prêté aux Juilliottes ce jour-là.'); }),
     rule: A.rule.map(m => mk('rule', m, 'Heure de début hors règlement.')),

@@ -1,10 +1,19 @@
-import { PLAGES, add, dow, mins, hm, fds, fdc, wkOf, monOf, saisonDe, limiteSaisie, pad, MOIS, today } from '../model.js';
+import { PLAGES, add, dow, mins, hm, fds, fdc, wkOf, monOf, saisonDe, limiteSaisie, nomLong, pad, MOIS, today } from '../model.js';
 // Accueil « lundi matin » : calculs et textes, sans accès à la page (testés dans tests/lundi.test.mjs).
 
 const lundiDe = d => add(d, -((dow(d) + 6) % 7));
 const atJ = m => !m.pds && /juilliott/i.test(m.salle || '');
 // Planning à la mairie : dû tant qu'aucun envoi n'est noté depuis lundi
 export const mairieDue = (envoi, today) => !envoi || !envoi.le || envoi.le < lundiDe(today);
+
+// Sous-onglet « Mairie » : même règle que l'Accueil et la phrase d'état. n : changements depuis le dernier envoi ; reste : matchs à domicile à venir
+export const etatMairie = (envoi, today, n, reste) => mairieDue(envoi, today) && reste ? (envoi || dow(today) === 1 ? 'à envoyer' : 'jamais envoyé') : n ? n + ' changement' + (n > 1 ? 's' : '') : 'à jour';
+
+/* ---------- Disponibilités : ce qui empêche d'enregistrer une date ---------- */
+// [titre, texte] du message, ou null. debut : premier jour de la saison (les dates plus anciennes ne sont pas gardées)
+export const erreurDate = ({ d, de, a }, debut) => d < debut ? ['Cette date est d\'une saison passée.', 'Elle ne serait pas gardée : vérifie l\'année.']
+  : a && !de ? ['Il manque l\'heure de début.', 'Indique-la, ou efface l\'heure de fin pour toute la journée.']
+  : a && a <= de ? ['L\'heure de fin est avant l\'heure de début.', 'Corrige les heures, puis recommence.'] : null;
 
 /* ---------- Demande groupée à la mairie : un week-end où le Palais est indisponible ----------
    Par jour : matchs à domicile et entraînements au Palais tombant sur l'indisponibilité et non couverts par un prêt.
@@ -36,7 +45,7 @@ export function demandesGroupees({ indispos, prets = [], UP, ENT, demandes = [],
 export const liste = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0] || '';
 export function mailJuilliottes(w) {
   const lignes = w.jours.map(x => `• ${fdc(x.d)} : de ${hm(x.creneau.de)} à ${hm(x.creneau.a)}`
-    + (x.matchs.length ? `\n  Matchs : ${x.matchs.map(m => `${hm(m.t)} ${m.team} contre ${m.opp}`).join(' ; ')}` : '')
+    + (x.matchs.length ? `\n  Matchs : ${x.matchs.map(m => `${hm(m.t)} ${nomLong(m.team)} contre ${m.opp}`).join(' ; ')}` : '')
     + (x.entr.length ? `\n  Entraînements : ${x.entr.map(c => `${hm(c.t)}-${hm(c.f)} ${c.label}`).join(' ; ')}` : ''));
   return `Objet : ASA Handball - Demande du gymnase des Juilliottes (${liste(w.jours.map(x => fds(x.d)))})\n\nBonjour,\n\nLe Palais des Sports étant indisponible${w.motifs.length ? ' (' + w.motifs.join(' ; ') + ')' : ''}, pourriez-vous nous mettre à disposition le gymnase des Juilliottes sur les créneaux suivants ?\n\n${lignes.join('\n')}\n\n`
     + (w.jours.some(x => x.matchs.length) ? 'Les horaires comprennent une heure d\'installation avant le premier match.\n\n' : '')

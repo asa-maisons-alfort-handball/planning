@@ -1,8 +1,9 @@
-import { withExt, esc, fd, hm, dow, nomCourt } from '../model.js';
+import { withExt, esc, fd, hm, nomCourt, nomLong } from '../model.js';
 import { REGLAGES, destinatairesCoachs, nouveautes, texteCoach, masquees, marquerEnvoye, etatEnvoye, lienWa } from './messages.js';
 import { $, TODAY, S, say, bloque, saveSettings, atJ, SITE } from './core.js';
 import { btn, ficheHtml, ligne, signal, section, bloc, vide } from './socle.js';
 import { duo } from './duo.js';
+import { mairieDue, etatMairie } from './lundi.js';
 
 /* ---------- Planning pour la mairie (envoi hebdomadaire) ----------
    Matchs à domicile au Palais des Sports et aux Juilliottes. Les matchs ajoutés ou modifiés depuis le dernier envoi sont en rouge
@@ -10,6 +11,8 @@ import { duo } from './duo.js';
 const lieuM = m => m.pds ? 'Palais des Sports' : atJ(m) ? 'Gymnase des Juilliottes' : '';
 const cleM = m => [m.le, m.t, lieuM(m)].join('|');
 export const mairieMatchs = () => S.UP.filter(m => m.home && m.dated && m.le >= TODAY && lieuM(m)).sort((a, b) => (a.le + String(a.t).padStart(5, '0')).localeCompare(b.le + String(b.t).padStart(5, '0')));
+// Planning à envoyer : rien d'envoyé depuis lundi, et au moins un match à domicile à venir
+export const mairieAFaire = () => mairieDue(S.MAIR, TODAY) && mairieMatchs().length > 0;
 function mairieEtat() {
   const L = mairieMatchs(), snap = S.MAIR && S.MAIR.m ? S.MAIR.m : null;
   const ajoutes = [], modifies = [], retires = [], mapNow = new Map(L.map(m => [m.code, m]));
@@ -22,8 +25,8 @@ function mairieEtat() {
 const horaire = m => hm(m.t) + '-' + hm(m.t + m.dur);
 function mairieHtml(E) {
   const row = m => { const r = E.rouge.has(m.code), mod = E.modifies.find(x => x[0].code === m.code);
-    return `<tr class="${r ? 'r' : ''}"><td>${esc(fd(m.le))}</td><td>${esc(horaire(m))}</td><td>${esc(lieuM(m))}</td><td>${esc(m.team)}</td><td>${esc(m.opp)}</td><td>${r ? (mod ? 'MODIFIÉ (avant : ' + esc(fd(mod[1].k.split('|')[0]) + ' ' + hm(+mod[1].k.split('|')[1]) + ', ' + mod[1].k.split('|')[2]) + ')' : 'AJOUTÉ') : ''}</td></tr>`; };
-  const ret = E.retires.map(o => { const [d, t, l] = o.k.split('|'); return `<tr class="r"><td>${esc(fd(d))}</td><td>${esc(hm(+t))}</td><td>${esc(l)}</td><td>${esc(o.team)}</td><td>${esc(o.opp)}</td><td>RETIRÉ</td></tr>`; }).join('');
+    return `<tr class="${r ? 'r' : ''}"><td>${esc(fd(m.le))}</td><td>${esc(horaire(m))}</td><td>${esc(lieuM(m))}</td><td>${esc(nomLong(m.team))}</td><td>${esc(m.opp)}</td><td>${r ? (mod ? 'MODIFIÉ (avant : ' + esc(fd(mod[1].k.split('|')[0]) + ' ' + hm(+mod[1].k.split('|')[1]) + ', ' + mod[1].k.split('|')[2]) + ')' : 'AJOUTÉ') : ''}</td></tr>`; };
+  const ret = E.retires.map(o => { const [d, t, l] = o.k.split('|'); return `<tr class="r"><td>${esc(fd(d))}</td><td>${esc(hm(+t))}</td><td>${esc(l)}</td><td>${esc(nomLong(o.team))}</td><td>${esc(o.opp)}</td><td>RETIRÉ</td></tr>`; }).join('');
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><title>Calendrier ASA Handball - ${TODAY}</title><style>
 @font-face{font-family:Roboto;font-weight:400;src:url(assets/fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Roboto;font-weight:700;src:url(assets/fonts/roboto-latin-700-normal.woff2) format('woff2')}
 @page{size:A4 portrait;margin:12mm}body{font:12px/1.35 Roboto,Arial,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 2px}p{margin:2px 0 10px;color:#444}
@@ -105,8 +108,7 @@ export function message() {
 // Les trois destinataires : sous-onglets sous le titre, chacun avec son état
 function volets(nc) {
   const E = mairieEtat(), n = E.ajoutes.length + E.modifies.length + E.retires.length;
-  const lundi = dow(TODAY) === 1 && !(E.snap && S.MAIR.le === TODAY);
-  const V = [['coachs', 'Coachs', nc || 'à jour'], ['mairie', 'Mairie', lundi ? 'à envoyer' : !E.snap ? 'jamais envoyé' : n ? n + ' changement' + s_(n) : 'à jour'], ['n2', 'N2', n2Du() ? 'à envoyer' : 'à jour']];
+  const V = [['coachs', 'Coachs', nc || 'à jour'], ['mairie', 'Mairie', etatMairie(E.snap && S.MAIR, TODAY, n, E.L.length)], ['n2', 'N2', n2Du() ? 'à envoyer' : 'à jour']];
   $('#volets').innerHTML = V.map(([k, t, e]) => `<button type="button" data-volet="${k}" aria-pressed="${k === VOLET}">${t} · ${esc(String(e))}</button>`).join('');
   for (const [k] of V) $('#volet-' + k).hidden = k !== VOLET;
 }

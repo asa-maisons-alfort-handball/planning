@@ -2,13 +2,13 @@ import { CONGES, add, dow, esc, limiteSaisie, fd, nomCourt, wkLabel, wkOf, aRela
 import { $, TODAY, S } from './core.js';
 import { ligne, ligneMatch, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
 import { duo } from './duo.js';
-import { mairieMatchs, listeCoachs, n2Du } from './communication.js';
+import { mairieMatchs, mairieAFaire, listeCoachs, n2Du } from './communication.js';
 import { conflitsOuverts, conflitsN } from './alertes.js';
 import { competition } from './conclure.js';
 import { demAFaire, groupees, joursDe } from './demandes.js';
 import { reviennent } from './indispos.js';
 import { rappels } from './rappels.js';
-import { mairieDue, alertesVacances, prochainWeekend, mailJuilliottes, liste } from './lundi.js';
+import { alertesVacances, prochainWeekend, mailJuilliottes, liste } from './lundi.js';
 import { jourMois } from './messages.js';
 import { nb } from './changements.js';
 
@@ -29,7 +29,7 @@ export function taches() {
   const at = S.ST.importedAt, age = at ? jours(at.slice(0, 10), TODAY) : null;
   if (age === null || age > 7) T.push(tache('import', TODAY, 'Importer les matchs de Gesthand', age === null ? 'Aucun import pour l\'instant.' : 'Dernier import il y a ' + nb(age, 'jour') + '.', [lien('#importer', 'Importer')]));
   if (n2Du()) T.push(tache('n2', TODAY, 'Envoyer le calendrier N2 à la mairie', 'Dès que la fédération le publie, pour que la mairie bloque les dates du Palais des Sports sur la saison.', [lien('#communication', 'Voir le mail', 'data-volet="n2"')], 'Dès sa publication'));
-  if (mairieDue(S.MAIR, TODAY) && mairieMatchs().length) T.push(tache('mairie', TODAY, 'Envoyer le planning à la mairie', nb(mairieMatchs().length, 'match') + ' à domicile' + (S.MAIR ? ' · dernier envoi le ' + fd(S.MAIR.le) : ' · aucun envoi enregistré'), [lien('#communication', 'Préparer', 'data-volet="mairie"')], dow(TODAY) === 1 ? '' : 'Cette semaine'));
+  if (mairieAFaire()) T.push(tache('mairie', TODAY, 'Envoyer le planning à la mairie', nb(mairieMatchs().length, 'match') + ' à domicile' + (S.MAIR ? ' · dernier envoi le ' + fd(S.MAIR.le) : ' · aucun envoi enregistré'), [lien('#communication', 'Préparer', 'data-volet="mairie"')], dow(TODAY) === 1 ? '' : 'Cette semaine'));
   for (const w of groupees()) {
     const limite = add(w.jours[0].d, -30); // la mairie demande un mois de délai
     T.push(tache('jui-' + w.cle, limite < TODAY ? TODAY : limite, 'Demander les Juilliottes pour ' + joursDe(w.jours.map(x => x.d)), liste(w.jours.map(x => fd(x.d))) + (w.motifs.length ? ' · ' + w.motifs.join(' ; ') : ''),

@@ -24,5 +24,5 @@ $('#hmS').addEventListener('change', () => { choisi = $('#hmS').value; histoire(
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-hist]'); if (!b) return;
   choisi = b.dataset.hist; location.hash = '#historique'; histoire();
-  requestAnimationFrame(() => $('#hmBloc').scrollIntoView({ block: 'start' }));
+  setTimeout(() => $('#hmBloc').scrollIntoView({ block: 'start' }), 60); // après le changement d'onglet, qui remonte en haut de page
 });

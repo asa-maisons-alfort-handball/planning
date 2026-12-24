@@ -1,4 +1,4 @@
-import { esc, maj, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArchive, prochains, monOf, nomCourt, shade, acc, catEquipe } from '../model.js';
+import { esc, maj, fd, fh, mins, bilan, saisonDe, LIEUX, DEM_TY, JOURS_L, majArchive, prochains, monOf, nomCourt, nomLong, shade, acc, catEquipe } from '../model.js';
 import { $, TODAY, S, bloque } from './core.js';
 import { chip } from '../ui.js';
 import { nb } from './changements.js';
@@ -26,7 +26,7 @@ function corps(nom) {
   const J = [6, ...new Set(B.creneaux.map(c => c.j).filter(j => j !== 6 && j !== 0)), 0];
   const n = Math.max(L.length + 1, J.length);
   const cale = (l, vide) => [...l.slice(0, -1), ...Array(n - l.length).fill(vide), l[l.length - 1]];
-  if (B.equipes.length) h += '<h3>Matchs à domicile par équipe et par salle</h3>' + table([['Équipe'], ...cale([...L.map(k => [LIEUX[k], 1]), ['Total', 1]], ['', 1])], B.equipes.map(e => [esc(e.team), ...cale([...L.map(k => e[k] || 0), e.total], '')]), true);
+  if (B.equipes.length) h += '<h3>Matchs à domicile par équipe et par salle</h3>' + table([['Équipe'], ...cale([...L.map(k => [LIEUX[k], 1]), ['Total', 1]], ['', 1])], B.equipes.map(e => [esc(nomLong(e.team)), ...cale([...L.map(k => e[k] || 0), e.total], '')]), true);
   if (B.creneaux.length) {
     const H = [...new Set(B.creneaux.map(c => c.h))].sort();
     h += '<h3>Occupation par créneau</h3>' + table([['Début du match'], ...cale(J.map(j => [maj(JOURS_L[j]), 1]), ['', 1])], H.map(x => [fh(mins(x)), ...cale(J.map(j => (B.creneaux.find(c => c.j === j && c.h === x) || { n: '' }).n), '')]), true);
