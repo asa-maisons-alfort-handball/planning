@@ -56,17 +56,15 @@ document.addEventListener('click', async e => {
     await saveSettings({ MAIR: snap }, 'Calendrier envoyé à la mairie (' + TODAY + ')', 'Enregistré : les prochains changements seront comptés à partir d\'aujourd\'hui.');
   }
 });
+// Rappel : de mai à août, tant que le calendrier N2 de la saison à venir n'est pas marqué comme envoyé
+export const n2Du = () => { const y = +TODAY.slice(0, 4), mo = +TODAY.slice(5, 7); return mo >= 5 && mo <= 8 && !(S.N2S && S.N2S.saison === y); };
 // Saison du calendrier N2 : celle des matchs N2 connus (de juillet à juin)
 const saisonN2 = () => { const mo0 = +TODAY.slice(5, 7); if (mo0 >= 5 && mo0 <= 8) { const a = +TODAY.slice(0, 4); return { a, txt: a + '-' + (a + 1) }; } const d = S.UP.filter(m => m.k === 'N2' && m.dated).map(m => m.le).sort()[0] || TODAY, y = +d.slice(0, 4), mo = +d.slice(5, 7); const a = mo >= 7 ? y : y - 1; return { a, txt: a + '-' + (a + 1) }; };
 export function mailN2() {
   const t = 'Objet : ASA Handball - Calendrier des matchs Nationale 2\n\nBonjour,\n\nVous trouverez ci-joint le calendrier des matchs de Nationale 2 pour la saison ' + saisonN2().txt + ' de handball, également disponible ici : ' + SITE + 'calendrier-n2.pdf\nMerci de bien vouloir prendre en compte ce calendrier pour la mise à disposition du Palais des Sports sur l\'ensemble de la saison.\n\nCordialement\nASA MAISONS-ALFORT HANDBALL\nSite web : https://www.maisons-alfort-handball.com/';
   const pre = $('#n2Mail'); if (pre) { pre.textContent = t; $('#n2Copy').dataset.copy = t; }
-  // rappel : de mai à août, tant que le calendrier de la saison à venir n'est pas marqué comme envoyé
-  const y = +TODAY.slice(0, 4), mo = +TODAY.slice(5, 7), r = $('#rappel'), tab = document.querySelector('[data-v=indispos]');
-  const dû = mo >= 5 && mo <= 8 && !(S.N2S && S.N2S.saison === y);
-  if (r) r.innerHTML = dû ? `<div class="rap"><b>Calendrier N2 à envoyer à la mairie</b><span>Dès que la fédération publie le calendrier N2 ${y}-${y + 1} (l'an dernier : 20 juillet), envoyer le PDF à la mairie pour qu'elle bloque les dates du Palais des Sports.</span><a class="btn" href="#communication" data-volet="n2">Voir le mail</a></div>` : '';
-  const ok = $('#n2Done'); if (ok) { ok.hidden = !dû; ok.dataset.y = y; }
-  if (tab) tab.dataset.rap = dû ? '1' : '';
+  const ok = $('#n2Done'); if (ok) { ok.hidden = !n2Du(); ok.dataset.y = +TODAY.slice(0, 4); }
+  const tab = document.querySelector('[data-v=indispos]'); if (tab) tab.dataset.rap = n2Du() ? '1' : '';
 }
 
 /* ---------- Un message par coach ----------
@@ -92,7 +90,7 @@ export function message() {
 }
 // Les trois destinataires, en tête de l'onglet
 function volets(nb, nc) {
-  const E = mairieEtat(), n = E.ajoutes.length + E.modifies.length + E.retires.length, dû = $('#rappel') && !!$('#rappel').innerHTML;
+  const E = mairieEtat(), n = E.ajoutes.length + E.modifies.length + E.retires.length, dû = n2Du();
   const lundi = dow(TODAY) === 1 && !(E.snap && S.MAIR.le === TODAY), s = k => k > 1 ? 's' : '';
   const V = [['coachs', 'Coachs', nb ? ['ixm', nb + ' nouveauté' + s(nb)] : ['ixf', 'À jour'], 'Un message par coach', nb ? `${nc} coach${s(nc)} à prévenir` : 'Personne à prévenir'],
     ['mairie', 'Mairie', lundi ? ['ixm', 'À envoyer aujourd\'hui'] : !E.snap ? ['ixr', 'Jamais envoyé'] : n ? ['ixm', n + ' changement' + s(n)] : ['ixf', 'À jour'], 'Planning hebdomadaire', `${E.L.length} match${s(E.L.length)} à venir, chaque lundi`],

@@ -185,7 +185,7 @@ export function teamHtml(teams, up, past, TODAY) {
 
 /* ---------- Classement de la poule (data/classements.json, lu sur ffhandball.fr) ---------- */
 // « DEPARTEMENTALE 3 POULE B » -> « Départementale 3 poule B » (lettres de poule et numéros gardés)
-const pouleTxt = p => String(p).toLowerCase().replace(/departementale/, 'départementale').replace(/regionale/, 'régionale').replace(/\br(\d)m\b/, 'R$1M').replace(/\b([a-z])\b/g, c => c.toUpperCase()).replace(/^./, c => c.toUpperCase());
+export const pouleTxt = p => String(p).toLowerCase().replace(/departementale/, 'départementale').replace(/regionale/, 'régionale').replace(/\br(\d)m\b/, 'R$1M').replace(/\b([a-z])\b/g, c => c.toUpperCase()).replace(/^./, c => c.toUpperCase());
 // L'Entente avec Saint-Maur porte un nom trop long sur le site de la fédération : le même nom court partout (décidé le 23/12/2026)
 const nomClassement = r => r.nous && /(ST|SAINT)-MAUR/i.test(r.e) ? 'ENT. MAISONS-ALFORT STELLA' : r.e;
 const releve = C => { const d = C && C.at ? new Date(C.at) : null; return d && !isNaN(d) ? d : null; };

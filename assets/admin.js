@@ -10,9 +10,9 @@ import { mailN2, mairie, destinataires, message } from './admin/communication.js
 import { indispos } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
 import { histoire } from './admin/histoire.js';
-import { demandes } from './admin/demandes.js';
+import { demandes, fermerForm } from './admin/demandes.js';
 import { bilanAdmin } from './admin/bilan.js';
-import { rappels, lireSauvegardes } from './admin/rappels.js';
+import { lireSauvegardes } from './admin/rappels.js';
 import { importer } from './admin/importer.js';
 import { accueil } from './admin/accueil.js';
 import './admin/sauvegarde.js';
@@ -64,7 +64,7 @@ async function load() {
   if (!local()) lireSauvegardes(); // sans attendre : l'admin ne dépend pas de cette lecture
 }
 
-function render() { banner(); rappels(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT, S.DEC); alertes(); palais(); reports(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); histoire(); bilanAdmin(); importer(); accueil(); cadre(); $('#app').dataset.pret = '1'; }
+function render() { banner(); S.UP = (withExt({ up: S.ST.up || [] }, { up: S.EXT.up }).up).map(enrich); S.AN = analyse(S.UP, S.IND, TODAY, S.ENT, S.DEC); alertes(); palais(); reports(); entrainements(); mailN2(); mairie(); destinataires(); indispos(); demandes(); message(); historique(); histoire(); bilanAdmin(); importer(); accueil(); cadre(); $('#app').dataset.pret = '1'; }
 app.render = render; app.reload = load; app.accueil = () => { accueil(); etatPage(); };
 
 // boutons « Copier » (attribut data-copy), communs à tous les onglets
@@ -80,7 +80,7 @@ function route() {
   if (ANCIENS[location.hash]) history.replaceState(null, '', ANCIENS[location.hash]);
   const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'accueil';
   fermerPanneau();
-  if (vuePrec !== null && v !== vuePrec) { window.scrollTo(0, 0); debloque(); } // nouvel onglet : retour en haut de page
+  if (vuePrec !== null && v !== vuePrec) { fermerForm(); window.scrollTo(0, 0); debloque(); } // nouvel onglet : retour en haut de page
   vuePrec = v;
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
   const marque = (sel, a) => document.querySelectorAll(sel + ' [data-v]').forEach(t => { if (t.dataset.v === a) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });

@@ -48,3 +48,15 @@ test('conflits ouverts : comptés dans le menu, dans la page « Plus » et sur l
   assert.match(html, /<a class="a-ong" href="#plus"[^\n]*data-n="conflits"/);
 });
 test('admin : Roboto seulement, ni Oswald ni majuscules dans admin.css', () => { const css = read('assets/admin.css').replace(/\/\*[\s\S]*?\*\//g, ''); assert.doesNotMatch(css, /Oswald|text-transform:uppercase/); });
+
+test('fiche : sans action conseillée, aucun bouton noir ; le complément vient sous les boutons', async () => {
+  const { ficheHtml } = await import('../assets/admin/socle.js');
+  const h = ficheHtml({ titre: 'T', boutons: [{ t: 'Modifier' }, { t: 'Retirer' }], principal: false, apres: '<label>Statut</label>' });
+  assert.doesNotMatch(h, /pri/);
+  assert.ok(h.indexOf('<label>Statut') > h.indexOf('Retirer'));
+});
+test('Accueil, À conclure, Démarches : une liste et une fiche créée une seule fois', () => {
+  const html = readFileSync(new URL('../admin.html', import.meta.url), 'utf8');
+  for (const n of ['acc', 'cc', 'dem']) assert.match(html, new RegExp('<div class="a-duo"><div id="' + n + 'L"></div><aside class="a-fiche" id="' + n + 'F"'));
+  assert.doesNotMatch(html.slice(html.indexOf('id="v-demarches"'), html.indexOf('id="v-conflits"')), /class="how"/);
+});

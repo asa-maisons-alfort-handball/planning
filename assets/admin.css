@@ -173,20 +173,49 @@ html:has(.a-pan[open]){overflow:hidden}
  #msg.on{left:calc(50% + 100px);bottom:28px}
 }
 
+/* ---------- Accueil, À conclure, Démarches ---------- */
+.a-duo>.a-fiche.a-sans,.a-duo>[hidden]{display:none}
+.a-bloc .a-note{margin:0;padding:10px 12px;font-size:15px;line-height:22px;color:var(--mut)}
+.a-bas{margin:16px 0 0;font-size:14px;color:var(--mut)}
+.a-plus{margin:16px 0 0}
+.a-saisie{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.a-saisie label,.a-statut{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mut)}
+.a-saisie label{flex:1 1 140px}
+.a-statut{margin-top:8px}
+.a-saisie input,.a-statut select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--trait);border-radius:var(--coin);background:#fff;color:var(--ink);font:400 16px Roboto,sans-serif}
+.a-dm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.a-dm small{flex-basis:100%;font-size:14px;color:var(--mut)}
+.a-fiche .a-dm .a-verif{flex-basis:100%;margin:0}
+.a-jours{margin:10px 0 0;padding:0;list-style:none;font-size:15px;line-height:24px}
+/* formulaire d'une démarche : à la place de la fiche, ou dans le panneau du bas */
+.a-form h2{font:700 var(--fi)/1.33 Roboto,sans-serif}
+#demForm{flex-direction:column;align-items:stretch;gap:12px;margin:16px 0 0}
+#demForm .fld{font-size:13px}
+#demForm :is(input,select){box-sizing:border-box;width:100%;min-height:44px}
+#demForm .dpas{flex-direction:row;align-items:center;gap:10px;min-height:44px}
+#demForm .dpas input{order:-1;width:22px;height:22px;min-height:0}
+#demForm #demMsg{margin:0;color:var(--orange-t)}
+#demForm #demMsg:empty{display:none}
+#demForm .a-bts{margin-top:4px}
+@media (min-width:700px){
+ .a-duo>.a-form{box-sizing:border-box;position:sticky;top:18px;max-height:calc(100vh - var(--barre) - 36px);overflow-y:auto;margin-top:52px;padding:20px 18px;border-radius:var(--coin);background:#fff}
+}
+@media (min-width:1280px){.a-duo>.a-form{top:24px;max-height:calc(100vh - 48px);padding:26px 28px}}
+
 /* ===== Onglets pas encore repris (lots 2 à 6) =====
    Ancien contenu dans le nouveau cadre : polices, titres, filets, sous-onglets. À retirer au fur et à mesure des lots. */
 main p,main ol{text-align:left}
 main section>:first-child{margin-top:0}
-main :is(h2,h3,h4),.evside h4,.sgp,.sgd,.cmh,.ccq,#pds .pnq,.rph,.hist th,.cs li.csh,.sgt th,.trt thead th{font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
+main :is(h2,h3,h4),.evside h4,.sgp,.sgd,.cmh,#pds .pnq,.rph,.hist th,.cs li.csh,.sgt th,.trt thead th{font-family:Roboto,sans-serif;letter-spacing:0;text-transform:none!important}
 main h3,.cmh,body main .al h3,.t3,#bil h3{font-size:var(--se);font-weight:700;line-height:26px}
 #pds .pln h2{font:700 var(--fi)/1.33 Roboto,sans-serif!important}
-#pds .pnq,.ccq{font-weight:700}
+#pds .pnq{font-weight:700}
 .plf .blk>b,.imn,.imk b,.hsd b,.sct b,.evbig,.evstat b,.evdl,.evch,.plh{font-family:Roboto,sans-serif;font-weight:700;text-transform:none}
 .sct b,.imk b{font-size:28px}
-.ccl h3{border-bottom-width:1px}
+
 body .al h3{border-bottom:1px solid #d5dbe2}
-.it,.act_ li{min-height:44px}
-:is(.dst,.rcom,.plw button,.ccin){min-height:44px}
+.it{min-height:44px}
+:is(.rcom,.plw button,.ccin){min-height:44px}
 /* listes et tableaux : blocs blancs sur le fond gris */
 main .hist.hist,.al .it,main .sgw,main .indl,main .trw{background:#fff}
 main .hist.hist th{border-bottom:1px solid #d5dbe2}
@@ -198,7 +227,7 @@ main .empty{padding:26px 24px;border:0;background:#fff;text-align:left;font-size
 .evsel button{flex:none;min-height:44px;margin:0;padding:0;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mut);font:400 16px/24px Roboto,sans-serif}
 .evsel button[aria-pressed="true"]{border-color:transparent transparent var(--rouge);background:transparent;color:var(--ink);-webkit-text-stroke:.45px}
 .evsel button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.rap{border:0;background:#fff0dc;color:#7a3700;margin:0 0 18px}
+
 .login{margin:16vh auto 0;max-width:460px;box-sizing:border-box;padding:36px 40px;border:0}
 .login h1{font:700 28px/36px Roboto,sans-serif}
 .login p{text-align:left}

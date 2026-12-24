@@ -27,6 +27,9 @@ python3 outils/audit/importation.py /tmp/new-site
 # 3 quater. socle de l'admin : panneau du bas, messages, trois largeurs (planche.html, avec les vraies données du dépôt)
 python3 outils/audit/socle.py /tmp/socle   # dossier de captures facultatif, à créer avant
 
+# 3 quinquies. Accueil, À conclure, Démarches : toutes les actions des fiches, aux trois largeurs
+python3 outils/audit/onglets.py /tmp/new-site
+
 # 4. variables inutilisées ou non définies
 npm i --no-save eslint globals && npx eslint -c outils/audit/eslint.config.mjs --ignore-pattern 'assets/vendor/**' assets scripts tests
 

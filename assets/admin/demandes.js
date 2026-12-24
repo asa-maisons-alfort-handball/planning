@@ -1,65 +1,105 @@
-import { esc, fds, add, cleanCode, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, demEnCours, changerStatut, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt } from '../model.js';
-import { demandesGroupees, mailJuilliottes } from './lundi.js';
+import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, demEnCours, changerStatut, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt } from '../model.js';
+import { demandesGroupees, mailJuilliottes, liste } from './lundi.js';
 import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
+import { ligne, signal, section, bloc, vide, repli, ficheHtml, ouvrirPanneau, fermerPanneau, telephone } from './socle.js';
+import { duo } from './duo.js';
+import { jourMois } from './messages.js';
+import { nb } from './changements.js';
 
 /* ---------- demandes en cours (inversions, reports, Juilliottes, mairie) ---------- */
+const ecran = duo('dem', 'Démarche');
 const saveDem = (l, what, ok = 'Enregistré.') => saveSettings({ DEM: demGarder(l, TODAY) }, 'Démarches : ' + what, ok);
 const matchOf = c => S.UP.find(m => m.code === c) || null;
 const codesOf = v => [...new Set(String(v || '').toUpperCase().split(/[\s,;]+/).map(cleanCode).filter(Boolean))];
 // état enregistré à la création (« 2027-01-09 14:00 dom. ») rendu lisible
-const avant = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)|^sem\. \d{4}-(\d\d)/); return !m ? 'inconnu' : (m[1] ? fds(m[1]) + ' ' + m[2] : 'semaine ' + m[3] + ', non fixé') + (/dom\.$/.test(s) ? ', à domicile' : ', à l\'extérieur'); };
+const avant = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)|^sem\. \d{4}-(\d\d)/); return !m ? 'inconnu' : (m[1] ? fd(m[1]) + ' ' + m[2] : 'semaine ' + m[3] + ', non fixé') + (/dom\.$/.test(s) ? ', à domicile' : ', à l\'extérieur'); };
 // demandes qui attendent une action : relance due, ou match modifié dans Gesthand
 export const demAFaire = () => S.DEM.filter(d => demEnCours(d) && (d.st === 'envoyer' || aRelancer(d, TODAY) || demChange(d, S.UP).length));
-// tout ce qui est à traiter maintenant : ces démarches, et les demandes des Juilliottes à envoyer sans attendre (la mairie veut un mois de délai)
-export const demMaintenant = () => demAFaire().length + groupees().filter(w => add(w.jours[0].d, -30) <= TODAY).length;
+const groupeDue = w => add(w.jours[0].d, -30) <= TODAY; // la mairie veut un mois de délai
+// tout ce qui est à traiter maintenant : ces démarches, et les demandes des Juilliottes à envoyer sans attendre
+export const demMaintenant = () => demAFaire().length + groupees().filter(groupeDue).length;
 export const demDe = code => S.DEM.find(d => demEnCours(d) && (d.codes || []).includes(code));
+export const groupees = () => demandesGroupees({ indispos: S.IND, prets: S.PRETS, UP: S.UP, ENT: S.ENT, demandes: S.DEM, today: TODAY });
+// « les 16-17 janv. », « le 28 févr. »
+export const joursDe = L => L.length > 1 ? 'les ' + wkLabel(wkOf(L[0])).big : 'le ' + fd(L[0]).replace(/^\S+ /, '');
 
 // « envoyée il y a 10 jours », « relancée hier »
-const depuis = d => { const c = dernierContact(d); if (!c) return ''; const n = Math.round((Date.parse(TODAY) - Date.parse(c)) / 864e5); return (d.rel === c ? 'relancée' : 'envoyée') + (n <= 0 ? ' aujourd\'hui' : n === 1 ? ' hier' : ' il y a ' + n + ' jours'); };
-function carte(d) {
-  const ch = demChange(d, S.UP), rel = aRelancer(d, TODAY), dc = dernierContact(d), ouvert = demEnCours(d);
-  const info = [d.st === 'envoyer' ? 'pas encore envoyée' : ouvert ? depuis(d) : esc(DEM_ST[d.st] || '') + (d.fin ? ' le ' + fds(d.fin) : ''), ouvert && d.st !== 'envoyer' && dc && !rel ? 'relance le ' + fds(add(dc, RELANCE)) : '', d.note ? esc(d.note) : ''].filter(Boolean).join(' · ');
-  const ms = (d.codes || []).map(c => { const m = matchOf(c), x = ch.find(y => y.c === c);
-    return `<small class="dm">${m ? chip(m.k, m.team) + ' ' + (m.home ? 'contre' : 'à') + ' ' + esc(m.opp) + ' · ' : ''}${esc(etatLisible(m))} · code ${esc(c)}${m ? ` <button class="cp" type="button" data-hist="${esc(c)}">Histoire</button>` : ''}${x ? `<br><b class="avert">Modifié dans Gesthand (avant : ${esc(avant(d.was[c]))})${d.st === 'saisie' ? '' : ' : la démarche a sans doute abouti'}</b>` : ''}</small>`; }).join('');
-  const sel = `<select class="dst" data-st="${esc(d.id)}" aria-label="Statut">${Object.entries(DEM_ST).map(([k, v]) => `<option value="${k}"${k === d.st ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
-  return `<li class="cc${rel ? ' due' : ''}"><p class="cct"><span class="tag t-ty">${esc(DEM_TY[d.ty] || d.ty)}</span>${rel ? '<span class="ixt ixm">À relancer</span>' : ''}</p>
-   <p class="cco"><b>${esc(d.qui)}</b><br>${esc(d.obj)}</p><p class="ccn">${info}</p>${ms}
-   <div class="act">${d.st === 'attente' ? `<button class="cp" type="button" data-rel="${esc(d.id)}">Relancé aujourd'hui</button>` : ''}${sel}<button class="cp" type="button" data-dedit="${esc(d.id)}">Modifier</button><button class="cp" type="button" data-ddel="${esc(d.id)}">Retirer</button></div></li>`;
+const ecart = d => Math.round((Date.parse(TODAY) - Date.parse(d)) / 864e5);
+const depuis = d => { const c = dernierContact(d); if (!c) return ''; const n = ecart(c); return (d.rel === c ? 'Relancée' : 'Envoyée') + (n <= 0 ? ' aujourd\'hui' : n === 1 ? ' hier' : ' il y a ' + n + ' jours'); };
+// signal d'une démarche : [niveau, texte]
+function etatDe(d) {
+  if (demEnCours(d) && demChange(d, S.UP).length) return ['verif', 'Modifié dans Gesthand'];
+  if (d.st === 'envoyer') return ['urgent', 'À envoyer'];
+  if (aRelancer(d, TODAY)) { const n = ecart(add(dernierContact(d), RELANCE)); return ['urgent', n > 0 ? nb(n, 'jour') + ' de retard' : 'À relancer aujourd\'hui']; }
+  if (d.st === 'attente' && dernierContact(d)) return ['info', 'Relance le ' + jourMois(add(dernierContact(d), RELANCE))];
+  return ['info', (DEM_ST[d.st] || '') + (d.fin ? ' le ' + jourMois(d.fin) : '')];
+}
+const titre = d => (demEnCours(d) && d.st === 'envoyer' ? 'Envoyer à ' : aRelancer(d, TODAY) ? 'Relancer ' : '') + d.qui + ' : ' + d.obj;
+const bHist = c => ({ t: 'Histoire du match', attr: `data-hist="${esc(c)}"` });
+function fiche(d) {
+  const ch = demChange(d, S.UP), codes = d.codes || [], ouvert = demEnCours(d);
+  const info = [d.st === 'envoyer' ? 'Pas encore envoyée' : ouvert ? depuis(d) : (DEM_ST[d.st] || '') + (d.fin ? ' le ' + fd(d.fin) : ''), d.note || ''].filter(Boolean).join(' · ');
+  const corps = `<p>${esc(info)}</p>` + codes.map(c => {
+    const m = matchOf(c), x = ch.find(y => y.c === c);
+    return `<div class="a-dm">${m ? chip(m.k, m.team, nomCourt(m.team, { seniors: false })) + `<span>${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span>` : ''}<small>${esc(!m ? etatLisible(m) : (m.dated ? fd(m.le) + ' · ' + hm(m.t) : wkLabel(m.wk).big + ', non fixé') + (m.home ? ', à domicile' : ', à l\'extérieur'))} · code ${esc(c)}</small>`
+      + (x ? `<p class="a-verif">Modifié dans Gesthand (avant : ${esc(avant(d.was[c]))})${d.st === 'saisie' ? '' : ' : la démarche a sans doute abouti'}</p>` : '')
+      + (m && codes.length > 1 ? `<button class="btn" type="button" data-hist="${esc(c)}">Histoire du match</button>` : '') + '</div>';
+  }).join('');
+  const b = (t, a) => ({ t, attr: `${a}="${esc(d.id)}"` });
+  const action = d.st === 'attente' ? b('Relancé aujourd\'hui', 'data-rel') : d.st === 'envoyer' ? b('Marquer comme envoyée', 'data-envoye') : null;
+  return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + ' · ' + d.qui, corps, principal: !!action,
+    boutons: [action, b('Modifier', 'data-dedit'), b('Retirer', 'data-ddel'), codes.length === 1 && matchOf(codes[0]) ? bHist(codes[0]) : null].filter(Boolean),
+    apres: `<label class="a-statut">Statut<select data-st="${esc(d.id)}">${Object.entries(DEM_ST).map(([k, v]) => `<option value="${k}"${k === d.st ? ' selected' : ''}>${v}</option>`).join('')}</select></label>` });
 }
 // Proposition du site : un week-end sans Palais pour lequel aucune démarche n'est notée
-function proposee(w) {
+const titreG = w => 'Demander les Juilliottes pour ' + joursDe(w.jours.map(x => x.d));
+const etatG = w => groupeDue(w) ? ['urgent', 'Dès que possible'] : ['info', 'Avant le ' + jourMois(add(w.jours[0].d, -30))];
+function ficheG(w) {
   const n = w.jours.reduce((k, x) => k + x.matchs.length, 0), e = w.jours.reduce((k, x) => k + x.entr.length, 0);
-  const quoi = [n ? n + ' match' + (n > 1 ? 's' : '') + ' à reloger' : '', e ? e + ' entraînement' + (e > 1 ? 's' : '') : ''].filter(Boolean).join(', ') || 'rien de fixé pour l\'instant';
-  return `<li class="cc prop"><p class="cct"><span class="tag t-ty">Juilliottes</span><span class="ixt ixr">proposée par le site</span></p>
-   <p class="cco"><b>${w.jours.map(x => esc(fds(x.d))).join(' et ')}</b><br>${esc(quoi)}</p>
-   <p class="ccn">${w.jours.map(x => `${esc(fds(x.d))} : ${hm(x.creneau.de)}-${hm(x.creneau.a)}${x.matchs.length ? ' (' + x.matchs.map(m => esc(nomCourt(m.team)) + ' ' + hm(m.t)).join(', ') + ')' : ''}`).join('<br>')}</p>
-   <div class="act"><button class="cp" type="button" data-copy="${esc(mailJuilliottes(w))}">Copier le mail</button><button class="cp" type="button" data-grp="${esc(w.cle)}">Ajouter au suivi</button></div></li>`;
-}
-export const groupees = () => demandesGroupees({ indispos: S.IND, prets: S.PRETS, UP: S.UP, ENT: S.ENT, demandes: S.DEM, today: TODAY });
-export function demandes() {
-  const ouv = S.DEM.filter(demEnCours), fin = S.DEM.filter(d => !demEnCours(d)), af = demAFaire(), G = groupees();
-  // à traiter d'abord, puis la plus ancienne sans nouvelles
-  ouv.sort((a, b) => (af.includes(b) - af.includes(a)) || dernierContact(a).localeCompare(dernierContact(b)));
-  fin.sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
-  const de = st => ouv.filter(d => d.st === st).map(carte);
-  const cols = [['envoyer', 'À envoyer', [...de('envoyer'), ...G.map(proposee)], 'Rien à envoyer.'], ['attente', 'En attente', de('attente'), 'Aucune réponse attendue.'],
-    ['acceptee', 'Acceptée, à saisir', de('acceptee'), 'Rien à saisir dans Gesthand.'], ['fin', 'Terminée', fin.map(carte), 'Aucune pour l\'instant.']];
-  $('#dem').innerHTML = `<div class="ccg dcg">${cols.map(([k, t, l, vide]) => `<section class="ccl dc-${k}"><h3>${t}<span class="ixt ixr">${l.length}</span></h3>${l.length ? `<ul>${l.join('')}</ul>` : `<p class="note">${vide}</p>`}</section>`).join('')}</div>
-   <p class="note ccx">Une démarche avance de gauche à droite en changeant son statut. Les démarches terminées sont gardées jusqu'à la fin de la saison (31 juillet), pour le bilan.</p>`;
+  const quoi = liste([n ? nb(n, 'match') + ' à reloger' : '', e ? nb(e, 'entraînement') : ''].filter(Boolean)) || 'Rien de fixé pour l\'instant';
+  return ficheHtml({ titre: titreG(w), etat: signal(...etatG(w)), texte: 'Juilliottes · ' + QUI.juilliottes + ' · proposée par le site',
+    corps: `<p>${esc(quoi)}${w.motifs.length ? ' · ' + esc(w.motifs.join(' ; ')) : ''}</p><ul class="a-jours">${w.jours.map(x => `<li><b>${esc(fd(x.d))}</b> ${hm(x.creneau.de)}-${hm(x.creneau.a)}${x.matchs.length ? ' · ' + x.matchs.map(m => esc(nomCourt(m.team)) + ' ' + hm(m.t)).join(', ') : ''}</li>`).join('')}</ul>`,
+    boutons: [{ t: 'Copier le mail', attr: `data-copy="${esc(mailJuilliottes(w))}"` }, { t: 'Ajouter au suivi', attr: `data-grp="${esc(w.cle)}"` }] });
 }
 
-/* ---------- formulaire : ajout et modification ---------- */
+export function demandes() {
+  if (!$('#demL')) return;
+  const ouv = S.DEM.filter(demEnCours), fin = S.DEM.filter(d => !demEnCours(d)), af = demAFaire(), G = groupees(), F = new Map();
+  ouv.sort((a, b) => dernierContact(a).localeCompare(dernierContact(b))); // la plus ancienne sans nouvelles d'abord
+  fin.sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
+  const l = d => { const k = 'd:' + d.id; F.set(k, () => fiche(d)); return ligne({ texte: titre(d), sig: signal(...etatDe(d)), attr: `data-k="${esc(k)}"` }); };
+  const lg = w => { const k = 'g:' + w.cle; F.set(k, () => ficheG(w)); return ligne({ texte: titreG(w), sig: signal(...etatG(w)), attr: `data-k="${esc(k)}"` }); };
+  const now = ouv.filter(d => af.includes(d)).map(l).join('') + G.filter(groupeDue).map(lg).join('');
+  const tard = ouv.filter(d => !af.includes(d) && d.st !== 'acceptee').map(l).join('') + G.filter(w => !groupeDue(w)).map(lg).join('');
+  const acc = ouv.filter(d => !af.includes(d) && d.st === 'acceptee'), rien = '<p class="a-note">Aucune.</p>';
+  const html = section('Maintenant', now ? bloc(now) : vide('Rien à traiter maintenant.', true))
+    + section('Plus tard', bloc(tard + repli('Acceptées, à saisir dans Gesthand', String(acc.length), acc.map(l).join('') || rien) + repli('Terminées', String(fin.length), fin.map(l).join('') || rien)))
+    + '<p class="a-plus"><button class="btn" type="button" id="demNouv">+ Nouvelle démarche</button></p>';
+  ecran.montrer(html, F, F.keys().next().value);
+}
+
+/* ---------- formulaire : ajout et modification ----------
+   Sur téléphone dans le panneau du bas ; ailleurs, à la place de la fiche. */
 let edit = null; // id de la demande en cours de modification
 const QUI = { mairie: 'Service des sports (mairie)', juilliottes: 'Service des sports (mairie)' };
 function remplir(d) {
   $('#demTy').value = d.ty || 'inversion'; $('#demQui').value = d.qui || ''; $('#demObj').value = d.obj || ''; $('#demCodes').value = (d.codes || []).join(' ');
   $('#demEnv').value = d.st === 'envoyer' ? '' : d.env || TODAY; $('#demPas').checked = d.st === 'envoyer'; $('#demNote').value = d.note || '';
-  $('#demT').textContent = edit ? 'Modifier la démarche' : 'Nouvelle démarche'; $('#demOk').textContent = edit ? 'Enregistrer' : 'Ajouter et publier'; $('#demNo').style.display = edit ? '' : 'none';
+  $('#demT').textContent = edit ? 'Modifier la démarche' : 'Nouvelle démarche'; $('#demOk').textContent = edit ? 'Enregistrer' : 'Ajouter et publier';
 }
-const vider = () => { edit = null; $('#demForm').reset(); remplir({}); };
+const vider = () => { edit = null; $('#demForm').reset(); $('#demMsg').textContent = ''; delete $('#demForm').dataset.ok; remplir({}); };
+function ouvrir() {
+  const z = $('#demNew'); z.hidden = false; $('#demF').hidden = true;
+  if (telephone()) ouvrirPanneau(z, { titre: $('#demT').textContent, ferme: ranger });
+  else { z.scrollTop = 0; $('#demTy').focus(); }
+}
+function ranger() { $('#demNew').hidden = true; $('#demF').hidden = false; }
+export function fermerForm() { if (!$('#demNew') || $('#demNew').hidden) return; if ($('#demNew').closest('#panneau')) fermerPanneau(); ranger(); }
+$('#demL').addEventListener('click', e => { if (e.target.closest('[data-k]')) fermerForm(); }, true); // toucher une ligne : la fiche reprend la place du formulaire
 $('#demTy').addEventListener('change', () => { if (!$('#demQui').value && QUI[$('#demTy').value]) $('#demQui').value = QUI[$('#demTy').value]; });
-$('#demNo').addEventListener('click', vider);
+$('#demNo').addEventListener('click', () => { fermerForm(); vider(); $('#demNouv')?.focus(); });
+$('#demNew').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#demNew').closest('#panneau')) { fermerForm(); $('#demNouv')?.focus(); } });
 $('#demForm').addEventListener('submit', async e => {
   e.preventDefault();
   const codes = codesOf($('#demCodes').value), inconnus = codes.filter(c => !matchOf(c));
@@ -73,28 +113,33 @@ $('#demForm').addEventListener('submit', async e => {
   for (const k of ['rel', 'fin', 'env']) if (!d[k]) delete d[k];
   if (!d.note) delete d.note;
   const ok = await saveDem(S.DEM.filter(x => x.id !== d.id).concat([d]), (old ? 'modification' : 'nouvelle démarche') + ' (' + d.qui + ')');
-  if (ok) vider();
+  if (ok) { fermerForm(); vider(); ecran.choisir('d:' + d.id); }
 });
 $('#demForm').addEventListener('input', () => { delete $('#demForm').dataset.ok; $('#demMsg').textContent = ''; });
 
 /* ---------- actions sur une demande ---------- */
 const maj = async (id, f, what, ok) => { const d = S.DEM.find(x => x.id === id); if (d && !await saveDem(S.DEM.map(x => x.id === id ? f({ ...x }) : x), what + ' (' + d.qui + ')', ok)) app.render(); }; // échec : la liste revient à l'état enregistré
+// Formulaire prérempli pour le match d'un conflit (indisponibilité) ou d'une date de report
+function suivre(code, ty) {
+  const m = matchOf(code); if (!m) return;
+  const rep = ty === 'report', jui = !rep && m.le < add(TODAY, 30); vider();
+  remplir({ ty: rep ? 'report' : jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (rep ? 'Report de ' : jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + m.team + (m.home ? ' contre ' : ' à ') + m.opp + ' (' + (m.dated ? fds(m.le) : 'semaine ' + m.wk.slice(5)) + ')', codes: [m.code], ...(rep ? { st: 'envoyer' } : {}) });
+  location.hash = '#demarches'; setTimeout(ouvrir, 60); /* après le changement d'onglet, qui ferme le panneau */
+}
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-rel],[data-dedit],[data-ddel],[data-suivre],[data-grp]'); if (!t) return;
-  if (t.dataset.rel) maj(t.dataset.rel, d => ({ ...d, rel: TODAY }), 'relance', 'Relance notée. Prochaine relance dans une semaine sans réponse.');
+  const t = e.target.closest('[data-rel],[data-envoye],[data-dedit],[data-ddel],[data-suivre],[data-grp],[data-aller],#demNouv'); if (!t) return;
+  if (t.id === 'demNouv') { vider(); ouvrir(); }
+  else if (t.dataset.aller) { fermerForm(); ecran.choisir(t.dataset.aller, { montre: false }); if (telephone()) setTimeout(() => ecran.choisir(t.dataset.aller, { montre: true }), 60); }
+  else if (t.dataset.rel) maj(t.dataset.rel, d => ({ ...d, rel: TODAY }), 'relance', 'Relance notée. Prochaine relance dans une semaine sans réponse.');
+  else if (t.dataset.envoye) maj(t.dataset.envoye, d => changerStatut(d, 'attente', TODAY), 'statut ' + DEM_ST.attente, 'Enregistré.');
   else if (t.dataset.ddel) { const d = S.DEM.find(x => x.id === t.dataset.ddel); if (d) saveDem(S.DEM.filter(x => x !== d), 'retrait (' + d.qui + ')', 'Démarche retirée.'); }
   else if (t.dataset.grp) {
     const w = groupees().find(x => x.cle === t.dataset.grp); if (!w) return;
     const d = { id: Date.now().toString(36), st: 'envoyer', ty: 'juilliottes', qui: QUI.juilliottes, obj: 'Juilliottes : ' + w.jours.map(x => fds(x.d) + ' ' + hm(x.creneau.de) + '-' + hm(x.creneau.a)).join(', '), codes: [], was: {}, jours: w.jours.map(x => x.d) };
-    saveDem(S.DEM.concat([d]), 'demande à préparer (Juilliottes)', 'Ajoutée dans « À envoyer ». Une fois le mail parti, passe-la « En attente ».');
+    saveDem(S.DEM.concat([d]), 'demande à préparer (Juilliottes)', 'Ajoutée au suivi. Une fois le mail parti, marque-la comme envoyée.').then(ok => { if (ok) ecran.choisir('d:' + d.id, { montre: true }); });
   }
-  else if (t.dataset.dedit) { edit = t.dataset.dedit; remplir(S.DEM.find(x => x.id === edit) || {}); $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }
-  else if (t.dataset.suivre) { // depuis un conflit « Sur une indisponibilité » : formulaire prérempli
-    const m = matchOf(t.dataset.suivre); if (!m) return;
-    const rep = t.dataset.ty === 'report', jui = !rep && m.le < add(TODAY, 30); edit = null; $('#demForm').reset();
-    remplir({ ty: rep ? 'report' : jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (rep ? 'Report de ' : jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + m.team + (m.home ? ' contre ' : ' à ') + m.opp + ' (' + (m.dated ? fds(m.le) : 'semaine ' + m.wk.slice(5)) + ')', codes: [m.code], ...(rep ? { st: 'envoyer' } : {}) });
-    location.hash = '#demarches'; setTimeout(() => { $('#demForm').scrollIntoView({ block: 'center' }); $('#demQui').focus(); }, 60); /* après le retour en haut de page du changement d'onglet */
-  }
+  else if (t.dataset.dedit) { vider(); edit = t.dataset.dedit; remplir(S.DEM.find(x => x.id === edit) || {}); ouvrir(); }
+  else if (t.dataset.suivre) suivre(t.dataset.suivre, t.dataset.ty);
 });
 document.addEventListener('change', e => {
   const s = e.target.closest('[data-st]'); if (!s) return;

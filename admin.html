@@ -55,8 +55,6 @@
  <div id="mesH"><div id="bloc" role="alert"></div></div>
  <header class="a-tete"><h1 id="vt">Accueil</h1><p id="etat"></p></header>
 <main>
- <div id="rappelTech"></div>
- <div id="rappel"></div>
  <section id="v-plus" hidden>
   <div class="a-bloc">
    <a class="a-lg a-lt" href="#importer"><span class="a-tx">Importer</span><b class="a-n" data-n="importer"></b><i class="a-fl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i></a>
@@ -69,7 +67,7 @@
   </div>
   <div class="a-liens"><a href="./">Voir le site public</a><a href="calendrier.pdf" target="_blank" rel="noopener">PDF du calendrier</a><a href="affiches.html" target="_blank" rel="noopener">Studio d'affiches</a><a href="#" class="logout">Se déconnecter</a><span data-import></span></div>
  </section>
- <section id="v-accueil" hidden><div id="acc"></div></section>
+ <section id="v-accueil" hidden><div class="a-duo"><div id="accL"></div><aside class="a-fiche" id="accF" aria-label="Fiche"></aside></div></section>
  <section id="v-importer" hidden>
   <div class="ims">
    <div class="imc" id="im1">
@@ -91,25 +89,23 @@
   <div id="prev"></div>
   <div id="ctl"></div>
  </section>
- <section id="v-a-conclure" hidden><div id="alerts"></div></section>
+ <section id="v-a-conclure" hidden><div class="a-duo"><div id="ccL"></div><aside class="a-fiche" id="ccF" aria-label="Fiche"></aside></div></section>
  <section id="v-demarches" hidden>
-  <p class="how">Inversions, reports, demandes du gymnase des Juilliottes et relances de la mairie. Une demande préparée mais pas partie reste dans « À envoyer ». Sans réponse, on relance chaque semaine : « À relancer » apparaît sept jours après l'envoi ou la dernière relance. Une inversion ou un report accepté reste en cours jusqu'à sa saisie dans Gesthand ; si un match de la démarche change dans Gesthand (date, heure ou lieu), c'est signalé ici. Les données du site sont publiques : indique le club ou le service, jamais un nom de personne ni une adresse mail.</p>
-  <div class="demnew">
-  <h3 class="t3 haut" id="demT">Nouvelle démarche</h3>
-  <form class="indf" id="demForm">
-   <label class="fld">Type<select id="demTy"><option value="inversion">Inversion</option><option value="report">Report</option><option value="juilliottes">Juilliottes</option><option value="mairie">Mairie (autre)</option><option value="autre">Autre</option></select></label>
-   <label class="fld l200">Interlocuteur<input id="demQui" required maxlength="80" placeholder="HBC Choisy-le-Roi, COC Comité 94…"></label>
-   <label class="fld l280">Objet<input id="demObj" required maxlength="160" placeholder="Report de 3 matchs…"></label>
-   <label class="fld l200">Codes des matchs (facultatif)<input id="demCodes" maxlength="200" placeholder="WAGTVXK WAHBPHO"></label>
-   <label class="fld">Envoyée le<input type="date" id="demEnv"></label>
-   <label class="fld dpas">Pas encore envoyée<input type="checkbox" id="demPas"></label>
-   <label class="fld l240">Note (facultatif)<input id="demNote" maxlength="200" placeholder="COC en copie, réponse attendue avant…"></label>
-   <button class="btn pri" type="submit" id="demOk">Ajouter et publier</button>
-   <button class="btn" type="button" id="demNo" hidden>Annuler</button>
-  </form>
-  <p class="note" id="demMsg" role="status"></p>
-  </div>
-  <div id="dem"></div>
+  <div class="a-duo"><div id="demL"></div><aside class="a-fiche" id="demF" aria-label="Fiche"></aside>
+  <div class="a-form" id="demNew" hidden>
+   <div class="a-ft"><h2 id="demT">Nouvelle démarche</h2></div>
+   <form class="indf" id="demForm">
+    <label class="fld">Type<select id="demTy"><option value="inversion">Inversion</option><option value="report">Report</option><option value="juilliottes">Juilliottes</option><option value="mairie">Mairie (autre)</option><option value="autre">Autre</option></select></label>
+    <label class="fld">Interlocuteur<input id="demQui" required maxlength="80" placeholder="Club ou service, jamais un nom"></label>
+    <label class="fld">Objet<input id="demObj" required maxlength="160" placeholder="Report de 3 matchs…"></label>
+    <label class="fld">Codes des matchs (facultatif)<input id="demCodes" maxlength="200" placeholder="WAGTVXK WAHBPHO"></label>
+    <label class="fld">Envoyée le<input type="date" id="demEnv"></label>
+    <label class="fld dpas">Pas encore envoyée<input type="checkbox" id="demPas"></label>
+    <label class="fld">Note (facultatif)<input id="demNote" maxlength="200" placeholder="COC en copie, réponse attendue avant…"></label>
+    <p class="note" id="demMsg" role="status"></p>
+    <div class="a-bts"><button class="btn pri" type="submit" id="demOk">Ajouter et publier</button><button class="btn" type="button" id="demNo">Annuler</button></div>
+   </form>
+  </div></div>
  </section>
  <section id="v-conflits" hidden><div id="conflits"></div></section>
  <section id="v-planification" hidden>

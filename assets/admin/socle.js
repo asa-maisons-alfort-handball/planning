@@ -39,11 +39,11 @@ export const vide = (texte, bonne = false) => `<div class="a-bloc a-vide${bonne 
 export const btn = (b, principal = false) => b.href
   ? `<a class="btn${principal ? ' pri' : ''}" href="${esc(b.href)}"${b.attr ? ' ' + b.attr : ''}>${esc(b.t)}</a>`
   : `<button class="btn${principal ? ' pri' : ''}" type="button"${b.attr ? ' ' + b.attr : ''}>${esc(b.t)}</button>`;
-export function ficheHtml({ m = null, creneau = null, titre = '', etat = '', points = [], texte = '', boutons = [], autres = [], limite = '', pied = '', corps = '' }) {
+export function ficheHtml({ m = null, creneau = null, titre = '', etat = '', points = [], texte = '', boutons = [], autres = [], limite = '', pied = '', corps = '', apres = '', principal = true }) {
   const [d, h] = m ? quand(m, creneau) : [];
   const verif = points.length > 1 ? `<ul class="a-verif">${points.map(p => `<li>${esc(maj(p))}</li>`).join('')}</ul>` : points.length ? `<p class="a-verif">${esc(maj(points[0]))}</p>` : '';
   return `<div class="a-ft">${m ? equipe(m) : ''}<h2>${m ? esc(d + (h ? ' à ' + h : '')) : esc(titre)}</h2></div>${m ? `<p class="a-fa">${lieu(m)}${m.home ? 'contre' : 'à'} ${esc(m.opp)}</p>` : ''}${etat ? `<p class="a-fe">${etat}</p>` : ''}${verif}${texte ? `<p>${esc(texte)}</p>` : ''}${corps}`
-    + (boutons.length ? `<div class="a-bts">${boutons.map((b, i) => btn(b, !i)).join('')}</div>` : '')
+    + (boutons.length ? `<div class="a-bts">${boutons.map((b, i) => btn(b, principal && !i)).join('')}</div>` : '') + apres
     + (autres.length ? `<h3>Autres créneaux</h3><div class="a-cr">${autres.map(b => btn(b)).join('')}</div>` : '')
     + (limite || pied ? `<div class="a-pied">${limite ? `<p>${esc(limite)}</p>` : ''}${pied ? `<p>${esc(pied)}</p>` : ''}</div>` : '');
 }
@@ -106,7 +106,7 @@ export function demarrerSocle() {
   const d = $('#panneau');
   $('#panX').innerHTML = CROIX;
   $('#panX').addEventListener('click', fermerPanneau);
-  d.addEventListener('close', rendre);
+  d.addEventListener('close', () => { if (!d.open) rendre(); }); // « close » arrive après coup : le panneau a pu être rouvert entre-temps
   // fond grisé : clic en dehors du cadre
   d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) fermerPanneau(); });
   // écran agrandi ou tourné : la fiche reprend sa place à droite

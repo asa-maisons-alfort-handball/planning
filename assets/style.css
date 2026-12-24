@@ -110,7 +110,7 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  body{min-height:100vh}
 }
 /* admin, toutes largeurs : fond, titres, cadres et tableaux identiques sur téléphone, tablette et ordinateur (22/12/2026) */
-body:not(.pub) :is(.drop,.demnew,.login){background:#fff}
+body:not(.pub) :is(.drop,.login){background:#fff}
 body:not(.pub) :is(.hist,.trt){background:transparent}
 body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 /* ===== Admin : éléments propres à l'admin (anciennement dans admin.html, 14/12/2026) =====
@@ -200,16 +200,9 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 .trt .trs{width:84px;text-align:center;box-sizing:border-box}
 .trt tbody tr.trsep td{padding:0;height:0;line-height:0;font-size:0;background:transparent;border-top:1px solid #c9d1da}
 .trl .trs{min-width:190px;text-align:center;box-sizing:border-box}
-:where(body:not(.pub)) .rap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 22px;padding:12px 16px;border-radius:var(--coin);background:#fff3e6;border:1px solid #ffb877;color:#7a3b00}
-:where(body:not(.pub)) .rap span{flex:1 1 320px;font-size:14px}
-:where(body:not(.pub)) .rap .btn{flex:none}
-:where(body:not(.pub)) .demnew{background:var(--soft);border:1px solid var(--line);border-radius:var(--coin);padding:18px 20px 6px;margin:18px 0 30px}
-:where(body:not(.pub)) .demnew .indf{margin-bottom:6px}
-:where(body:not(.pub)) .demnew #demMsg:empty{display:none}
-:where(body:not(.pub)) .tag.t-ty{background:#eef0f3;color:#2b3d55}
-:where(body:not(.pub)) .it .what small.dm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink)}
+
 :where(body:not(.pub)) .cp.dml{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
-:where(body:not(.pub)) .dst{min-height:36px;border:1px solid var(--line);border-radius:var(--coin);padding:0 8px;font-size:14px;background:var(--bg)}
+
 :where(body:not(.pub)) .bilbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0 4px}
 :where(body:not(.pub)) #bilS{min-height:44px;min-width:9em;border:1px solid var(--line);padding:0 10px;font-size:15px;background:var(--bg);color:var(--ink)}
 :where(body:not(.pub)) #bil h3{margin:26px 0 6px;font-size:18px}
@@ -227,7 +220,7 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 :where(body:not(.pub)) .t3{margin:28px 0 4px;font-size:18px}:where(body:not(.pub)) .t3.serre{margin-top:22px}:where(body:not(.pub)) .t3.haut{margin-top:0}
 :where(body:not(.pub)) .hbtns{display:flex;gap:8px;flex-wrap:wrap}
 :where(body:not(.pub)) .pre{white-space:pre-wrap;margin-top:10px}
-:where(body:not(.pub)) .fld.l200{flex:1 1 200px}:where(body:not(.pub)) .fld.l240{flex:1 1 240px}:where(body:not(.pub)) .fld.l280{flex:2 1 280px}
+:where(body:not(.pub)) .fld.l240{flex:1 1 240px}
 :where(body:not(.pub)) .avert{color:var(--avert)}
 :where(body:not(.pub)) .rcom{min-height:36px;min-width:220px;border:1px solid var(--line);border-radius:var(--coin);padding:0 10px;font-size:14px;background:var(--bg);color:var(--ink)}
 /* Admin : entraînements en quatre vues (sélecteur, par jour, par salle, vue globale) */
@@ -466,23 +459,7 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 .ccb>div{flex:1;min-width:230px}
 .ccb b{display:block;font-size:16px;line-height:1.5}
 .ccb span{font-size:13px;line-height:1.5;color:var(--mut)}
-.ccg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;align-items:start}
-.ccl h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding-bottom:9px;border-bottom:3px solid #c9d1da;font-size:var(--t-carte)}
-.ccl.urg h3{border-color:var(--or)}
-.ccl .ixt{font-family:Roboto,sans-serif;text-transform:none;letter-spacing:0}
-.ccl ul{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:9px}
-.cc{padding:12px;background:#fff;border:1px solid var(--line);border-radius:var(--coin);min-width:0}
-.cch{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ccq{font:500 16px/1.2 var(--disp,Oswald,sans-serif);text-transform:uppercase;white-space:nowrap}
-.cc p{text-align:left}
-.cco{margin:7px 0 9px;font-size:14px;line-height:1.5}
-.cct{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px}
-.ccn{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--mut)}
-.cc .act{display:flex;flex-wrap:wrap;gap:6px}
-.cc .act .cp{padding:0 9px;font-size:13.5px}
-.cc .act .rcom{min-width:0;flex:1 1 120px}
-.ccr{margin:18px 0 0;font-size:14px}
-.ccx{margin:18px 0 34px}
+
 .cms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 22px}
 .cmv{display:block;padding:15px;background:#fff;border:1px solid var(--line);border-radius:var(--coin);color:var(--ink);font:400 14px/1.5 Roboto,sans-serif;text-align:left;cursor:pointer}
 .cmv[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-2px}
@@ -511,14 +488,14 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
 .cmt input:focus-visible+i{outline:3px solid var(--focus);outline-offset:2px}
 .cmx{display:grid;gap:8px;margin-top:12px}
 @media (max-width:1249px){
- .ccg{grid-template-columns:repeat(2,minmax(0,1fr))}
+
  .cmc{grid-template-columns:minmax(200px,1fr) minmax(0,1.9fr)}
  .cmc{grid-template-rows:auto 1fr}
  .cml{grid-row:1/3}
  .cmr{grid-column:2}
 }
 @media (max-width:699px){
- .ccg,.cms,.cmc{grid-template-columns:minmax(0,1fr)}
+ .cms,.cmc{grid-template-columns:minmax(0,1fr)}
  .cmc{grid-template-rows:none}
  .cml{grid-row:auto}
  .cmr{grid-column:auto}
@@ -526,29 +503,7 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
  .cmv{padding:11px 13px}
 }
 /* ===== Admin : accueil « lundi matin » et démarches en colonnes (22/12/2026) ===== */
-:where(body:not(.pub)) .acb{margin:0 0 14px;padding:10px 14px;background:#e8f0fb;color:#12345c;font-size:14px}
-.act_{list-style:none;margin:10px 0 0;padding:0}
-.act_ li{display:grid;grid-template-columns:minmax(0,1fr) 190px 348px;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px solid var(--line)}
-.act_ b,.act_ span{display:block}
-.act_ span{font-size:13px;color:var(--mut)}
-.act_ em{font-style:normal;justify-self:start}
-.aca{display:grid;grid-template-columns:repeat(2,170px);gap:8px}
-.aca>*{box-sizing:border-box;justify-content:center;text-align:center;white-space:nowrap}
-.aca>:only-child{grid-column:2}
-.acg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin:14px 0;align-items:start}
-.acl{list-style:none;margin:8px 0 0;padding:0}
-.acl li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.acl li>b{min-width:6.5em;white-space:nowrap}
-.acn{font-weight:600}
-.acc{display:flex;flex-wrap:wrap;gap:4px}
-.acl small{margin-left:auto;color:var(--mut)}
-.dcg{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
-.dcg .note{margin:12px 0 0;text-align:left}
-.cc.due{border-color:var(--or);border-left-width:4px}
-.cc.prop{border:2px dashed #9aa6b6}
-.cc .dm{display:block;margin:0 0 8px;font-size:12.5px;line-height:1.45}
-.cc .dst{max-width:100%}
-.dcg .cc .act{display:grid;grid-template-columns:minmax(0,1fr)}
+
 .rnom{min-width:13em}
 .rq,.inm{flex:1}
 .ind{white-space:nowrap;min-width:9.5em}
@@ -562,18 +517,7 @@ body:not(.pub) .hist th{border-bottom:2px solid #111;text-transform:uppercase;le
  .indl .cp{order:3}
 }
 .dpas input{width:22px;height:22px}
-@media (max-width:1249px){.dcg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:700px) and (max-width:1249px){
- .act_ li{grid-template-columns:minmax(0,1fr) 150px 170px}
- .aca{grid-template-columns:170px}
- .aca>:only-child{grid-column:1}
-}
-@media (max-width:699px){
- .dcg,.acg{grid-template-columns:minmax(0,1fr)}
- .act_ li{grid-template-columns:minmax(0,1fr)}
- .aca{grid-template-columns:repeat(2,minmax(0,1fr))}
- .aca>:only-child{grid-column:1}
-}
+
 /* ===== Admin : Planification, un week-end à la fois, et date de report (22/12/2026) ===== */
 /* week-end affiché, précédent et suivant ; raccourcis vers les week-ends à conclure */
 .pln{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:var(--coin);text-align:center}

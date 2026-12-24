@@ -1,42 +1,81 @@
-import { aContacter, esc, add, limiteSaisie, fd, fds, hm, nomCourt, DEM_TY, DEM_ST } from '../model.js';
-import { chip, ha } from '../ui.js';
+import { aContacter, esc, add, limiteSaisie, fd, fds, hm, mins, maj, deEquipe, DEM_TY, DEM_ST } from '../model.js';
+import { chip, ha, pouleTxt } from '../ui.js';
 import { $, TODAY, S, app, bloque, saveSettings, pretOf, sansPret } from './core.js';
 import { demDe } from './demandes.js';
+import { ligneMatch, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
+import { duo } from './duo.js';
+import { nb } from './changements.js';
 import { questionCoach, coachsDe, lienWa, jourMois } from './messages.js';
 
-/* ---------- À conclure : une colonne par date limite de saisie, la plus proche d'abord ---------- */
-let TOUT = false; // colonnes au-delà des trois premières
-const COLS = 3;
-function carte(m) {
-  const s = S.AN.sug[m.code], dc = S.DEC.find(x => x.code === m.code), cr = dc || (s && { le: s.d, h: hm(s.t) }), ac = !dc && (!s || s.sv) ? aContacter(m) : '';
-  const etat = dc ? ['ixf', 'décidé'] : !s ? ['ixp', 'aucun créneau libre'] : s.sv ? ['ixm', 'à surveiller'] : ['ixr', 'sans contrainte'];
-  const q = dc ? '' : questionCoach(m, coachsDe(S.ENT, m.team), S.AN.choix(m, S.DEC), limiteSaisie(m, S.LIM).d, TODAY);
-  return `<li class="cc"><div class="cch">${chip(m.k, m.team, nomCourt(m.team))}<span class="ccq">${cr ? fds(cr.le) + ' · ' + esc(cr.h) : 'sem. ' + +m.wk.slice(5)}</span></div>
-   <p class="cco">contre <b>${esc(m.opp)}</b></p>
-   <p class="cct"><span class="ixt ${etat[0]}">${etat[1]}</span>${ac ? '<span class="ixt ixm">coach à consulter</span>' : ''}</p>
-   <p class="ccn">${[s && !dc && s.note ? esc(s.note) : '', ac ? esc(ac) : '', `${esc(m.kind)} ${esc(m.poule)} · code ${esc(m.code)}`].filter(Boolean).join('<br>')}</p>
-   <div class="act">${cr ? `<button class="cp" type="button" data-copy="${esc(ligneGesthand(m, cr))}">Copier</button>` : ''}<button class="cp" type="button" data-dec="${esc(m.code)}" data-le="${cr ? esc(cr.le) : ''}" data-h="${cr ? esc(cr.h) : ''}">${dc ? 'Modifier' : 'Décidé'}</button>${q ? `<a class="cp dml" href="${esc(lienWa(q))}" target="_blank" rel="noopener" title="${esc(q)}">Demander au coach</a>` : ''}${!cr ? `<button class="cp" type="button" data-rep="${esc(m.code)}">Trouver une date</button>` : ''}</div></li>`;
-}
+/* ---------- À conclure : « Maintenant » (première date limite de saisie), puis les échéances suivantes repliées ---------- */
+const ecran = duo('cc', 'Match');
+const ALT = {}; // code -> autre créneau choisi dans la fiche, pas enregistré : « Décidé » ou « Copier » le prennent
+let SAISIE = null; // code du match dont la date et l'heure sont en cours de saisie
 export const ligneGesthand = (m, cr) => `${m.code} ; ${cr.le.split('-').reverse().join('/')} ; ${cr.h} ; Palais des Sports`;
-function aConclure(todo) {
-  if (!todo.length) return '';
-  const G = new Map(); // date limite -> { d, L, estimee }
-  for (const m of todo) { const { d, estimee } = limiteSaisie(m, S.LIM), g = G.get(d) || { d, L: [], estimee: false }; g.L.push(m); g.estimee ||= estimee; G.set(d, g); }
-  const cols = [...G.values()].sort((a, b) => a.d.localeCompare(b.d)), vus = TOUT ? cols : cols.slice(0, COLS), reste = cols.slice(COLS).reduce((n, g) => n + g.L.length, 0);
-  const creneau = m => { const s = S.AN.sug[m.code]; return S.DEC.find(x => x.code === m.code) || (s && { le: s.d, h: hm(s.t) }); };
-  const p = cols[0], lignes = p.L.filter(creneau).map(m => ligneGesthand(m, creneau(m))), nd = p.L.filter(m => S.DEC.some(x => x.code === m.code)).length, pl = n => n > 1 ? 's' : '';
-  const jx = d => Math.round((Date.parse(d) - Date.parse(TODAY)) / 864e5);
-  return `<div class="ccb"><div><b>${p.L.length} match${p.L.length > 1 ? 's' : ''} à saisir avant le ${jourMois(p.d)}</b><span>${nd ? `${nd} créneau${nd > 1 ? 'x' : ''} décidé${pl(nd)}` : 'Aucun créneau décidé'}${p.L.length > nd ? `, ${p.L.length - nd} encore à valider` : ''}.</span></div>${lignes.length ? `<button class="btn pri" type="button" data-copy="${esc(lignes.join('\n'))}">Copier ${lignes.length > 1 ? 'les ' + lignes.length + ' lignes' : 'la ligne'}</button>` : ''}</div>
-  <div class="ccg">${vus.map(g => { const j = jx(g.d), urg = j <= 7; return `<section class="ccl${urg ? ' urg' : ''}"><h3>Avant le ${jourMois(g.d)}<span class="ixt ${j < 0 ? 'ixp' : urg ? 'ixm' : 'ixr'}">${j < 0 ? 'dépassé' : j ? 'J-' + j : 'aujourd\'hui'}${g.estimee ? ' · estimé' : ''}</span></h3><ul>${g.L.map(carte).join('')}</ul></section>`; }).join('')}</div>
-  ${reste ? `<p class="ccr">${TOUT ? '' : `<b>${reste} autre${pl(reste)} match${pl(reste)}</b> ${reste > 1 ? 'ont' : 'a'} une limite plus tardive. `}<button class="cp" type="button" data-tout="1">${TOUT ? 'N\'afficher que les plus proches' : 'Afficher'}</button></p>` : ''}
-  <p class="note ccx">Le créneau proposé respecte le règlement, les plages du Palais des Sports, les indisponibilités et les matchs déjà fixés ; la décision revient au coach. « Copier » donne la ligne à reporter dans Gesthand. « Décidé » note le créneau retenu, et l'import suivant vérifie qu'il a bien été saisi. « Demander au coach » ouvre WhatsApp avec la question déjà écrite : il reste à choisir le destinataire. Date limite « estimé » : trois semaines avant le match, tant que le fichier « EXPORT AGENDA » n'a pas été déposé dans Importer.</p>`;
+const decide = m => S.DEC.find(x => x.code === m.code);
+const propose = m => { const s = S.AN.sug[m.code]; return s ? { le: s.d, h: hm(s.t) } : null; };
+const creneau = m => decide(m) || ALT[m.code] || propose(m);
+const court = c => maj(fd(c.le).split(' ')[0]) + ' ' + c.h;
+export const competition = m => [[m.kind, m.poule && pouleTxt(m.poule)].filter(Boolean).join(' '), m.code].filter(Boolean).join(' · ');
+// coach à consulter : seulement si le créneau est à surveiller (ou s'il n'y en a pas)
+const coach = m => { const s = S.AN.sug[m.code]; return !decide(m) && (!s || s.sv) ? aContacter(m) : ''; };
+function sigDe(m) {
+  const s = S.AN.sug[m.code];
+  if (decide(m)) return signal('fait', 'Décidé');
+  if (!s) return signal('urgent', 'Aucun créneau libre');
+  return s.sv ? signal('verif', coach(m) ? 'Coach à consulter' : 'À vérifier') : '';
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-tout]')) { TOUT = !TOUT; app.render(); } });
+const delai = d => { const j = Math.round((Date.parse(d) - Date.parse(TODAY)) / 864e5); return j < 0 ? 'dépassée' : j ? 'J-' + j : 'aujourd\'hui'; };
+function fiche(m) {
+  const s = S.AN.sug[m.code], dc = decide(m), alt = !dc && ALT[m.code], cr = creneau(m), { d, estimee } = limiteSaisie(m, S.LIM);
+  const q = dc ? '' : questionCoach(m, coachsDe(S.ENT, m.team), S.AN.choix(m, S.DEC), d, TODAY);
+  const limite = (dc ? 'À saisir avant le ' : 'À conclure avant le ') + jourMois(d) + ' · ' + delai(d) + (estimee ? ' · date estimée' : ''), pied = competition(m);
+  const data = `data-dec="${esc(m.code)}" data-le="${cr ? esc(cr.le) : ''}" data-h="${cr ? esc(cr.h) : ''}"`;
+  if (SAISIE === m.code) return ficheHtml({ m, creneau: cr, limite, pied, corps: `<div class="a-saisie"><label>Date<input class="rcom rcd" type="date" value="${cr ? esc(cr.le) : ''}"></label><label>Heure<input class="rcom rch" type="time" step="900" value="${cr ? esc(cr.h) : ''}"></label></div>`,
+    boutons: [{ t: 'Valider', attr: `data-decok="${esc(m.code)}"` }, { t: 'Annuler', attr: 'data-decx="1"' }] });
+  const copier = cr && { t: 'Copier', attr: `data-copy="${esc(ligneGesthand(m, cr))}"` };
+  const wa = q && { t: 'Demander au coach', href: lienWa(q), attr: `target="_blank" rel="noopener" title="${esc(q)}"` };
+  if (dc) return ficheHtml({ m, creneau: cr, limite, pied, etat: signal('fait', 'Créneau décidé, à saisir dans Gesthand. Le prochain import vérifiera.'),
+    boutons: [copier, { t: 'Changer l\'horaire', attr: data }, { t: 'Oublier', attr: `data-decno="${esc(m.code)}"` }] });
+  const v = alt ? S.AN.verifier(m, alt.le, mins(alt.h)) : null;
+  const points = v ? v.sv : s && s.sv ? [s.note, coach(m)].filter(Boolean) : !s ? ['aucun créneau libre ce week-end-là', coach(m)].filter(Boolean) : [];
+  const bDec = { t: 'Décidé', attr: data };
+  const boutons = !cr ? [{ t: 'Trouver une date', attr: `data-rep="${esc(m.code)}"` }, bDec, wa] : coach(m) && wa && !alt ? [wa, copier, bDec] : [bDec, copier, wa];
+  // autres créneaux : seulement quand la proposition est à surveiller
+  const prop = propose(m), autres = !s || s.sv ? S.AN.autres(m).map(c => ({ le: c.d, h: hm(c.t) })) : [];
+  const liste_ = (alt && prop ? [prop] : []).concat(autres.filter(c => !cr || c.le !== cr.le || c.h !== cr.h));
+  return ficheHtml({ m, creneau: cr, limite, pied, points, texte: !v && s && !s.sv && s.note ? maj(s.note) + '.' : '', boutons: boutons.filter(Boolean),
+    autres: liste_.map(c => ({ t: court(c), attr: `data-alt="${esc(m.code)}" data-le="${esc(c.le)}" data-h="${esc(c.h)}"` })) });
+}
+function aConclure() {
+  const { todo, wait } = S.AN.A, F = new Map(), G = new Map();
+  for (const m of todo) { const { d, estimee } = limiteSaisie(m, S.LIM), g = G.get(d) || { d, L: [], estimee: false }; g.L.push(m); g.estimee ||= estimee; G.set(d, g); }
+  const groupes = [...G.values()].sort((a, b) => a.d.localeCompare(b.d));
+  const l = m => { F.set(m.code, () => fiche(m)); return ligneMatch(m, { creneau: creneau(m), sig: sigDe(m), attr: `data-k="${esc(m.code)}"` }); };
+  const p = groupes[0], lignes = p ? p.L.filter(creneau).map(m => ligneGesthand(m, creneau(m))) : [];
+  const copier = lignes.length ? `<button class="btn" type="button" data-copy="${esc(lignes.join('\n'))}">Copier ${lignes.length > 1 ? 'les ' + lignes.length + ' lignes' : 'la ligne'}</button>` : '';
+  let html = section('Maintenant', p ? bloc(p.L.map(l).join('')) : vide('Rien à conclure.', true), copier);
+  let tard = groupes.slice(1).map(g => repli('Avant le ' + jourMois(g.d), [nb(g.L.length, 'match'), Date.parse(g.d) - Date.parse(TODAY) <= 7 * 864e5 ? delai(g.d) : '', g.estimee ? 'estimé' : ''].filter(Boolean).join(' · '), g.L.map(l).join(''))).join('');
+  if (wait.length) tard += repli('En attente de l\'adversaire', nb(wait.length, 'déplacement'), wait.map(m => { F.set(m.code, () => ficheHtml({ m, limite: 'C\'est au club qui reçoit de conclure.', pied: competition(m) })); return ligneMatch(m, { attr: `data-k="${esc(m.code)}"` }); }).join(''));
+  if (tard) html += section('Plus tard', bloc(tard));
+  ecran.montrer(html, F, todo.length ? todo.find(m => limiteSaisie(m, S.LIM).d === p.d).code : F.keys().next().value);
+}
+// Après « Décidé » : le match suivant qui n'est pas encore décidé, dans l'ordre de la liste
+function suivant(c) {
+  const L = [...S.AN.A.todo].sort((a, b) => limiteSaisie(a, S.LIM).d.localeCompare(limiteSaisie(b, S.LIM).d)), i = L.findIndex(m => m.code === c);
+  const m = L.slice(i + 1).concat(L.slice(0, i)).find(m => !decide(m));
+  return m ? m.code : null;
+}
+async function noter(c, le, h) {
+  const m = S.UP.find(x => x.code === c), apres = suivant(c);
+  if (!await saveSettings({ DEC: S.DEC.filter(d => d.code !== c).concat([{ code: c, le, h, at: TODAY }]) }, 'Créneau décidé', 'Créneau ' + (m ? deEquipe(m.team) + ' ' : '') + 'enregistré.')) return;
+  delete ALT[c]; SAISIE = null;
+  if (apres) ecran.choisir(apres); else ecran.rafraichir();
+}
 export function alertes() {
-  const A = S.AN.A, line = (m, extra, act) => `<div class="it"><div class="what">${chip(m.k, m.team)} ${ha(m)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b><small>${m.dated ? fd(m.le) + ' à ' + hm(m.t) + ' · ' : 'semaine ' + esc(m.wk.slice(5)) + ' · '}${esc(m.kind)} ${esc(m.poule)} · code ${esc(m.code)}${extra ? ' · ' + extra : ''}</small></div><div class="act">${act || ''}</div></div>`;
+  aConclure();
+  const line = (m, extra, act) => `<div class="it"><div class="what">${chip(m.k, m.team)} ${ha(m)} ${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b><small>${m.dated ? fd(m.le) + ' à ' + hm(m.t) + ' · ' : 'semaine ' + esc(m.wk.slice(5)) + ' · '}${esc(m.kind)} ${esc(m.poule)} · code ${esc(m.code)}${extra ? ' · ' + extra : ''}</small></div><div class="act">${act || ''}</div></div>`;
   const sec = (t, n, note, body) => n ? `<div class="al"><h3>${t}<small>${n}</small></h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>` : '';
-  $('#alerts').innerHTML = (aConclure(A.todo)
-    + sec('Déplacements en attente de l\'adversaire', A.wait.length, 'C\'est au club qui reçoit de conclure. À relancer s\'ils approchent.', A.wait.map(m => line(m)).join(''))) || '<p class="empty">Rien à conclure.</p>';
   const C = conflitsOuverts(), bt = c => `<button class="cp" data-res="${esc(c.k)}" data-d="${esc(c.desc)}" data-ty="${c.ty}">Résolu</button>`, suivi = c => { if (c.ty !== 'ind') return ''; const d = demDe(c.m.code); return d ? `<a class="cp dml" href="#demarches">Démarche en cours : ${esc(DEM_TY[d.ty] || d.ty)}, ${esc(DEM_ST[d.st] || '').toLowerCase()}</a>` : `<button class="cp" data-suivre="${esc(c.m.code)}">Créer une démarche</button><button class="cp" type="button" data-rep="${esc(c.m.code)}">Trouver une date</button>`; },
     rows = l => l.map(c => line(c.m, c.extra, suivi(c) + bt(c))).join('');
   const hist = S.RES.length ? `<div class="al"><h3>Conflits résolus<small>${S.RES.length}</small></h3><p class="note">Gardés ici pour mémoire. « Rouvrir » le remet dans la liste des conflits.</p>${[...S.RES].sort((x, y) => (y.at || '').localeCompare(x.at || '')).map(r => `<div class="it"><div class="what">${esc(r.desc)}<small>${esc(CT[r.ty] || '')} · résolu le ${r.at ? fds(r.at) : ''}${r.c ? ' · ' + esc(r.c) : ''}</small></div><div class="act"><button class="cp" data-reopen="${esc(r.k)}">Rouvrir</button></div></div>`).join('')}</div>` : '';
@@ -73,16 +112,17 @@ document.addEventListener('click', e => {
   else if (t.dataset.resok) { const c = t.closest('.act').querySelector('input').value.trim(); saveRes(S.RES.filter(r => r.k !== t.dataset.resok).concat([{ k: t.dataset.resok, ty: t.dataset.ty, desc: t.dataset.d, at: TODAY, c }]), 'conflit résolu'); }
   else if (t.dataset.reopen) saveRes(S.RES.filter(r => r.k !== t.dataset.reopen), 'conflit rouvert');
 });
-// Créneau décidé, avant sa saisie dans Gesthand : noté dans settings.json, contrôlé à l'import suivant (assets/admin/importer.js)
+// Créneau décidé, avant sa saisie dans Gesthand : noté dans settings.json, contrôlé à l'import suivant (assets/admin/importer.js).
+// « Décidé » enregistre le créneau affiché ; « Changer l'horaire » (ou « Décidé » sans créneau) ouvre la saisie de la date et de l'heure.
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-dec],[data-decok],[data-decno]'); if (!t) return;
-  if (t.dataset.dec) {
-    const act = t.closest('.act'), code = t.dataset.dec;
-    act.innerHTML = `<input class="rcom rcd" type="date" aria-label="Date décidée" value="${esc(t.dataset.le)}"><input class="rcom rch" type="time" step="900" aria-label="Heure décidée" value="${esc(t.dataset.h)}"><button class="cp" data-decok="${esc(code)}">Valider</button>${S.DEC.some(d => d.code === code) ? `<button class="cp" data-decno="${esc(code)}">Oublier</button>` : ''}<button class="cp" data-resno="1">Annuler</button>`;
-    act.querySelector('input').focus();
-  } else if (t.dataset.decok) {
-    const [le, h] = [...t.closest('.act').querySelectorAll('input')].map(i => i.value);
+  const t = e.target.closest('[data-dec],[data-decok],[data-decno],[data-decx],[data-alt]'); if (!t) return;
+  const x = t.dataset;
+  if (x.alt) { const p = S.AN.sug[x.alt]; if (p && p.d === x.le && hm(p.t) === x.h) delete ALT[x.alt]; else ALT[x.alt] = { le: x.le, h: x.h }; aConclure(); }
+  else if (x.dec) { if (x.le && x.h && !S.DEC.some(d => d.code === x.dec)) noter(x.dec, x.le, x.h); else { SAISIE = x.dec; ecran.rafraichir(); $('#ccF input')?.focus(); } }
+  else if (x.decx) { SAISIE = null; ecran.rafraichir(); }
+  else if (x.decok) {
+    const [le, h] = [...t.closest('.a-fiche').querySelectorAll('input')].map(i => i.value);
     if (!le || !h) { bloque('Il manque la date ou l\'heure.', 'Indique les deux, puis valide.', { orange: true }); return; }
-    saveSettings({ DEC: S.DEC.filter(d => d.code !== t.dataset.decok).concat([{ code: t.dataset.decok, le, h, at: TODAY }]) }, 'Créneau décidé', 'Créneau noté. Il reste à le saisir dans Gesthand ; le prochain import vérifiera la saisie.');
-  } else saveSettings({ DEC: S.DEC.filter(d => d.code !== t.dataset.decno) }, 'Créneau décidé retiré', 'Créneau retiré du contrôle.');
+    noter(x.decok, le, h);
+  } else saveSettings({ DEC: S.DEC.filter(d => d.code !== x.decno) }, 'Créneau décidé retiré', 'Créneau retiré du contrôle.');
 });

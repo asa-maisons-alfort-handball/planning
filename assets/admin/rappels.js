@@ -1,5 +1,6 @@
 import { rappelJeton, rappelConges, sauvegardeEnRetard, CONGES, esc } from '../model.js';
 import { ICO } from '../ui.js';
+import { JETONS } from './socle.js';
 import { nb } from './changements.js';
 import { $, TODAY, S, JETON_EXPIRE, ETAT, SAUVEGARDES, app } from './core.js';
 
@@ -17,18 +18,24 @@ export async function lireSauvegardes() {
       return { ...s, date: /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : null };
     }));
   } catch { S.SAUV = null; }
-  rappels(); sauvegardes(); app.accueil(); // l'accueil affiche aussi l'état des sauvegardes
+  sauvegardes(); app.accueil(); // l'accueil affiche aussi l'état des sauvegardes
 }
 
-/* ---------- rappels techniques, en haut de l'admin ---------- */
-export function rappels(jour = TODAY, expiration = JETON_EXPIRE, conges = CONGES) {
-  const r = $('#rappelTech'); if (!r) return;
+/* ---------- rappels techniques : lignes de « Maintenant » sur l'Accueil ---------- */
+// Chaque rappel : { k, titre, quand, texte, boutons }
+export function rappels(jour = TODAY, expiration = JETON_EXPIRE, conges = CONGES, sauv = S.SAUV) {
+  const R = [], ext = { attr: 'target="_blank" rel="noopener"' };
+  R.push(...(sauv || []).filter(s => sauvegardeEnRetard(jour, s.date)).map(s => ({ k: 'sauv-' + s.f, titre: 'Vérifier la sauvegarde ' + s.nom, quand: 'Aujourd\'hui',
+    texte: (s.date ? 'Dernière réussite le ' + jjmmaaaa(s.date) + ', il y a plus de 8 jours.' : 'Aucune réussite signalée.') + ' Dépôt ' + s.depot + '.', boutons: [{ t: 'Voir les passages', href: 'https://github.com/' + s.depot + '/actions', ...ext }] })));
   const j = rappelJeton(jour, expiration), le = jjmmaaaa(expiration);
-  r.innerHTML = j ? `<div class="rap"><b>${j.expire ? 'Jeton GitHub : date d\'expiration dépassée (' + le + ')' : 'Jeton GitHub à renouveler avant le ' + le}</b><span>${j.expire ? 'Si le jeton a déjà été renouvelé, il reste à mettre à jour la date de ce rappel.' : 'Après cette date, l\'admin ne pourra plus rien enregistrer. Renouveler le jeton, te reconnecter avec le nouveau, puis faire mettre à jour la date de ce rappel.'}</span><a class="btn" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Page des jetons GitHub</a></div>` : '';
+  if (j) R.push({ k: 'jeton', titre: 'Renouveler le jeton GitHub', quand: j.expire ? 'Date dépassée (' + le + ')' : 'Avant le ' + le,
+    texte: j.expire ? 'Si le jeton a déjà été renouvelé, il reste à mettre à jour la date de ce rappel.' : 'Après cette date, l\'admin ne pourra plus rien enregistrer. Renouvelle le jeton, reconnecte-toi avec le nouveau, puis fais mettre à jour la date de ce rappel.',
+    boutons: [{ ...JETONS }] });
   // vacances scolaires de la saison suivante à reporter dans le PDF du calendrier (CONGES, assets/reglages.js)
-  const s = rappelConges(jour, conges);
-  if (s) r.innerHTML += `<div class="rap"><b>Vacances scolaires ${s} à ajouter au PDF du calendrier</b><span>Le PDF affiche les vacances (zone C) et les jours fériés de chaque semaine. Ceux de la saison ${s} ne sont pas encore notés : faire compléter la liste CONGES dans assets/reglages.js.</span></div>`;
-  r.innerHTML += (S.SAUV || []).filter(s => sauvegardeEnRetard(jour, s.date)).map(s => `<div class="rap"><b>Sauvegarde ${s.nom} à vérifier</b><span>${s.date ? 'Dernière réussite le ' + jjmmaaaa(s.date) + ', il y a plus de 8 jours.' : 'Aucune réussite signalée.'} Dépôt ${s.depot}.</span><a class="btn" href="https://github.com/${s.depot}/actions" target="_blank" rel="noopener">Voir les passages</a></div>`).join('');
+  const v = rappelConges(jour, conges);
+  if (v) R.push({ k: 'conges', titre: 'Ajouter les vacances scolaires ' + v + ' au PDF', quand: 'Aujourd\'hui',
+    texte: 'Le PDF affiche les vacances (zone C) et les jours fériés de chaque semaine. Ceux de la saison ' + v + ' ne sont pas encore notés : fais compléter la liste CONGES dans assets/reglages.js.', boutons: [] });
+  return R;
 }
 
 /* ---------- carte « Sauvegardes » de l'onglet Historique ---------- */

@@ -17,25 +17,19 @@ test('jeton : fins de mois et passage d\'année', () => {
   assert.equal(rappelJeton('2029-03-01', '2029-03-31').debut, '2029-02-28');
   assert.equal(rappelJeton('2028-12-20', '2029-01-15').debut, '2028-12-15');
 });
-test('jeton : bandeau avec la date et le lien, vide avant', () => {
-  const el = { innerHTML: '' };
-  globalThis.document = { querySelector: s => s === '#rappelTech' ? el : null };
+test('jeton : ligne avec la date et le lien, rien avant', () => {
   const C = [{ du: '2027-10-23', au: '2027-11-07', m: 'Toussaint' }];
-  rappels('2027-11-08', '2027-12-08', C);
-  assert.match(el.innerHTML, /class="rap"/);
-  assert.match(el.innerHTML, /avant le 08\/12\/2027/);
-  assert.match(el.innerHTML, /href="https:\/\/github\.com\/settings\/personal-access-tokens"/);
-  rappels('2027-11-07', '2027-12-08', C);
-  assert.equal(el.innerHTML, '');
+  const [j, ...reste] = rappels('2027-11-08', '2027-12-08', C, null);
+  assert.equal(j.k, 'jeton'); assert.equal(j.quand, 'Avant le 08/12/2027'); assert.deepEqual(reste, []);
+  assert.equal(j.boutons[0].href, 'https://github.com/settings/personal-access-tokens');
+  assert.match(rappels('2027-12-09', '2027-12-08', C, null)[0].quand, /dépassée/);
+  assert.deepEqual(rappels('2027-11-07', '2027-12-08', C, null), []);
   // vacances de la saison suivante manquantes : rappel à partir du 1er juillet
-  rappels('2027-07-01', '2027-12-08', [{ du: '2026-10-17', au: '2026-11-01', m: 'Toussaint' }]);
-  assert.match(el.innerHTML, /Vacances scolaires 2027-2028 à ajouter/);
-  delete globalThis.document;
+  assert.match(rappels('2027-07-01', '2027-12-08', [{ du: '2026-10-17', au: '2026-11-01', m: 'Toussaint' }], null)[0].titre, /vacances scolaires 2027-2028/);
 });
-test('jeton : date bien formée, emplacement présent et rappel appelé à l\'affichage', () => {
+test('jeton : date bien formée, rappels repris par l\'Accueil', () => {
   assert.match(JETON_EXPIRE, /^\d{4}-\d{2}-\d{2}$/);
-  assert.match(readFileSync(new URL('../admin.html', import.meta.url), 'utf8'), /id="rappelTech"/);
-  assert.match(readFileSync(new URL('../assets/admin.js', import.meta.url), 'utf8'), /rappels\(\);/);
+  assert.match(readFileSync(new URL('../assets/admin/accueil.js', import.meta.url), 'utf8'), /of rappels\(\)/);
 });
 
 test('vacances du PDF : rappel dès le 1er juillet si la saison suivante manque', () => {
@@ -53,20 +47,20 @@ test('sauvegardes : en retard après 8 jours, ou jamais signalée', () => {
   assert.equal(sauvegardeEnRetard('2026-12-23', null), true);
 });
 test('sauvegardes : lecture des dates, alerte pour la seule en retard, silence si GitHub ne répond pas', async () => {
-  const el = { innerHTML: '' }, iso = j => new Date(Date.now() - j * 86400000).toISOString().slice(0, 10);
-  globalThis.document = { querySelector: s => s === '#rappelTech' ? el : null };
+  const iso = j => new Date(Date.now() - j * 86400000).toISOString().slice(0, 10), lignes = () => rappels(iso(0), '2099-01-01', [], S.SAUV).filter(r => r.k !== 'conges').map(r => r.titre + ' ' + r.texte).join('\n');
+  globalThis.document = { querySelector: () => null };
   const rep = (status, t) => ({ ok: status === 200, status, text: async () => t });
   globalThis.fetch = async u => String(u).endsWith('lundi.txt') ? rep(200, iso(2) + '\n') : rep(200, iso(20));
   await lireSauvegardes();
-  assert.match(el.innerHTML, /Sauvegarde du jeudi à vérifier/);
-  assert.doesNotMatch(el.innerHTML, /du lundi/);
+  assert.match(lignes(), /Vérifier la sauvegarde du jeudi/);
+  assert.doesNotMatch(lignes(), /du lundi/);
   globalThis.fetch = async u => String(u).endsWith('lundi.txt') ? rep(404, '') : rep(200, '<script>');
   await lireSauvegardes();
   assert.equal(S.SAUV.filter(x => x.date === null).length, 2);
-  assert.doesNotMatch(el.innerHTML, /<script>/);
+  assert.doesNotMatch(lignes(), /<script>/);
   for (const f of [async () => rep(500, ''), async () => { throw new TypeError('réseau'); }]) {
     globalThis.fetch = f; await lireSauvegardes();
-    assert.equal(S.SAUV, null); assert.equal(el.innerHTML, '');
+    assert.equal(S.SAUV, null); assert.equal(lignes(), '');
   }
   delete globalThis.document;
 });
