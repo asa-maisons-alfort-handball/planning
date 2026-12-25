@@ -2,18 +2,19 @@
 
 Calendrier des matchs du club, à partir des extractions Gesthand.
 
-- **Site public** : https://asa-maisons-alfort-handball.github.io/planning/ — lecture seule, filtrable par catégorie, équipe, lieu et date, lisible sur téléphone.
-- **Agendas** : un par équipe, plus un pour tout le club, à ajouter sur iPhone ou Google Agenda depuis l'onglet « Agendas pour téléphone ». Ils se mettent à jour tout seuls.
-- **Administration** : https://asa-maisons-alfort-handball.github.io/planning/admin.html — import des extractions, matchs à conclure avec créneaux proposés, occupation du Palais des Sports, indisponibilités, message WhatsApp pour les coachs.
+- **Site public** : https://asa-maisons-alfort-handball.github.io/planning/ : lecture seule, lisible sur téléphone. Trois rubriques : « Mon équipe » (matchs, classement, infos), « Calendrier » (tout le club, avec filtres) et « Entraînements ».
+- **Agendas** : un par équipe (« Mon équipe », « Infos ») et un pour tout le club (sous le « Calendrier »), à ajouter à son téléphone. Ils se mettent à jour tout seuls.
+- **Administration** : https://asa-maisons-alfort-handball.github.io/planning/admin.html : import des extractions, matchs à conclure avec créneaux proposés, planification des week-ends au Palais des Sports, démarches, disponibilités des salles, messages pour les coachs, la mairie et la N2, bilan et historique.
+- **Studio d'affiches** : `affiches.html`, accessible par un lien dans l'administration.
 
 ## La routine du gestionnaire
 
-1. Sur https://extraction.gesthand.net/, rubrique Compétitions, exporter « Rencontres à venir » et « Rencontres passées ».
-2. Ouvrir la page d'administration et déposer les deux fichiers.
-3. Vérifier le résumé, puis cliquer sur « Publier sur le site ». Le site et les agendas sont à jour une à deux minutes plus tard.
-4. Copier le message de l'onglet « Message WhatsApp » et l'envoyer au groupe des coachs.
+1. Sur https://extraction.gesthand.net/, rubrique Compétitions, exporter « Rencontres à venir » et « Rencontres passées ». L'« EXPORT AGENDA » s'ajoute pour mettre à jour les dates limites de saisie.
+2. Dans l'administration, onglet « Importer », déposer les fichiers.
+3. Vérifier les changements, puis cliquer sur « Publier l'import ». Le site et les agendas sont à jour une à deux minutes plus tard (les agendas Google, dans l'heure).
+4. Onglet « Communication », volet « Coachs » : envoyer les messages sur WhatsApp.
 
-Les exports Gesthand contiennent des noms et numéros de téléphone. La page d'administration les retire dans le navigateur : seuls les matchs (date, heure, équipes, salle, score) sont envoyés sur GitHub. Ne jamais déposer un export brut dans le dépôt.
+Les exports Gesthand contiennent des noms et numéros de téléphone. La page d'administration les retire dans le navigateur : seules les informations sur les matchs sont envoyées sur GitHub. Ne jamais déposer un export brut dans le dépôt.
 
 ## Se connecter à l'administration (une fois par appareil)
 
@@ -54,7 +55,7 @@ Tous les réglages qui changent d'une saison à l'autre sont dans `assets/reglag
 - vacances scolaires et jours fériés affichés sur le PDF (à compléter chaque saison : l'admin le rappelle à partir du 1er juillet) ;
 - adresse du site et date d'expiration du jeton GitHub.
 
-Les indisponibilités du Palais des Sports se gèrent depuis la page d'administration (fichier `data/settings.json`).
+Les indisponibilités des salles se gèrent dans l'onglet « Disponibilités » de l'administration.
 
 ## Fonctionnement technique
 
@@ -62,13 +63,17 @@ Organisation détaillée du code, règles et méthode de vérification : `CLAUDE
 
 - `index.html`, `admin.html` et `assets/` : les pages, sans dépendance à installer. Le style est dans `assets/style.css` (et `assets/admin.css` pour l'administration seulement) ; la logique dans `assets/model.js` et les modules qu'il réexporte.
 - `data/planning.json` : les rencontres à venir et passées, écrites par la page d'administration.
-- `data/changes.json` : les changements du dernier import (message WhatsApp).
+- `data/changes.json` : les changements du dernier import (messages aux coachs).
+- `data/settings.json` : ce que le gestionnaire saisit (indisponibilités, démarches, créneaux décidés, messages envoyés).
+- `data/imports.json` et `data/journal.json` : l'historique des imports et des changements de chaque match.
+- `data/entrainements.json` : le planning des entraînements.
+- `data/classements.json` et `data/ffhb.json` : les classements et les équipes lues sur le site de la fédération (`scripts/ffhb.mjs`, à chaque publication et chaque nuit).
 - `data/bilans.json` : l'archive des saisons de l'onglet « Bilan » (matchs à domicile joués, indisponibilités, démarches), complétée à chaque import et enregistrement. Indisponibilités et démarches sont gardées jusqu'au 31 juillet.
 - `data/google.json` : identifiants des agendas Google du club, utilisés par les boutons « Ajouter à Google Agenda ».
 - `sw.js`, `manifest-admin.webmanifest`, `assets/pwa.js`, `assets/queue.js`, `assets/admin/hors-ligne.js` : fonctionnement hors connexion (voir plus haut). `tests/hors-ligne.test.mjs` en teste la file d'attente.
 - `scripts/build.mjs` : construit le site, un fichier `.ics` par équipe et `data/events.json` (lu par le script Google) dans `_site/`.
 - `google/` : le script qui met à jour les agendas Google du club, et sa procédure d'installation.
-- `.github/workflows/publier.yml` : à chaque modification, reconstruit et publie le site sur GitHub Pages.
+- `.github/workflows/publier.yml` : à chaque modification et chaque nuit, reconstruit et publie le site sur GitHub Pages.
 
 Pour tester en local : `node scripts/build.mjs`, puis `python3 -m http.server -d _site`.
 
