@@ -4,7 +4,7 @@ import { dessinerRetro, fichierRetro } from './retro.js';
 import { ficheHtml, sousTitreMatch, resultatsHtml, saisonHtml, sousTitreSaison } from './pages-matchs.js';
 import { ICO, PIC, DESSINS, bandeauHtml, titreEquipes, sousTitreEquipes, bloc, sortPending, palaisHtml, weeksHtml, legendHtml, weekendHtml, weekendResteHtml, teamHtml, matchsAVenir, prochainEq, joues, resultatsEq, classementHtml, sourceClassement } from './ui.js';
 import { entrainementsHtml, creneauxEquipes, VUES } from './entrainements-public.js';
-import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS } from './reglages.js';
+import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS, MAILLOT_ENTENTE } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
 
 const $ = s => document.querySelector(s);
@@ -60,7 +60,7 @@ const HAUT = {
     if (!MY.length) return { titre: 'Mon équipe', sous: 'Quelle équipe suivez-vous ?', dessin: DESSINS.equipe, c: BANDEAU_CLUB, bande: `<a href="#calendrier">${PIC.cal}<span>Voir tout le club</span></a>` };
     const l = suivies(), duo = l.length > 1, c = duo ? BANDEAU_DUO : couleursBandeau(cat(l[0]), l[0]);
     const rows = ((CLS.equipes || {})[l[0]] || {}).rows || [], nous = rows.find(r => r.nous);
-    return { titre: titreEquipes(l, { cats: cats(l), ouvert: !!MENU }), c, dessin: DESSINS.equipe,
+    return { titre: titreEquipes(l, { cats: cats(l), ouvert: !!MENU }), c, dessin: duo ? DESSINS.equipe : MAILLOT_ENTENTE.includes(l[0]) ? DESSINS.equipeEntente : DESSINS.equipeCouleur,
       sous: UP.length ? sousTitreEquipes(l, { nx: prochainEq(l, UP, TODAY), n: matchsAVenir(l, UP, TODAY).length, rang: nous && nous.p, TODAY }) : '',
       bande: [['matchs', 'Matchs'], ['classement', 'Classement'], ['infos', 'Infos']].map(([v, t]) => onglet(`data-sub="${v}"`, t, { actif: SUB === v, role: 'tab' })).join('') };
   },
@@ -72,8 +72,8 @@ const HAUT = {
   entrainements: () => ({ titre: 'Entraînements', sous: 'La semaine type du club', dessin: DESSINS.entrainements, c: BANDEAU_CLUB, cls: 'cinq', bande: VUES.map(([v, t]) => onglet(`data-pvue="${v}"`, t, { actif: PE.vue === v })).join('') }),
   match() {
     const f = UP.length || PAST.length ? ficheMatch(FM.code, UP, PAST) : null, m = f && f.m, r = retour('Calendrier', '#calendrier');
-    if (!m) return { titre: 'Le match', sous: '', dessin: DESSINS.equipe, c: BANDEAU_CLUB, bande: r };
-    return { titre: 'Le match', sous: sousTitreMatch(m), dessin: DESSINS.equipe, c: couleursBandeau(m.k, m.team), bande: r + (m.dated && !f.score && m.le >= TODAY ? onglet(`data-ics="${esc(m.code)}"`, 'Agenda', { avant: PIC.cloche }) : '') + onglet(`data-fpartage="${esc(m.code)}"`, 'Partager', { avant: PIC.partage }) };
+    if (!m) return { titre: 'Le match', sous: '', dessin: DESSINS.match, c: BANDEAU_CLUB, bande: r };
+    return { titre: 'Le match', sous: sousTitreMatch(m), dessin: DESSINS.match, c: couleursBandeau(m.k, m.team), bande: r + (m.dated && !f.score && m.le >= TODAY ? onglet(`data-ics="${esc(m.code)}"`, 'Agenda', { avant: PIC.cloche }) : '') + onglet(`data-fpartage="${esc(m.code)}"`, 'Partager', { avant: PIC.partage }) };
   },
   saison: () => ({ titre: 'La saison', sous: CLS.equipes ? sousTitreSaison(CLS.equipes, TODAY) : '', dessin: DESSINS.saison, c: BANDEAU_CLUB, bande: retour(MY.length ? 'Classement' : 'Mon équipe', '#mon-equipe') })
 };

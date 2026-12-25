@@ -28,6 +28,8 @@ export const CATS = {
 export const CAT_ORDER = Object.keys(CATS);
 // Ordre de service des créneaux proposés quand il n'y a pas de conflit : des plus jeunes aux plus vieux (Gilles, 19/12/2026) ; dans une catégorie, C puis B puis A
 export const ORDRE_AGE = ['U11', 'U13', 'U15', 'U18', 'SEN', 'N2'];
+// équipes qui jouent avec le maillot de l'Entente (bandeau de « Mon équipe », quand une seule est suivie)
+export const MAILLOT_ENTENTE = ['N2 (Entente)', 'Seniors R1'];
 // ordre d'affichage des équipes, partout : de la N2 aux U11 (seniors : R1, D1, D3 ; puis équipes A, B, C)
 export const TEAM_CAT_ORDER = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
 

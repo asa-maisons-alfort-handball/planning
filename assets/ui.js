@@ -8,14 +8,15 @@ export const chip = (k, team, texte = team) => { const s = shade(k, team); retur
 
 /* ---------- dessins au trait du site public ---------- */
 const TRAIT = (p, t, e = 2) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const MAILLOT = 'M8 4 2.5 6.8 4.3 11l2.2-.8V20h11v-9.8l2.2.8 1.8-4.2L16 4c-.8 1.3-2.2 2-4 2s-3.2-.7-4-2z';
 const PLOT = '<path d="M10.2 3h3.6L18 20H6z"/><path d="M8.7 9h6.6M7.5 14h9M3 20h18"/>', COUPE = '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 15v4M8 20h8"/>';
 const CAL = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
-// Demi-terrain de handball vu de dessus (Week-end) : zone de 6 m, ligne des 9 m en pointillés ; même tracé dans l'onglet (index.html)
-const TERRAIN = '<path d="M4 3h16v18H4z"/><path stroke-width="1.8" d="M4 5.8a5.4 5.4 0 0 1 5.4 5.4v1.6A5.4 5.4 0 0 1 4 18.2"/><path stroke-width="1.8" stroke-linecap="butt" stroke-dasharray="2.6 2" d="M9.2 3.5c3.4 1.9 5 4.6 5 7.7v1.6c0 3.1-1.6 5.8-5 7.7"/>';
+// Grands dessins du bandeau : en aplats, un fichier par dessin, placés par les classes d-* de style.css
+const DESSIN = (classe, fichier) => `<span class="${classe}"><img src="assets/img/bandeau-${fichier}.svg" alt=""></span>`;
 export const DESSINS = {
-  equipe: TRAIT(`<path d="${MAILLOT}"/>`, 150, 1.8), calendrier: TRAIT(CAL, 150, 1.8), weekend: TRAIT(TERRAIN, 150, 1.8),
-  entrainements: TRAIT(PLOT, 150), saison: TRAIT(COUPE, 150),
+  equipe: DESSIN('bandeau-d d-maillot', 'maillot'), equipeCouleur: DESSIN('bandeau-d d-maillot', 'maillot-contour'), // contour blanc sur un bandeau à la couleur d'une équipe
+  equipeEntente: DESSIN('bandeau-d d-maillot', 'maillot-entente'), // équipes de MAILLOT_ENTENTE (reglages.js), suivies seules
+  calendrier: DESSIN('bandeau-d d-calendrier', 'calendrier'), weekend: DESSIN('bandeau-d d-terrain', 'terrain'),
+  entrainements: DESSIN('bandeau-d d-plot', 'plot'), saison: DESSIN('bandeau-d d-classement', 'classement'), match: DESSIN('bandeau-d d-ballon', 'ballon'),
 };
 export const PIC = {
   plot: TRAIT(PLOT, 24), coupe: TRAIT(COUPE, 20), cal: TRAIT(CAL, 18), bas: t => TRAIT('<path d="M6 9l6 6 6-6"/>', t), gauche: TRAIT('<path d="M15 5l-7 7 7 7"/>', 18), droite: TRAIT('<path d="M9 5l7 7-7 7"/>', 18),
@@ -43,8 +44,8 @@ export const nbMatchs = n => pl(n, 'match');
 const court = t => nomCourt(t, { seniors: false });
 
 /* ---------- haut de page : le même sur toutes les pages (bandeau, puis bande en onglets) ---------- */
-// c : couleurs { fond, encre, dessin } ; titre et dessin : HTML ; sous : texte
-export const bandeauHtml = ({ titre, sous, dessin, c }) => `<div class="bandeau" style="background:${c.fond};color:${c.encre}"><span class="bandeau-d" style="color:${c.dessin || c.encre}">${dessin}</span><h1>${titre}</h1><p>${esc(sous)}</p></div>`;
+// c : couleurs { fond, encre } ; titre et dessin : HTML ; sous : texte
+export const bandeauHtml = ({ titre, sous, dessin, c }) => `<div class="bandeau" style="background:${c.fond};color:${c.encre}">${dessin}<h1>${titre}</h1><p>${esc(sous)}</p></div>`;
 // Titre de la page d'une ou deux équipes : le nom ouvre le choix des équipes
 export const titreEquipes = (teams, { cats, ouvert }) => `<button type="button" class="eqnom" data-menu aria-haspopup="dialog" aria-expanded="${!!ouvert}" aria-controls="eqmenu">${teams.length > 1 ? teams.map(t => `<i style="background:${acc(shade(cats[t] || 'AUT', t))}"></i>${esc(court(t))}`).join('<em>+</em>') : esc(court(teams[0]))}${PIC.bas(28)}</button>`;
 const dans = n => n <= 0 ? 'aujourd\'hui' : n === 1 ? 'demain' : `dans ${n} jours`;

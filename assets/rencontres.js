@@ -65,13 +65,13 @@ const lum = h => { const [r, v, b] = rvb(h).map(x => { x /= 255; return x <= .03
 export const contraste = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 export function couleursBandeau(k, team) {
   const [c, encre] = shade(k, team);
-  if (encre !== '#fff') return { fond: c, encre, bande: foncer(c, .1), actif: foncer(c, .24), dessin: foncer(c, .13) };
+  if (encre !== '#fff') return { fond: c, encre, bande: foncer(c, .1), actif: foncer(c, .24) };
   let fond = c; while (contraste(fond, '#ffffff') < 4.6) fond = foncer(fond, .02);
-  return { fond, encre: '#ffffff', bande: foncer(fond, .28), actif: foncer(fond, .47), dessin: foncer(fond, .16) };
+  return { fond, encre: '#ffffff', bande: foncer(fond, .28), actif: foncer(fond, .47) };
 }
 // Deux équipes suivies : ardoise ; pages du club : noir
-export const BANDEAU_DUO = { fond: '#3d4b61', encre: '#ffffff', bande: '#2f3b4e', actif: '#1a2230', dessin: '#d8201b' };
-export const BANDEAU_CLUB = { fond: '#1f1f1f', encre: '#ffffff', bande: '#3d3d3d', actif: '#141414', dessin: '#d8201b' };
+export const BANDEAU_DUO = { fond: '#3d4b61', encre: '#ffffff', bande: '#2f3b4e', actif: '#1a2230' };
+export const BANDEAU_CLUB = { fond: '#1f1f1f', encre: '#ffffff', bande: '#3d3d3d', actif: '#141414' };
 // style d'une pastille ou d'un bloc d'équipe (fond, texte) ; acc : couleur d'accent (barres, points)
 export const sty = s => `background:${s[0]};color:${s[1]}`;
 export const acc = s => s[0];

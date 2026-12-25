@@ -186,8 +186,15 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .bandeau{position:relative;height:88px;padding:13px var(--bord) 0;overflow:hidden;background:#1f1f1f;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.17)}
 .pub .bandeau h1{position:relative;height:40px;font-size:36px;line-height:40px;font-weight:600;white-space:nowrap}
 .pub .bandeau p{position:relative;margin:0;padding-right:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.bandeau-d{position:absolute;right:-22px;top:-14px;opacity:.95}
-.bandeau-d svg{display:block}
+/* dessins en aplats du bandeau (assets/img/bandeau-*.svg), placés un par un */
+.bandeau-d{position:absolute}
+.bandeau-d img{display:block;width:100%;height:auto}
+.d-maillot{width:111.8px;right:-10.3px;top:-0.3px}
+.d-calendrier{width:150.8px;right:-15.8px;top:-3.8px}
+.d-terrain{width:137.8px;right:1.3px;top:-20.3px}
+.d-plot{width:109.2px;right:-4.2px;top:-4.2px}
+.d-classement{width:130px;right:-11px;top:-3px}
+.d-ballon{width:143px;right:-5.5px;top:-5.5px}
 .eqnom{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0;border:0;background:none;font:inherit;text-transform:inherit;color:inherit;cursor:pointer;vertical-align:top}
 .eqnom i{width:16px;height:16px;margin:0 2px;border-radius:50%;box-shadow:0 0 0 2px #fff}
 .eqnom em{font-style:normal;font-weight:400;font-size:24px;color:#cbd4df}
@@ -413,7 +420,7 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  #pqr .qr{width:110mm;height:110mm}
  #pqr .pqu{font-size:13pt;margin-top:6mm}
 }
-@media (max-width:359px){.bande>:is(a,button,.actif){font-size:13.5px;gap:4px;padding:0 4px}.rub{font-size:10px}.pub .bandeau h1{font-size:31px}.pub .bandeau p{padding-right:0;font-size:13px}.choix button{font-size:13px;gap:3px}}
+@media (max-width:359px){.bande>:is(a,button,.actif){font-size:13.5px;gap:4px;padding:0 4px}.rub{font-size:10px}.pub .bandeau h1{font-size:31px}.pub .bandeau p{padding-right:0;font-size:13px}.choix button{font-size:13px;gap:3px}.d-maillot{width:96px;right:-12px}.d-terrain{right:-22px}.d-classement{width:80px;right:-6px}.d-ballon{width:104px}}
 /* ---------- ordinateur et tablette (700 px et plus) ---------- */
 @media (min-width:700px){
  .pub{--bord:max(40px,calc(50% - 590px));--ecart:28px;padding-bottom:0;min-height:100vh}
@@ -437,7 +444,12 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  .bandeau{height:112px;padding-top:20px}
  .pub .bandeau h1{height:48px;font-size:44px;line-height:48px}
  .pub .bandeau p{padding-right:170px;font-size:16px}
- .bandeau-d{right:var(--bord);top:-6px}
+ .d-maillot{width:192.4px;right:calc(var(--bord) - 7.4px);top:-3.4px}
+ .d-calendrier{width:187.2px;right:calc(var(--bord) - 7.2px);top:-4.2px}
+ .d-terrain{width:171.6px;right:calc(var(--bord) - 14.6px);top:-23.6px}
+ .d-plot{width:140.4px;right:calc(var(--bord) - 5.4px);top:-5.4px}
+ .d-classement{width:187.2px;right:calc(var(--bord) - 7.2px);top:-4.2px}
+ .d-ballon{width:189.8px;right:calc(var(--bord) - 7.3px);top:-7.3px}
  .eqnom{height:48px}
  .bande{top:54px;flex-wrap:wrap;min-height:50px;padding:0 var(--bord)}
  .bande>:is(a,button,.actif){flex:none;height:50px;padding:0 26px;font-size:16px}
