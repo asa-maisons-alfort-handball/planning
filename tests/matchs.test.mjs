@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evenements, ajouterJournal, journalEnLigne, histoireMatch, weekendsJoues, resultatsWeekend, titreVedette, texteResultats, ficheMatch, positions, invaincueDepuis, saisonClub, retroEquipe, chiffresRetro } from '../assets/model.js';
+import { ficheHtml } from '../assets/pages-matchs.js';
 import { raw, mk, TODAY } from './helpers.mjs';
 
 const joue = (code, scr, scv, o = {}) => mk({ code, le: '2026-12-05', sem: 49, scr, scv, ...o });
@@ -75,4 +76,12 @@ test('rétro : rien avant trois matchs ; victoires, buts, plus large victoire et
   assert.ok(R.large && R.large.a > R.large.b);
   assert.equal(chiffresRetro(R)[1][1], 'buts marqués');
   assert.equal(retroEquipe(team, l, '2027-09-22'), null);
+});
+test('fiche, « Les deux équipes » : « Ent. » pour les équipes de l\'entente, « ASA » pour les autres', () => {
+  const nous = team => {
+    const up = [{ ...mk({ code: 'F' }), team }], m = up[0];
+    const h = ficheHtml('F', { up, past: [], classements: { [team]: { rows: [{ e: 'NOUS', nous: true, p: 2, diff: 1 }, { e: m.vis, p: 12, diff: -1 }] } } });
+    return h.match(/<thead><tr><th scope="col">([^<]*)/)[1];
+  };
+  assert.deepEqual(['N2 (Entente)', 'Seniors R1', 'Seniors D1', 'U18A', 'U13A'].map(nous), ['Ent. N2', 'Ent. R1', 'ASA D1', 'ASA U18', 'ASA U13A']);
 });

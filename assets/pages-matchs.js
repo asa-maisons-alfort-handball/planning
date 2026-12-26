@@ -1,9 +1,12 @@
 // Pages des matchs du site public : fiche d'un match, résultats du week-end, saison du club. Affichage seulement ; calculs dans matchs.js.
 import { esc, shade, sty, fdc, MOIS, D, nomCourt, nice, rue, ville, sortTeams, catEquipe } from './model.js';
+import { MAILLOT_ENTENTE } from './reglages.js';
 import { ficheMatch, positions, invaincueDepuis, resultatsWeekend, titreVedette, saisonClub } from './matchs.js';
 import { tuileMatch, lieuPic, adresseExt, nomSalle, bloc, grille, nbMatchs, dateReleve } from './ui.js';
 
 const court = t => nomCourt(t, { seniors: false });
+// Nos équipes dans « Les deux équipes » : « Ent. N2 », « Ent. R1 » (entente avec Saint-Maur), « ASA U13A »… pour les autres
+const nomDuel = t => `${MAILLOT_ENTENTE.includes(t) ? 'Ent.' : 'ASA'} ${court(t)}`;
 const journee = m => m.j ? (+m.j === 1 ? '1re' : +m.j + 'e') + ' journée' : '';
 const division = m => m.k === 'N2' ? 'Nationale 2' : /^r1m/i.test(m.poule || '') ? 'Régionale 1' : nice(String(m.poule || '').replace(/\s*POULE \w+$/i, '')).replace(/departementale/i, 'Départementale').replace(/regionale/i, 'Régionale');
 
@@ -21,7 +24,7 @@ export function ficheHtml(code, { up, past, classements }) {
   let deux = '';
   if (P) {
     const [a, b] = m.home ? [P.nous, P.eux] : [P.eux, P.nous], e = n => n + (n === 1 ? 'er' : 'e'), sig = v => (v > 0 ? '+' : '') + v;
-    const l = (mot, x, y) => `<tr><td>${x}</td><th scope="row">${mot}</th><td>${y}</td></tr>`, nom = home => esc(home === m.home ? court(m.team) : m.opp);
+    const l = (mot, x, y) => `<tr><td>${x}</td><th scope="row">${mot}</th><td>${y}</td></tr>`, nom = home => esc(home === m.home ? nomDuel(m.team) : m.opp);
     deux = bloc('Les deux équipes', `<table class="duel"><thead><tr><th scope="col">${nom(true)}</th><td></td><th scope="col">${nom(false)}</th></tr></thead><tbody>${l('classement', e(a.p), e(b.p))}${l('points', a.pts, b.pts)}${l('victoires', a.g, b.g)}${a.n + b.n ? l('nuls', a.n, b.n) : ''}${l('défaites', a.d, b.d)}${l('différence', sig(a.diff), sig(b.diff))}</tbody></table>`, dateReleve(C) ? 'au ' + dateReleve(C) : '');
   }
   const inv = score || !derniers.length ? '' : invaincueDepuis(m, past);
