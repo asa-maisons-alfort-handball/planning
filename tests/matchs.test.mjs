@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evenements, ajouterJournal, journalEnLigne, histoireMatch, weekendsJoues, resultatsWeekend, titreVedette, texteResultats, ficheMatch, positions, invaincueDepuis, saisonClub, retroEquipe, chiffresRetro } from '../assets/model.js';
+import { evenements, ajouterJournal, journalEnLigne, histoireMatch, weekendsJoues, resultatsWeekend, titreVedette, texteResultats, ficheMatch, positions, invaincueDepuis, saisonClub, retroEquipe, chiffresRetro, courbeSaison } from '../assets/model.js';
+import { DESSINS } from '../assets/dessins.js';
 import { ficheHtml } from '../assets/pages-matchs.js';
 import { raw, mk, TODAY } from './helpers.mjs';
 
@@ -63,6 +64,36 @@ test('saison du club : chiffres tirés de notre ligne de classement', () => {
   const S = saisonClub({ 'N2 (Entente)': C(3, 6, 3, 1, 11), U13A: C(1, 2, 0, 0, 5), U13B: C(8, 0, 0, 2, 7), U18A: { rows: [] } });
   assert.deepEqual([S.equipes.length, S.victoires, S.matchs, S.premieres, S.podium, S.maxJ], [3, 8, 14, 1, 2, 10]);
   assert.equal(S.equipes[0].sur, 12);
+});
+test('courbe de la saison : moyenne de trois week-ends joués, sans les coupes, huit points au plus, saison en cours seulement', () => {
+  // un match à domicile par semaine à partir du samedi 05/09/2026 : v, d, n, v… ; mk() garde le score dans le sens recevant-visiteur
+  const ref = joue('Z', 30, 20), sam = i => new Date(Date.UTC(2026, 8, 5 + 7 * i)).toISOString().slice(0, 10);
+  const m = (i, r, o = {}) => { const [n, e] = { v: [30, 20], n: [25, 25], d: [20, 30] }[r]; return { ...ref, code: 'C' + i + r, comp: 'championnat', le: sam(i), scr: String(ref.home ? n : e), scv: String(ref.home ? e : n), ...o }; };
+  const T = '2026-12-22', arr = l => l && l.map(x => +x.toFixed(2));
+  assert.equal(courbeSaison([m(0, 'v'), m(1, 'v')], T), null);
+  assert.deepEqual(arr(courbeSaison([m(2, 'n'), m(0, 'v'), m(1, 'd')], T)), [1, 0.5, 0.5]);
+  // tous les matchs pèsent pareil, un dimanche compte avec son samedi, un week-end sans match ne coupe pas la courbe
+  assert.deepEqual(arr(courbeSaison([m(0, 'v'), m(0, 'v', { le: '2026-09-06' }), m(1, 'd'), m(5, 'd')], T)), [1, 0.67, 0.5]);
+  const base = [m(0, 'v'), m(1, 'd'), m(2, 'n')];
+  assert.deepEqual(courbeSaison([...base, m(3, 'v', { comp: 'COUPE DU VAL-DE-MARNE' }), m(3, 'v', { scr: '', scv: '' }), m(3, 'v', { le: '2026-05-16' })], T), courbeSaison(base, T));
+  assert.deepEqual(arr(courbeSaison([...'ddddddvvvvv'].map((r, i) => m(i, r)), T)), [0, 0, 0, 0.33, 0.67, 1, 1, 1]);
+  assert.equal(courbeSaison(base, '2027-08-15'), null);
+});
+test('dessin de la saison : un point par week-end, ligne plate et un seul point tout à droite en début de saison', () => {
+  const ronds = h => [...h.split('</mask>')[1].matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g)].map(x => [+x[1], +x[2]]);
+  assert.deepEqual(ronds(DESSINS.saison(null)), [[152.3, 42]]);
+  assert.match(DESSINS.saison(null), /d="M3.1 42L152.3 42"/);
+  // tracé témoin de la maquette validée (résultats au 20/12/2026)
+  assert.deepEqual(ronds(DESSINS.saison([0.45, 0.78, 0.62, 0.44, 0.33, 0.5, 0.67, 0.68])), [[7.7, 50.6], [28.4, 22.3], [49, 36], [69.7, 51.4], [90.3, 60.9], [111, 46.3], [131.6, 31.7], [152.3, 30.9]]);
+  assert.deepEqual(ronds(DESSINS.saison([1, 0.5, 0])).map(p => p[1]), [12, 46.3, 72]);
+});
+test('dessins du bandeau : couleur du texte partout (U11 en foncé), blanc et noir réservés aux masques', () => {
+  for (const [k, d] of Object.entries(DESSINS)) {
+    const h = typeof d === 'function' ? d(k === 'saison' ? null : '2026-2027') : d;
+    assert.doesNotMatch(h.replace(/<mask[\s\S]*?<\/mask>/g, ''), /#[0-9a-f]{3}/i, k); assert.match(h, /viewBox="0 0 160 190"/, k);
+    for (const [, id] of h.matchAll(/url\(#([\w-]+)\)/g)) assert.ok(h.includes(`id="${id}"`), k + ' : ' + id);
+  }
+  assert.match(DESSINS.calendrier('2026-2027'), />2026-2027<\/text>/);
 });
 test('rétro : rien avant trois matchs ; victoires, buts, plus large victoire et série sans défaite', () => {
   const l = [['A', 20, 30, '05'], ['B', 40, 20, '06'], ['C', 30, 29, '07'], ['D', 22, 22, '08']].map(([c, a, b, j]) => joue(c, a, b, { le: '2026-12-' + j }));

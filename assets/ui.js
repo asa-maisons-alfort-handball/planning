@@ -10,12 +10,6 @@ export const chip = (k, team, texte = team) => { const s = shade(k, team); retur
 const TRAIT = (p, t, e = 2) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const PLOT = '<path d="M10.2 3h3.6L18 20H6z"/><path d="M8.7 9h6.6M7.5 14h9M3 20h18"/>', COUPE = '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 15v4M8 20h8"/>';
 const CAL = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
-// Grands dessins du bandeau, tous au même gabarit (160 x 190, même contour, mêmes couleurs) : un nouveau dessin le reprend, sans règle à lui
-const DESSIN = fichier => `<span class="bandeau-d"><img src="assets/img/bandeau-${fichier}.svg" width="160" height="190" alt=""></span>`;
-export const DESSINS = {
-  equipe: DESSIN('maillot'), equipeEntente: DESSIN('maillot-entente'), // Entente : équipes de MAILLOT_ENTENTE (reglages.js), suivies seules
-  calendrier: DESSIN('calendrier'), weekend: DESSIN('terrain'), entrainements: DESSIN('plot'), saison: DESSIN('classement'), match: DESSIN('ballon'),
-};
 export const PIC = {
   plot: TRAIT(PLOT, 24), coupe: TRAIT(COUPE, 20), cal: TRAIT(CAL, 18), bas: t => TRAIT('<path d="M6 9l6 6 6-6"/>', t), gauche: TRAIT('<path d="M15 5l-7 7 7 7"/>', 18), droite: TRAIT('<path d="M9 5l7 7-7 7"/>', 18),
   filtre: TRAIT('<path d="M4 6h16M7 12h10M10 18h4"/>', 18), cloche: TRAIT('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>', 18), partage: TRAIT('<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6"/>', 18),

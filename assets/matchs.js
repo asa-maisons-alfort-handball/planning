@@ -1,5 +1,5 @@
 import { enrich, aScore, us } from './rencontres.js';
-import { fds, hm, saisonDe } from './dates.js';
+import { fds, hm, saisonDe, wkOf } from './dates.js';
 import { nomCourt } from './texte.js';
 // Pages des matchs : journal des changements (data/journal.json), résultats d'un week-end, fiche et histoire d'un match
 
@@ -116,6 +116,19 @@ export function saisonClub(equipes = {}) {
   const somme = k => l.reduce((t, x) => t + x[k], 0), joue = l.filter(x => x.j);
   return { equipes: l, victoires: somme('v'), matchs: somme('j'), premieres: joue.filter(x => x.rang === 1).length,
     podium: joue.filter(x => x.rang <= 3).length, maxJ: Math.max(1, ...l.map(x => x.j)), at: l.map(x => x.at).sort().pop() || '' };
+}
+
+/* ---------- courbe de la saison (dessin du bandeau) : forme du club, toutes équipes confondues, sur ses `n` derniers week-ends joués ----------
+   Championnats et brassages, sans les coupes. Victoire 1, nul 0,5, défaite 0 ; chaque valeur est la moyenne des matchs de trois week-ends
+   joués (celui du point et les deux d'avant). null avant trois week-ends joués dans la saison. */
+export function courbeSaison(past, TODAY, n = 8) {
+  const W = new Map();
+  for (const m of past) {
+    if (!m.le || m.le > TODAY || saisonDe(m.le) !== saisonDe(TODAY) || !aScore(m) || /coupe/i.test(m.comp || '')) continue;
+    const k = wkOf(m.le), w = W.get(k) || [0, 0]; w[0] += { v: 1, n: 0.5, d: 0 }[points(m).r]; w[1]++; W.set(k, w);
+  }
+  const l = [...W.keys()].sort().map(k => W.get(k)); if (l.length < 3) return null;
+  return l.map((_, i) => { const t = l.slice(Math.max(0, i - 2), i + 1); return t.reduce((s, w) => s + w[0], 0) / t.reduce((s, w) => s + w[1], 0); }).slice(-n);
 }
 
 /* ---------- rétro d'une équipe : ses chiffres de la saison, coupes comprises ; null avant trois matchs joués ---------- */
