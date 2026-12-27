@@ -1,10 +1,8 @@
 // Calendrier de la saison de l'Entente (Nationale 2) pour la mairie : même présentation que le tableau de la fédération,
 // les matchs au Palais des Sports en évidence. La page est tirée en PDF par la publication (calendrier-n2.pdf).
-import { esc, D, LIEU, pictoSvg } from '../assets/model.js';
+import { esc, D, JOURS_L, MOIS_L, LIEU, pictoSvg } from '../assets/model.js';
 
-const J = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-const jl = s => { const d = D(s); return `${J[d.getUTCDay()]} ${d.getUTCDate() === 1 ? '1er' : d.getUTCDate()} ${MOIS_L[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
-const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const jl = s => { const d = D(s); return `${JOURS_L[d.getUTCDay()]} ${d.getUTCDate() === 1 ? '1er' : d.getUTCDate()} ${MOIS_L[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 const E = 'ENTENTE MAISONS-ALFORT / SAINT-MAUR HANDBALL';
 
 export function calendrierN2(all, maj) {

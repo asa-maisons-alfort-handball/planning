@@ -1,6 +1,6 @@
 // Studio d'affiches (affiches.html, page non référencée) : ce qui figure sur chaque affiche. Calculs seulement, sans accès à la page ;
 // le dessin est dans affiches-dessin.js, la page dans affiches-page.js. N'est pas réexporté par model.js : le site public n'en a pas besoin.
-import { SITE, LIEU, shade, D, hm, wkOf, monOf, add, maj, JOURS_L, JOURS_C, nomCourt, rue, ville, MOIS, notStarted, weekendsJoues, resultatsWeekend, deEquipe, sortTeams, slug } from './model.js';
+import { SITE, LIEU, EQUIPES_ENTENTE, shade, D, hm, wkOf, monOf, add, maj, JOURS_L, JOURS_C, nomCourt, rue, ville, MOIS, MOIS_L, notStarted, weekendsJoues, resultatsWeekend, deEquipe, sortTeams, slug } from './model.js';
 
 // Taille des images, en pixels. `sur` : marges à laisser libres en haut et en bas (Instagram pose ses boutons sur les stories)
 export const FORMATS = {
@@ -10,7 +10,6 @@ export const FORMATS = {
 };
 export const MODELES = { match: 'Un match', weekend: 'Tout le week-end', resultats: 'Résultats', prochains: 'Prochains matchs' };
 const NOIR = '#1f1f1f', RESU = { v: ['Victoire', '#0f7a4a', '#ffffff'], n: ['Nul', '#c9d1da', '#10223a'], d: ['Défaite', '#eef0f3', '#5a6b80'] };
-const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const jour = d => D(d).getUTCDate() === 1 ? '1er' : String(D(d).getUTCDate()), mois = d => MOIS_L[D(d).getUTCMonth()];
 export const dateLongue = d => [maj(JOURS_L[D(d).getUTCDay()]), jour(d) + ' ' + mois(d)];
 export function weekendLong(wk) {
@@ -20,7 +19,7 @@ export function weekendLong(wk) {
 const quand = m => m.le + hm(m.t), tri = (a, b) => quand(a).localeCompare(quand(b)) || a.team.localeCompare(b.team);
 const unique = l => [...new Map(l.map(m => [m.code, m])).values()];
 // La N2 et la R1 jouent en entente avec la Stella Saint-Maur : nom complet sur l'affiche d'un match, forme courte dans les listes
-const entente = team => /^N2|R1$/.test(team), ENTENTE = 'Entente Maisons-Alfort Saint-Maur', ENT = 'Ent. Maisons-Alfort Stella';
+const entente = team => EQUIPES_ENTENTE.includes(team), ENTENTE = 'Entente Maisons-Alfort Saint-Maur', ENT = 'Ent. Maisons-Alfort Stella';
 const contre = m => (m.home ? 'contre ' : 'à ') + m.opp;
 export function competition(m) {
   if (/coupe/i.test(m.comp)) return /france/i.test(m.comp) ? 'Coupe de France' : /val.de.marne/i.test(m.comp) ? 'Coupe du Val-de-Marne' : 'Coupe';

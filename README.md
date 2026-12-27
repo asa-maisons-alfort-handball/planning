@@ -2,7 +2,7 @@
 
 Calendrier des matchs du club, à partir des extractions Gesthand.
 
-- **Site public** : https://asa-maisons-alfort-handball.github.io/planning/ : lecture seule, lisible sur téléphone. Trois rubriques : « Mon équipe » (matchs, classement, infos), « Calendrier » (tout le club, avec filtres) et « Entraînements ».
+- **Site public** : https://asa-maisons-alfort-handball.github.io/planning/ : lecture seule, lisible sur téléphone. Quatre rubriques : « Mon équipe » (matchs, classement, infos), « Calendrier » (tout le club, avec filtres), « Week-end » (les matchs jour par jour, puis leurs résultats) et « Entraînements ».
 - **Agendas** : un par équipe (« Mon équipe », « Infos ») et un pour tout le club (sous le « Calendrier »), à ajouter à son téléphone. Ils se mettent à jour tout seuls.
 - **Administration** : https://asa-maisons-alfort-handball.github.io/planning/admin.html : import des extractions, matchs à conclure avec créneaux proposés, planification des week-ends au Palais des Sports, démarches, disponibilités des salles, messages pour les coachs, la mairie et la N2, bilan et historique.
 - **Studio d'affiches** : `affiches.html`, accessible par un lien dans l'administration.

@@ -57,7 +57,7 @@ export function shade(k, team) {
   return [fond, k === 'U11' ? '#230508' : '#fff'];
 }
 export const catShade = k => shade(k, k === 'SEN' ? 'Seniors D1' : k === 'N2' ? 'N2 (Entente)' : CATS[k][0] + 'A');
-// Couleurs du haut de page d'une équipe (bandeau, bande d'onglets, onglet actif, grand maillot), tirées de sa couleur. Texte blanc : le bandeau
+// Couleurs du haut de page d'une équipe (bandeau, bande d'onglets, onglet actif), tirées de sa couleur. Texte blanc : le bandeau
 // est assombri jusqu'à ce que le texte se lise (contraste d'au moins 4,6) ; texte foncé (U11) : la couleur reste telle quelle.
 const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const foncer = (h, p) => '#' + rvb(h).map(v => Math.round(v * (1 - p)).toString(16).padStart(2, '0')).join('');

@@ -1,10 +1,9 @@
 // Version imprimable du planning, dans l'esprit du PDF de Gilles : une page A4 par mois,
 // une ligne par équipe, une colonne par semaine. Le PDF est tiré de cette page par la publication.
-import { esc, add, monOf, wkOf, hm, D, MOIS, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES, SITE, LIEU, pictoSvg, nomLong } from '../assets/model.js';
+import { esc, add, monOf, wkOf, hm, D, MOIS, MOIS_L, JOURS as J, rue, ville, shade, acc, sty, rankTeam, pad, aScore, TEAM_CAT_ORDER as ORDRE, CONGES, SITE, LIEU, pictoSvg, nomLong } from '../assets/model.js';
 import { score } from '../assets/ui.js';
 import { createHash } from 'node:crypto';
 
-const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const jm = s => { const d = D(s); return d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
 const periode = c => c.du === c.au ? `${J[D(c.du).getUTCDay()]} ${jm(c.du)}` : `du ${jm(c.du)} au ${jm(c.au)}`;
 

@@ -415,7 +415,7 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  #pqr .qr{width:110mm;height:110mm}
  #pqr .pqu{font-size:13pt;margin-top:6mm}
 }
-@media (max-width:359px){.bande>:is(a,button,.actif){font-size:13.5px;gap:4px;padding:0 4px}.rub{font-size:10px}.pub .bandeau h1{font-size:31px}.pub .bandeau p{font-size:12px}.choix button{font-size:13px;gap:3px}}
+@media (max-width:359px){.bande>:is(a,button,.actif){font-size:13.5px;gap:4px;padding:0 4px}.rub{font-size:10px}.pub .bandeau h1{font-size:31px}.pub .bandeau p{font-size:12px}.choix button{font-size:13px;gap:3px}.grand .tuile-c{width:120px}.grand .tuile-b{width:44px}.grand .tuile-t{padding-left:8px;padding-right:6px;font-size:15.5px}}
 /* ---------- ordinateur et tablette (700 px et plus) ---------- */
 @media (min-width:700px){
  .pub{--bord:max(40px,calc(50% - 590px));--ecart:28px;padding-bottom:0;min-height:100vh}

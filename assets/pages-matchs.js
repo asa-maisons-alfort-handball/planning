@@ -1,12 +1,12 @@
 // Pages des matchs du site public : fiche d'un match, résultats du week-end, saison du club. Affichage seulement ; calculs dans matchs.js.
 import { esc, shade, sty, fdc, MOIS, D, nomCourt, nice, rue, ville, sortTeams, catEquipe } from './model.js';
-import { MAILLOT_ENTENTE } from './reglages.js';
+import { EQUIPES_ENTENTE } from './reglages.js';
 import { ficheMatch, positions, invaincueDepuis, resultatsWeekend, titreVedette, saisonClub } from './matchs.js';
 import { tuileMatch, lieuPic, adresseExt, nomSalle, bloc, grille, nbMatchs, dateReleve } from './ui.js';
 
 const court = t => nomCourt(t, { seniors: false });
 // Nos équipes dans « Les deux équipes » : « Ent. N2 », « Ent. R1 » (entente avec Saint-Maur), « ASA U13A »… pour les autres
-const nomDuel = t => `${MAILLOT_ENTENTE.includes(t) ? 'Ent.' : 'ASA'} ${court(t)}`;
+const nomDuel = t => `${EQUIPES_ENTENTE.includes(t) ? 'Ent.' : 'ASA'} ${court(t)}`;
 const journee = m => m.j ? (+m.j === 1 ? '1re' : +m.j + 'e') + ' journée' : '';
 const division = m => m.k === 'N2' ? 'Nationale 2' : /^r1m/i.test(m.poule || '') ? 'Régionale 1' : nice(String(m.poule || '').replace(/\s*POULE \w+$/i, '')).replace(/departementale/i, 'Départementale').replace(/regionale/i, 'Régionale');
 
