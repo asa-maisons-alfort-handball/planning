@@ -1,9 +1,8 @@
 // Démarches : inversions, reports, Juilliottes, mairie (assets/demarches.js, assets/admin/demandes.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder } from '../assets/model.js';
+import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder, changerStatut, majArchive, bilan } from '../assets/model.js';
 import { undated, mk, away } from './helpers.mjs';
-import { S, stOut } from '../assets/admin/core.js';
 
 const dem = (o = {}) => ({ id: 'a', ty: 'report', qui: 'HBC Choisy-le-Roi', obj: 'Report', codes: [], was: {}, env: '2026-12-07', st: 'attente', ...o });
 
@@ -38,11 +37,16 @@ test('demandes : match modifié dans Gesthand (report fixé, inversion, match di
 test('demandes : les terminées sont gardées jusqu\'à la fin de la saison', () => {
   const l = [dem({ id: '1' }), dem({ id: '2', st: 'refusee', fin: '2026-07-31' }), dem({ id: '3', st: 'saisie', fin: '2026-08-01' }), dem({ id: '4', st: 'acceptee', fin: '2026-01-01' })];
   assert.deepEqual(demGarder(l, '2026-12-14').map(d => d.id), ['1', '3', '4']);
+  assert.deepEqual(demGarder(l, '2027-07-31').map(d => d.id), ['1', '3', '4'], 'dernier jour de la saison');
+  assert.deepEqual(demGarder(l, '2027-08-01').map(d => d.id), ['1', '4'], 'nouvelle saison : seules restent celles en cours');
 });
-test('demandes : enregistrées dans settings.json seulement s\'il y en a', () => {
-  Object.assign(S, { IND: [], PRETS: [], RES: [], DEM: [], N2S: null, MAIR: null, COA: null });
-  assert.deepEqual(Object.keys(stOut(S)), ['indispos', 'prets', 'resolus']);
-  const o = stOut({ ...S, DEM: [dem()] });
-  assert.deepEqual(Object.keys(o), ['indispos', 'prets', 'resolus', 'demandes']);
-  assert.equal(o.demandes[0].qui, 'HBC Choisy-le-Roi'); assert.deepEqual(S.DEM, []);
+
+test('démarche passée directement de « À envoyer » à « Acceptée » : comptée dans le bilan', () => {
+  const d = changerStatut({ ty: 'juilliottes', st: 'envoyer', codes: [] }, 'acceptee', '2026-12-22');
+  assert.deepEqual([d.env, d.fin], ['2026-12-22', '2026-12-22']);
+  assert.equal(bilan(majArchive({}, { demandes: [d] }, '2026-12-22').saisons['2026-2027']).demandes[0].ok, 1);
+  // la date d'envoi déjà connue ne change pas ; un retour à « À envoyer » l'efface
+  assert.equal(changerStatut({ ty: 'report', st: 'attente', env: '2026-12-01' }, 'acceptee', '2026-12-22').env, '2026-12-01');
+  const r = changerStatut({ ty: 'report', st: 'refusee', env: '2026-12-01', rel: '2026-12-08', fin: '2026-12-10' }, 'envoyer', '2026-12-22');
+  assert.ok(!('env' in r) && !('rel' in r) && !('fin' in r));
 });

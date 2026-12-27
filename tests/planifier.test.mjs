@@ -1,7 +1,7 @@
 // Planification : créneaux décidés ou essayés, contrôle d'un horaire, date de report (assets/planning.js, assets/admin/report.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse } from '../assets/model.js';
+import { analyse, avecCreneaux } from '../assets/model.js';
 import { datesReport, possible, mailReport } from '../assets/admin/report.js';
 import { congeDe } from '../assets/admin/lundi.js';
 import { mk, away, undated, TODAY, t } from './helpers.mjs';
@@ -91,4 +91,13 @@ test('congés : vacances, pont, ou rien', () => {
   assert.equal(congeDe(['2027-02-06', '2027-02-07'], CONG).pont, false);
   assert.equal(congeDe(['2027-03-27', '2027-03-28'], CONG).pont, true);
   assert.equal(congeDe(['2027-03-06', '2027-03-07'], CONG), null);
+});
+
+test('site public : un créneau décidé un autre week-end range le match à sa vraie semaine', () => {
+  const m = undated(), UP = [m, away({ code: 'EXT', le: '', h: '' })], voir = le => avecCreneaux(UP, analyse(UP, [], TODAY, null, [{ code: m.code, le, h: '16:00' }]).sug, TODAY);
+  const [a, b] = voir('2027-04-24');
+  assert.deepEqual([a.wk, a.sug.d], ['2027-16', '2027-04-24']); assert.equal(b.sug, undefined, 'extérieur : jamais de créneau');
+  assert.equal(m.wk === '2027-16', false); assert.equal(m.sug, undefined, 'la liste de départ ne change pas');
+  // décidé, jamais saisi, date passée : plus rien d'annoncé, le match reste à sa semaine de Gesthand
+  const [p] = voir('2026-01-03'); assert.equal(p.sug, undefined); assert.equal(p.wk, m.wk);
 });

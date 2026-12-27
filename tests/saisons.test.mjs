@@ -1,7 +1,7 @@
 // Saisons : archive, bilan (assets/saisons.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { saisonDe, majArchive, bilan, demGarder } from '../assets/model.js';
+import { saisonDe, majArchive, bilan } from '../assets/model.js';
 
 const m = (code, le, extra = {}) => ({ code, le, h: '14:00', comp: 'championnat -11 ans masculins', rec: 'ASA MAISONS ALFORT HB', vis: 'X', salle: '', ...extra });
 
@@ -37,9 +37,4 @@ test('bilan : salles, créneaux, week-ends d\'indisponibilité et démarches', (
   assert.equal(B.weekends.length, 1);
   assert.equal(B.semaine.length, 1);
   assert.deepEqual(B.demandes, [{ ty: 'report', total: 2, ok: 1, non: 1, attente: 0 }]);
-});
-test('démarches terminées : gardées jusqu\'au 31 juillet', () => {
-  const d = [{ st: 'refusee', fin: '2026-09-01' }];
-  assert.equal(demGarder(d, '2027-07-31').length, 1);
-  assert.equal(demGarder(d, '2027-08-01').length, 0);
 });

@@ -1,13 +1,16 @@
 // Accueil « lundi matin », demande groupée des Juilliottes, vacances, indisponibilités qui reviennent (assets/admin/lundi.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { demandesGroupees, mailJuilliottes, mairieDue, alertesVacances, recurrentes, saisonADemander, mailRecurrentes, prochainWeekend } from '../assets/admin/lundi.js';
-import { CONGES, RECURRENTES, demEnCours, aRelancer } from '../assets/model.js';
+import { demandesGroupees, mailJuilliottes, mairieDue, alertesVacances, recurrentes, saisonADemander, mailRecurrentes, prochainWeekend, etatMairie, erreurDate } from '../assets/admin/lundi.js';
+import { demEnCours, aRelancer } from '../assets/model.js';
 import { mk, undated, away, t } from './helpers.mjs';
 
 const ENT = { equipes: [{ label: 'École de hand', cr: [{ j: 6, de: '09:00', a: '11:00', s: 'PDS' }] }, { label: 'Ailleurs', cr: [{ j: 6, de: '09:00', a: '11:00', s: 'DEL' }] }] };
 const indispos = [{ d: '2027-01-16', m: 'Badminton' }, { d: '2027-01-17', m: 'Badminton' }];
 const prets = [{ d: '2027-01-16', de: '13:00', a: '21:30' }];
+// listes d'exemple : celles de reglages.js changent chaque saison
+const CONGES = [{ du: '2027-02-06', au: '2027-02-21', m: "Vacances d'hiver" }, { du: '2027-03-29', au: '2027-03-29', m: 'Lundi de Pâques' }];
+const RECURRENTES = [{ nom: 'Forum des associations', quand: 'début septembre', re: /forum des asso/i }, { nom: 'Forum des seniors', quand: 'octobre', re: /forum des s[eé]niors/i }, { nom: 'Téléthon', quand: 'début décembre', re: /t[eé]l[eé]thon/i }, { nom: 'Fermeture de Noël', quand: 'fin décembre', re: /no[eë]l/i }];
 const base = { indispos, prets, ENT, demandes: [], today: '2026-12-22' };
 
 test('planning à la mairie : dû tant que rien n\'est parti depuis lundi', () => {
@@ -58,4 +61,23 @@ test('démarche à envoyer : en cours, jamais à relancer', () => {
   const d = { st: 'envoyer', ty: 'juilliottes' };
   assert.equal(demEnCours(d), true);
   assert.equal(aRelancer(d, '2027-01-01'), false);
+});
+
+test('sous-onglet Mairie : « à envoyer » toute la semaine tant que rien n\'est parti depuis lundi, comme l\'Accueil', () => {
+  const v = { le: '2026-12-15' }; // envoi de la semaine précédente
+  assert.equal(etatMairie(v, '2026-12-21', 0, 5), 'à envoyer');              // lundi
+  assert.equal(etatMairie(v, '2026-12-24', 0, 5), 'à envoyer');              // jeudi : disait « à jour »
+  assert.equal(etatMairie({ le: '2026-12-21' }, '2026-12-24', 0, 5), 'à jour');
+  assert.equal(etatMairie({ le: '2026-12-21' }, '2026-12-24', 2, 5), '2 changements');
+  assert.equal(etatMairie(null, '2026-12-24', 0, 5), 'jamais envoyé');
+  assert.equal(etatMairie(v, '2027-07-15', 0, 0), 'à jour');                 // plus aucun match à domicile
+});
+test('disponibilités : date ou heures incohérentes refusées, rien n\'est perdu sans le dire', () => {
+  const D = '2026-08-01', e = o => erreurDate({ de: '', a: '', ...o }, D);
+  assert.equal(e({ d: '2027-02-06' }), null);
+  assert.equal(e({ d: '2027-02-06', de: '13:00' }), null);
+  assert.equal(e({ d: '2027-02-06', de: '13:00', a: '18:00' }), null);
+  assert.match(e({ d: '2027-02-06', a: '13:00' })[0], /heure de début/);     // enregistrait la journée entière
+  assert.match(e({ d: '2027-02-06', de: '18:00', a: '13:00' })[0], /heure de fin/);
+  assert.match(e({ d: '2026-02-06' })[0], /saison passée/);                  // disait « Enregistré » sans rien garder
 });

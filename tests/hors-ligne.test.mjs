@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createQueue, ser } from '../assets/queue.js';
+import { DATA } from '../assets/admin/core.js';
+const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 const store = () => { const m = {}; return { m, getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; };
 const P = 'data/planning.json', S = 'data/settings.json';
@@ -49,7 +51,7 @@ test('hors ligne : stockage plein = erreur claire, rien n\'est perdu de ce qui �
   assert.throws(() => q.queue({ [S]: { a: 3 } }, 'y'), /stockage/);
   assert.equal(q.count(), 1);
 });
-test('hors ligne : copie complète = les quatre fichiers de données ont été lus', () => {
+test('hors ligne : copie complète = tous les fichiers demandés ont été lus', () => {
   const q = createQueue(store()); const D = ['a', 'b'];
   q.remember('a', '{}'); assert.equal(q.complete(D), false); q.remember('b', null); assert.equal(q.complete(D), true);
 });
@@ -66,4 +68,8 @@ test('admin : manifeste, icônes, service worker et bandeau présents', () => {
   const m = JSON.parse(readFileSync(new URL('../manifest-admin.webmanifest', import.meta.url), 'utf8'));
   assert.equal(m.start_url, 'admin.html');
   for (const i of m.icons) assert.ok(existsSync(new URL('../' + i.src, import.meta.url)), i.src);
+});
+
+test('hors ligne : chaque fichier de données a un nom lisible dans le message de conflit', () => {
+  const src = read('assets/admin/hors-ligne.js'); for (const f of DATA) assert.ok(src.includes(`'${f}': `), f);
 });

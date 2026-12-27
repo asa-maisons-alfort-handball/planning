@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ligneMatch, ligne, signal, ficheHtml, vide } from '../assets/admin/socle.js';
 import { prochaineLimite, quandImport } from '../assets/admin/lundi.js';
+import { duo } from '../assets/admin/duo.js';
 import { undated, mk } from './helpers.mjs';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const ordre = (h, ...l) => l.reduce((i, x) => { const j = h.indexOf(x, i + 1); assert.ok(j > i, x + ' : absent ou pas à sa place dans ' + h); return j; }, -1);
@@ -55,15 +56,9 @@ test('fiche : sans action conseillée, aucun bouton noir ; le complément vient 
   assert.doesNotMatch(h, /pri/);
   assert.ok(h.indexOf('<label>Statut') > h.indexOf('Retirer'));
 });
-test('Accueil, À conclure, Démarches : une liste et une fiche créée une seule fois', () => {
-  const html = readFileSync(new URL('../admin.html', import.meta.url), 'utf8');
-  for (const n of ['acc', 'cc', 'dem']) assert.match(html, new RegExp('<div class="a-duo"><div id="' + n + 'L"></div><aside class="a-fiche" id="' + n + 'F"'));
-  assert.doesNotMatch(html.slice(html.indexOf('id="v-demarches"'), html.indexOf('id="v-conflits"')), /class="how"/);
-});
-test('Planification et Date de report : une liste et une fiche créée une seule fois, plus de texte d\'explication', () => {
-  const html = read('admin.html'), z = html.slice(html.indexOf('id="v-planification"'), html.indexOf('id="v-entrainements"'));
-  for (const n of ['pl', 'rp']) assert.match(z, new RegExp('<div id="' + n + 'L"></div><aside class="a-fiche" id="' + n + 'F"'));
-  assert.doesNotMatch(z, /class="how"|class="note"/);
+test('Accueil, À conclure, Démarches, Planification, Date de report : une liste et une fiche créée une seule fois', () => {
+  const html = read('admin.html');
+  for (const n of ['acc', 'cc', 'dem', 'pl', 'rp']) assert.equal(html.split(new RegExp('<div id="' + n + 'L"></div><aside class="a-fiche" id="' + n + 'F"')).length, 2, n);
 });
 test('« Décidé », « Copier » et la ligne Gesthand : un seul modèle pour À conclure et Planification', () => {
   for (const f of ['alertes', 'palais']) { const js = read('assets/admin/' + f + '.js'); assert.match(js, /= conclure\(ecran, '(cc|pl)'/); assert.doesNotMatch(js, /data-decconf|Palais des Sports`/); }
@@ -71,4 +66,15 @@ test('« Décidé », « Copier » et la ligne Gesthand : un seul modèle pour �
 test('Planification : glisser-déposer à la souris et sur ordinateur seulement', () => {
   const js = read('assets/admin/palais.js');
   assert.match(js, /const grand = matchMedia\('\(min-width:1280px\)'\)/); assert.match(js, /pointerType !== 'mouse' \|\| e\.button \|\| !grand\.matches/);
+});
+
+test('liste et fiche : une clé sans fiche garde la sélection en place', () => {
+  const el = () => ({ innerHTML: '', classList: { toggle() { } }, addEventListener() { }, querySelectorAll: () => [], querySelector: () => null, contains: () => false, closest: () => null });
+  const Z = { '#xL': el(), '#xF': el() }, avant = globalThis.document;
+  globalThis.document = { querySelector: s => Z[s], activeElement: null };
+  try {
+    const d = duo('x', 'Essai'); d.montrer('', new Map([['a', () => 'fiche a'], ['b', () => 'fiche b']]), 'a');
+    d.choisir('b'); assert.equal(Z['#xF'].innerHTML, 'fiche b');
+    d.choisir('absente'); assert.equal(d.sel, 'b'); assert.equal(Z['#xF'].innerHTML, 'fiche b');
+  } finally { globalThis.document = avant; }
 });

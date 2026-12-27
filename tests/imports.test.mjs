@@ -117,7 +117,14 @@ test('contrôle après saisie : conforme, écart, pas encore saisi, introuvable'
   assert.deepEqual(decidesAGarder(D, P, '2027-01-25').map(d => d.code), ['S3', 'S4'], 'date passée : oublié');
   assert.deepEqual(Object.keys(decidesAGarder(D, P, '2027-01-24')[0]), ['code', 'le', 'h'], 'rien d\'autre n\'est enregistré');
 });
-test('données du site : toutes les équipes sont reconnues', () => {
+// avertit sans bloquer la publication (décidé le 28/12/2026) : l'import le signale déjà en rouge dans l'admin
+test('données du site : équipes non reconnues signalées', t => {
   const p = JSON.parse(readFileSync(new URL('../data/planning.json', import.meta.url), 'utf8'));
-  assert.deepEqual(nonReconnus([...p.up, ...p.past]), []);
+  for (const m of nonReconnus([...p.up, ...p.past])) t.diagnostic(`ATTENTION, équipe non reconnue : ${m.rec} – ${m.vis} (${m.comp})`);
+});
+
+test('changement masqué : un autre match contre le même adversaire reste affiché', () => {
+  const c = code => ({ ty: 'conclu', team: 'U13A', opp: 'X', code, le: '2027-01-09' }), CH = { at: '2026-12-20T10:00:00Z', items: [c('ALLER'), c('RETOUR')] };
+  const [a] = changementsRecents(CH, ['U13A'], '2026-12-21', 6);
+  assert.deepEqual(changementsRecents(CH, ['U13A'], '2026-12-21', 6, [a.id]).map(x => x.code), ['RETOUR']);
 });

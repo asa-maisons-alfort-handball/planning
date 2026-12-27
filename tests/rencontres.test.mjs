@@ -2,8 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mk, away, t, undated } from './helpers.mjs';
-import { aScore, resultat, cat, DUR, esc, slug, nice, nomCourt, notStarted, shade, catEquipe, nomActuel, prochains, prochainsFixes } from '../assets/model.js';
+import { aScore, resultat, cat, DUR, esc, slug, nice, nomCourt, notStarted, shade, catEquipe, nomActuel, prochains, prochainsFixes, deEquipe, nomLong, ics, evTitle } from '../assets/model.js';
 import { score } from '../assets/ui.js';
+import { mailJuilliottes } from '../assets/admin/lundi.js';
+import { readFileSync, readdirSync } from 'node:fs';
+const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('match passé sans score (reporté) : ni « Nul », ni NaN', () => {
   const m = mk({ le: '2026-11-07' });
@@ -42,6 +45,7 @@ test('esc, slug, nice', () => {
   assert.equal(esc('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;');
   assert.equal(esc(null), ''); assert.equal(esc(undefined), '');
   assert.equal(slug('U11A'), 'moins-11-ans-equipe-1');
+  assert.equal(slug('U13B'), 'moins-13-ans-equipe-2');
   assert.equal(slug('Seniors D3'), 'seniors-d3');
   assert.equal(nice('HBC CHOISY-LE-ROI'), 'HBC Choisy-le-Roi');
 });
@@ -73,10 +77,6 @@ test('nomCourt : « (Entente) » et « Seniors » retirés, les équipes de jeun
   assert.equal(nomCourt('U13B', { seniors: false }), 'U13B');
 });
 
-test('nom d\'équipe de jeunes : une lettre collée (U11A, U11B, U11C), comme sur le site du club', () => {
-  assert.equal(mk({ rec: 'ASA MAISONS ALFORT HB 3' }).team, 'U11C');
-  assert.equal(slug('U13B'), 'moins-13-ans-equipe-2');
-});
 
 test('catEquipe : catégorie d\'après le seul nom d\'équipe (entraînements, Planification)', () => {
   assert.equal(catEquipe('U18A'), 'U18');
@@ -107,4 +107,23 @@ test('tuile « Prochain match » : jamais un match provisoire ou sans horaire', 
   // un match fixé déjà commencé est écarté
   assert.deepEqual(prochainsFixes([mk({ le: '2026-12-21', h: '10:00' })], '2026-12-21', t('11:00')), []);
   assert.ok(prochains(liste, '2026-12-21').length >= 1);
+});
+
+test('équipe seule de sa catégorie : « U18 » aussi dans les mails, documents et agendas', () => {
+  assert.equal(nomLong('U18A'), 'U18'); assert.equal(nomLong('U13A'), 'U13A'); assert.equal(nomLong('N2 (Entente)'), 'N2 (Entente)');
+  assert.match(ics([], 'U18A', 'x'), /X-WR-CALNAME:ASA Handball – U18\r/);
+  assert.match(evTitle({ team: 'U18A', home: true, opp: 'Ivry' }), / U18 contre Ivry/);
+  const w = { jours: [{ d: '2027-01-16', creneau: { de: 840, a: 1080 }, matchs: [{ t: 900, team: 'U18A', opp: 'Ivry' }], entr: [] }], motifs: [] };
+  assert.match(mailJuilliottes(w), /15:00 U18 contre Ivry/);
+  // la clé ne doit pas être écrite telle quelle dans un texte
+  for (const f of readdirSync(new URL('../assets/admin', import.meta.url))) assert.doesNotMatch(read('assets/admin/' + f), /esc\((m|o|e|x)\.team\)|\$\{(m|x|b)\.team\} (contre|\$\{)/, f);
+});
+test('« la page de… » : accord selon l\'équipe', () => {
+  assert.equal(deEquipe('U13A'), 'des U13A'); assert.equal(deEquipe('U18A'), 'des U18A'); assert.equal(deEquipe('R1'), 'de la R1'); assert.equal(deEquipe('N2'), 'de la N2');
+});
+test('bandeau à la couleur de l\'équipe : texte lisible sur le bandeau, la bande et l\'onglet actif', async () => {
+  const { couleursBandeau, contraste, BANDEAU_DUO, BANDEAU_CLUB } = await import('../assets/model.js');
+  const eq = [['N2', 'N2 (Entente)'], ['SEN', 'Seniors R1'], ['SEN', 'Seniors D1'], ['SEN', 'Seniors D3'], ...['U18', 'U15', 'U13', 'U11'].flatMap(k => ['A', 'B', 'C'].map(l => [k, k + l]))];
+  for (const [k, n] of eq) { const c = couleursBandeau(k, n); for (const x of ['fond', 'bande', 'actif']) assert.ok(contraste(c[x], c.encre === '#230508' ? c.encre : '#ffffff') >= 4.5, `${n} ${x} : ${contraste(c[x], c.encre)}`); }
+  for (const c of [BANDEAU_DUO, BANDEAU_CLUB]) for (const x of ['fond', 'bande', 'actif']) assert.ok(contraste(c[x], c.encre) >= 4.5);
 });

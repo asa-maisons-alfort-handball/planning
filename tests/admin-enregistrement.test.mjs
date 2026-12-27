@@ -18,11 +18,12 @@ const simule = (refSha, changed) => {
 const F = { 'data/settings.json': { indispos: [] } };
 
 test('réglages : contenu complet de settings.json, changement pris en compte sans toucher à S', () => {
-  Object.assign(S, { IND: [{ d: '2027-01-01' }], PRETS: [], RES: [], N2S: null, MAIR: null, COA: null });
+  Object.assign(S, { IND: [{ d: '2027-01-01' }], PRETS: [], RES: [], N2S: null, MAIR: null, COA: null, DEM: [] });
   const o = stOut({ ...S, RES: [{ k: 'x' }] });
   assert.deepEqual(Object.keys(o), ['indispos', 'prets', 'resolus']);
   assert.deepEqual(o.resolus, [{ k: 'x' }]); assert.deepEqual(S.RES, []);
   assert.deepEqual(Object.keys(stOut({ ...S, N2S: { saison: 2027 }, COA: { le: 'x' } })), ['indispos', 'prets', 'resolus', 'n2Envoye', 'coachs']);
+  assert.deepEqual(stOut({ ...S, DEM: [{ qui: 'HBC Choisy-le-Roi' }] }).demandes, [{ qui: 'HBC Choisy-le-Roi' }], 'démarches écrites seulement s\'il y en a');
 });
 test('enregistrement : main inchangée depuis la lecture → commit, et la version suivie avance', async () => {
   head.sha = 'lu'; const c = simule('lu', []);

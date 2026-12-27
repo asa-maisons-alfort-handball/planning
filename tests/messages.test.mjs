@@ -1,16 +1,15 @@
 // Un message par coach, question avant de conclure (assets/admin/messages.js) et créneaux à lui soumettre (`choix`, assets/planning.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { analyse, enrich, SITE, add, monOf } from '../assets/model.js';
+import { raw } from './helpers.mjs';
 import { destinatairesCoachs, nouveautes, marquerEnvoye, texteCoach, masquees, questionCoach, lienWa, REGLAGES, dateLongue } from '../assets/admin/messages.js';
 
-const lire = f => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url)));
 const ENT = { equipes: [{ team: 'Seniors D3', coachs: ['Vincent R.'], cr: [] }, { team: 'N2 (Entente)', coachs: ['Florent F.', 'Romain D.'], cr: [] }, { team: 'U11C', coachs: ['Vincent R.'], cr: [] }, { team: null, label: 'Loisir', coachs: ['Olivier M.'], cr: [] }] };
 const J = '2026-12-22';
-// matchs tirés des vraies données : une équipe avec des matchs datés à venir
-const vrais = lire('planning.json').up.filter(m => m.code && m.le && m.le > '2027-01-10');
-const eq = enrich(vrais[0]).team, W = { up: vrais.filter(m => enrich(m).team === eq), past: [] };
+// matchs à venir : trois des U11A, un des U13A
+const exemples = [raw({ code: 'E1', le: '2027-01-16' }), raw({ code: 'E2', le: '2027-01-30' }), raw({ code: 'E3', le: '2027-02-06' }), raw({ code: 'E4', le: '2027-01-23', comp: 'championnat -13 ans masculins' })];
+const eq = enrich(exemples[0]).team, W = { up: exemples.filter(m => enrich(m).team === eq), past: [] };
 
 test('destinataires : un par coach, ses équipes réunies ; deux coachs d\'une équipe ensemble ; pas les créneaux sans équipe', () => {
   assert.deepEqual(destinatairesCoachs(ENT).map(c => [c.id, c.teams]), [['Vincent R.', ['Seniors D3', 'U11C']], ['Florent F. et Romain D.', ['N2 (Entente)']]]);
@@ -29,13 +28,13 @@ test('nouveautés : après « Marquer comme envoyé », seulement ce qui change 
   assert.deepEqual(nouveautes([eq], envois, bouge, null, J).items.map(x => [x.ty, x.code]), [['modif', W.up[0].code]]);
   assert.deepEqual(marquerEnvoye(envois, ['U11C'], W, J).eq[eq], envois.eq[eq], 'les autres équipes gardent leur état');
   // les matchs des autres équipes ne comptent pas, ni un changement sur un match déjà passé
-  const autre = vrais.find(m => enrich(m).team !== eq), tout = { up: [...W.up, autre], past: [autre] };
+  const autre = exemples.find(m => enrich(m).team !== eq), tout = { up: [...W.up, autre], past: [autre] };
   assert.ok(autre); assert.deepEqual(nouveautes([eq], envois, tout, null, J).items, []);
   assert.deepEqual(marquerEnvoye(null, [eq], tout, J), envois, 'état limité à l\'équipe');
   assert.deepEqual(nouveautes([eq], envois, bouge, null, '2027-12-31').items, []);
   // ancien format : un seul envoi pour tous
   assert.equal(nouveautes([eq], { le: J, up: Object.fromEntries(W.up.map(m => [m.code, [m.le, m.h]])), past: [] }, bouge, null, J).items.length, 1);
-  assert.doesNotMatch(JSON.stringify(marquerEnvoye(null, ['U11C', 'Seniors D3'], lire('planning.json'), J)), /Vincent/, 'aucun nom de personne enregistré');
+  assert.doesNotMatch(JSON.stringify(marquerEnvoye(null, ['U11A', 'Seniors D3'], tout, J)), /Vincent/, 'aucun nom de personne enregistré');
 });
 test('message : prénom, rubriques choisies, salle lisible, lien de chaque équipe', () => {
   const C = destinatairesCoachs(ENT)[0], N = { items: [{ ty: 'conclu', team: 'U11C', opp: 'Thiais HBC 2', home: true, txt: 'dim. 24/01 à 10:30 · PALAIS DES SPORTS' }, { ty: 'nouveau', team: 'Seniors D3', opp: 'Y', home: false, txt: 'z' }], results: [{ team: 'U11C', opp: 'Z', home: true, txt: '9 – 8' }] };
@@ -54,7 +53,7 @@ test('question au coach : deux créneaux, un seul, limite dépassée ; lien What
   assert.equal(lienWa('a & b\nc'), 'https://wa.me/?text=a%20%26%20b%0Ac');
 });
 test('créneaux à soumettre : la proposition d\'abord, un second réellement libre, créneaux décidés ailleurs respectés', () => {
-  const IND = lire('settings.json').indispos, wk = '2027-09', sat = add(monOf(wk), 5);
+  const IND = [{ d: '2027-02-28', m: 'Athlétisme' }], wk = '2027-09', sat = add(monOf(wk), 5);
   const mk = (code, team, k, dur) => ({ code, team, k, dur, wk, home: true, dated: false, pds: false, opp: 'X' });
   const a = mk('T1', 'U18A', 'U18', 120), b = mk('T2', 'U13B', 'U13', 75), R = analyse([a, b], IND.filter(i => i.d !== sat), J, null);
   for (const m of [a, b]) {
