@@ -29,7 +29,7 @@ test('entraînements : vue Par entraîneur entre Par salle et Vue globale, crén
   assert.equal(a.cr.length, 3); assert.equal(a.cr[2].groupes.length, 2); assert.equal(a.enchaine.length, 1);
   assert.equal(parCoach([c('U11C', 1, 600, 660), c('U13A', 1, 900, 960)])[0].enchaine.length, 0, 'plus d\'une heure d\'écart');
   const E = ENTR;
-  assert.match(phraseEntr(E, 'coach'), /Paul Z\. enchaîne deux groupes le lundi au Palais\./); assert.match(vuesEntr(E, 'coach'), /joue en R1/);
+  assert.match(phraseEntr(E, 'coach'), /Paul Z\. enchaîne deux groupes le lundi au Palais\./); assert.doesNotMatch(vuesEntr(E, 'coach'), /joue en|préfère/, 'pas de contrainte sur la page des entraînements');
 });
 
 test('entraînements de l\'admin : « Muscu », six jours à la suite, « Libre », note des créneaux selon disponibilité', () => {

@@ -1,7 +1,7 @@
 // Entraînements de l'admin (data/entrainements.json) en cinq vues : par équipe, par jour, par salle, par entraîneur, vue globale.
 // Pas de fiche. Étiquettes d'équipe toutes de la même largeur, étiquettes de salle aussi (style dans admin.css, classes « a-en- »).
 // Aucun accès à la page : les textes HTML sont testables. Le site public a ses propres vues (../entrainements-public.js).
-import { esc, maj, catEquipe, JOURS_L, hh, hm, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, CONTRAINTES } from '../model.js';
+import { esc, maj, catEquipe, JOURS_L, hh, hm, shade, sty, nomCourt, crPlat, crColonnes, crFenetre } from '../model.js';
 import { parCoach } from '../entrainements-vues.js';
 import { section, bloc, vide } from './socle.js';
 
@@ -55,13 +55,10 @@ const rangs = (ENT, plat) => {
   const rang = c => Math.min(...c.cr.flatMap(x => x.groupes.map(g => ENT.equipes.findIndex(e => e.label === g.label))));
   return parCoach(plat).sort((a, b) => !!b.enchaine.length - !!a.enchaine.length || rang(a) - rang(b)); // ceux qui enchaînent en tête
 };
-// Contraintes connues (reglages.js), affichées dans l'admin seulement
-const notes = l => [...new Set(CONTRAINTES.filter(k => l.cr.some(x => x.groupes.some(g => g.team === k.team)))
-  .map(k => k.type === 'eviter' ? 'joue en ' + nomCourt(k.avec, { seniors: false }) : 'préfère le ' + k.libelle))].join(' · ');
 function vueCoach(ENT, plat, sl) {
   const L = rangs(ENT, plat), js = JS6.filter(j => L.some(l => l.cr.some(x => x.j === j)));
   const tuiles = (x, jour) => x.groupes.map(g => `<span class="a-en-co" style="${styT(g)}" title="${esc(nomT(g) + ' · ' + h(x.t0) + '-' + h(x.t1) + ' · ' + sl[x.s])}"><span>${jour ? jourC(x.j) + ' ' : ''}<b>${esc(nomT(g))}</b> ${esc(h(x.t0))}${g.n ? '*' : ''}</span><small>${esc(salleC(sl[x.s]))}</small></span>`).join('');
-  const nom = l => { const n = notes(l); return `<b>${esc(l.nom)}</b>${n ? `<small>${esc(n)}</small>` : ''}`; };
+  const nom = l => `<b>${esc(l.nom)}</b>`;
   const tab = L.map(l => `<tr><th scope="row">${nom(l)}</th>${js.map(j => `<td>${l.cr.filter(x => x.j === j).map(x => tuiles(x)).join('')}</td>`).join('')}</tr>`).join('');
   const liste = L.map(l => `<div class="a-en-l a-en-lc"><div class="a-en-nom">${nom(l)}</div><div>${l.cr.map(x => tuiles(x, true)).join('')}</div></div>`).join('');
   return `<div class="a-bloc a-en-large"><table class="a-en-tb a-en-tc"><thead><tr><th scope="col"><span class="a-cache">Entraîneur</span></th>${js.map(j => `<th scope="col">${jourL(j)}</th>`).join('')}</tr></thead><tbody>${tab}</tbody></table></div>` + bloc(liste, 'a-en-etroit');

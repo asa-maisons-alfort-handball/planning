@@ -514,7 +514,6 @@ button.a-bv{cursor:pointer}
 .a-en-lc{grid-template-columns:minmax(0,1fr) minmax(0,190px);align-items:start;column-gap:12px}
 .a-en-lc>div:last-child{display:flex;flex-direction:column;gap:6px}
 .a-en-nom b,.a-en-tc th b{display:block;font-weight:500}
-.a-en-nom small,.a-en-tc th small{display:block;font-size:14px;font-weight:400;line-height:20px;color:var(--orange-t)}
 .a-en-co{box-sizing:border-box;display:block;width:100%;padding:4px 8px;border-radius:var(--coin);font-size:14px;line-height:19px;text-align:center}
 .a-en-co span,.a-en-co small{display:block}
 .a-en-co small{font-size:12px;line-height:16px}
