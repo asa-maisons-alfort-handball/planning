@@ -3,6 +3,7 @@
 import { PICTO } from './model.js';
 import { FORMATS } from './affiches.js';
 import { PINCEAU } from './affiches-maillot.js';
+import { DESSINS } from './dessins.js';
 
 const OSW = (p, g = 600) => `${g} ${p}px Oswald, sans-serif`, ROB = (p, g = 500) => `${g} ${p}px Roboto, sans-serif`;
 export const POLICES = [OSW(20, 500), OSW(20, 600), ROB(20, 400), ROB(20, 500), ROB(20, 700)];
@@ -36,7 +37,7 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
     g.restore();
   };
 
-  /* ---------- fond : les deux côtés du maillot, séparés par son coup de pinceau, et lignes du terrain (9 m en pointillés) ; ou photo voilée ---------- */
+  /* ---------- fond : les deux côtés du maillot, séparés par son coup de pinceau, et demi-terrain ; ou photo voilée ---------- */
   const hb = qr ? 212 : 150, yb = H - sur - hb;
   const maillot = q => {
     q.fillStyle = C.maillot[0]; q.fillRect(0, 0, L, H);
@@ -58,9 +59,15 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
     else { voiler(L, 0, [[0, .9], [.5, .78], [1, .3]]); voiler(0, H, [[0, .2], [.4, .1], [1, .7]]); }
   } else {
     maillot(g);
-    const cx = L + 40, cy = sur + 330;
-    g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.arc(cx, cy, 420, 0, 7); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 8; g.setLineDash([46, 34]); g.beginPath(); g.arc(cx, cy, 630, 0, 7); g.stroke(); g.setLineDash([]);
+    // demi-terrain du bandeau « Week-end » (assets/dessins.js), but à droite, coupé en bas par la bande blanche ; fondu vers le texte
+    const k = (yb - sur + 30) / 110, d = g.createLinearGradient(30, 0, 135, 0); for (const [p, o] of [[0, 0], [.45, .2], [1, .42]]) d.addColorStop(p, `rgba(255,255,255,${o})`);
+    g.save(); g.beginPath(); g.rect(0, 0, L, yb); g.clip(); g.translate(L - 40 - 135 * k, sur + 34 - 7 * k); g.scale(k, k); g.fillStyle = g.strokeStyle = d; g.lineWidth = .8; g.lineCap = g.lineJoin = 'round';
+    for (const [tag] of DESSINS.weekend.matchAll(/<path[^>]*>/g)) {
+      const p = new Path2D(tag.match(/ d="([^"]*)"/)[1]);
+      if (tag.includes('fill-opacity')) { g.save(); g.globalAlpha = .4; g.translate(118.5, 62); g.scale(1.0174, 1.0069); g.translate(-118.495, -62); g.fill(p); g.restore(); } // voile élargi jusqu'au trait, plus fin ici
+       else { g.setLineDash(tag.includes('dasharray') ? [7, 6] : []); g.stroke(p); }
+    }
+    g.restore();
   }
 
   /* ---------- pied : bande blanche, logo et QR code ---------- */
