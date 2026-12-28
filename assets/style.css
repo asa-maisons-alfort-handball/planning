@@ -491,6 +491,8 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  .outils:not(:has(.evmine)):not(.salle){display:none}
  .choix.salles{display:flex;flex-wrap:wrap}
  .choix.salles button{height:32px;padding:0 16px}/* même hauteur que « Mettre en évidence » : rien ne bouge d'un onglet à l'autre */
+ .choix.salles button{position:relative}
+ .choix.salles button::after{content:"";position:absolute;inset:-6px 0}/* zone à toucher de 44 px, sans changer le dessin */
  .jour1:not(.on){display:flex}
  .cartes{display:none}
  .semaine{display:block;overflow-x:auto;border-radius:var(--coin);background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
