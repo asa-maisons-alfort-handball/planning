@@ -78,3 +78,9 @@ test('liste et fiche : une clé sans fiche garde la sélection en place', () => 
     d.choisir('absente'); assert.equal(d.sel, 'b'); assert.equal(Z['#xF'].innerHTML, 'fiche b');
   } finally { globalThis.document = avant; }
 });
+
+test('rond : le texte reste dans la page, rien quand tout va bien', async () => {
+  const { rond } = await import('../assets/admin/socle.js');
+  assert.match(rond('verif', 'Coach à consulter'), /a-pt a-verif" title="Coach à consulter".*<span>Coach à consulter<\/span>/);
+  assert.equal(rond('', 'x'), '');
+});

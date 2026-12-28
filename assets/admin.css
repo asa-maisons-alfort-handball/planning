@@ -93,6 +93,14 @@ main :is(select,textarea,input:not([type=checkbox],[type=file])),.a-pan :is(sele
 .a-sig.a-fait{color:var(--vert)}
 .a-sig.a-info{color:var(--mut)}
 .a-sig.a-info::before,.a-lt .a-sig::before{display:none}
+/* rond à droite de la ligne : à surveiller, décidé, impossible */
+.a-sig.a-pt{position:relative;justify-self:end;margin:0}
+.a-sig.a-pt::before{display:none}
+.a-pt i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:currentColor}
+.a-pt i svg{color:#fff}
+.a-pt.a-verif i{background:var(--orange)}
+.a-pt>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.a-lm .a-sig.a-pt{grid-area:1/4/span 2/span 1;margin-left:5px}
 /* échéance repliée */
 .a-rp+.a-rp{border-top:1px solid var(--line)}
 .a-rp summary{display:flex;align-items:center;min-height:54px;padding:0 12px;list-style:none;cursor:pointer}
@@ -110,8 +118,15 @@ main :is(select,textarea,input:not([type=checkbox],[type=file])),.a-pan :is(sele
  .a-lm{grid-template:"eq qd pi ad si" auto/62px 170px 22px minmax(0,1fr) auto;column-gap:12px;min-height:54px;padding:0 12px}
  .a-lm .tm{width:62px;margin:0;padding:4px 0}
  .a-lm>:not(.tm){margin-left:0}
+ .a-lm .a-sig.a-pt{grid-area:si}
  .a-lt .a-sig{grid-column:2;text-align:right}
  .a-lt .a-sig~.a-fl{grid-column:3}
+}
+/* le texte à côté du rond : à partir de 1440 px, en dessous il couperait l'adversaire */
+@media (min-width:1440px){
+ .a-lm .a-sig.a-pt{justify-self:start;margin:0}
+ .a-pt i{width:20px;height:20px}
+ .a-lm .a-pt>span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
 }
 
 /* ---------- liste à gauche, fiche à droite ; sur téléphone, la fiche s'ouvre dans le panneau du bas ---------- */

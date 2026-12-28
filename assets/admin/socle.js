@@ -12,6 +12,9 @@ const COCHE = TR('M5 12.5l4.5 4.5L19 7.5', 18, 3), CHEVRON = TR('M9 5l7 7-7 7', 
 const NIV = ['verif', 'urgent', 'fait', 'info'];
 // Signal : rien quand tout va bien ; verif = orange, urgent = rouge, fait = vert, info = gris (texte seul, pour une échéance)
 export const signal = (niveau, texte) => !niveau || !texte ? '' : `<span class="a-sig a-${NIV.includes(niveau) ? niveau : 'info'}">${esc(texte)}</span>`;
+// Même signal sur une ligne de match à planifier : un rond à droite, suivi du texte à partir de 1440 px (lu seulement, en dessous)
+const ROND = { verif: 'M12 5v9M12 19v.2', fait: 'M5 12.5l4.5 4.5L19 7.5', urgent: 'M7 7l10 10M17 7L7 17' };
+export const rond = (niveau, texte) => !ROND[niveau] || !texte ? '' : `<span class="a-sig a-pt a-${niveau}" title="${esc(texte)}"><i aria-hidden="true">${TR(ROND[niveau], 14, 3.5)}</i><span>${esc(texte)}</span></span>`;
 const lieu = m => `<span class="a-pic ${m.home ? 'a-dom' : 'a-ext'}" role="img" aria-label="${m.home ? 'à domicile' : 'à l\'extérieur'}">${pictoSvg(m.home, 20)}</span>`;
 const equipe = m => chip(m.k, m.team, nomCourt(m.team, { seniors: false }));
 // Date et heure d'un match : celles de Gesthand, ou un créneau { le, h } proposé ou décidé ; sinon le week-end

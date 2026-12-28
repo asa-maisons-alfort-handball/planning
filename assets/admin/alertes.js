@@ -1,7 +1,7 @@
 import { esc, add, maj, nomCourt, nomLong, limiteSaisie, fd, fds, hm, DEM_TY, DEM_ST } from '../model.js';
 import { $, TODAY, S, saveSettings, pretOf, sansPret } from './core.js';
 import { demDe } from './demandes.js';
-import { ligneMatch, ligne, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
+import { ligneMatch, ligne, signal, rond, section, bloc, vide, repli, ficheHtml } from './socle.js';
 import { duo } from './duo.js';
 import { nb } from './changements.js';
 import { jourMois } from './messages.js';
@@ -14,9 +14,9 @@ const propose = m => creneauDe(S.AN.sug[m.code]);
 const creneau = m => decide(m) || ALT[m.code] || propose(m);
 function sigDe(m) {
   const s = S.AN.sug[m.code];
-  if (decide(m)) return signal('fait', 'Décidé');
-  if (!s) return signal('urgent', 'Aucun créneau libre');
-  return s.sv ? signal('verif', coach(m, s) ? 'Coach à consulter' : 'À vérifier') : '';
+  if (decide(m)) return rond('fait', 'Décidé');
+  if (!s) return rond('urgent', 'Aucun créneau libre');
+  return s.sv ? rond('verif', coach(m, s) ? 'Coach à consulter' : 'À vérifier') : '';
 }
 const { fiche } = conclure(ecran, 'cc', {
   vue: m => ({ an: S.AN, cr: creneau(m), prop: propose(m), alt: !decide(m) && ALT[m.code], dc: decide(m) }),

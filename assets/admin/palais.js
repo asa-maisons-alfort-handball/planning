@@ -1,6 +1,6 @@
 import { analyse, sty, nomCourt, catEquipe, limiteSaisie, CONTRAINTES, nice, PLAGES, shade, esc, add, monOf, wkOf, wkLabel, dow, fd, fdl, hm, maj, rangCreneau } from '../model.js';
 import { $, TODAY, S, app, atJ, mins, pretOf, couvre, saveSettings } from './core.js';
-import { ligneMatch, signal, section, bloc, vide, ficheHtml, btn } from './socle.js';
+import { ligneMatch, signal, rond, section, bloc, vide, ficheHtml, btn } from './socle.js';
 import { duo } from './duo.js';
 import { nb } from './changements.js';
 import { conclure, ligneGesthand, competition, decide, creneauDe, coach, copierLignes } from './conclure.js';
@@ -89,7 +89,7 @@ function vertical(sat, dim) {
   return `<div class="a-vert" style="--h:${f.span / 60}"><span></span>${jour(sat)}${jour(dim)}${axe(f)}${col(sat)}${col(dim)}</div>`;
 }
 // Ce que la vue verticale ne montre pas : indisponibilités à certaines heures, Juilliottes, matchs en semaine
-const lm = m => ligneMatch(m, { attr: `data-k="${esc(m.code)}"`, sig: AE.clash.has(m.code) ? signal('urgent', 'Chevauchement') : atJ(m) && !couvre(m) ? signal('urgent', 'Créneau non prêté') : '' });
+const lm = m => ligneMatch(m, { attr: `data-k="${esc(m.code)}"`, sig: AE.clash.has(m.code) ? rond('urgent', 'Chevauchement') : atJ(m) && !couvre(m) ? rond('urgent', 'Créneau non prêté') : '' });
 const info = t => `<p class="a-note">${esc(t)}</p>`;
 function ailleurs(sem, sat, dim) {
   const ind = [sat, dim].flatMap(d => indPart(d).map(x => info(`${maj(fd(d))} : Palais indisponible ${x.a ? 'de ' + h_(x.de) + ' à ' + h_(x.a) : 'dès ' + h_(x.de)} (${x.m})`))).join('');
@@ -109,9 +109,9 @@ const fixe = m => ficheHtml({ m, etat: signal('info', m.ext ? 'Match programmé 
   boutons: m.ext ? [] : [{ t: 'Trouver une date', attr: `data-rep="${esc(m.code)}"` }], principal: false });
 function sigDe(m) {
   const s = AE.sug[m.code];
-  if (!s) return signal('urgent', 'Aucun créneau libre');
-  if (impossible(s)) return signal('urgent', s.essai ? 'À l\'essai, impossible' : 'Plus possible');
-  return s.essai ? signal('info', 'à l\'essai') : s.pin ? signal('fait', 'Décidé') : s.sv ? signal('verif', coach(m, s) ? 'Coach à consulter' : 'À vérifier') : '';
+  if (!s) return rond('urgent', 'Aucun créneau libre');
+  if (impossible(s)) return rond('urgent', s.essai ? 'À l\'essai, impossible' : 'Plus possible');
+  return s.essai ? signal('info', 'à l\'essai') : s.pin ? rond('fait', 'Décidé') : s.sv ? rond('verif', coach(m, s) ? 'Coach à consulter' : 'À vérifier') : '';
 }
 
 /* ---------- affichage ---------- */
