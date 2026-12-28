@@ -43,32 +43,32 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
   // côté droit (noir ou bleu), de 215 à 1565 dans le tracé : le coup de pinceau seul, sans l'encolure ni le bas du maillot
   const droite = new Path2D(), kp = H / 1350; droite.addPath(new Path2D(PINCEAU), new DOMMatrix([kp * .76, 0, 0, kp, L * AXE, -215 * kp]));
   const maillot = q => { q.fillStyle = C.maillot[0]; q.fillRect(0, 0, L, H); q.fillStyle = C.maillot[1]; q.fill(droite); };
+  // calque de la taille de l'affiche, et dégradé de transparence appliqué à ce qui y est dessiné
+  const calque = () => { const v = document.createElement('canvas'), q = v.getContext('2d'); v.width = cv.width; v.height = cv.height; q.setTransform(u, 0, 0, u, 0, 0); return [v, q]; };
+  const fondre = (q, x1, y1, x2, y2, arrets) => { const d = q.createLinearGradient(x1, y1, x2, y2); for (const [p, o] of arrets) d.addColorStop(p, `rgba(0,0,0,${o})`); q.globalCompositeOperation = 'destination-in'; q.fillStyle = d; q.fillRect(0, 0, L, H); q.globalCompositeOperation = 'source-over'; };
   if (photo) {
     const k = Math.max(L / photo.width, H / photo.height) * cadre.z, w = photo.width * k, h = photo.height * k;
     g.drawImage(photo, (L - w) * cadre.x, (H - h) * cadre.y, w, h);
     // voile aux couleurs du maillot : le texte reste lisible, la photo ressort surtout en haut à droite
-    const v = document.createElement('canvas'), q = v.getContext('2d'); v.width = cv.width; v.height = cv.height; q.setTransform(u, 0, 0, u, 0, 0);
-    const voiler = (x, y2, arrets) => {
-      q.globalCompositeOperation = 'source-over'; maillot(q); q.globalCompositeOperation = 'destination-in';
-      const d = q.createLinearGradient(0, 0, x, y2); for (const [p, o] of arrets) d.addColorStop(p, `rgba(0,0,0,${o})`); q.fillStyle = d; q.fillRect(0, 0, L, H);
-      g.drawImage(v, 0, 0, L, H);
-    };
+    const [v, q] = calque(), voiler = (x, y2, arrets) => { maillot(q); fondre(q, 0, 0, x, y2, arrets); g.drawImage(v, 0, 0, L, H); };
     if (C.modele === 'match') { voiler(L, 0, [[0, .92], [.45, .8], [1, .08]]); voiler(0, H, [[0, .35], [.2, 0], [.42, 0], [.6, .86], [1, .92]]); }
     else { voiler(L, 0, [[0, .9], [.5, .78], [1, .3]]); voiler(0, H, [[0, .2], [.4, .1], [1, .7]]); }
   } else {
     maillot(g);
     // demi-terrain du bandeau « Week-end » (assets/dessins.js), but à droite, coupé en bas par la bande blanche.
     // Zone et lignes sur le côté droit du maillot seulement ; la ligne de touche du haut continue sur le rouge, en s'effaçant, et sert de cadre
-    const k = (yb - sur + 30) / 110, d = g.createLinearGradient(30, 0, 135, 0); for (const [p, o] of [[0, 0], [.45, .14], [1, .28]]) d.addColorStop(p, `rgba(255,255,255,${o})`);
-    g.save(); g.beginPath(); g.rect(0, 0, L, yb); g.clip(); g.translate(L - 40 - 135 * k, sur + 34 - 7 * k); g.scale(k, k); g.fillStyle = g.strokeStyle = d; g.lineWidth = .8; g.lineCap = g.lineJoin = 'round';
+    // Tracé à part en blanc plein, puis rendu transparent d'un bloc : les croisements des lignes gardent la même teinte
+    const [v, q] = calque(), k = (yb - sur + 30) / 110;
+    q.beginPath(); q.rect(0, 0, L, yb); q.clip(); q.fillStyle = q.strokeStyle = BLANC; q.lineWidth = .8; q.lineCap = q.lineJoin = 'round';
     for (const [tag] of DESSINS.weekend.matchAll(/<path[^>]*>/g)) {
-      const p = new Path2D(tag.match(/ d="([^"]*)"/)[1]), contour = tag.includes('L0.00');
-      g.save(); if (!contour) { const m = g.getTransform(); g.setTransform(u, 0, 0, u, 0, 0); g.clip(droite); g.setTransform(m); }
-      if (tag.includes('fill-opacity')) { g.globalAlpha = .4; g.translate(118.5, 62); g.scale(1.0174, 1.0069); g.translate(-118.495, -62); g.fill(p); } // voile élargi jusqu'au trait, plus fin ici
-       else { g.setLineDash(tag.includes('dasharray') ? [7, 6] : []); g.stroke(p); }
-      g.restore();
+      const p = new Path2D(tag.match(/ d="([^"]*)"/)[1]);
+      q.save(); if (!tag.includes('L0.00')) q.clip(droite); // L0.00 : le contour, avec la ligne de touche
+      q.translate(L - 40 - 135 * k, sur + 34 - 7 * k); q.scale(k, k);
+      if (tag.includes('fill-opacity')) { q.globalAlpha = .4; q.translate(118.5, 62); q.scale(1.0174, 1.0069); q.translate(-118.495, -62); q.fill(p); } // voile élargi jusqu'au trait, plus fin ici
+      else { q.setLineDash(tag.includes('dasharray') ? [7, 6] : []); q.stroke(p); }
+      q.restore();
     }
-    g.restore();
+    const x = n => L - 40 - (135 - n) * k; fondre(q, x(30), 0, x(135), 0, [[0, 0], [.45, .11], [1, .22]]); g.drawImage(v, 0, 0, L, H);
   }
 
   /* ---------- pied : bande blanche, logo et QR code ---------- */
