@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { raw } from './helpers.mjs';
 import { readFileSync } from 'node:fs';
-import { diff, waText, changementsRecents, cumulerChangements, majLimites, limiteSaisie, disparus, equipesVidees, nonReconnus, resumeImport, commitsDeImport, controleSaisie, decidesAGarder } from '../assets/model.js';
+import { diff, waText, changementsRecents, cumulerChangements, majLimites, limiteSaisie, disparus, equipesVidees, nonReconnus, resumeImport, commitsDeImport, controleSaisie, decidesAGarder, recodes, recoder } from '../assets/model.js';
 
 const old = (o = {}) => raw({ code: 'A1', ...o });
 
@@ -127,4 +127,16 @@ test('changement masqué : un autre match contre le même adversaire reste affic
   const c = code => ({ ty: 'conclu', team: 'U13A', opp: 'X', code, le: '2027-01-09' }), CH = { at: '2026-12-20T10:00:00Z', items: [c('ALLER'), c('RETOUR')] };
   const [a] = changementsRecents(CH, ['U13A'], '2026-12-21', 6);
   assert.deepEqual(changementsRecents(CH, ['U13A'], '2026-12-21', 6, [a.id]).map(x => x.code), ['RETOUR']);
+});
+test('match recréé sous un nouveau code : reconnu comme le même, date fixée et non disparu', () => {
+  const d3 = { comp: '+16 ans masculins departemental 3', poule: 'POULE B', j: '12', rec: 'CS VALENTON 3', vis: 'ASA MAISONS ALFORT HB 2' };
+  const avant = pl([raw({ ...d3, code: 'VIEUX', le: '', h: '' })]), apres = pl([raw({ ...d3, code: 'NEUF', le: '2027-02-07' })]);
+  const c = recodes(avant, apres), v = recoder(avant, c);
+  assert.deepEqual(c.map(x => [x.de, x.vers]), [['VIEUX', 'NEUF']]);
+  assert.equal(disparus(v, apres, '2026-12-28').perdus.length, 0);
+  assert.deepEqual(diff(v.up, apres.up, [], []).items.map(x => x.ty), ['conclu']);
+  assert.deepEqual(recoder({ d: [{ codes: ['VIEUX'], was: { VIEUX: 'x' } }], l: { VIEUX: '2027-01-01' }, r: 'ty|VIEUX|2027-02-07|840', o: 'VIEUXX' }, c),
+    { d: [{ codes: ['NEUF'], was: { NEUF: 'x' } }], l: { NEUF: '2027-01-01' }, r: 'ty|NEUF|2027-02-07|840', o: 'VIEUXX' });
+  assert.deepEqual(recodes(avant, pl([raw({ ...d3, j: '13', code: 'NEUF' })])), [], 'autre journée : pas le même match');
+  assert.deepEqual(recodes(avant, pl([raw({ ...d3, code: 'A' }), raw({ ...d3, code: 'B' })])), [], 'deux candidats : on ne devine pas');
 });

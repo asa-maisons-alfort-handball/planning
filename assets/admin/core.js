@@ -89,7 +89,7 @@ export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.R
 export function avecBilan(v = S) {
   // hors ligne sans copie de l'archive sur cet appareil : ne rien écrire (on effacerait les saisons précédentes) ; le prochain enregistrement en ligne la complétera
   if (!Q.has('data/bilans.json')) return { BIL: S.BIL, fichiers: {} };
-  const BIL = majArchive(S.BIL, { past: v.ST.past, indispos: v.IND, prets: v.PRETS, demandes: v.DEM }, TODAY);
+  const BIL = majArchive(v.BIL, { past: v.ST.past, indispos: v.IND, prets: v.PRETS, demandes: v.DEM }, TODAY);
   return { BIL, fichiers: ser(BIL) === ser(S.BIL) ? {} : { 'data/bilans.json': BIL } };
 }
 // Enregistre un changement des réglages (ex. { RES: [...] }) : l'état S n'est modifié qu'une fois l'enregistrement accepté (GitHub ou file d'attente)

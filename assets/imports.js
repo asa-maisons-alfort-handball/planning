@@ -3,6 +3,33 @@ import { enrich, aScore, us, sortTeams } from './rencontres.js';
 import { nomCourt, nomLong } from './texte.js';
 // Imports Gesthand : différences entre deux imports, message WhatsApp, salles reprises des anciennes listes
 
+/* ---------- Match recréé par Gesthand sous un nouveau code ---------- */
+// Même match = même compétition, poule, journée, club qui reçoit et visiteur. Reconnu seulement s'il n'y a qu'un candidat de chaque côté :
+// l'ancien code absent du nouvel import, le nouveau absent du planning en ligne. Sinon le match reste compté comme disparu.
+// Rend [{ de, vers, m }] (m : le match sous son nouveau code).
+export function recodes(avant, apres) {
+  const id = m => [m.comp, m.poule, m.j, m.rec, m.vis].every(x => cle(x)) ? [m.comp, m.poule, m.j, m.rec, m.vis].map(cle).join('|') : '';
+  const seuls = (l, autre) => {
+    const la = new Set([...autre.up, ...autre.past].map(m => m.code)), par = new Map();
+    for (const m of [...l.up, ...l.past]) if (m.code && !la.has(m.code) && id(m)) par.set(id(m), (par.get(id(m)) || new Map()).set(m.code, m));
+    return par;
+  };
+  const vieux = seuls(avant, apres), neufs = seuls(apres, avant), out = [];
+  for (const [k, l] of neufs) {
+    const o = vieux.get(k);
+    if (l.size === 1 && o && o.size === 1) out.push({ de: [...o.keys()][0], vers: [...l.keys()][0], m: [...l.values()][0] });
+  }
+  return out;
+}
+// Reporte les nouveaux codes partout où l'ancien est gardé (planning, réglages, journal, changements) : valeurs, listes et clés
+export function recoder(donnees, paires) {
+  if (!paires.length) return donnees;
+  const M = new Map(paires.map(p => [p.de, p.vers])), neuf = s => s.split('|').map(x => M.get(x) || x).join('|');
+  const passe = v => typeof v === 'string' ? neuf(v) : Array.isArray(v) ? v.map(passe)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [neuf(k), passe(x)])) : v;
+  return passe(donnees);
+}
+
 /* ---------- Différences entre deux imports ---------- */
 export function diff(oldUp, newUp, oldPast, newPast) {
   const O = new Map(oldUp.map(m => [m.code, m])), items = [];

@@ -1,4 +1,4 @@
-import { keepPlaces, majLimites, enrich, esc, hm, mn, pad, diff, cleanCode, cumulerChangements, disparus, equipesVidees, nonReconnus, resumeImport, evenements, ajouterJournal, controleSaisie, decidesAGarder, fd, nomCourt } from '../model.js';
+import { keepPlaces, majLimites, enrich, esc, hm, mn, pad, diff, cleanCode, cumulerChangements, disparus, equipesVidees, nonReconnus, resumeImport, evenements, ajouterJournal, controleSaisie, decidesAGarder, recodes, recoder, fd, nomCourt } from '../model.js';
 import { JOURS_CHANGEMENTS, DISPARUS_MAX } from '../reglages.js';
 import { chip, ICO } from '../ui.js';
 import { changements, perdusEn, rangees, phrases, etat, nb } from './changements.js';
@@ -72,13 +72,17 @@ async function onFiles(files) {
 // Ce que donnerait la publication des fichiers déposés, avec les contrôles
 function preparer() {
   if (!F.up && !F.past && !F.ag) return null;
-  const lim = F.ag ? majLimites(S.LIM, F.ag, F.up || S.ST.up) : null, noms = Object.values(F.noms);
+  const noms = Object.values(F.noms);
+  // matchs recréés sous un nouveau code : le planning en ligne est lu avec les nouveaux codes, comme les réglages à enregistrer
+  const codes = F.up || F.past ? recodes(S.ST, { up: F.up || S.ST.up, past: F.past || S.ST.past }) : [];
+  const vieux = recoder(S.ST, codes);
+  const lim = F.ag ? majLimites(recoder(S.LIM, codes), F.ag, F.up || vieux.up) : null;
   // Le fichier des dates limites seul n'est pas un import : ni historique, ni changements, ni message pour les coachs
   if (!F.up && !F.past) return { lim, noms, perdus: [] };
-  const at = new Date().toISOString(), d = diff(S.ST.up, F.up || S.ST.up, S.ST.past, F.past), items = F.up ? d.items : [];
-  const planning = { up: F.up || S.ST.up, past: keepPlaces(S.ST.up, S.ST.past, F.past || S.ST.past), importedAt: at };
-  const { perdus, joues } = disparus(S.ST, planning, TODAY, !F.past);
-  return { lim, noms, planning, perdus, joues, inconnus: nonReconnus([...(F.up || []), ...(F.past || [])]), changes: { at, items, results: d.results, cumul: cumulerChangements(S.CH, items, at, JOURS_CHANGEMENTS) } };
+  const at = new Date().toISOString(), d = diff(vieux.up, F.up || vieux.up, vieux.past, F.past), items = F.up ? d.items : [];
+  const planning = { up: F.up || vieux.up, past: keepPlaces(vieux.up, vieux.past, F.past || vieux.past), importedAt: at };
+  const { perdus, joues } = disparus(vieux, planning, TODAY, !F.past);
+  return { lim, noms, planning, codes, vieux, perdus, joues, inconnus: nonReconnus([...(F.up || []), ...(F.past || [])]), changes: { at, items, results: d.results, cumul: cumulerChangements(recoder(S.CH, codes), items, at, JOURS_CHANGEMENTS) } };
 }
 const rang = (nom, val, cl = '') => `<li${cl ? ` class="${cl}"` : ''}><span>${nom}</span><span>${val}</span></li>`;
 const ecart = (n, avant) => n === avant ? '' : `<small>${Math.abs(n - avant)} ${n > avant ? 'de plus' : 'de moins'} qu'en ligne</small>`;
@@ -117,6 +121,7 @@ function etape3() {
     l += rang(x > 1 ? 'Matchs disparus' : 'Match disparu', (x ? '' : ICO.ok) + x, x ? 'a-verif' : 'a-ok');
     l += rang(u > 1 ? 'Équipes non reconnues' : 'Équipe non reconnue', (u ? '' : ICO.ok) + u, u ? 'a-urgent' : 'a-ok');
     const j = P.joues.length;
+    if (P.codes.length) avis += `<p class="a-orange">${nb(P.codes.length, 'match recréé', 'matchs recréés')} dans Gesthand sous un nouveau code (même compétition, journée et équipes) : ${P.codes.map(c => { const m = enrich(c.m); return esc(`${nomCourt(m.team, { seniors: false })} ${m.home ? 'contre' : 'à'} ${m.opp}, ${c.de} → ${c.vers}`); }).join(' ; ')}. ${P.codes.length > 1 ? 'Ils ne sont pas comptés comme disparus.' : 'Il n\'est pas compté comme disparu.'}</p>`;
     if (j) avis += `<p class="a-orange">${nb(j, 'match joué', 'matchs joués')} ne ${j > 1 ? 'sont' : 'est'} plus dans « Rencontres à venir ». Dépose aussi « Rencontres passées », sinon ${j > 1 ? 'ils manqueront' : 'il manquera'} sur le site.</p>`;
     if (u) avis += `<p class="a-rge">${P.inconnus.map(m => esc(`${m.rec} – ${m.vis} (${m.comp})`)).join(' ; ')} : ces matchs seront mal classés sur le site.</p>`;
   } else avis = '<p>Les matchs ne changent pas.</p>';
@@ -146,7 +151,7 @@ export function importer() {
   // ce qui change, sous les deux premières étapes
   let h = '';
   if (P && P.planning) {
-    const { items, results } = P.changes, l = rangees(changements(items, results, S.ST.up).concat(arret ? [] : perdusEn(P.perdus)));
+    const { items, results } = P.changes, l = rangees(changements(items, results, P.vieux.up).concat(arret ? [] : perdusEn(P.perdus)));
     if (l || !arret) h = section(arret ? 'Ce qui changerait' : 'Ce qui va changer', l ? bloc(l) : rien('Aucune date, aucun résultat ne change.'));
   }
   $('#prev').innerHTML = h;
@@ -157,7 +162,7 @@ export function importer() {
 /* ---------- contrôle après saisie : créneaux décidés dans « À conclure », comparés à Gesthand ---------- */
 function controle() {
   const neuf = !!P && !!P.planning && !arrete(); // import arrêté : on compare au planning en ligne
-  const L = controleSaisie(S.DEC, neuf ? P.planning : S.ST), ko = L.filter(d => d.st === 'ecart' || d.st === 'absent').length;
+  const L = controleSaisie(neuf ? recoder(S.DEC, P.codes) : S.DEC, neuf ? P.planning : S.ST), ko = L.filter(d => d.st === 'ecart' || d.st === 'absent').length;
   pastille('importer', ko);
   const etatDe = d => d.st === 'conforme' ? signal('fait', 'conforme') : d.st === 'attente' ? signal('info', 'pas encore saisi dans Gesthand')
     : d.st === 'absent' ? signal('urgent', 'match introuvable dans l\'export') : signal('verif', 'Gesthand : ' + etat(d.m));
@@ -177,13 +182,15 @@ async function publish() {
     return;
   }
   try {
-    const { items, results, at } = X.changes, dec = decidesAGarder(S.DEC, S.ST, TODAY);
+    // codes reportés dans les réglages (créneaux décidés, démarches, dates limites, envois aux coachs, conflits résolus) et le journal
+    const R = recoder({ DEC: S.DEC, DEM: S.DEM, LIM: S.LIM, COA: S.COA, RES: S.RES, JRN: S.JRN, BIL: S.BIL }, X.codes);
+    const { items, results, at } = X.changes, dec = decidesAGarder(R.DEC, X.vieux, TODAY);
     const entry = { at, source: 'fichiers', up: X.planning.up.length, past: X.planning.past.length, changes: items.length, results: results.length, resume: resumeImport(items, results), ...(X.perdus.length ? { disparus: X.perdus.length } : {}) };
     const hist = [entry, ...S.HIST].slice(0, 100);
-    const v = { ...S, ST: X.planning, LIM: X.lim || S.LIM, DEC: dec }, a = avecBilan(v);
-    const jrn = S.JRN && ajouterJournal(S.JRN, evenements(S.ST, X.planning, at), S.ST.importedAt);
-    const r = await commit({ ...a.fichiers, ...(X.lim || dec.length !== S.DEC.length ? { 'data/settings.json': stOut(v) } : {}), 'data/planning.json': X.planning, 'data/changes.json': X.changes, 'data/imports.json': { imports: hist }, ...(jrn ? { 'data/journal.json': jrn } : {}) }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + X.noms.join(', ') + (X.perdus.length > DISPARUS_MAX ? '\nConfirmé malgré ' + X.perdus.length + ' matchs disparus' : ''));
-    S.ST = X.planning; S.CH = X.changes; S.HIST = hist; S.BIL = a.BIL; S.LIM = v.LIM; S.DEC = dec; S.JRN = jrn; F = vide(); voir = false; occupe = false;
+    const v = { ...S, ...R, ST: X.planning, LIM: X.lim || R.LIM, DEC: dec }, a = avecBilan(v);
+    const jrn = R.JRN && ajouterJournal(R.JRN, evenements(X.vieux, X.planning, at), S.ST.importedAt);
+    const r = await commit({ ...a.fichiers, ...(X.lim || X.codes.length || dec.length !== S.DEC.length ? { 'data/settings.json': stOut(v) } : {}), 'data/planning.json': X.planning, 'data/changes.json': X.changes, 'data/imports.json': { imports: hist }, ...(jrn ? { 'data/journal.json': jrn } : {}) }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + X.noms.join(', ') + (X.perdus.length > DISPARUS_MAX ? '\nConfirmé malgré ' + X.perdus.length + ' matchs disparus' : ''));
+    S.ST = X.planning; S.CH = X.changes; S.HIST = hist; S.BIL = a.BIL; S.LIM = v.LIM; S.DEC = dec; S.DEM = v.DEM; S.COA = v.COA; S.RES = v.RES; S.JRN = jrn; F = vide(); voir = false; occupe = false;
     FAIT = (r === 'queued' ? '<p class="a-orange"><b>Enregistré sur cet appareil.</b> Pas de connexion avec GitHub : le site public n\'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue.</p>'
       : '<p class="a-bien"><b>Publié.</b> Le site et les agendas seront à jour d\'ici une à deux minutes.</p>') + '<p>Les messages pour les coachs sont prêts.</p><div class="a-bts"><a class="btn pri" href="#communication">Voir le message</a></div>';
     app.render();
