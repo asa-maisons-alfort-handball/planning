@@ -54,9 +54,8 @@ export function indispos() {
   dates.sort((a, b) => a.d.localeCompare(b.d) || (a.t === 'pds' ? -1 : 1));
   const lDates = dates.map(i => { const k = 'i:' + i.t + '|' + i.d; F.set(k, () => ficheDate(i)); return ligne({ texte: fd(i.d), fort: true, detail: SALLES[i.t], sig: signal(...etatDe(i)), attr: `data-k="${esc(k)}"` }); }).join('');
   const lRec = R.lignes.map(x => { const k = 'r:' + x.nom; F.set(k, () => ficheRec(R, x)); return ligne({ texte: x.nom, sig: signal(x.notee ? 'fait' : 'info', x.notee ? 'Notée' : 'À demander'), attr: `data-k="${esc(k)}"` }); }).join('');
-  const html = section('Dates notées', lDates ? bloc(lDates) : vide('Aucune date à venir.'))
-    + section('Saison ' + R.saison + (reste ? ', à demander à la mairie' : ', tout est noté'), bloc(lRec), reste ? btn(copier(R, 'Copier le mail')) : '')
-    + '<p class="a-plus"><button class="btn" type="button" id="dpNouv">+ Ajouter une date</button></p>';
+  const html = section('Dates notées', (lDates ? bloc(lDates) : vide('Aucune date à venir.')) + '<p class="a-plus"><button class="btn" type="button" id="dpNouv">+ Ajouter une date</button></p>')
+    + section('Saison ' + R.saison + (reste ? ', à demander à la mairie' : ', tout est noté'), bloc(lRec), reste ? btn(copier(R, 'Copier le mail')) : '');
   ecran.montrer(html, F, F.keys().next().value);
   coachs(dates.length);
 }
