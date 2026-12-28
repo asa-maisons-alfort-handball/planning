@@ -140,6 +140,7 @@ main :is(select,textarea,input:not([type=checkbox],[type=file])),.a-pan :is(sele
 .a-bts .btn{text-align:center}
 .a-bts .pri,.a-bts .btn:only-child{grid-column:1/-1}
 .a-paire .pri{grid-column:auto} /* valider et annuler : même largeur */
+@media (max-width:699px){.a-bts{grid-template-columns:minmax(0,1fr)}} /* téléphone : tous les boutons d'une fiche en pleine largeur */
 .a-pied{margin-top:16px;font-size:15px;line-height:22px;color:var(--mut)}
 .a-pied p{margin:0}
 @media (min-width:1280px){
