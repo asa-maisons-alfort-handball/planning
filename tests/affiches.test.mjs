@@ -13,11 +13,11 @@ test('affiche d\'un match : jamais un match sans horaire ni déjà commencé', (
   assert.deepEqual(choixDe('match', DON).map(x => x.v), [a.code]);
   assert.equal(contenu('match', b.code, DON), null);
 });
-test('affiche d\'un match : date, horaire, couleurs du lieu, salle et lien du QR code', () => {
+test('affiche d\'un match : date, horaire, club qui reçoit en premier, salle et lien du QR code', () => {
   const m = mk({ ...N2, le: '2027-02-06', h: '19:00' }), e = away({ salle: 'MUNICIPAL' }), DON = { up: [m, e], past: [], TODAY, now: 0 }, C = contenu('match', m.code, DON);
   assert.equal(C.sur, 'Nationale 2'); assert.deepEqual(C.titre, ['Samedi', '6 février']); assert.equal(C.heure, '19:00'); assert.equal(C.nous, 'Entente Maisons-Alfort Saint-Maur');
-  assert.equal(C.adv, 'contre US Autre HB'); assert.equal(C.lieu[0], 'Palais des Sports'); assert.equal(C.qr, SITE + '#match=' + m.code);
-  const X = contenu('match', e.code, DON); assert.equal(X.adv, 'à US Autre HB'); assert.equal(X.lieu[0], 'Gymnase municipal'); assert.equal(X.nous, 'Maisons-Alfort'); assert.equal(X.sur, 'U11A · Départementale 1');
+  assert.deepEqual([C.recoit, C.visite, C.lieuMot], [C.nous, 'US Autre HB', 'À domicile']); assert.match(C.alt, /Saint-Maur reçoit US Autre HB/); assert.equal(C.lieu[0], 'Palais des Sports'); assert.equal(C.qr, SITE + '#match=' + m.code);
+  const X = contenu('match', e.code, DON); assert.deepEqual([X.recoit, X.visite, X.lieuMot], ['US Autre HB', 'Maisons-Alfort', 'À l\'extérieur']); assert.match(X.alt, /US Autre HB reçoit Maisons-Alfort/); assert.equal(X.lieu[0], 'Gymnase municipal'); assert.equal(X.nous, 'Maisons-Alfort'); assert.equal(X.sur, 'U11A · Départementale 1');
 });
 test('N2 et R1 : l\'entente avec Saint-Maur est nommée sur chaque modèle, pas pour les autres équipes', () => {
   const r1 = { comp: '+16 ans masculins regionale 1', poule: 'R1M POULE 1', rec: 'ENT. MAISONS-ALFORT - ST-MAUR 1B' }, d1 = { comp: '+16 ans masculins departemental 1' };
@@ -52,6 +52,7 @@ test('affiche du week-end : domicile ou tous, salle commune écrite une fois, ma
   assert.equal(C.sous[0], 'Gymnase des Juilliottes'); assert.match(C.notes[0], /^1 match de ce week-end n'a pas/);
   const T = contenu('weekend', '2027-01', DON, { lieu: 'tous', sans: new Set([b.code]) });
   assert.equal(T.sous, null); assert.deepEqual(T.groupes.flatMap(g => g.lignes).map(l => l.detail).sort(), ['Autre-Ville', 'Gymnase des Juilliottes']);
+  assert.deepEqual(T.groupes.flatMap(g => g.lignes).map(l => l.lieuMot).sort(), ['Domicile', 'Extérieur']);
   assert.equal(T.tous.length, 3); assert.equal(T.tous.find(x => x.code === b.code).on, false);
 });
 test('affiche des résultats : victoires d\'abord, compte limité aux matchs affichés', () => {

@@ -8,6 +8,7 @@ import { DESSINS } from './dessins.js';
 const OSW = (p, g = 600) => `${g} ${p}px Oswald, sans-serif`, ROB = (p, g = 500) => `${g} ${p}px Roboto, sans-serif`;
 export const POLICES = [OSW(20, 500), OSW(20, 600), ROB(20, 400), ROB(20, 500), ROB(20, 700)];
 const M = 72, L = 1080, BLANC = '#ffffff', DOUX = 'rgba(255,255,255,.86)';
+const LIEU_L = 138; // listes : largeur de la case « Domicile » ou « Extérieur »
 const AXE = .6; // place de la séparation sur la largeur de l'affiche
 
 export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .5, z: 1 }, message = '', echelle }) {
@@ -39,12 +40,9 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
 
   /* ---------- fond : les deux côtés du maillot, séparés par son coup de pinceau, et demi-terrain ; ou photo voilée ---------- */
   const hb = qr ? 212 : 150, yb = H - sur - hb;
-  const maillot = q => {
-    q.fillStyle = C.maillot[0]; q.fillRect(0, 0, L, H);
-    // de 215 à 1565 : le coup de pinceau seul, sans l'encolure ni le bas du maillot
-    const k = H / 1350, x = L * AXE; q.fillStyle = C.maillot[1]; q.fillRect(x + 300 * k, 0, L, H);
-    q.save(); q.translate(x, -215 * k); q.scale(k * .76, k); q.fill(new Path2D(PINCEAU)); q.restore();
-  };
+  // côté droit (noir ou bleu), de 215 à 1565 dans le tracé : le coup de pinceau seul, sans l'encolure ni le bas du maillot
+  const droite = new Path2D(), kp = H / 1350; droite.addPath(new Path2D(PINCEAU), new DOMMatrix([kp * .76, 0, 0, kp, L * AXE, -215 * kp]));
+  const maillot = q => { q.fillStyle = C.maillot[0]; q.fillRect(0, 0, L, H); q.fillStyle = C.maillot[1]; q.fill(droite); };
   if (photo) {
     const k = Math.max(L / photo.width, H / photo.height) * cadre.z, w = photo.width * k, h = photo.height * k;
     g.drawImage(photo, (L - w) * cadre.x, (H - h) * cadre.y, w, h);
@@ -59,13 +57,16 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
     else { voiler(L, 0, [[0, .9], [.5, .78], [1, .3]]); voiler(0, H, [[0, .2], [.4, .1], [1, .7]]); }
   } else {
     maillot(g);
-    // demi-terrain du bandeau « Week-end » (assets/dessins.js), but à droite, coupé en bas par la bande blanche ; fondu vers le texte
+    // demi-terrain du bandeau « Week-end » (assets/dessins.js), but à droite, coupé en bas par la bande blanche.
+    // Zone et lignes sur le côté droit du maillot seulement ; la ligne de touche du haut continue sur le rouge, en s'effaçant, et sert de cadre
     const k = (yb - sur + 30) / 110, d = g.createLinearGradient(30, 0, 135, 0); for (const [p, o] of [[0, 0], [.45, .2], [1, .42]]) d.addColorStop(p, `rgba(255,255,255,${o})`);
     g.save(); g.beginPath(); g.rect(0, 0, L, yb); g.clip(); g.translate(L - 40 - 135 * k, sur + 34 - 7 * k); g.scale(k, k); g.fillStyle = g.strokeStyle = d; g.lineWidth = .8; g.lineCap = g.lineJoin = 'round';
     for (const [tag] of DESSINS.weekend.matchAll(/<path[^>]*>/g)) {
-      const p = new Path2D(tag.match(/ d="([^"]*)"/)[1]);
-      if (tag.includes('fill-opacity')) { g.save(); g.globalAlpha = .4; g.translate(118.5, 62); g.scale(1.0174, 1.0069); g.translate(-118.495, -62); g.fill(p); g.restore(); } // voile élargi jusqu'au trait, plus fin ici
+      const p = new Path2D(tag.match(/ d="([^"]*)"/)[1]), contour = tag.includes('L0.00');
+      g.save(); if (!contour) { const m = g.getTransform(); g.setTransform(u, 0, 0, u, 0, 0); g.clip(droite); g.setTransform(m); }
+      if (tag.includes('fill-opacity')) { g.globalAlpha = .4; g.translate(118.5, 62); g.scale(1.0174, 1.0069); g.translate(-118.495, -62); g.fill(p); } // voile élargi jusqu'au trait, plus fin ici
        else { g.setLineDash(tag.includes('dasharray') ? [7, 6] : []); g.stroke(p); }
+      g.restore();
     }
     g.restore();
   }
@@ -91,16 +92,18 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
     // le bas d'abord (équipes, adversaire, salle) : la date et l'horaire prennent ensuite la place qui reste
     const pied = (txt, f, max, ap) => { const q = tient([txt], f, max, w); ecrit(txt, M, fin, f(q), BLANC); fin -= ap; };
     if (C.lieu) { if (C.lieu[1]) pied(C.lieu[1], q => ROB(q, 400), 34, 48); pied(C.lieu[0], q => ROB(q, 700), 40, 72); }
-    const adv = surDeux(haut(C.adv), q => OSW(q, 500), 72, w), pn = tient([haut(C.nous)], OSW, 72, w);
-    adv.l.slice().reverse().forEach(s => { ecrit(s, M, fin, OSW(adv.p, 500), BLANC); fin -= adv.p * 1.2; });
-    ecrit(haut(C.nous), M, fin, OSW(pn), BLANC);
+    // le club qui reçoit en premier ; même taille pour les deux, notre nom plus gras
+    const clubs = [haut(C.recoit + ' reçoit'), haut(C.visite)], pn = tient(clubs, OSW, 72, w), gras = c => OSW(pn, c === C.nous ? 600 : 500);
+    ecrit(clubs[1], M, fin, gras(C.visite), BLANC); fin -= pn * 1.2; ecrit(clubs[0], M, fin, gras(C.recoit), BLANC);
     // hauteur prise par la date (deux lignes) et le pavé : 1,2 + 1,2 + 0,25 + 1,12 fois la taille du texte
     const t = C.titre.map(haut), p = Math.min(tient(t, OSW, 208, w), (fin - pn * .9 - 44 - y) / 3.77);
     for (const s of t) { y += p * 1.2; ecrit(s, M, y, OSW(p), BLANC); }
-    // horaire : pavé plus foncé que le maillot, à moitié transparent
-    const ph = p * .86, hh = ph * 1.3, ic = ph * .78; y += p * .25;
-    const lw = large(C.heure, OSW(ph)); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(M, y, lw + ic + 98, hh);
-    picto(C.home, M + 32, y + (hh - ic) / 2, ic, BLANC); ecrit(C.heure, M + 32 + ic + 30, y + hh / 2 + ph * .405, OSW(ph), BLANC);
+    // horaire : pavé plus foncé que le maillot, à moitié transparent ; à côté, domicile ou extérieur en toutes lettres, aux couleurs du lieu
+    const ph = p * .86, hh = ph * 1.3, ic = ph * .74; y += p * .25;
+    const lh = large(C.heure, OSW(ph)) + 60, mot = haut(C.lieuMot), pm = tient([mot], OSW, ph * .47, w - lh - ic - 78), x = M + lh;
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(M, y, lh, hh); ecrit(C.heure, M + 30, y + hh / 2 + ph * .405, OSW(ph), BLANC);
+    g.fillStyle = C.lieuC[0]; g.fillRect(x, y, ic + large(mot, OSW(pm)) + 78, hh);
+    picto(C.home, x + 28, y + (hh - ic) / 2, ic, C.lieuC[1]); ecrit(mot, x + ic + 50, y + hh / 2 + pm * .405, OSW(pm), C.lieuC[1]);
     return;
   }
 
@@ -116,7 +119,7 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
   const toutes = C.groupes.flatMap(x => x.lignes), pt = Math.min(48, b * .5), q1 = l => haut(l.date || l.team);
   const lp = Math.max(...toutes.map(l => large(q1(l), OSW(pt * .82, 500)))) + 44, lh = Math.max(...toutes.map(l => large(l.heure || l.score, OSW(pt)))) + 56;
   // une seule taille pour tous les adversaires ; un nom trop long passe sur deux lignes, et n'est coupé qu'en dernier recours
-  const nom = q => ROB(q, 700), fixe = toutes[0].heure ? lp + lh + Math.min(110, b) + 20 : lp + 28 + lh + large('VICTOIRE', OSW(pt * .56, 500)) + 56, max = Math.min(38, b * .4), pa = Math.max(max * .8, tient(toutes.map(l => l.adv), nom, max, w - fixe - 6));
+  const nom = q => ROB(q, 700), fixe = toutes[0].heure ? lp + lh + LIEU_L + 20 : lp + 28 + lh + large('VICTOIRE', OSW(pt * .56, 500)) + 56, max = Math.min(38, b * .4), pa = Math.max(max * .8, tient(toutes.map(l => l.adv), nom, max, w - fixe - 6));
   for (const G of C.groupes) {
     if (G.titre) { ecrit(haut(G.titre), M, y + ht * .68, OSW(Math.min(38, ht * .6), 500), BLANC); y += ht; }
     for (const l of G.lignes) {
@@ -125,7 +128,7 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
       g.fillStyle = l.puce[0]; g.fillRect(M, y, lp, b); ecrit(q1(l), M + lp / 2, c + pt * .82 * .405, OSW(pt * .82, 500), l.puce[1], 'center');
       let x = M + lp, d = M + w;
       if (l.heure) {
-        const lc = Math.min(110, b); d -= lc; g.fillStyle = l.lieuC[0]; g.fillRect(d, y, lc, b); const ic = Math.min(58, b * .56); picto(l.home, d + (lc - ic) / 2, y + (b - ic) / 2, ic, l.lieuC[1]);
+        const lc = LIEU_L; d -= lc; g.fillStyle = l.lieuC[0]; g.fillRect(d, y, lc, b); const ic = Math.min(58, b * .46); picto(l.home, d + (lc - ic) / 2, y + (b - ic) / 2 - b * .15, ic, l.lieuC[1]); ecrit(haut(l.lieuMot), d + lc / 2, y + b * .86, OSW(Math.min(25, b * .24)), l.lieuC[1], 'center');
         ecrit(l.heure, x + lh / 2, c + pt * .405, OSW(pt), '#1f1f1f', 'center'); x += lh;
       } else {
         const pr = pt * .56, lr = large('VICTOIRE', OSW(pr, 500)) + 36; d -= lr; g.fillStyle = l.res[1]; g.fillRect(d, y, lr, b); ecrit(haut(l.res[0]), d + lr / 2, c + pr * .405, OSW(pr, 500), l.res[2], 'center');

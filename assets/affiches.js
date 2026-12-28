@@ -50,19 +50,19 @@ export function choixDe(modele, { up, past, TODAY, now }) {
 }
 
 /* ---------- contenu d'une affiche ----------
-   { modele, maillot [côté gauche, côté droit], sur (petit titre), titre [lignes], ..., qr, qrTxt, fichier, alt, notes [remarques pour le panneau], tous [cases à cocher] } */
+   { modele, maillot [côté gauche, côté droit], sur (petit titre), titre [lignes], recoit et visite (un match : les deux clubs, celui qui reçoit en premier), ..., qr, qrTxt, fichier, alt, notes [remarques pour le panneau], tous [cases à cocher] } */
 const accordS = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const lieuCouleurs = home => home ? [LIEU.dom.fond, LIEU.dom.encre] : [LIEU.ext.fond, LIEU.ext.encre];
 export function contenu(modele, choix, { up, past, TODAY, now }, { lieu = 'dom', sans = new Set() } = {}) {
   if (modele === 'match') {
     const m = up.find(x => x.code === choix && x.dated); if (!m) return null;
-    const L = lieuAffiche(m), titre = dateLongue(m.le), adv = contre(m);
+    const L = lieuAffiche(m), titre = dateLongue(m.le), nous = entente(m.team) ? ENTENTE : 'Maisons-Alfort';
     const sur = m.k === 'N2' ? competition(m) : `${m.k === 'SEN' && !/coupe/i.test(m.comp) ? 'Seniors' : nomCourt(m.team)} · ${competition(m)}`;
-    return { modele, maillot: maillot(m.team), sur, titre, heure: hm(m.t), home: m.home, nous: entente(m.team) ? ENTENTE : 'Maisons-Alfort', adv, lieu: L,
+    return { modele, maillot: maillot(m.team), sur, titre, heure: hm(m.t), home: m.home, lieuMot: m.home ? 'À domicile' : 'À l\'extérieur', lieuC: lieuCouleurs(m.home), nous, recoit: m.home ? nous : m.opp, visite: m.home ? m.opp : nous, lieu: L,
       qr: SITE + '#match=' + m.code, qrTxt: ['Toutes les infos', 'du match'], fichier: `affiche-${slug(nomCourt(m.team))}-${m.le}`,
-      alt: `${sur}, ${titre.join(' ').toLowerCase()} à ${hm(m.t)}, ${adv}${L ? ', ' + L[0] : ''}`, notes: L ? [] : ['La salle n\'est pas encore connue : elle ne figure pas sur l\'affiche.'], tous: [] };
+      alt: `${sur}, ${titre.join(' ').toLowerCase()} à ${hm(m.t)}, ${m.home ? nous : m.opp} reçoit ${m.home ? m.opp : nous}${L ? ', ' + L[0] : ''}`, notes: L ? [] : ['La salle n\'est pas encore connue : elle ne figure pas sur l\'affiche.'], tous: [] };
   }
-  const ligne = m => ({ code: m.code, team: nomCourt(m.team), puce: puce(m.team), adv: contre(m), home: m.home, lieuC: lieuCouleurs(m.home), detail: entente(m.team) ? ENT : '' });
+  const ligne = m => ({ code: m.code, team: nomCourt(m.team), puce: puce(m.team), adv: contre(m), home: m.home, lieuMot: m.home ? 'Domicile' : 'Extérieur', lieuC: lieuCouleurs(m.home), detail: entente(m.team) ? ENT : '' });
   const garder = l => l.filter(m => !sans.has(m.code));
   const fini = c => ({ ...c, modele, alt: [c.sur, c.titre.join(' '), ...c.groupes.flatMap(g => g.lignes.map(l => [g.titre, l.date, l.heure, l.team, l.adv, l.score].filter(Boolean).join(' ')))].join(', ') });
   const cases = (l, txt) => l.map(m => ({ code: m.code, t: txt(m), on: !sans.has(m.code) }));
