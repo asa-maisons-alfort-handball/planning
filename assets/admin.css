@@ -300,7 +300,7 @@ body.a-glisse,body.a-glisse *{cursor:grabbing!important;user-select:none}
 /* à la verticale : samedi et dimanche côte à côte, 30 px par heure */
 .a-week{padding:12px 12px 14px}
 .a-vert{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:8px 6px}
-.a-vert h3{font-size:16px;font-weight:500;line-height:24px}
+.a-vert h3{font-size:16px;font-weight:500;line-height:24px;text-align:center}
 .a-vert .a-axe,.a-col{height:calc(var(--h)*30px)}
 .a-vert .a-axe span{right:0;top:var(--d);margin-top:-9px}
 .a-col{--lb:34px;position:relative;box-sizing:border-box;border:1px solid #dfe7ef}
