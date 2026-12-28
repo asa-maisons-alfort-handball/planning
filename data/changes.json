@@ -1,8 +1,51 @@
 {
- "at": "2026-12-23T15:48:59.709Z",
- "items": [],
+ "at": "2026-12-28T09:41:13.430Z",
+ "items": [
+  {
+   "ty": "conclu",
+   "k": "SEN",
+   "team": "Seniors D3",
+   "opp": "CS Valenton 3",
+   "home": false,
+   "le": "2027-02-07",
+   "code": "WAHEDYG",
+   "txt": "dim. 07/02 à 14:00"
+  },
+  {
+   "ty": "conclu",
+   "k": "U11",
+   "team": "U11C",
+   "opp": "Elan Chevilly-Larue 2",
+   "home": false,
+   "le": "2027-01-31",
+   "code": "WAHBPVA",
+   "txt": "dim. 31/01 à 11:30"
+  }
+ ],
  "results": [],
  "cumul": [
+  {
+   "ty": "conclu",
+   "k": "SEN",
+   "team": "Seniors D3",
+   "opp": "CS Valenton 3",
+   "home": false,
+   "le": "2027-02-07",
+   "code": "WAHEDYG",
+   "txt": "dim. 07/02 à 14:00",
+   "at": "2026-12-28"
+  },
+  {
+   "ty": "conclu",
+   "k": "U11",
+   "team": "U11C",
+   "opp": "Elan Chevilly-Larue 2",
+   "home": false,
+   "le": "2027-01-31",
+   "code": "WAHBPVA",
+   "txt": "dim. 31/01 à 11:30",
+   "at": "2026-12-28"
+  },
   {
    "ty": "conclu",
    "k": "U11",
@@ -57,16 +100,6 @@
    "code": "WAGTVYU",
    "txt": "sam. 27/03 à 20:30",
    "at": "2026-12-22"
-  },
-  {
-   "ty": "conclu",
-   "k": "U18",
-   "team": "U18A",
-   "opp": "Stella Saint-Maur HB 3",
-   "home": false,
-   "txt": "sam. 09/01 à 14:30",
-   "at": "2026-12-19",
-   "le": "2027-01-09"
   }
  ]
 }

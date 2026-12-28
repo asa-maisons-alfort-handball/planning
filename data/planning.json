@@ -226,13 +226,13 @@
    "ville": "L HAY LES ROSES"
   },
   {
-   "code": "WAGTVXV",
-   "sem": "2027-03",
+   "code": "WAHEDYG",
+   "sem": "2027-05",
    "comp": "+16 ans masculins departemental 3",
    "poule": "POULE B",
    "j": "12",
-   "le": "",
-   "h": "",
+   "le": "2027-02-07",
+   "h": "14:00",
    "rec": "CS VALENTON 3",
    "vis": "ASA MAISONS ALFORT HB 2",
    "salle": "GERARD ROUSSEL - DANIEL CALVIER",
@@ -396,14 +396,14 @@
    "comp": "championnat -11 ans masculins",
    "poule": "DEPARTEMENTALE 5",
    "j": "5",
-   "le": "",
-   "h": "",
+   "le": "2027-01-31",
+   "h": "11:30",
    "rec": "ELAN CHEVILLY-LARUE 2",
    "vis": "ASA MAISONS ALFORT HB 3",
-   "salle": "",
-   "adr": "",
-   "cp": "",
-   "ville": ""
+   "salle": "PASTEUR",
+   "adr": "2  avenue de la croix du sud",
+   "cp": "94550",
+   "ville": "CHEVILLY LARUE"
   },
   {
    "code": "WAHBPGG",
@@ -2411,5 +2411,5 @@
    "ville": "MAISONS ALFORT"
   }
  ],
- "importedAt": "2026-12-23T15:48:59.709Z"
+ "importedAt": "2026-12-28T09:41:13.430Z"
 }

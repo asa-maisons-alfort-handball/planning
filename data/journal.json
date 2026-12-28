@@ -512,6 +512,32 @@
    "salle": "PAULE BAUDOUIN",
    "home": false,
    "ty": "conclu"
+  },
+  {
+   "at": "2026-12-28T09:41:13.430Z",
+   "code": "WAHEDYG",
+   "team": "Seniors D3",
+   "k": "SEN",
+   "opp": "CS Valenton 3",
+   "comp": "+16 ans masculins departemental 3",
+   "le": "2027-02-07",
+   "h": "14:00",
+   "salle": "GERARD ROUSSEL - DANIEL CALVIER",
+   "home": false,
+   "ty": "conclu"
+  },
+  {
+   "at": "2026-12-28T09:41:13.430Z",
+   "code": "WAHBPVA",
+   "team": "U11C",
+   "k": "U11",
+   "opp": "Elan Chevilly-Larue 2",
+   "comp": "championnat -11 ans masculins",
+   "le": "2027-01-31",
+   "h": "11:30",
+   "salle": "PASTEUR",
+   "home": false,
+   "ty": "conclu"
   }
  ]
 }
