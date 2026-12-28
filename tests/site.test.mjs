@@ -201,7 +201,7 @@ test('pictogrammes : maison et van définis une fois (pictos.js), repris par le 
   const { PICTO, EMOJI, pictoSvg, evTitle } = await import('../assets/model.js');
   assert.match(pictoSvg(true), /^<svg [^>]*viewBox="0 0 24 24"[^>]*fill="currentColor"/); assert.ok(pictoSvg(true).includes(PICTO.dom)); assert.ok(pictoSvg(false).includes(PICTO.ext));
   assert.notEqual(PICTO.dom, PICTO.ext);
-  assert.deepEqual(EMOJI, { dom: '🏠', ext: '🚌' }, 'agendas : un émoji, jamais un dessin');
+  assert.deepEqual(EMOJI, { dom: '🏠', ext: '🚐' }, 'agendas : un émoji, jamais un dessin');
   // site public et admin : plus de pastille de texte DOM / EXT
   for (const f of ['assets/ui.js', 'assets/public.js', 'assets/admin/palais.js', 'assets/admin/alertes.js']) assert.doesNotMatch(read(f), />(DOM|EXT)<\//, f + ' : pastille de texte DOM / EXT');
   // PDF : le dessin figure dans chaque cellule et dans la légende
