@@ -9,7 +9,8 @@ import { taches } from './accueil.js';
 import { listeCoachs, mairieAFaire } from './communication.js';
 import { vueEntr } from './entrainements.js';
 import { phraseEntr } from './entrainements-vues.js';
-import { reviennent } from './indispos.js';
+import { reviennent, voletDispo } from './indispos.js';
+import { contraintes } from './contraintes.js';
 import { prochaineLimite, moment, quandImport } from './lundi.js';
 import { jourMois } from './messages.js';
 import { nb } from './changements.js';
@@ -30,7 +31,7 @@ const ETAT = {
   importer: () => etatImport() || dernierImport(),
   conflits: () => { const n = conflitsN(conflitsOuverts()); return n ? nb(n, 'conflit') + ' à régler.' : 'Aucun conflit en cours.'; },
   entrainements: () => S.ENT ? phraseEntr(S.ENT, vueEntr()) : 'Planning des entraînements indisponible.',
-  indispos: () => { const n = [...S.IND, ...S.PRETS].filter(i => i.d >= TODAY).length, r = reviennent().lignes.filter(x => !x.notee).length; return (n ? nb(n, 'date') + (n > 1 ? ' notées' : ' notée') : 'Aucune date notée') + (r ? ', ' + r + ' à demander pour la saison prochaine' : '') + '.'; },
+  indispos: () => { if (voletDispo() === 'coachs') { const k = contraintes(S.ENT).length; return nb(k, 'contrainte') + ' d\'entraîneurs, prises en compte dans les propositions.'; } const n = [...S.IND, ...S.PRETS].filter(i => i.d >= TODAY).length, r = reviennent().lignes.filter(x => !x.notee).length; return (n ? nb(n, 'date') + (n > 1 ? ' notées' : ' notée') : 'Aucune date notée') + (r ? ', ' + r + ' à demander pour la saison prochaine' : '') + '.'; },
   communication: () => { const n = listeCoachs().filter(c => c.N.items.length).length, l = [n ? nb(n, 'coach') + ' à prévenir' : '', mairieAFaire() ? 'planning à envoyer à la mairie' : ''].filter(Boolean).join(', '); return l ? l[0].toUpperCase() + l.slice(1) + '.' : 'Tout est à jour.'; },
   bilan: () => 'Matchs à domicile de la saison, hors R1.',
   historique: () => { const r = retourEnCours(); if (r) return `Retour à l'import du ${r} : à vérifier avant de confirmer.`; const ko = S.SAUV ? S.SAUV.filter(s => sauvegardeEnRetard(TODAY, s.date)).length : 0; return dernierImport() + (S.SAUV ? ko ? ' ' + nb(ko, 'sauvegarde') + ' à vérifier.' : ' Sauvegardes à jour.' : ''); },

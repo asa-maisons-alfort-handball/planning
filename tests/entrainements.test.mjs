@@ -6,6 +6,7 @@ import { entrainementsHtml, VUES } from '../assets/entrainements-public.js';
 import { VUES_ENTR, parCoach } from '../assets/entrainements-vues.js';
 import { vuesEntr, phraseEntr } from '../assets/admin/entrainements-vues.js';
 import { ENTR } from './helpers.mjs';
+import { contraintes } from '../assets/admin/contraintes.js';
 
 globalThis.window = {};
 
@@ -30,6 +31,12 @@ test('entraînements : vue Par entraîneur entre Par salle et Vue globale, crén
   assert.equal(parCoach([c('U11C', 1, 600, 660), c('U13A', 1, 900, 960)])[0].enchaine.length, 0, 'plus d\'une heure d\'écart');
   const E = ENTR;
   assert.match(phraseEntr(E, 'coach'), /Paul Z\. enchaîne deux groupes le lundi au Palais\./); assert.doesNotMatch(vuesEntr(E, 'coach'), /joue en|préfère/, 'pas de contrainte sur la page des entraînements');
+});
+
+test('contraintes des coachs (Disponibilités) : équipe, entraîneur et phrase', () => {
+  const [a, b] = contraintes(ENTR, [{ team: 'U13A', type: 'eviter', avec: 'Seniors R1', avant: 90, apres: 0 }, { team: 'U11C', type: 'prefere', libelle: 'dimanche matin' }]);
+  assert.equal(a.court, 'joue en R1'); assert.match(a.phrase, /marge de 1 h 30 avant\. Un déplacement de la R1 bloque toute la journée/);
+  assert.equal(b.court, 'préfère le dimanche matin'); assert.equal(b.consulter, true);
 });
 
 test('entraînements de l\'admin : « Muscu », six jours à la suite, « Libre », note des créneaux selon disponibilité', () => {
