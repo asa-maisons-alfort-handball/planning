@@ -30,6 +30,8 @@ export const CAT_ORDER = Object.keys(CATS);
 export const ORDRE_AGE = ['U11', 'U13', 'U15', 'U18', 'SEN', 'N2'];
 // équipes qui jouent en entente avec Saint-Maur : « Ent. » au lieu de « ASA » sur la fiche d'un match, « Entente… » sur les affiches
 export const EQUIPES_ENTENTE = ['N2 (Entente)', 'Seniors R1'];
+// Couleurs des maillots (côté gauche, côté droit), pour les affiches : les rouges de PALETTE ne servent qu'à distinguer nos équipes sur le calendrier
+export const MAILLOTS = { club: ['#d8140b', '#29252a'], entente: ['#d8140b', '#1c3f9e'] };
 // ordre d'affichage des équipes, partout : de la N2 aux U11 (seniors : R1, D1, D3 ; puis équipes A, B, C)
 export const TEAM_CAT_ORDER = ['N2', 'SEN', 'U18', 'U15', 'U13', 'U11', 'AUT'];
 

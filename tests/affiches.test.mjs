@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { choixDe, contenu, competition, weekendLong, lieuAffiche, pdfAffiche } from '../assets/affiches.js';
-import { SITE } from '../assets/model.js';
+import { SITE, MAILLOTS } from '../assets/model.js';
 import { mk, away, undated, TODAY } from './helpers.mjs';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const N2 = { comp: 'nationale 2 masculine 2026-2027', rec: 'MAISONS-ALFORT / SAINT-MAUR 94 (N2)' };
@@ -26,6 +26,15 @@ test('N2 et R1 : l\'entente avec Saint-Maur est nommée sur chaque modèle, pas 
   assert.deepEqual(contenu('weekend', '2027-01', DON).groupes[0].lignes.map(l => [l.team, l.detail]), [['Seniors R1', 'Ent. Maisons-Alfort Stella'], ['N2', 'Ent. Maisons-Alfort Stella'], ['Seniors D1', '']]);
   assert.equal(contenu('resultats', '2026-49', DON).groupes[0].lignes[0].detail, 'Ent. Maisons-Alfort Stella');
   assert.deepEqual(contenu('prochains', 'Seniors R1', DON).sous, ['Entente Maisons-Alfort Saint-Maur']);
+});
+test('couleurs : maillot de l\'entente pour la N2 et la R1, du club pour toutes les autres équipes et les affiches du club', () => {
+  const r1 = { comp: '+16 ans masculins regionale 1', poule: 'R1M POULE 1', rec: 'ENT. MAISONS-ALFORT - ST-MAUR 1B' }, d1 = { comp: '+16 ans masculins departemental 1' };
+  const up = [mk({ ...N2, h: '19:00' }), mk({ ...r1, h: '18:30' }), mk({ ...d1, h: '20:30' }), mk()], DON = { up, past: [mk({ le: '2026-12-05', sem: '2026-49', scr: '3', scv: '2' })], TODAY, now: 0 }, { club, entente } = MAILLOTS;
+  assert.notDeepEqual(club, entente);
+  assert.deepEqual(up.map(m => contenu('match', m.code, DON).maillot), [entente, entente, club, club]);
+  assert.deepEqual(up.map(m => contenu('prochains', m.team, DON).maillot), [entente, entente, club, club]);
+  const W = contenu('weekend', '2027-01', DON); assert.equal(W.maillot, club); assert.equal(contenu('resultats', '2026-49', DON).maillot, club);
+  for (const l of W.groupes[0].lignes) assert.equal(l.puce[0], (['N2', 'Seniors R1'].includes(l.team) ? entente : club)[1], l.team);
 });
 test('salle inconnue : rien d\'inventé, et le panneau le dit', () => {
   const e = away({ salle: '' }), C = contenu('match', e.code, { up: [e], past: [], TODAY, now: 0 });

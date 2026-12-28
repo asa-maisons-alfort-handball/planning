@@ -2,13 +2,12 @@
 // Toutes les mesures sont écrites pour une largeur de 1080 et mises à l'échelle du format.
 import { PICTO } from './model.js';
 import { FORMATS } from './affiches.js';
+import { PINCEAU } from './affiches-maillot.js';
 
 const OSW = (p, g = 600) => `${g} ${p}px Oswald, sans-serif`, ROB = (p, g = 500) => `${g} ${p}px Roboto, sans-serif`;
 export const POLICES = [OSW(20, 500), OSW(20, 600), ROB(20, 400), ROB(20, 500), ROB(20, 700)];
-const M = 72, L = 1080;
-const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-const melange = (a, b, p) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * p)).join(',')})`; };
-const voile = (c, a) => `rgba(${rgb(c).join(',')},${a})`;
+const M = 72, L = 1080, BLANC = '#ffffff', DOUX = 'rgba(255,255,255,.86)';
+const AXE = .6; // place de la séparation sur la largeur de l'affiche
 
 export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .5, z: 1 }, message = '', echelle }) {
   const F = FORMATS[format], u = (echelle || F.w) / L, H = F.h * L / F.w, sur = F.sur || 0, g = cv.getContext('2d');
@@ -37,23 +36,34 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
     g.restore();
   };
 
-  /* ---------- fond : couleur de l'équipe et lignes du terrain (zone des 6 m pleine, 9 m en pointillés), ou photo voilée ---------- */
-  g.fillStyle = C.fond; g.fillRect(0, 0, L, H);
+  /* ---------- fond : les deux côtés du maillot, séparés par son coup de pinceau, et lignes du terrain (9 m en pointillés) ; ou photo voilée ---------- */
+  const hb = qr ? 212 : 150, yb = H - sur - hb;
+  const maillot = q => {
+    q.fillStyle = C.maillot[0]; q.fillRect(0, 0, L, H);
+    // de 215 à 1565 : le coup de pinceau seul, sans l'encolure ni le bas du maillot
+    const k = H / 1350, x = L * AXE; q.fillStyle = C.maillot[1]; q.fillRect(x + 300 * k, 0, L, H);
+    q.save(); q.translate(x, -215 * k); q.scale(k * .76, k); q.fill(new Path2D(PINCEAU)); q.restore();
+  };
   if (photo) {
     const k = Math.max(L / photo.width, H / photo.height) * cadre.z, w = photo.width * k, h = photo.height * k;
     g.drawImage(photo, (L - w) * cadre.x, (H - h) * cadre.y, w, h);
-    // voile à la couleur du fond : le texte reste lisible, la photo ressort surtout en haut à droite
-    const voiler = (x, y2, arrets) => { const v = g.createLinearGradient(0, 0, x, y2); for (const [p, a] of arrets) v.addColorStop(p, voile(C.fond, a)); g.fillStyle = v; g.fillRect(0, 0, L, H); };
+    // voile aux couleurs du maillot : le texte reste lisible, la photo ressort surtout en haut à droite
+    const v = document.createElement('canvas'), q = v.getContext('2d'); v.width = cv.width; v.height = cv.height; q.setTransform(u, 0, 0, u, 0, 0);
+    const voiler = (x, y2, arrets) => {
+      q.globalCompositeOperation = 'source-over'; maillot(q); q.globalCompositeOperation = 'destination-in';
+      const d = q.createLinearGradient(0, 0, x, y2); for (const [p, o] of arrets) d.addColorStop(p, `rgba(0,0,0,${o})`); q.fillStyle = d; q.fillRect(0, 0, L, H);
+      g.drawImage(v, 0, 0, L, H);
+    };
     if (C.modele === 'match') { voiler(L, 0, [[0, .92], [.45, .8], [1, .08]]); voiler(0, H, [[0, .35], [.2, 0], [.42, 0], [.6, .86], [1, .92]]); }
     else { voiler(L, 0, [[0, .9], [.5, .78], [1, .3]]); voiler(0, H, [[0, .2], [.4, .1], [1, .7]]); }
   } else {
-    const cx = L + 40, cy = sur + 330, clair = C.encre === '#ffffff' || C.encre === '#fff' ? .1 : .28;
-    g.fillStyle = melange(C.fond, '#ffffff', clair); g.beginPath(); g.arc(cx, cy, 420, 0, 7); g.fill();
-    g.strokeStyle = melange(C.fond, '#ffffff', clair * 1.7); g.lineWidth = 8; g.setLineDash([46, 34]); g.beginPath(); g.arc(cx, cy, 630, 0, 7); g.stroke(); g.setLineDash([]);
+    maillot(g);
+    const cx = L + 40, cy = sur + 330;
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.arc(cx, cy, 420, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 8; g.setLineDash([46, 34]); g.beginPath(); g.arc(cx, cy, 630, 0, 7); g.stroke(); g.setLineDash([]);
   }
 
   /* ---------- pied : bande blanche, logo et QR code ---------- */
-  const hb = qr ? 212 : 150, yb = H - sur - hb;
   g.fillStyle = '#ffffff'; g.fillRect(0, yb, L, sur ? hb : hb + 4);
   if (logo) { const h = qr ? 124 : 104, w = h * logo.width / logo.height; g.imageSmoothingQuality = 'high'; g.drawImage(logo, M - 6, yb + (hb - h) / 2, w, h); }
   if (qr) {
@@ -66,36 +76,34 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
 
   /* ---------- texte ---------- */
   const w = L - 2 * M, bas = yb - 56; let y = sur + M;
-  const doux = C.encre.startsWith('#fff') ? 'rgba(255,255,255,.82)' : C.encre;
-  const clairs = !C.encre.startsWith('#fff'); let fin = bas; // clairs : texte foncé sur fond clair (U11)
-  if (message) { const m = surDeux(message, p => ROB(p, 500), 40, w); m.l.slice().reverse().forEach((s, i) => ecrit(s, M, bas - i * m.p * 1.25, ROB(m.p, 500), C.encre)); fin = bas - m.l.length * m.p * 1.25 - 22; }
+  let fin = bas;
+  if (message) { const m = surDeux(message, p => ROB(p, 500), 40, w); m.l.slice().reverse().forEach((s, i) => ecrit(s, M, bas - i * m.p * 1.25, ROB(m.p, 500), BLANC)); fin = bas - m.l.length * m.p * 1.25 - 22; }
 
   if (C.modele === 'match') {
-    const e = haut(C.sur), pe = tient([e], p => OSW(p, 500), 50, w); y += pe * .85; ecrit(e, M, y, OSW(pe, 500), doux);
+    const e = haut(C.sur), pe = tient([e], p => OSW(p, 500), 50, w); y += pe * .85; ecrit(e, M, y, OSW(pe, 500), DOUX);
     // le bas d'abord (équipes, adversaire, salle) : la date et l'horaire prennent ensuite la place qui reste
-    const pied = (txt, f, max, ap) => { const q = tient([txt], f, max, w); ecrit(txt, M, fin, f(q), C.encre); fin -= ap; };
+    const pied = (txt, f, max, ap) => { const q = tient([txt], f, max, w); ecrit(txt, M, fin, f(q), BLANC); fin -= ap; };
     if (C.lieu) { if (C.lieu[1]) pied(C.lieu[1], q => ROB(q, 400), 34, 48); pied(C.lieu[0], q => ROB(q, 700), 40, 72); }
     const adv = surDeux(haut(C.adv), q => OSW(q, 500), 72, w), pn = tient([haut(C.nous)], OSW, 72, w);
-    adv.l.slice().reverse().forEach(s => { ecrit(s, M, fin, OSW(adv.p, 500), C.encre); fin -= adv.p * 1.2; });
-    ecrit(haut(C.nous), M, fin, OSW(pn), C.encre);
+    adv.l.slice().reverse().forEach(s => { ecrit(s, M, fin, OSW(adv.p, 500), BLANC); fin -= adv.p * 1.2; });
+    ecrit(haut(C.nous), M, fin, OSW(pn), BLANC);
     // hauteur prise par la date (deux lignes) et le pavé : 1,2 + 1,2 + 0,25 + 1,12 fois la taille du texte
     const t = C.titre.map(haut), p = Math.min(tient(t, OSW, 208, w), (fin - pn * .9 - 44 - y) / 3.77);
-    for (const s of t) { y += p * 1.2; ecrit(s, M, y, OSW(p), C.encre); }
-    // horaire : pavé de la teinte du fond, à moitié transparent ; plus clair sur les fonds sombres et sous un texte foncé, plus foncé sinon (U13, U15)
-    const lum = rgb(C.fond).reduce((n, v, i) => n + v * [.3, .59, .11][i], 0), pave = clairs || lum < 60 ? ['#ffffff', .5] : ['#000000', .5];
+    for (const s of t) { y += p * 1.2; ecrit(s, M, y, OSW(p), BLANC); }
+    // horaire : pavé plus foncé que le maillot, à moitié transparent
     const ph = p * .86, hh = ph * 1.3, ic = ph * .78; y += p * .25;
-    const lw = large(C.heure, OSW(ph)); g.globalAlpha = .5; g.fillStyle = melange(C.fond, ...pave); g.fillRect(M, y, lw + ic + 98, hh); g.globalAlpha = 1;
-    picto(C.home, M + 32, y + (hh - ic) / 2, ic, C.encre); ecrit(C.heure, M + 32 + ic + 30, y + hh / 2 + ph * .405, OSW(ph), C.encre);
+    const lw = large(C.heure, OSW(ph)); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(M, y, lw + ic + 98, hh);
+    picto(C.home, M + 32, y + (hh - ic) / 2, ic, BLANC); ecrit(C.heure, M + 32 + ic + 30, y + hh / 2 + ph * .405, OSW(ph), BLANC);
     return;
   }
 
-  y += 40; ecrit(haut(C.sur), M, y, OSW(46, 500), doux);
+  y += 40; ecrit(haut(C.sur), M, y, OSW(46, 500), DOUX);
   const t = C.titre.map(haut), p = tient(t, OSW, format === '4:5' ? 136 : 160, w); y += 14;
-  for (const s of t) { y += p * 1.08; ecrit(s, M, y, OSW(p), C.encre); }
-  if (C.sous) { y += 58; const s = C.sous.join(' · '), q = tient([s], x => ROB(x, 500), 34, w); ecrit(s, M, y, ROB(q, 500), C.encre); }
+  for (const s of t) { y += p * 1.08; ecrit(s, M, y, OSW(p), BLANC); }
+  if (C.sous) { y += 58; const s = C.sous.join(' · '), q = tient([s], x => ROB(x, 500), 34, w); ecrit(s, M, y, ROB(q, 500), BLANC); }
   y += 44;
   const lignes = C.groupes.reduce((n, x) => n + x.lignes.length, 0), tetes = C.groupes.filter(x => x.titre).length;
-  if (!lignes) { ecrit('Aucun match à afficher.', M, y + 50, ROB(38, 400), C.encre); return; }
+  if (!lignes) { ecrit('Aucun match à afficher.', M, y + 50, ROB(38, 400), BLANC); return; }
   // hauteur des lignes : ce que la place permet, sans dépasser une taille confortable
   const ht = Math.min(64, (fin - y) / (lignes + tetes) * .8), h = Math.min(C.groupes[0].lignes[0].date ? 150 : 124, (fin - y - tetes * ht) / lignes), e = Math.min(12, h * .12), b = h - e;
   const toutes = C.groupes.flatMap(x => x.lignes), pt = Math.min(48, b * .5), q1 = l => haut(l.date || l.team);
@@ -103,7 +111,7 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
   // une seule taille pour tous les adversaires ; un nom trop long passe sur deux lignes, et n'est coupé qu'en dernier recours
   const nom = q => ROB(q, 700), fixe = toutes[0].heure ? lp + lh + Math.min(110, b) + 20 : lp + 28 + lh + large('VICTOIRE', OSW(pt * .56, 500)) + 56, max = Math.min(38, b * .4), pa = Math.max(max * .8, tient(toutes.map(l => l.adv), nom, max, w - fixe - 6));
   for (const G of C.groupes) {
-    if (G.titre) { ecrit(haut(G.titre), M, y + ht * .68, OSW(Math.min(38, ht * .6), 500), C.encre); y += ht; }
+    if (G.titre) { ecrit(haut(G.titre), M, y + ht * .68, OSW(Math.min(38, ht * .6), 500), BLANC); y += ht; }
     for (const l of G.lignes) {
       const c = y + b / 2;
       g.fillStyle = '#ffffff'; g.fillRect(M + lp - 1, y, w - lp + 1, b);
