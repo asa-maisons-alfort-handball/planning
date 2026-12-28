@@ -19,14 +19,14 @@ const quand = (m, cr) => cr ? [fd(cr.le), cr.h] : m.dated ? [fd(m.le), hm(m.t)] 
 const bouton = (cl, dedans, { attr = '', choisi = false, href = '' } = {}) => href
   ? `<a class="a-lg ${cl}" href="${esc(href)}"${attr ? ' ' + attr : ''}>${dedans}</a>`
   : `<button type="button" class="a-lg ${cl}"${choisi ? ' aria-current="true"' : ''}${attr ? ' ' + attr : ''}>${dedans}</button>`;
-// Ligne de match, partout dans cet ordre : équipe, date · heure, maison ou bus, adversaire, signal
+// Ligne de match, partout dans cet ordre : équipe, date · heure, maison ou van, adversaire, signal
 export function ligneMatch(m, { creneau = null, sig = '', ...o } = {}) {
   const [d, h] = quand(m, creneau);
   return bouton('a-lm', `${equipe(m)}<span class="a-qd"><b>${esc(d)}</b>${h ? ' · ' + esc(h) : ''}</span>${lieu(m)}<span class="a-adv">${esc(m.opp)}</span>${sig}`, o);
 }
 // Toute autre ligne : texte, précision en gris, signal ou échéance à droite, flèche si elle mène ailleurs
 export const ligne = ({ texte, detail = '', sig = '', fleche = false, fort = false, ...o }) => bouton('a-lt', `<span class="a-tx">${fort ? `<b>${esc(texte)}</b>` : esc(texte)}${detail ? ` <small>${esc(detail)}</small>` : ''}</span>${sig}${fleche ? `<i class="a-fl">${CHEVRON}</i>` : ''}`, o);
-// Ligne d'un changement d'import : équipe, maison ou bus, adversaire, avant → après (dessous sur téléphone et tablette)
+// Ligne d'un changement d'import : équipe, maison ou van, adversaire, avant → après (dessous sur téléphone et tablette)
 export const ligneChange = (m, { avant = '', apres, niveau = '' }) => `<div class="a-lg a-ch">${equipe(m)}<span class="a-chm">${lieu(m)}<span class="a-adv">${esc(m.opp)}</span></span><span class="a-av">${avant ? `<span>${esc(avant)}</span> <i role="img" aria-label="devient">→</i> ` : ''}<b${niveau ? ` class="a-${niveau}"` : ''}>${esc(apres)}</b></span></div>`;
 // Ligne d'un import : date · heure, ce qu'il a changé, « En ligne »
 export const ligneImport = ({ date, heure, texte, enLigne = false, ...o }) => bouton('a-li', `<span class="a-qd"><b>${esc(date)}</b> · ${esc(heure)}</span><span class="a-tx">${esc(texte)}</span>${enLigne ? '<span class="a-enl">En ligne</span>' : ''}`, o);

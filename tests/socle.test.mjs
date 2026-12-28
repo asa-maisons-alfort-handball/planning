@@ -9,7 +9,7 @@ import { undated, mk } from './helpers.mjs';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const ordre = (h, ...l) => l.reduce((i, x) => { const j = h.indexOf(x, i + 1); assert.ok(j > i, x + ' : absent ou pas à sa place dans ' + h); return j; }, -1);
 
-test('ligne de match : équipe, date · heure, maison ou bus, adversaire, signal, toujours dans cet ordre', () => {
+test('ligne de match : équipe, date · heure, maison ou van, adversaire, signal, toujours dans cet ordre', () => {
   const m = { ...mk({ le: '2027-01-30', h: '14:00' }), opp: 'Club <b>' };
   const h = ligneMatch(m, { sig: signal('verif', 'Coach à consulter'), choisi: true, attr: 'data-sel="X"' });
   ordre(h, 'class="tm"', 'sam. 30 janv.', '14:00', 'à domicile', 'Club &lt;b&gt;', 'Coach à consulter');

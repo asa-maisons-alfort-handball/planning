@@ -59,7 +59,7 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .warn{margin:10px 0 0;padding:8px 12px;border-radius:var(--coin);background:var(--ld13);font-size:14px}
 .tag{display:inline-flex;gap:4px;align-items:center;padding:2px 10px;border-radius:var(--coin);font-size:13px;font-weight:600;white-space:nowrap}
 /* semaines */
-/* Domicile / Extérieur : code couleur unique (variables --dom-* et --ext-*, voir LIEU dans reglages.js) et pictogrammes (pictos.js) : maison sur or foncé plein, bus en contour gris-bleu */
+/* Domicile / Extérieur : code couleur unique (variables --dom-* et --ext-*, voir LIEU dans reglages.js) et pictogrammes (pictos.js) : maison-ruche sur or, van sur gris-bleu */
 .pic{display:block;flex:none}
 /* scores alignés : largeur fixe, chiffres de même largeur */
 /* Statuts « à fixer » / « en attente » : orange doux (moins d'effet d'alerte) */
