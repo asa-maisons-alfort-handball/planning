@@ -151,13 +151,27 @@ main :is(select,textarea,input:not([type=checkbox],[type=file])),.a-pan :is(sele
 }
 
 /* ---------- panneau du bas (téléphone) ---------- */
-.a-pan{box-sizing:border-box;position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:76vh;max-height:76dvh;margin:0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;border:0;border-top:3px solid var(--noir);background:#fff;color:var(--ink)}
-.a-pan::backdrop{background:rgba(16,34,58,.38)}
-.a-pan[open]{animation:a-monte .18s ease-out}
-@keyframes a-monte{from{translate:0 40px;opacity:.4}}
-#panX{position:absolute;z-index:1;right:6px;top:6px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:transparent;cursor:pointer}
-#panC .a-ft{padding-right:44px}
-#panM .a-mes{margin:0 44px 14px 0}
+.a-pan{box-sizing:border-box;position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);margin:0;padding:0;border:0;border-radius:var(--coin-tiroir) var(--coin-tiroir) 0 0;background:#fff;color:var(--ink);outline:0;overflow:hidden;transition:translate .18s ease-out}
+.a-pan[open]{display:flex;flex-direction:column;animation:a-monte .24s cubic-bezier(.2,.8,.2,1)}
+.a-pan::backdrop{background:rgba(16,34,58,.45)}
+@keyframes a-monte{from{translate:0 100%}}
+/* en-tête fixe : poignée, croix à gauche, titre au milieu */
+#panH{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding:0 6px;touch-action:none}
+#panH i{grid-column:1/-1;justify-self:center;width:40px;height:4px;margin:7px 0 0;border-radius:var(--coin-tiroir);background:#c9d0d9}
+#panX{margin-top:-3px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:transparent;cursor:pointer}
+#panT{overflow:hidden;font-size:17px;font-weight:700;line-height:25px;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+#panS{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 18px calc(10px + env(safe-area-inset-bottom))}
+#panM .a-mes{margin:0 0 14px}
+/* resserré pour tenir sans défiler */
+.a-pan .a-fiche ul.a-verif,.a-pan .a-fiche p.a-verif{margin-top:8px;font-size:15px;line-height:21px}
+.a-pan .a-fiche p{margin-top:10px}
+.a-pan .a-fiche :is(.a-fa,.a-fe){margin-top:2px}
+.a-pan .a-dm{margin-top:10px;padding-top:8px}
+.a-pan .a-bts{margin-top:10px;gap:6px}
+.a-pan .a-cr{gap:6px}
+.a-pan .a-fiche h3{margin:8px 0 4px}
+.a-pan .a-pied{margin-top:6px;font-size:14px;line-height:20px}
+.a-pan .a-fiche .a-pied p{margin:0}
 html:has(.a-pan[open]){overflow:hidden}
 
 /* ---------- messages ----------

@@ -59,15 +59,52 @@ export const telephone = () => matchMedia('(max-width:699px)').matches;
 let P = null; // { el, repere, ferme } : élément montré dans le panneau, sa place d'origine, rappel à la fermeture
 export function ouvrirPanneau(el, { titre = 'Détail', ferme = null } = {}) {
   const d = $('#panneau');
-  if (P && P.el === el) { d.scrollTop = 0; return; }
+  arreter();
+  if (P && P.el === el) { $('#panS').scrollTop = 0; return; }
   fermerPanneau();
   const repere = document.createComment('panneau'); el.before(repere);
   P = { el, repere, ferme };
-  $('#panC').append(el); d.setAttribute('aria-label', titre);
+  $('#panC').append(el); d.setAttribute('aria-label', titre); $('#panT').textContent = titre;
   $('#panM').append($('#bloc'), $('#msg')); // les messages restent lisibles par-dessus le fond grisé
-  d.showModal(); d.scrollTop = 0;
+  d.showModal(); d.focus({ preventScroll: true }); $('#panS').scrollTop = 0;
 }
-export function fermerPanneau() { const d = $('#panneau'); if (d && d.open) d.close(); rendre(); }
+export function fermerPanneau() { arreter(); const d = $('#panneau'); if (d && d.open) d.close(); rendre(); }
+// Fermeture par la croix, le fond grisé ou le doigt : le tiroir descend d'abord
+let DESCENTE = null;
+function arreter() { if (DESCENTE) { DESCENTE.cancel(); DESCENTE = null; } const d = $('#panneau'); if (d) d.style.translate = d.style.transition = ''; }
+function descendre() {
+  const d = $('#panneau'); if (!d.open || DESCENTE) return;
+  const depart = d.style.translate || '0 0';
+  DESCENTE = d.animate([{ translate: depart }, { translate: '0 100%' }], { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 180, easing: 'ease-in', fill: 'forwards' });
+  DESCENTE.onfinish = fermerPanneau;
+}
+/* Au doigt, comme une feuille d'application : tirer vers le bas referme (depuis la poignée, ou depuis le contenu quand il est tout en haut).
+   Quand tout tient dans le tiroir, rien ne défile ni ne rebondit. */
+function tirer(d) {
+  let T = null;
+  d.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    T = e.touches.length > 1 || e.target.closest('input,select,textarea') ? null : { x: t.clientX, y: t.clientY, at: e.timeStamp, dy: 0, mode: '' };
+  }, { passive: true });
+  d.addEventListener('touchmove', e => {
+    if (!T) return;
+    const dx = e.touches[0].clientX - T.x, dy = e.touches[0].clientY - T.y, s = $('#panS');
+    if (!T.mode) {
+      if (Math.abs(dx) > Math.abs(dy)) { T = null; return; }
+      T.mode = dy > 0 && (s.scrollTop <= 0 || e.target.closest('#panH')) ? 'tire' : s.scrollHeight > s.clientHeight ? 'defile' : 'fige';
+    }
+    if (T.mode === 'defile') return;
+    if (e.cancelable) e.preventDefault();
+    if (T.mode === 'tire') { T.dy = Math.max(0, dy); d.style.transition = 'none'; d.style.translate = `0 ${T.dy}px`; }
+  }, { passive: false });
+  const fin = e => {
+    if (!T) return; const { mode, dy, at } = T; T = null;
+    if (mode !== 'tire') return;
+    d.style.transition = '';
+    if (e.type === 'touchend' && (dy > 90 || (dy > 30 && dy / (e.timeStamp - at) > .5))) descendre(); else d.style.translate = '';
+  };
+  d.addEventListener('touchend', fin); d.addEventListener('touchcancel', fin);
+}
 // remet tout en place ; appelée aussi par l'évènement « close » (Échap, bouton Retour d'Android)
 function rendre() {
   if (!P) return; const { el, repere, ferme } = P; P = null;
@@ -93,7 +130,7 @@ export function bloque(titre, texte = '', { b = null, orange = false, reste = fa
   const m = $('#msg'); clearTimeout(minuteur); m.classList.remove('on'); m.textContent = '';
   const z = $('#bloc'); RESTE = reste;
   z.innerHTML = `<div class="a-mes${orange ? '' : ' a-rouge'}"><p><b>${esc(titre)}</b> ${esc(texte)}</p>${b ? btn(b, !!b.pri) : ''}</div>`;
-  if (P) $('#panneau').scrollTop = 0; else if (z.getBoundingClientRect().top < 0) scrollTo(0, 0);
+  if (P) $('#panS').scrollTop = 0; else if (z.getBoundingClientRect().top < 0) scrollTo(0, 0);
 }
 export function debloque() { const z = $('#bloc'); if (z && !RESTE) z.innerHTML = ''; }
 
@@ -109,10 +146,11 @@ export function enCours(texte = 'Enregistrement…') {
 export function demarrerSocle() {
   const d = $('#panneau');
   $('#panX').innerHTML = CROIX;
-  $('#panX').addEventListener('click', fermerPanneau);
+  $('#panX').addEventListener('click', descendre);
+  tirer(d);
   d.addEventListener('close', () => { if (!d.open) rendre(); }); // « close » arrive après coup : le panneau a pu être rouvert entre-temps
   // fond grisé : clic en dehors du cadre
-  d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) fermerPanneau(); });
+  d.addEventListener('click', e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) descendre(); });
   // écran agrandi ou tourné : la fiche reprend sa place à droite
   matchMedia('(max-width:699px)').addEventListener('change', e => { if (!e.matches) fermerPanneau(); });
   document.addEventListener('click', e => { const b = e.target.closest('button.btn'); CLIC = b ? { b, at: Date.now() } : null; if (e.target.closest('[data-recharger]')) location.reload(); }, true);

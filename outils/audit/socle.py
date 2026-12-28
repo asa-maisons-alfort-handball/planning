@@ -20,8 +20,8 @@ try:
                 pg.locator('#fiche .btn').first.click(); r['message_par_dessus'] = pg.evaluate("document.querySelector('#msg').closest('dialog') !== null") and pg.is_visible('#msg')
                 pg.keyboard.press('Escape'); pg.wait_for_timeout(50); r['echap'] = not ouvert() and place() == 'a-duo'
                 r['focus_rendu'] = pg.evaluate("!!document.activeElement.dataset.c")
-                ligne.click(); pg.click('#panX'); r['croix'] = not ouvert() and place() == 'a-duo'
-                ligne.click(); pg.mouse.click(w / 2, 20); r['fond'] = not ouvert() and place() == 'a-duo'
+                ligne.click(); pg.click('#panX'); pg.wait_for_timeout(350); r['croix'] = not ouvert() and place() == 'a-duo'
+                ligne.click(); pg.mouse.click(w / 2, 5); pg.wait_for_timeout(350); r['fond'] = not ouvert() and place() == 'a-duo'
                 ligne.click(); pg.set_viewport_size({'width': 820, 'height': 900}); pg.wait_for_timeout(100); r['rotation'] = not ouvert() and pg.is_visible('.a-duo>#fiche'); pg.set_viewport_size({'width': w, 'height': h})
             pg.click('#err'); r['erreur_en_haut'] = pg.is_visible('#bloc .a-mes.a-rouge .btn') and pg.evaluate('scrollY') == 0
             if out: pg.screenshot(path=f'{out}/planche-erreur-{w}.png')
