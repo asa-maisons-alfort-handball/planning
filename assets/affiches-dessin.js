@@ -59,7 +59,7 @@ export function dessiner(cv, C, { format, qr, logo, photo, cadre = { x: .5, y: .
     maillot(g);
     // demi-terrain du bandeau « Week-end » (assets/dessins.js), but à droite, coupé en bas par la bande blanche.
     // Zone et lignes sur le côté droit du maillot seulement ; la ligne de touche du haut continue sur le rouge, en s'effaçant, et sert de cadre
-    const k = (yb - sur + 30) / 110, d = g.createLinearGradient(30, 0, 135, 0); for (const [p, o] of [[0, 0], [.45, .2], [1, .42]]) d.addColorStop(p, `rgba(255,255,255,${o})`);
+    const k = (yb - sur + 30) / 110, d = g.createLinearGradient(30, 0, 135, 0); for (const [p, o] of [[0, 0], [.45, .14], [1, .28]]) d.addColorStop(p, `rgba(255,255,255,${o})`);
     g.save(); g.beginPath(); g.rect(0, 0, L, yb); g.clip(); g.translate(L - 40 - 135 * k, sur + 34 - 7 * k); g.scale(k, k); g.fillStyle = g.strokeStyle = d; g.lineWidth = .8; g.lineCap = g.lineJoin = 'round';
     for (const [tag] of DESSINS.weekend.matchAll(/<path[^>]*>/g)) {
       const p = new Path2D(tag.match(/ d="([^"]*)"/)[1]), contour = tag.includes('L0.00');
