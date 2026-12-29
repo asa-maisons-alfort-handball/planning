@@ -1,4 +1,4 @@
-import { CONGES, add, dow, esc, limiteSaisie, fd, nomCourt, wkLabel, wkOf, aRelancer, dernierContact } from '../model.js';
+import { CONGES, add, dow, esc, limiteSaisie, fd, nomCourt, wkLabel, wkOf, aRelancer, aRevoir, dernierContact } from '../model.js';
 import { $, TODAY, S } from './core.js';
 import { ligne, ligneMatch, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
 import { duo } from './duo.js';
@@ -36,9 +36,9 @@ export function taches() {
       [{ t: 'Copier le mail', attr: `data-copy="${esc(mailJuilliottes(w))}"` }, lien('#demarches', 'Voir', `data-aller="g:${esc(w.cle)}"`)], limite <= TODAY ? 'Dès que possible' : ''));
   }
   for (const d of demAFaire()) {
-    const rel = aRelancer(d, TODAY), env = d.st === 'envoyer';
-    T.push(tache('dem-' + d.id, TODAY, (env ? 'Envoyer la demande à ' : rel ? 'Relancer ' : 'Vérifier : ') + d.qui,
-      d.obj + (rel ? ' · ' + (d.rel === dernierContact(d) ? 'relance' : 'demande') + ' du ' + jourMois(dernierContact(d)) + ', sans réponse' : env ? '' : ' · un match a changé dans Gesthand'),
+    const rel = aRelancer(d, TODAY), env = d.st === 'envoyer', rep = d.st === 'repondre', revoir = aRevoir(d, TODAY);
+    T.push(tache('dem-' + d.id, TODAY, (env ? 'Envoyer la demande à ' : rep ? 'Répondre à ' : revoir ? 'Revoir la demande de ' : rel ? 'Relancer ' : 'Vérifier : ') + d.qui,
+      d.obj + (rel ? ' · ' + (d.rel === dernierContact(d) ? 'relance' : 'demande') + ' du ' + jourMois(dernierContact(d)) + ', sans réponse' : env ? '' : rep || revoir ? ' · reçue le ' + jourMois(d.env) : ' · un match a changé dans Gesthand'),
       [lien('#demarches', rel ? 'Relancer' : 'Voir', `data-aller="d:${esc(d.id)}"`)]));
   }
   if (A.todo.length) {

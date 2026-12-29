@@ -1,4 +1,4 @@
-import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, demEnCours, changerStatut, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt, nomLong } from '../model.js';
+import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, aRevoir, recue, statutsDe, demEnCours, changerStatut, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt, nomLong } from '../model.js';
 import { demandesGroupees, mailJuilliottes, liste } from './lundi.js';
 import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
@@ -14,8 +14,8 @@ const matchOf = c => S.UP.find(m => m.code === c) || null;
 const codesOf = v => [...new Set(String(v || '').toUpperCase().split(/[\s,;]+/).map(cleanCode).filter(Boolean))];
 // état enregistré à la création (« 2027-01-09 14:00 dom. ») rendu lisible
 const avant = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)|^sem\. \d{4}-(\d\d)/); return !m ? 'inconnu' : (m[1] ? fd(m[1]) + ' ' + m[2] : 'semaine ' + m[3] + ', non fixé') + (/dom\.$/.test(s) ? ', à domicile' : ', à l\'extérieur'); };
-// demandes qui attendent une action : relance due, ou match modifié dans Gesthand
-export const demAFaire = () => S.DEM.filter(d => demEnCours(d) && (d.st === 'envoyer' || aRelancer(d, TODAY) || demChange(d, S.UP).length));
+// demandes qui attendent une action : réponse ou envoi à faire, relance due, demande reçue à revoir, ou match modifié dans Gesthand
+export const demAFaire = () => S.DEM.filter(d => demEnCours(d) && (d.st === 'envoyer' || d.st === 'repondre' || aRelancer(d, TODAY) || aRevoir(d, TODAY) || demChange(d, S.UP).length));
 const groupeDue = w => add(w.jours[0].d, -30) <= TODAY; // la mairie veut un mois de délai
 // tout ce qui est à traiter maintenant : ces démarches, et les demandes des Juilliottes à envoyer sans attendre
 export const demMaintenant = () => demAFaire().length + groupees().filter(groupeDue).length;
@@ -26,20 +26,23 @@ export const joursDe = L => L.length > 1 ? 'les ' + wkLabel(wkOf(L[0])).big : 'l
 
 // « envoyée il y a 10 jours », « relancée hier »
 const ecart = d => Math.round((Date.parse(TODAY) - Date.parse(d)) / 864e5);
-const depuis = d => { const c = dernierContact(d); if (!c) return ''; const n = ecart(c); return (d.rel === c ? 'Relancée' : 'Envoyée') + (n <= 0 ? ' aujourd\'hui' : n === 1 ? ' hier' : ' il y a ' + n + ' jours'); };
+const depuis = d => { const c = d.rel || d.rep || d.env; if (!c) return ''; const n = ecart(c); return (d.rel ? 'Relancée' : d.rep ? 'Répondu' : recue(d) ? 'Reçue' : 'Envoyée') + (n <= 0 ? ' aujourd\'hui' : n === 1 ? ' hier' : ' il y a ' + n + ' jours'); };
 // signal d'une démarche : [niveau, texte]
 function etatDe(d) {
   if (demEnCours(d) && demChange(d, S.UP).length) return ['verif', 'Modifié dans Gesthand'];
   if (d.st === 'envoyer') return ['urgent', 'À envoyer'];
+  if (d.st === 'repondre') return ['urgent', 'À répondre'];
+  if (aRevoir(d, TODAY)) return ['urgent', 'À revoir'];
   if (aRelancer(d, TODAY)) { const n = ecart(add(dernierContact(d), RELANCE)); return ['urgent', n > 0 ? nb(n, 'jour') + ' de retard' : 'À relancer aujourd\'hui']; }
   if (d.st === 'attente' && dernierContact(d)) return ['info', 'Relance le ' + jourMois(add(dernierContact(d), RELANCE))];
+  if (d.st === 'attente' && d.rev) return ['info', 'À revoir le ' + jourMois(d.rev)];
   return ['info', (DEM_ST[d.st] || '') + (d.fin ? ' le ' + jourMois(d.fin) : '')];
 }
-const titre = d => (demEnCours(d) && d.st === 'envoyer' ? 'Envoyer à ' : aRelancer(d, TODAY) ? 'Relancer ' : '') + d.qui + ' : ' + d.obj;
+const titre = d => (demEnCours(d) && d.st === 'envoyer' ? 'Envoyer à ' : d.st === 'repondre' ? 'Répondre à ' : aRevoir(d, TODAY) ? 'À revoir, ' : aRelancer(d, TODAY) ? 'Relancer ' : '') + d.qui + ' : ' + d.obj;
 const bHist = c => ({ t: 'Histoire du match', attr: `data-hist="${esc(c)}"` });
 function fiche(d) {
   const ch = demChange(d, S.UP), codes = d.codes || [], ouvert = demEnCours(d);
-  const info = [d.st === 'envoyer' ? 'Pas encore envoyée' : ouvert ? depuis(d) : (DEM_ST[d.st] || '') + (d.fin ? ' le ' + fd(d.fin) : ''), d.note || ''].filter(Boolean).join(' · ');
+  const info = [recue(d) ? 'Reçue le ' + fd(d.env) : '', d.st === 'envoyer' ? 'Pas encore envoyée' : d.st === 'repondre' ? 'Sans réponse de notre part' : ouvert ? (recue(d) && !d.rep && !d.rel ? '' : depuis(d)) : (DEM_ST[d.st] || '') + (d.fin ? ' le ' + fd(d.fin) : ''), d.note || ''].filter(Boolean).join(' · ');
   const corps = `<p>${esc(info)}</p>` + codes.map(c => {
     const m = matchOf(c), x = ch.find(y => y.c === c);
     return `<div class="a-dm">${m ? chip(m.k, m.team, nomCourt(m.team, { seniors: false })) + `<span>${m.home ? 'contre' : 'à'} ${esc(m.opp)}</span>` : ''}<small>${esc(!m ? etatLisible(m) : (m.dated ? fd(m.le) + ' · ' + hm(m.t) : wkLabel(m.wk).big + ', non fixé') + (m.home ? ', à domicile' : ', à l\'extérieur'))} · code ${esc(c)}</small>`
@@ -47,10 +50,10 @@ function fiche(d) {
       + (m && codes.length > 1 ? `<button class="btn" type="button" data-hist="${esc(c)}">Histoire du match</button>` : '') + '</div>';
   }).join('');
   const b = (t, a) => ({ t, attr: `${a}="${esc(d.id)}"` });
-  const action = d.st === 'attente' ? b('Relancé aujourd\'hui', 'data-rel') : d.st === 'envoyer' ? b('Marquer comme envoyée', 'data-envoye') : null;
-  return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + ' · ' + d.qui, corps, principal: !!action,
+  const action = d.st === 'repondre' ? b('Répondu aujourd\'hui', 'data-repondu') : d.st === 'attente' ? b('Relancé aujourd\'hui', 'data-rel') : d.st === 'envoyer' ? b('Marquer comme envoyée', 'data-envoye') : null;
+  return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + (recue(d) ? ' reçue · ' : ' · ') + d.qui, corps, principal: !!action,
     boutons: [action, b('Modifier', 'data-dedit'), b('Retirer', 'data-ddel'), codes.length === 1 && matchOf(codes[0]) ? bHist(codes[0]) : null].filter(Boolean),
-    apres: `<label class="a-statut">Statut<select data-st="${esc(d.id)}">${Object.entries(DEM_ST).map(([k, v]) => `<option value="${k}"${k === d.st ? ' selected' : ''}>${v}</option>`).join('')}</select></label>` });
+    apres: `<label class="a-statut">Statut<select data-st="${esc(d.id)}">${statutsDe(d).map(k => `<option value="${k}"${k === d.st ? ' selected' : ''}>${DEM_ST[k]}</option>`).join('')}</select></label>` });
 }
 // Proposition du site : un week-end sans Palais pour lequel aucune démarche n'est notée
 const titreG = w => 'Demander les Juilliottes pour ' + joursDe(w.jours.map(x => x.d));
@@ -85,9 +88,16 @@ let edit = null; // id de la demande en cours de modification
 const QUI = { mairie: 'Service des sports (mairie)', juilliottes: 'Service des sports (mairie)' };
 function remplir(d) {
   $('#demTy').value = d.ty || 'inversion'; $('#demQui').value = d.qui || ''; $('#demObj').value = d.obj || ''; $('#demCodes').value = (d.codes || []).join(' ');
-  $('#demEnv').value = d.st === 'envoyer' ? '' : d.env || TODAY; $('#demPas').checked = d.st === 'envoyer'; $('#demNote').value = d.note || '';
+  $('#demSens').value = recue(d) ? 'recue' : 'envoyee'; $('#demRev').value = d.rev || ''; selonSens();
+  $('#demEnv').value = d.st === 'envoyer' ? '' : d.env || TODAY; $('#demPas').checked = d.st === 'envoyer' || d.st === 'repondre'; $('#demNote').value = d.note || '';
   $('#demT').textContent = edit ? 'Modifier la démarche' : 'Nouvelle démarche'; $('#demOk').textContent = edit ? 'Enregistrer' : 'Ajouter et publier';
 }
+// libellés et champs du formulaire selon le sens
+function selonSens() {
+  const r = $('#demSens').value === 'recue';
+  $('#demEnvL').textContent = r ? 'Reçue le' : 'Envoyée le'; $('#demPasL').textContent = r ? 'Pas encore répondu' : 'Pas encore envoyée'; $('#demRevF').hidden = !r;
+}
+$('#demSens').addEventListener('change', selonSens);
 const vider = () => { edit = null; $('#demForm').reset(); $('#demMsg').textContent = ''; delete $('#demForm').dataset.ok; remplir({}); };
 function ouvrir() {
   const z = $('#demNew'); z.hidden = false; $('#demF').hidden = true;
@@ -107,10 +117,11 @@ $('#demForm').addEventListener('submit', async e => {
   const old = S.DEM.find(d => d.id === edit), was = {};
   // état de chaque match au moment de la demande, pour repérer ensuite sa modification dans Gesthand
   for (const c of codes) was[c] = old && old.was && c in old.was ? old.was[c] : etatMatch(matchOf(c));
-  const pas = $('#demPas').checked;
-  const d = { ...(old || { id: Date.now().toString(36), st: 'attente' }), ty: $('#demTy').value, qui: $('#demQui').value.trim(), obj: $('#demObj').value.trim(), codes, was, env: pas ? '' : $('#demEnv').value || TODAY, note: $('#demNote').value.trim() };
-  if (pas) { d.st = 'envoyer'; delete d.fin; delete d.rel; } else if (d.st === 'envoyer') d.st = 'attente';
-  for (const k of ['rel', 'fin', 'env']) if (!d[k]) delete d[k];
+  const pas = $('#demPas').checked, r = $('#demSens').value === 'recue';
+  const d = { ...(old || { id: Date.now().toString(36), st: 'attente' }), ty: $('#demTy').value, qui: $('#demQui').value.trim(), obj: $('#demObj').value.trim(), codes, was, sens: r ? 'recue' : '', rev: r ? $('#demRev').value : '', env: pas && !r ? '' : $('#demEnv').value || TODAY, note: $('#demNote').value.trim() };
+  if (pas) { d.st = r ? 'repondre' : 'envoyer'; delete d.fin; delete d.rel; delete d.rep; } else if (d.st === 'envoyer' || d.st === 'repondre') d.st = 'attente';
+  if (!r) { delete d.sens; delete d.rep; }
+  for (const k of ['rel', 'rep', 'rev', 'fin', 'env']) if (!d[k]) delete d[k];
   if (!d.note) delete d.note;
   const ok = await saveDem(S.DEM.filter(x => x.id !== d.id).concat([d]), (old ? 'modification' : 'nouvelle démarche') + ' (' + d.qui + ')');
   if (ok) { fermerForm(); vider(); ecran.choisir('d:' + d.id); }
@@ -127,10 +138,11 @@ function suivre(code, ty) {
   location.hash = '#demarches'; setTimeout(ouvrir, 60); /* après le changement d'onglet, qui ferme le panneau */
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-rel],[data-envoye],[data-dedit],[data-ddel],[data-suivre],[data-grp],[data-aller],#demNouv'); if (!t) return;
+  const t = e.target.closest('[data-rel],[data-repondu],[data-envoye],[data-dedit],[data-ddel],[data-suivre],[data-grp],[data-aller],#demNouv'); if (!t) return;
   if (t.id === 'demNouv') { vider(); ouvrir(); }
   else if (t.dataset.aller) { fermerForm(); ecran.choisir(t.dataset.aller, { montre: false }); if (telephone()) setTimeout(() => ecran.choisir(t.dataset.aller, { montre: true }), 60); }
-  else if (t.dataset.rel) maj(t.dataset.rel, d => ({ ...d, rel: TODAY }), 'relance', 'Relance notée. Prochaine relance dans une semaine sans réponse.');
+  else if (t.dataset.rel) maj(t.dataset.rel, d => { const n = { ...d, rel: TODAY }; delete n.rev; return n; }, 'relance', 'Relance notée. Prochaine relance dans une semaine sans réponse.');
+  else if (t.dataset.repondu) maj(t.dataset.repondu, d => changerStatut(d, 'attente', TODAY), 'réponse', 'Réponse notée.');
   else if (t.dataset.envoye) maj(t.dataset.envoye, d => changerStatut(d, 'attente', TODAY), 'statut ' + DEM_ST.attente, 'Enregistré.');
   else if (t.dataset.ddel) { const d = S.DEM.find(x => x.id === t.dataset.ddel); if (d) saveDem(S.DEM.filter(x => x !== d), 'retrait (' + d.qui + ')', 'Démarche retirée.'); }
   else if (t.dataset.grp) {

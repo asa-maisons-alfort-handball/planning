@@ -36,5 +36,5 @@ test('bilan : salles, créneaux, week-ends d\'indisponibilité et démarches', (
   assert.deepEqual(B.creneaux.map(c => [c.j, c.h, c.n]), [[6, '14:00', 2], [0, '14:00', 1]]);
   assert.equal(B.weekends.length, 1);
   assert.equal(B.semaine.length, 1);
-  assert.deepEqual(B.demandes, [{ ty: 'report', total: 2, ok: 1, non: 1, attente: 0 }]);
+  assert.deepEqual(B.demandes, [{ ty: 'report', total: 2, ok: 1, non: 1, attente: 0, recues: 0 }]);
 });

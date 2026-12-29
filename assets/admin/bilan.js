@@ -39,7 +39,7 @@ function corps(nom) {
   h += indispos.length ? table([['Période'], ['Jours'], ['Motif']], indispos.map(([, p, j, m]) => [p, j, esc(m)])) : '<p class="note">Aucune indisponibilité notée.</p>';
   if (B.prets.length) h += `<p>Gymnase des Juilliottes prêté par la mairie : ${nb(B.prets.length, 'jour')}.</p>`;
   h += '<h3>Inversions, reports et autres démarches</h3>';
-  h += B.demandes.length ? table([['Démarche'], ['Nombre', 1], ['Acceptées', 1], ['Refusées', 1], ['En attente', 1]], B.demandes.map(d => [esc(DEM_TY[d.ty]), d.total, d.ok, d.non, d.attente])) : '<p class="note">Aucune démarche notée.</p>';
+  h += B.demandes.length ? table([['Démarche'], ['Nombre', 1], ['Dont reçues', 1], ['Acceptées', 1], ['Refusées', 1], ['En attente', 1]], B.demandes.map(d => [esc(DEM_TY[d.ty]), d.total, d.recues, d.ok, d.non, d.attente])) : '<p class="note">Aucune démarche notée.</p>';
   if (nom === DEBUT) h += '<p class="note">Les démarches et les indisponibilités sont suivies depuis décembre 2026 : celles d\'avant n\'y figurent pas.</p>';
   return h;
 }
@@ -62,7 +62,7 @@ function ecranHtml(nom) {
   const indispos = [...B.weekends.map(w => [w.sam, joursCourts(w.jours), w.motifs.join(' ; ')]), ...B.semaine.map(i => [i.d, fd(i.d), i.m || ''])].sort((a, b) => a[0].localeCompare(b[0]));
   const notes = [B.prets.length ? 'Juilliottes prêtées : ' + nb(B.prets.length, 'jour') + '.' : '', B.demandes.length ? '' : 'Démarches : aucune.', nom === DEBUT ? 'Suivi depuis décembre 2026.' : ''].filter(Boolean).join(' ');
   h += section('Palais des Sports indisponible', bloc((indispos.length ? indispos.map(([, j, m]) => rang(j, m)).join('') : '<p class="a-note">Aucune indisponibilité notée.</p>') + (notes ? `<p class="a-note">${notes}</p>` : '')));
-  if (B.demandes.length) h += section('Inversions, reports et autres démarches', bloc(B.demandes.map(d => rang(DEM_TY[d.ty] + ' : ' + d.total, [d.ok ? nb(d.ok, 'acceptée') : '', d.non ? nb(d.non, 'refusée') : '', d.attente ? d.attente + ' en attente' : ''].filter(Boolean).join(', '))).join('')));
+  if (B.demandes.length) h += section('Inversions, reports et autres démarches', bloc(B.demandes.map(d => rang(DEM_TY[d.ty] + ' : ' + d.total, [d.recues ? nb(d.recues, 'reçue') : '', d.ok ? nb(d.ok, 'acceptée') : '', d.non ? nb(d.non, 'refusée') : '', d.attente ? d.attente + ' en attente' : ''].filter(Boolean).join(', '))).join('')));
   if (B.total && B.samedi * 2 > B.total) h += `<p class="a-dire"><b>À dire à la mairie :</b> ${B.samedi} matchs sur ${B.total} se jouent le samedi, c'est donc le jour où une indisponibilité gêne le plus.</p>`;
   return h;
 }

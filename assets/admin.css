@@ -225,6 +225,7 @@ html:has(.a-pan[open]){overflow:hidden}
 :is(#demForm,#indForm) .fld{font-size:13px}
 :is(#demForm,#indForm) :is(input,select){box-sizing:border-box;width:100%;min-height:44px}
 #demForm .dpas{flex-direction:row;align-items:center;gap:10px;min-height:44px}
+#demForm label[hidden]{display:none}
 #demForm .dpas input{order:-1;width:22px;height:22px;min-height:0}
 #demForm #demMsg{margin:0;color:var(--orange-t)}
 #demForm #demMsg:empty{display:none}

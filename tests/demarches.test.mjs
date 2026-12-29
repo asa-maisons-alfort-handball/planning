@@ -1,7 +1,7 @@
 // Démarches : inversions, reports, Juilliottes, mairie (assets/demarches.js, assets/admin/demandes.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder, changerStatut, majArchive, bilan } from '../assets/model.js';
+import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder, changerStatut, majArchive, bilan, aRevoir, statutsDe, histoireMatch } from '../assets/model.js';
 import { undated, mk, away } from './helpers.mjs';
 
 const dem = (o = {}) => ({ id: 'a', ty: 'report', qui: 'HBC Choisy-le-Roi', obj: 'Report', codes: [], was: {}, env: '2026-12-07', st: 'attente', ...o });
@@ -49,4 +49,24 @@ test('démarche passée directement de « À envoyer » à « Acceptée » : com
   assert.equal(changerStatut({ ty: 'report', st: 'attente', env: '2026-12-01' }, 'acceptee', '2026-12-22').env, '2026-12-01');
   const r = changerStatut({ ty: 'report', st: 'refusee', env: '2026-12-01', rel: '2026-12-08', fin: '2026-12-10' }, 'envoyer', '2026-12-22');
   assert.ok(!('env' in r) && !('rel' in r) && !('fin' in r));
+});
+
+test('démarche reçue : à répondre, puis pas de relance automatique, seulement le jour choisi', () => {
+  const d = dem({ sens: 'recue', env: '2026-12-11', st: 'repondre' });
+  assert.equal(demEnCours(d), true);
+  assert.ok(statutsDe(d).includes('repondre') && !statutsDe(d).includes('envoyer'));
+  assert.ok(statutsDe(dem()).includes('envoyer') && !statutsDe(dem()).includes('repondre'));
+  const r = changerStatut(d, 'attente', '2026-12-12');
+  assert.deepEqual([r.env, r.rep], ['2026-12-11', '2026-12-12']);
+  assert.equal(aRelancer(r, '2027-03-01'), false);
+  assert.equal(aRevoir(r, '2027-03-01'), false, 'sans date choisie');
+  assert.equal(aRevoir({ ...r, rev: '2027-01-04' }, '2027-01-03'), false);
+  assert.equal(aRevoir({ ...r, rev: '2027-01-04' }, '2027-01-04'), true);
+  // une fois qu'on a relancé, la règle de la semaine s'applique
+  assert.equal(aRelancer({ ...r, rel: '2027-01-04' }, '2027-01-11'), true);
+});
+test('démarche reçue : distinguée dans le bilan et dans l\'histoire du match', () => {
+  const d = dem({ sens: 'recue', codes: ['A'], rep: '2026-12-12' });
+  assert.equal(bilan(majArchive({}, { demandes: [d, dem()] }, '2026-12-22').saisons['2026-2027']).demandes[0].recues, 1);
+  assert.deepEqual(histoireMatch('A', { demandes: [d] }).map(e => e.titre), ['Report : demande reçue', 'Report : réponse']);
 });

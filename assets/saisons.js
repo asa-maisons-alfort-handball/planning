@@ -22,7 +22,7 @@ export function majArchive(arch, { past = [], indispos = [], prets = [], demande
     matchs: [...M.values()].sort((a, b) => (a.le + a.h + a.code).localeCompare(b.le + b.h + b.code)),
     indispos: indispos.filter(i => ici(i.d)),
     prets: prets.filter(i => ici(i.d)),
-    demandes: demandes.filter(d => ici(d.env)).map(d => ({ ty: d.ty, st: d.st, n: (d.codes || []).length }))
+    demandes: demandes.filter(d => ici(d.env)).map(d => ({ ty: d.ty, st: d.st, n: (d.codes || []).length, ...(d.sens === 'recue' ? { sens: d.sens } : {}) }))
   };
   if (s.matchs.length || s.indispos.length || s.prets.length || s.demandes.length) saisons[nom] = s;
   return { saisons };
@@ -46,7 +46,7 @@ export function bilan(s = {}) {
     we.set(sam, w);
   }
   const demandes = Object.keys(DEM_TY).map(ty => { const l = (s.demandes || []).filter(d => d.ty === ty);
-    return { ty, total: l.length, ok: l.filter(d => d.st === 'acceptee' || d.st === 'saisie').length, non: l.filter(d => d.st === 'refusee').length, attente: l.filter(d => d.st === 'attente').length }; }).filter(x => x.total);
+    return { ty, total: l.length, ok: l.filter(d => d.st === 'acceptee' || d.st === 'saisie').length, non: l.filter(d => d.st === 'refusee').length, attente: l.filter(d => d.st === 'attente' || d.st === 'repondre').length, recues: l.filter(d => d.sens === 'recue').length }; }).filter(x => x.total);
   return {
     total: M.length, sansSalle: M.filter(m => !m.salle).length,
     lieux: compte(M, lieuDe),

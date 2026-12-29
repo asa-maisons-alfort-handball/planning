@@ -98,7 +98,8 @@ export function histoireMatch(code, { evts = [], demandes = [], decides = [] } =
   }
   for (const d of demandes.filter(x => (x.codes || []).includes(code))) {
     const quoi = { inversion: 'Inversion', report: 'Report', juilliottes: 'Juilliottes', mairie: 'Demande à la mairie' }[d.ty] || 'Démarche';
-    if (d.env) out.push({ at: d.env, o: d.env, titre: quoi + ' : demande envoyée', detail: d.qui + ' · ' + d.obj });
+    if (d.env) out.push({ at: d.env, o: d.env, titre: quoi + (d.sens === 'recue' ? ' : demande reçue' : ' : demande envoyée'), detail: d.qui + ' · ' + d.obj });
+    if (d.rep) out.push({ at: d.rep, o: d.rep + 'T~', titre: quoi + ' : réponse', detail: d.qui });
     if (d.rel) out.push({ at: d.rel, o: d.rel + 'T~', titre: quoi + ' : relance', detail: d.qui });
     if (d.fin) out.push({ at: d.fin, o: d.fin + 'T~', titre: quoi + ' : ' + ({ acceptee: 'acceptée', refusee: 'refusée', saisie: 'saisie dans Gesthand' }[d.st] || 'terminée'), detail: d.qui });
   }
