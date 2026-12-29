@@ -78,12 +78,12 @@ export function demandes() {
   const now = ouv.filter(d => af.includes(d)).map(l).join('') + G.filter(groupeDue).map(lg).join('');
   const tard = ouv.filter(d => !af.includes(d) && d.st !== 'acceptee').map(l).join('') + G.filter(w => !groupeDue(w)).map(lg).join('');
   const acc = ouv.filter(d => !af.includes(d) && d.st === 'acceptee'), liste = (L, rien) => L.length ? bloc(L.map(l).join('')) : vide(rien);
-  const html = section('Maintenant', now ? bloc(now) : vide('Rien à traiter maintenant.', true))
+  const html = '<p class="a-plus"><button class="btn" type="button" id="demNouv">+ Nouvelle démarche</button></p>'
+    + section('Maintenant', now ? bloc(now) : vide('Rien à traiter maintenant.', true))
     + section('Plus tard', tard ? bloc(tard) : vide('Rien de prévu.'))
     + section('Acceptées, à saisir dans Gesthand', liste(acc, 'Aucune.'))
     + section('Terminées', fin.length ? bloc(repli('Afficher', String(fin.length), fin.map(l).join(''))) : vide('Aucune.'))
-    + section('Annulées', ann.length ? bloc(repli('Afficher', String(ann.length), ann.map(l).join(''))) : vide('Aucune.'))
-    + '<p class="a-plus"><button class="btn" type="button" id="demNouv">+ Nouvelle démarche</button></p>';
+    + section('Annulées', ann.length ? bloc(repli('Afficher', String(ann.length), ann.map(l).join(''))) : vide('Aucune.'));
   ecran.montrer(html, F, F.keys().next().value);
 }
 
