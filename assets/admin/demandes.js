@@ -39,6 +39,8 @@ function etatDe(d) {
   return ['info', (DEM_ST[d.st] || '') + (d.fin ? ' le ' + jourMois(d.fin) : '')];
 }
 const titre = d => (demEnCours(d) && d.st === 'envoyer' ? 'Envoyer à ' : d.st === 'repondre' ? 'Répondre à ' : aRevoir(d, TODAY) ? 'À revoir, ' : aRelancer(d, TODAY) ? 'Relancer ' : '') + d.qui + ' : ' + d.obj;
+// entrante (reçue) ou sortante : la même mention sur chaque ligne et dans la fiche
+const sens = d => `<span class="a-sens"><i aria-hidden="true">${recue(d) ? '↙' : '↗'}</i> ${recue(d) ? 'Entrante' : 'Sortante'}</span>`;
 const bHist = c => ({ t: 'Histoire du match', attr: `data-hist="${esc(c)}"` });
 function fiche(d) {
   const ch = demChange(d, S.UP), codes = d.codes || [], ouvert = demEnCours(d);
@@ -51,7 +53,7 @@ function fiche(d) {
   }).join('');
   const b = (t, a) => ({ t, attr: `${a}="${esc(d.id)}"` });
   const action = d.st === 'repondre' ? b('Répondu aujourd\'hui', 'data-repondu') : d.st === 'attente' ? b('Relancé aujourd\'hui', 'data-rel') : d.st === 'envoyer' ? b('Marquer comme envoyée', 'data-envoye') : null;
-  return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + (recue(d) ? ' · demande reçue · ' : ' · ') + d.qui, corps, principal: !!action,
+  return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + ' · ' + d.qui, corps: sens(d) + corps, principal: !!action,
     boutons: [action, b('Modifier', 'data-dedit'), b('Retirer', 'data-ddel'), codes.length === 1 && matchOf(codes[0]) ? bHist(codes[0]) : null].filter(Boolean),
     apres: `<label class="a-statut">Statut<select data-st="${esc(d.id)}">${statutsDe(d).map(k => `<option value="${k}"${k === d.st ? ' selected' : ''}>${DEM_ST[k]}</option>`).join('')}</select></label>` });
 }
@@ -62,7 +64,7 @@ function ficheG(w) {
   const n = w.jours.reduce((k, x) => k + x.matchs.length, 0), e = w.jours.reduce((k, x) => k + x.entr.length, 0);
   const quoi = liste([n ? nb(n, 'match') + ' à reloger' : '', e ? nb(e, 'entraînement') : ''].filter(Boolean)) || 'Rien de fixé pour l\'instant';
   return ficheHtml({ titre: titreG(w), etat: signal(...etatG(w)), texte: 'Juilliottes · ' + QUI.juilliottes + ' · proposée par le site',
-    corps: `<p>${esc(quoi)}${w.motifs.length ? ' · ' + esc(w.motifs.join(' ; ')) : ''}</p><ul class="a-jours">${w.jours.map(x => `<li><b>${esc(fd(x.d))}</b> ${hm(x.creneau.de)}-${hm(x.creneau.a)}${x.matchs.length ? ' · ' + x.matchs.map(m => esc(nomCourt(m.team)) + ' ' + hm(m.t)).join(', ') : ''}</li>`).join('')}</ul>`,
+    corps: sens({}) + `<p>${esc(quoi)}${w.motifs.length ? ' · ' + esc(w.motifs.join(' ; ')) : ''}</p><ul class="a-jours">${w.jours.map(x => `<li><b>${esc(fd(x.d))}</b> ${hm(x.creneau.de)}-${hm(x.creneau.a)}${x.matchs.length ? ' · ' + x.matchs.map(m => esc(nomCourt(m.team)) + ' ' + hm(m.t)).join(', ') : ''}</li>`).join('')}</ul>`,
     boutons: [{ t: 'Copier le mail', attr: `data-copy="${esc(mailJuilliottes(w))}"` }, { t: 'Ajouter au suivi', attr: `data-grp="${esc(w.cle)}"` }] });
 }
 
@@ -71,8 +73,8 @@ export function demandes() {
   const ouv = S.DEM.filter(demEnCours), fin = S.DEM.filter(d => !demEnCours(d)), af = demAFaire(), G = groupees(), F = new Map();
   ouv.sort((a, b) => dernierContact(a).localeCompare(dernierContact(b))); // la plus ancienne sans nouvelles d'abord
   fin.sort((a, b) => (b.fin || '').localeCompare(a.fin || ''));
-  const l = d => { const k = 'd:' + d.id; F.set(k, () => fiche(d)); return ligne({ texte: titre(d), sig: signal(...etatDe(d)), attr: `data-k="${esc(k)}"` }); };
-  const lg = w => { const k = 'g:' + w.cle; F.set(k, () => ficheG(w)); return ligne({ texte: titreG(w), sig: signal(...etatG(w)), attr: `data-k="${esc(k)}"` }); };
+  const l = d => { const k = 'd:' + d.id; F.set(k, () => fiche(d)); return ligne({ sur: sens(d), texte: titre(d), sig: signal(...etatDe(d)), attr: `data-k="${esc(k)}"` }); };
+  const lg = w => { const k = 'g:' + w.cle; F.set(k, () => ficheG(w)); return ligne({ sur: sens({}), texte: titreG(w), sig: signal(...etatG(w)), attr: `data-k="${esc(k)}"` }); };
   const now = ouv.filter(d => af.includes(d)).map(l).join('') + G.filter(groupeDue).map(lg).join('');
   const tard = ouv.filter(d => !af.includes(d) && d.st !== 'acceptee').map(l).join('') + G.filter(w => !groupeDue(w)).map(lg).join('');
   const acc = ouv.filter(d => !af.includes(d) && d.st === 'acceptee'), rien = '<p class="a-note">Aucune.</p>';

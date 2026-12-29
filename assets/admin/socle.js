@@ -28,7 +28,7 @@ export function ligneMatch(m, { creneau = null, sig = '', ...o } = {}) {
   return bouton('a-lm', `${equipe(m)}<span class="a-qd"><b>${esc(d)}</b>${h ? ' · ' + esc(h) : ''}</span>${lieu(m)}<span class="a-adv">${esc(m.opp)}</span>${sig}`, o);
 }
 // Toute autre ligne : texte, précision en gris, signal ou échéance à droite, flèche si elle mène ailleurs
-export const ligne = ({ texte, detail = '', sig = '', fleche = false, fort = false, ...o }) => bouton('a-lt', `<span class="a-tx">${fort ? `<b>${esc(texte)}</b>` : esc(texte)}${detail ? ` <small>${esc(detail)}</small>` : ''}</span>${sig}${fleche ? `<i class="a-fl">${CHEVRON}</i>` : ''}`, o);
+export const ligne = ({ sur = '', texte, detail = '', sig = '', fleche = false, fort = false, ...o }) => bouton('a-lt', `<span class="a-tx">${sur}${fort ? `<b>${esc(texte)}</b>` : esc(texte)}${detail ? ` <small>${esc(detail)}</small>` : ''}</span>${sig}${fleche ? `<i class="a-fl">${CHEVRON}</i>` : ''}`, o);
 // Ligne d'un changement d'import : équipe, maison ou van, adversaire, avant → après (dessous sur téléphone et tablette)
 export const ligneChange = (m, { avant = '', apres, niveau = '' }) => `<div class="a-lg a-ch">${equipe(m)}<span class="a-chm">${lieu(m)}<span class="a-adv">${esc(m.opp)}</span></span><span class="a-av">${avant ? `<span>${esc(avant)}</span> <i role="img" aria-label="devient">→</i> ` : ''}<b${niveau ? ` class="a-${niveau}"` : ''}>${esc(apres)}</b></span></div>`;
 // Ligne d'un import : date · heure, ce qu'il a changé, « En ligne »
