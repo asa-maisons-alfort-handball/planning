@@ -22,7 +22,7 @@ export function majArchive(arch, { past = [], indispos = [], prets = [], demande
     matchs: [...M.values()].sort((a, b) => (a.le + a.h + a.code).localeCompare(b.le + b.h + b.code)),
     indispos: indispos.filter(i => ici(i.d)),
     prets: prets.filter(i => ici(i.d)),
-    demandes: demandes.filter(d => ici(d.env)).map(d => ({ ty: d.ty, st: d.st, n: (d.codes || []).length, ...(d.sens === 'recue' ? { sens: d.sens } : {}) }))
+    demandes: demandes.filter(d => ici(d.env) && d.st !== 'annulee').map(d => ({ ty: d.ty, st: d.st, n: (d.codes || []).length, ...(d.sens === 'recue' ? { sens: d.sens } : {}) }))
   };
   if (s.matchs.length || s.indispos.length || s.prets.length || s.demandes.length) saisons[nom] = s;
   return { saisons };

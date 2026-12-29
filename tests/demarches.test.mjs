@@ -70,3 +70,11 @@ test('démarche reçue : distinguée dans le bilan et dans l\'histoire du match'
   assert.equal(bilan(majArchive({}, { demandes: [d, dem()] }, '2026-12-22').saisons['2026-2027']).demandes[0].recues, 1);
   assert.deepEqual(histoireMatch('A', { demandes: [d] }).map(e => e.titre), ['Report : demande reçue', 'Report : réponse']);
 });
+
+test('démarche annulée : close, sans date d\'envoi inventée, non comptée au bilan', () => {
+  const d = changerStatut({ ty: 'juilliottes', st: 'envoyer', codes: [] }, 'annulee', '2026-12-29');
+  assert.deepEqual([d.env, d.fin, demEnCours(d)], [undefined, '2026-12-29', false]);
+  const r = changerStatut(dem({ sens: 'recue', st: 'repondre', rev: '2027-01-04' }), 'annulee', '2026-12-29');
+  assert.ok(!('rep' in r) && !('rev' in r));
+  assert.equal(bilan(majArchive({}, { demandes: [changerStatut(dem(), 'annulee', '2026-12-29'), dem()] }, '2026-12-29').saisons['2026-2027']).demandes[0].total, 1);
+});

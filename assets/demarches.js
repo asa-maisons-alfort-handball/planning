@@ -6,7 +6,7 @@ import { add, fds, hm, debutSaison } from './dates.js';
    sens « recue » : la demande vient d'eux (absent : envoyée par nous) ; env est alors sa date de réception, rep celle de notre réponse, rev le jour où la revoir.
    Sans réponse, on relance chaque semaine (procédures, 09/12/2026). Le dépôt est public : aucun nom de personne ni adresse personnelle. */
 export const DEM_TY = { inversion: 'Inversion', report: 'Report', juilliottes: 'Juilliottes', mairie: 'Mairie', autre: 'Autre' };
-export const DEM_ST = { envoyer: 'À envoyer', repondre: 'À répondre', attente: 'En attente', acceptee: 'Acceptée', refusee: 'Refusée', saisie: 'Saisie dans Gesthand' };
+export const DEM_ST = { envoyer: 'À envoyer', repondre: 'À répondre', attente: 'En attente', acceptee: 'Acceptée', refusee: 'Refusée', saisie: 'Saisie dans Gesthand', annulee: 'Annulée' };
 export const dernierContact = d => [d.env, d.rel].filter(Boolean).sort().pop() || '';
 export const recue = d => d.sens === 'recue';
 // statuts possibles selon le sens
@@ -20,8 +20,9 @@ export const demEnCours = d => d.st === 'envoyer' || d.st === 'repondre' || d.st
 // Change le statut d'une démarche. Dès qu'elle quitte « À envoyer », elle a une date d'envoi : sans elle, le bilan ne la compterait pas.
 export function changerStatut(d, st, TODAY) {
   const n = { ...d, st };
-  if (st === 'envoyer') { delete n.env; delete n.rel; } else if (!n.env) n.env = TODAY;
-  if (st === 'repondre') { delete n.rep; delete n.rel; } else if (d.st === 'repondre') n.rep = TODAY;
+  if (st === 'envoyer') { delete n.env; delete n.rel; } else if (!n.env && st !== 'annulee') n.env = TODAY; // annulée avant tout envoi : pas de date d'envoi
+  if (st === 'repondre') { delete n.rep; delete n.rel; } else if (d.st === 'repondre' && st !== 'annulee') n.rep = TODAY;
+  if (st === 'annulee') delete n.rev;
   if (demEnCours(n)) delete n.fin; else n.fin = TODAY;
   return n;
 }

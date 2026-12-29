@@ -101,7 +101,7 @@ export function histoireMatch(code, { evts = [], demandes = [], decides = [] } =
     if (d.env) out.push({ at: d.env, o: d.env, titre: quoi + (d.sens === 'recue' ? ' : demande reçue' : ' : demande envoyée'), detail: d.qui + ' · ' + d.obj });
     if (d.rep) out.push({ at: d.rep, o: d.rep + 'T~', titre: quoi + ' : réponse', detail: d.qui });
     if (d.rel) out.push({ at: d.rel, o: d.rel + 'T~', titre: quoi + ' : relance', detail: d.qui });
-    if (d.fin) out.push({ at: d.fin, o: d.fin + 'T~', titre: quoi + ' : ' + ({ acceptee: 'acceptée', refusee: 'refusée', saisie: 'saisie dans Gesthand' }[d.st] || 'terminée'), detail: d.qui });
+    if (d.fin) out.push({ at: d.fin, o: d.fin + 'T~', titre: quoi + ' : ' + ({ acceptee: 'acceptée', refusee: 'refusée', saisie: 'saisie dans Gesthand', annulee: 'annulée' }[d.st] || 'terminée'), detail: d.qui });
   }
   for (const d of decides.filter(x => x.code === code && x.at)) out.push({ at: d.at.slice(0, 10), o: d.at, titre: 'Créneau noté « Décidé »', detail: fds(d.le) + ' à ' + d.h });
   return out.sort((a, b) => a.o.localeCompare(b.o));
