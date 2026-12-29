@@ -34,7 +34,7 @@ function etatDe(d) {
   if (d.st === 'repondre') return ['urgent', 'À répondre'];
   if (aRevoir(d, TODAY)) return ['urgent', 'À revoir'];
   if (aRelancer(d, TODAY)) { const n = ecart(add(dernierContact(d), RELANCE)); return ['urgent', n > 0 ? nb(n, 'jour') + ' de retard' : 'À relancer aujourd\'hui']; }
-  if (d.st === 'attente' && dernierContact(d)) return ['info', 'Relance le ' + jourMois(add(dernierContact(d), RELANCE))];
+  if (d.st === 'attente' && dernierContact(d) && (!recue(d) || d.rel)) return ['info', 'Relance le ' + jourMois(add(dernierContact(d), RELANCE))];
   if (d.st === 'attente' && d.rev) return ['info', 'À revoir le ' + jourMois(d.rev)];
   return ['info', (DEM_ST[d.st] || '') + (d.fin ? ' le ' + jourMois(d.fin) : '')];
 }
@@ -51,7 +51,7 @@ function fiche(d) {
   }).join('');
   const b = (t, a) => ({ t, attr: `${a}="${esc(d.id)}"` });
   const action = d.st === 'repondre' ? b('Répondu aujourd\'hui', 'data-repondu') : d.st === 'attente' ? b('Relancé aujourd\'hui', 'data-rel') : d.st === 'envoyer' ? b('Marquer comme envoyée', 'data-envoye') : null;
-  return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + (recue(d) ? ' reçue · ' : ' · ') + d.qui, corps, principal: !!action,
+  return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + (recue(d) ? ' · demande reçue · ' : ' · ') + d.qui, corps, principal: !!action,
     boutons: [action, b('Modifier', 'data-dedit'), b('Retirer', 'data-ddel'), codes.length === 1 && matchOf(codes[0]) ? bHist(codes[0]) : null].filter(Boolean),
     apres: `<label class="a-statut">Statut<select data-st="${esc(d.id)}">${statutsDe(d).map(k => `<option value="${k}"${k === d.st ? ' selected' : ''}>${DEM_ST[k]}</option>`).join('')}</select></label>` });
 }
