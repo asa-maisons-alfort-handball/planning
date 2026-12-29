@@ -45,7 +45,7 @@ export const pastille = (v, n) => document.querySelectorAll(`[data-n="${v}"]`).f
 export function cadre() {
   const L = prochaineLimite(S.AN.A.todo, S.LIM, S.DEC);
   pastille('a-conclure', L ? L.n : 0); pastille('demarches', demMaintenant()); pastille('conflits', conflitsN(conflitsOuverts()));
-  const i = S.ST.importedAt && moment(S.ST.importedAt), t = i ? 'Dernier import : ' + i.le + ' à ' + i.h : 'Aucun import pour l\'instant';
+  const i = S.ST.importedAt && moment(S.ST.importedAt), t = i ? 'Dernier import :\n' + i.le + ' à ' + i.h : 'Aucun import pour l\'instant';
   document.querySelectorAll('[data-import]').forEach(e => { e.textContent = t; });
   etatPage();
 }
