@@ -178,7 +178,6 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .barre{display:flex;align-items:center;gap:8px;height:44px;padding:0 var(--bord);background:#1f1f1f;color:#fff;font:500 16px/1 var(--disp);text-transform:uppercase}
 .barre>span{flex:1}
 .barre>a{display:grid;place-items:center;width:44px;height:44px;margin-right:-12px;color:inherit}
-.pt-club{width:8px;height:8px;border-radius:50%;background:#d8201b}
 .maj{display:flex;align-items:center;gap:6px;font:400 12.5px/1 Roboto,sans-serif;text-transform:none;color:#cfcfcf;white-space:nowrap}
 .maj i{width:8px;height:8px;border-radius:50%;background:#3fae78}
 .maj.old i{background:var(--or)}

@@ -41,8 +41,8 @@ function majTxt() {
   if (!META.importedAt) return;
   const d = new Date(META.importedAt), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
   const n = Math.round((day(now) - day(d)) / 864e5), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  const court = n <= 0 ? h : n === 1 ? `hier ${h}` : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  for (const el of document.querySelectorAll('[data-maj]')) { el.innerHTML = `<i></i>maj ${court}`; el.title = `Mis à jour le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${h}`; el.classList.toggle('old', n > 1); el.hidden = false; }
+  const court = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  for (const el of document.querySelectorAll('[data-maj]')) { el.innerHTML = `<i></i>Mis à jour le ${court}`; el.title = `Mis à jour le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${h}`; el.classList.toggle('old', n > 1); el.hidden = false; }
 }
 
 /* ---------- haut de page : bandeau puis bande, les mêmes sur toutes les pages ---------- */
