@@ -20,11 +20,30 @@ export const demEnCours = d => d.st === 'envoyer' || d.st === 'repondre' || d.st
 // Change le statut d'une démarche. Dès qu'elle quitte « À envoyer », elle a une date d'envoi : sans elle, le bilan ne la compterait pas.
 export function changerStatut(d, st, TODAY) {
   const n = { ...d, st };
+  delete n.avant; // un autre changement de statut : la dernière relance ou réponse ne s'annule plus
   if (st === 'envoyer') { delete n.env; delete n.rel; } else if (!n.env && st !== 'annulee') n.env = TODAY; // annulée avant tout envoi : pas de date d'envoi
   if (st === 'repondre') { delete n.rep; delete n.rel; } else if (d.st === 'repondre' && st !== 'annulee') n.rep = TODAY;
   if (st === 'annulee') delete n.rev;
   if (demEnCours(n)) delete n.fin; else n.fin = TODAY;
   return n;
+}
+// Relance (act « relance ») ou réponse (« reponse ») notée en un clic : l'état d'avant est gardé dans `avant`, pour annuler une erreur
+const AVANT = ['st', 'env', 'rel', 'rep', 'rev', 'fin'];
+export function noterContact(d, act, TODAY) {
+  let n;
+  if (act === 'reponse') n = changerStatut(d, 'attente', TODAY); else { n = { ...d, rel: TODAY }; delete n.rev; }
+  // second clic le même jour : on garde l'état d'avant le premier
+  const meme = d.avant && d.avant.act === act && d.avant.le === TODAY;
+  n.avant = meme ? d.avant : { act, le: TODAY, champs: Object.fromEntries(AVANT.filter(k => k in d).map(k => [k, d[k]])) };
+  return n;
+}
+// pendant sept jours (jusqu'à la relance suivante)
+export const annulable = (d, TODAY) => !!d.avant && d.st === 'attente' && add(d.avant.le, RELANCE) > TODAY;
+export function annulerContact(d) {
+  if (!d.avant) return d;
+  const n = { ...d };
+  for (const k of [...AVANT, 'avant']) delete n[k];
+  return { ...n, ...d.avant.champs };
 }
 // état d'un match tel que Gesthand le décrit : date et heure (ou semaine), et qui reçoit
 export const etatMatch = m => !m ? '' : (m.dated ? m.le + ' ' + hm(m.t) : 'sem. ' + m.wk) + (m.home ? ' dom.' : ' ext.');

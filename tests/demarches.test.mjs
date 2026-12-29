@@ -1,7 +1,7 @@
 // Démarches : inversions, reports, Juilliottes, mairie (assets/demarches.js, assets/admin/demandes.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder, changerStatut, majArchive, bilan, aRevoir, statutsDe, histoireMatch, sigDemarche } from '../assets/model.js';
+import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder, changerStatut, majArchive, bilan, aRevoir, statutsDe, histoireMatch, sigDemarche, noterContact, annulable, annulerContact } from '../assets/model.js';
 import { undated, mk, away } from './helpers.mjs';
 
 const dem = (o = {}) => ({ id: 'a', ty: 'report', qui: 'HBC Choisy-le-Roi', obj: 'Report', codes: [], was: {}, env: '2026-12-07', st: 'attente', ...o });
@@ -92,4 +92,17 @@ test('« Fait » : seulement une demande à revoir ou un match modifié ; la mar
   const deux = sigDemarche(d, [away({ code: 'R1', le: '2027-03-20', h: '20:00' })], '2026-12-08');
   assert.match(un, /^change R1 /);
   assert.notEqual(un, deux, 'nouveau changement : la ligne revient');
+});
+
+test('relance ou réponse notée par erreur : l\'annulation rend l\'état d\'avant, pendant sept jours', () => {
+  for (const [avant, act] of [[dem(), 'relance'], [dem({ rel: '2026-12-14', sens: 'recue', rev: '2026-12-30' }), 'relance'], [dem({ st: 'repondre', sens: 'recue' }), 'reponse']]) {
+    const n = noterContact(avant, act, '2026-12-29');
+    assert.equal(n.st, 'attente');
+    assert.equal(annulable(n, '2027-01-04'), true);
+    assert.equal(annulable(n, '2027-01-05'), false);
+    assert.deepEqual(annulerContact(n), avant);
+    assert.deepEqual(annulerContact(noterContact(n, act, '2026-12-29')), avant, 'deux clics le même jour');
+    assert.equal(changerStatut(n, 'acceptee', '2026-12-30').avant, undefined, 'statut changé depuis : plus d\'annulation');
+  }
+  assert.equal(annulable(dem(), '2026-12-29'), false);
 });

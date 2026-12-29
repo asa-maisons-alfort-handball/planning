@@ -1,4 +1,4 @@
-import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, aRevoir, recue, statutsDe, demEnCours, changerStatut, demChange, demGarder, sigDemarche, etatMatch, etatLisible, hm, nomCourt, nomLong } from '../model.js';
+import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, aRevoir, recue, statutsDe, demEnCours, changerStatut, demChange, demGarder, sigDemarche, noterContact, annulable, annulerContact, etatMatch, etatLisible, hm, nomCourt, nomLong } from '../model.js';
 import { demandesGroupees, mailJuilliottes, liste, estFait } from './lundi.js';
 import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
@@ -58,7 +58,7 @@ function fiche(d) {
   const b = (t, a) => ({ t, attr: `${a}="${esc(d.id)}"` });
   const action = d.st === 'repondre' ? b('Répondu aujourd\'hui', 'data-repondu') : d.st === 'attente' ? b('Relancé aujourd\'hui', 'data-rel') : d.st === 'envoyer' ? b('Marquer comme envoyée', 'data-envoye') : null;
   return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + ' · ' + d.qui, corps: sens(d) + corps, principal: !!action,
-    boutons: [action, b('Modifier', 'data-dedit'), ouvert ? b('Annuler la demande', 'data-dann') : null, b('Retirer', 'data-ddel'), codes.length === 1 && matchOf(codes[0]) ? bHist(codes[0]) : null].filter(Boolean),
+    boutons: [action, annulable(d, TODAY) ? b(d.avant.act === 'relance' ? 'Annuler la relance' : 'Annuler la réponse', 'data-annule') : null, b('Modifier', 'data-dedit'), ouvert ? b('Annuler la demande', 'data-dann') : null, b('Retirer', 'data-ddel'), codes.length === 1 && matchOf(codes[0]) ? bHist(codes[0]) : null].filter(Boolean),
     apres: `<label class="a-statut">Statut<select data-st="${esc(d.id)}">${statutsDe(d).map(k => `<option value="${k}"${k === d.st ? ' selected' : ''}>${DEM_ST[k]}</option>`).join('')}</select></label>` });
 }
 // Proposition du site : un week-end sans Palais pour lequel aucune démarche n'est notée
@@ -133,6 +133,7 @@ $('#demForm').addEventListener('submit', async e => {
   if (old && old.st === 'annulee' && !old.env && d.st === 'annulee') delete d.env;
   for (const k of ['rel', 'rep', 'rev', 'fin', 'env']) if (!d[k]) delete d[k];
   if (!d.note) delete d.note;
+  delete d.avant; // modifiée à la main : la dernière relance ou réponse ne s'annule plus
   const ok = await saveDem(S.DEM.filter(x => x.id !== d.id).concat([d]), (old ? 'modification' : 'nouvelle démarche') + ' (' + d.qui + ')');
   if (ok) { fermerForm(); vider(); ecran.choisir('d:' + d.id); }
 });
@@ -148,11 +149,12 @@ function suivre(code, ty) {
   location.hash = '#demarches'; setTimeout(ouvrir, 60); /* après le changement d'onglet, qui ferme le panneau */
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-rel],[data-repondu],[data-envoye],[data-dedit],[data-ddel],[data-suivre],[data-grp],[data-dann],[data-gann],[data-aller],#demNouv'); if (!t) return;
+  const t = e.target.closest('[data-rel],[data-repondu],[data-annule],[data-envoye],[data-dedit],[data-ddel],[data-suivre],[data-grp],[data-dann],[data-gann],[data-aller],#demNouv'); if (!t) return;
   if (t.id === 'demNouv') { vider(); ouvrir(); }
   else if (t.dataset.aller) { fermerForm(); ecran.choisir(t.dataset.aller, { montre: false }); if (telephone()) setTimeout(() => ecran.choisir(t.dataset.aller, { montre: true }), 60); }
-  else if (t.dataset.rel) maj(t.dataset.rel, d => { const n = { ...d, rel: TODAY }; delete n.rev; return n; }, 'relance', 'Relance notée. Prochaine relance dans une semaine sans réponse.');
-  else if (t.dataset.repondu) maj(t.dataset.repondu, d => changerStatut(d, 'attente', TODAY), 'réponse', 'Réponse notée.');
+  else if (t.dataset.rel) maj(t.dataset.rel, d => noterContact(d, 'relance', TODAY), 'relance', 'Relance notée. Prochaine relance dans une semaine sans réponse.');
+  else if (t.dataset.repondu) maj(t.dataset.repondu, d => noterContact(d, 'reponse', TODAY), 'réponse', 'Réponse notée.');
+  else if (t.dataset.annule) maj(t.dataset.annule, annulerContact, 'annulation d\'une relance ou d\'une réponse', 'Annulé : la démarche est revenue à son état d\'avant.');
   else if (t.dataset.envoye) maj(t.dataset.envoye, d => changerStatut(d, 'attente', TODAY), 'statut ' + DEM_ST.attente, 'Enregistré.');
   else if (t.dataset.ddel) { const d = S.DEM.find(x => x.id === t.dataset.ddel); if (d) saveDem(S.DEM.filter(x => x !== d), 'retrait (' + d.qui + ')', 'Démarche retirée.'); }
   else if (t.dataset.dann) maj(t.dataset.dann, d => changerStatut(d, 'annulee', TODAY), 'annulation', 'Démarche annulée.');

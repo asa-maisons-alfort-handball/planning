@@ -1,4 +1,4 @@
-import { CONGES, add, dow, esc, limiteSaisie, fd, nomCourt, wkLabel, wkOf, aRelancer, aRevoir, dernierContact } from '../model.js';
+import { annulable, CONGES, add, dow, esc, limiteSaisie, fd, nomCourt, wkLabel, wkOf, aRelancer, aRevoir, dernierContact } from '../model.js';
 import { $, TODAY, S, saveSettings } from './core.js';
 import { ligne, ligneMatch, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
 import { duo } from './duo.js';
@@ -76,6 +76,12 @@ export function accueil() {
     F.set(t.k, () => ficheHtml({ titre: t.titre, etat: signal('fait', le), texte: t.texte, boutons: [{ t: 'Remettre à faire', attr: `data-defait="${esc(t.k)}"` }], principal: false }));
     return ligne({ texte: t.titre, sig: signal('fait', le), attr: `data-k="${esc(t.k)}"` });
   });
+  // relances et réponses notées depuis moins de sept jours : annulables elles aussi
+  for (const d of S.DEM.filter(x => annulable(x, TODAY))) {
+    const k = 't:annul-' + d.id, titre = (d.avant.act === 'relance' ? 'Relancer ' : 'Répondre à ') + d.qui, le = 'Fait le ' + jourMois(d.avant.le);
+    F.set(k, () => ficheHtml({ titre, etat: signal('fait', le), texte: d.obj, boutons: [{ t: 'Remettre à faire', attr: `data-annule="${esc(d.id)}"` }], principal: false }));
+    lFaites.push(ligne({ texte: titre, sig: signal('fait', le), attr: `data-k="${esc(k)}"` }));
+  }
 
   // « À savoir » : vacances en cours, prochain week-end, vacances et ponts
   const enCours = CONGES.find(c => c.du < c.au && TODAY >= c.du && TODAY <= c.au), W = prochainWeekend(S.UP, TODAY), V = alertesVacances(S.UP, CONGES, TODAY);
