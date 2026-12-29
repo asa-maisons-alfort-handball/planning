@@ -376,7 +376,8 @@
     {
      "ty": "report",
      "st": "attente",
-     "n": 1
+     "n": 1,
+     "sens": "recue"
     }
    ]
   }
