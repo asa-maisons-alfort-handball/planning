@@ -438,7 +438,9 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  .bandeau{height:112px;padding-top:20px}
  .pub .bandeau h1{height:48px;font-size:44px;line-height:48px}
  .pub .bandeau p{padding-right:170px;font-size:16px;line-height:22px}
- .bandeau-d{top:10px;width:215px}
+ /* bord droit du dessin à l'aplomb de « Écrire au responsable planning » ; la marge interne du cadre est déduite */
+ .bandeau-d{top:10px;width:215px;right:calc(var(--bord) - 4px)}
+ .bandeau-d.bd-etroit{right:calc(var(--bord) - 34px)}
  .eqnom{height:48px}
  .bande{top:54px;flex-wrap:wrap;min-height:50px;padding:0 var(--bord)}
  .bande>:is(a,button,.actif){flex:none;height:50px;padding:0 26px;font-size:16px}
