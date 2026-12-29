@@ -85,9 +85,10 @@ export function accueil() {
 
   // « À savoir » : vacances en cours, prochain week-end, vacances et ponts
   const enCours = CONGES.find(c => c.du < c.au && TODAY >= c.du && TODAY <= c.au), W = prochainWeekend(S.UP, TODAY), V = alertesVacances(S.UP, CONGES, TODAY);
-  const autres = W ? [W.ext ? nb(W.ext, 'match') + ' en déplacement' : '', W.sans ? W.sans + ' sans date' : ''].filter(Boolean) : [];
   let savoir = enCours ? `<p class="a-note">${esc(enCours.m)} jusqu'au ${jourMois(enCours.au)}.</p>` : '';
-  savoir += !W ? '<p class="a-note">Aucun match fixé à venir.</p>' : W.dom.map(match).join('') + (autres.length ? `<p class="a-note">${W.dom.length ? 'Aussi ' : esc(wkLabel(W.wk).big) + ' : '}${liste(autres)}${W.dom.length ? ' ce week-end-là' : ''}.</p>` : '');
+  if (!W) savoir += '<p class="a-note">Aucun match fixé à venir.</p>';
+  else if (W.dom.length) savoir += repli('Week-end du ' + wkLabel(W.wk).big, nb(W.dom.length, 'match') + ' à domicile', W.dom.map(match).join(''));
+  else savoir += `<p class="a-note">Week-end du ${esc(wkLabel(W.wk).big)} : aucun match à domicile.</p>`;
   if (V.length) savoir += repli('Vacances et ponts', nb(V.length, 'week-end') + ' à domicile', V.map(g => {
     const sans = g.matchs.filter(m => !m.dated).length;
     return `<p class="a-note"><b>${esc(wkLabel(wkOf(g.d)).big)}</b> · ${esc(g.pont ? 'Pont : ' + g.nom : g.nom)}${sans ? ', ' + sans + ' à conclure' : ''}</p>${g.matchs.map(match).join('')}`;
