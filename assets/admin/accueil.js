@@ -28,7 +28,7 @@ export function taches(faites = false) {
   if (nc) T.push(tache('conflits', TODAY, 'Régler ' + nb(nc, 'conflit'), liste(Object.entries(C).filter(([, l]) => l.length).map(([ty, l]) => nb(l.length, ...DE_CONFLIT[ty]))) + '.', [lien('#conflits', 'Voir les conflits')]));
   for (const r of rappels()) T.push(tache(r.k, TODAY, r.titre, r.texte, r.boutons, r.quand));
   // date de la R1 fixée, déplacée ou retirée par le club qui la programme ; « Fait » la retire jusqu'au changement suivant
-  for (const { c, m, equipe, titre, lies } of datesAutresClubs(S.EXT.changements, S.UP, A.todo, TODAY)) T.push(tache('date-' + c.code, TODAY, titre,
+  for (const { c, m, titre, lies } of datesAutresClubs(S.EXT.changements, S.UP, A.todo, TODAY)) T.push(tache('date-' + c.code, TODAY, titre,
     (m.home ? 'Contre ' : 'À ') + m.opp + (m.villeN ? ', ' + m.villeN : '') + ' · vu le ' + jourMois(c.vu) + '.' + (lies.length ? ' À conclure le même week-end : ' + liste(lies.map(x => nomCourt(x.team))) + '.' : ''),
     [lies.length ? lien('#a-conclure', 'Voir les matchs') : lien('#planification', 'Voir le week-end')], 'Nouveau', (c.le + ' ' + c.h).trim() || 'retirée'));
   const at = S.ST.importedAt, age = at ? jours(at.slice(0, 10), TODAY) : null;

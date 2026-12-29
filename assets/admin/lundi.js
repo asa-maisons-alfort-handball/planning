@@ -128,7 +128,7 @@ export function datesAutresClubs(changements, UP, todo, today) {
   return (changements || []).filter(c => !c.le || c.le >= today).flatMap(c => {
     const m = UP.find(x => x.code === c.code); if (!m) return [];
     const liees = CONTRAINTES.filter(k => k.type === 'eviter' && k.avec === m.team).map(k => k.team), wk = c.le ? wkOf(c.le) : m.wk;
-    return [{ c, m, equipe: nomCourt(m.team, { seniors: false }), titre: nomCourt(m.team, { seniors: false }) + (!c.le ? ' : date retirée' : (c.avantLe ? ' déplacée au ' : ' fixée le ') + fd(c.le) + (c.h ? ' à ' + c.h : '')),
+    return [{ c, m, titre: nomCourt(m.team, { seniors: false }) + (!c.le ? ' : date retirée' : (c.avantLe ? ' déplacée au ' : ' fixée le ') + fd(c.le) + (c.h ? ' à ' + c.h : '')),
       lies: todo.filter(x => liees.includes(x.team) && x.wk === wk) }];
   });
 }
