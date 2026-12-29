@@ -256,3 +256,11 @@ test('U18 : samedi trop chargé, ils gardent le samedi et le match décalé au d
   assert.match(sug[c.code].note, /les U18 gardent le samedi/);
   assert.doesNotMatch(sug[a.code].note || '', /U18/);
 });
+test('Seniors le samedi : 18h30 d\'abord, puis 20h30, les autres horaires en secours', () => {
+  const sen = o => undated({ comp: '+16 ans masculins departemental 1', ...o });
+  const a = sen(), b = sen({ comp: '+16 ans masculins departemental 3', rec: 'ASA MAISONS ALFORT HB 2' });
+  const { sug } = analyse([a, b], [], TODAY, ENT);
+  assert.deepEqual([sug[a.code].t, sug[b.code].t].sort(), [t('18:30'), t('20:30')]);
+  const pris = mk({ comp: '+16 ans masculins departemental 3', h: '20:00' }), seul = sen(); // 20h-22h occupé : 18h30 ne tient pas, secours à 18h
+  assert.equal(analyse([pris, seul], [], TODAY, ENT).sug[seul.code].t, t('18:00'));
+});

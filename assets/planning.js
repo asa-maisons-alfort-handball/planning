@@ -1,4 +1,4 @@
-import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS, ORDRE_AGE, DUR_CONFORT, HABITUEL } from './reglages.js';
+import { PLAGES, LATE, RULES, CONTRAINTES, COACHS_JOUEURS, ORDRE_AGE, DUR_CONFORT, HABITUEL, PRIORITAIRES } from './reglages.js';
 import { add, dow, monOf, wkOf, fds, hm, fh, mins, JOURS } from './dates.js';
 import { nice, hh, nomCourt } from './texte.js';
 // Planification : règles horaires, contraintes des entraîneurs, conflits, créneaux proposés
@@ -25,6 +25,9 @@ const evite = (c, UP, d, t, dur) => { // vrai si le créneau gêne l'autre équi
 };
 // Écart d'un horaire avec les horaires habituels de sa catégorie (0 : dedans, ou catégorie sans horaire habituel) ; sert à classer les créneaux d'un même jour
 export const ecartHabituel = (k, d, t) => { const h = HABITUEL[k]; return h && dow(d) === h.jour ? Math.max(h.de - t, t - h.a, 0) : 0; };
+const priorite = (k, d, t) => { const L = (PRIORITAIRES[k] || {})[dow(d)] || [], i = L.indexOf(t); return i < 0 ? L.length : i; };
+// classe deux horaires d'un même jour : au plus près de l'horaire habituel de la catégorie, puis les heures prioritaires
+export const comparerHoraires = (k, d, a, b) => ecartHabituel(k, d, a) - ecartHabituel(k, d, b) || priorite(k, d, a) - priorite(k, d, b);
 const prefOk = (c, d, t) => dow(d) === c.jour && t >= c.de && t <= c.a;
 
 // Repère conflits, horaires hors règles, matchs sur indisponibilités et contraintes d'entraîneurs,
@@ -125,7 +128,7 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
           const lo = Math.max(p[0], r[0]), hi = Math.min(Math.max(p[1] - dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
           const heuresDe = [];
           for (let t = lo; t <= hi; t += 15) heuresDe.push(t);
-          heuresDe.sort((a, b) => ecartHabituel(m.k, d, a) - ecartHabituel(m.k, d, b)); // à écart égal, le plus tôt d'abord
+          heuresDe.sort((a, b) => comparerHoraires(m.k, d, a, b)); // à égalité, le plus tôt d'abord
           for (const t of heuresDe) {
             if (occupe(d, t, dur)) continue;
             if (!horsPart(d, t, dur)) continue;
@@ -215,6 +218,7 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
       const hi = Math.min(Math.max(p[1] - s.dur, dow(d) === 6 && LATE(m.k) ? 1260 : 0), r[1]);
       for (let t = Math.max(p[0], r[0]); t <= hi; t += 15) if (libre(d, t) && horsPart(d, t, s.dur) && !ev.some(c => evite(c, UP, d, t, s.dur))) L.push({ d, t, dur: s.dur });
     }
+    L.sort((a, b) => (a.d === s.d ? 0 : 1) - (b.d === s.d ? 0 : 1) || comparerHoraires(m.k, a.d, a.t, b.t));
     const un = libre(s.d, s.t) ? { d: s.d, t: s.t, dur: s.dur } : L[0]; if (!un) return [];
     const deux = L.find(x => x.d === un.d && x.t >= un.t + un.dur) || L.find(x => x.d === un.d && x.t + x.dur <= un.t) || L.find(x => x.d !== un.d);
     return deux ? [un, deux] : [un];
@@ -236,7 +240,7 @@ export function analyse(UP, IND, TODAY, ENT, DEC = []) {
   // Autres créneaux à proposer pour un match à conclure : ceux qui demandent le moins de vérifications, espacés d'une durée de match
   const autres = (m, n = 4) => {
     const s = sug[m.code], sat = add(monOf(m.wk), 5), choisis = s ? [s] : [], loin = c => choisis.every(x => x.d !== c.d || Math.abs(x.t - c.t) >= m.dur);
-    const L = libres(m, [sat, add(sat, 1)]).sort((a, b) => a.sv.length - b.sv.length || rangCreneau(a).localeCompare(rangCreneau(b))), out = [];
+    const L = libres(m, [sat, add(sat, 1)]).sort((a, b) => a.sv.length - b.sv.length || a.d.localeCompare(b.d) || comparerHoraires(m.k, a.d, a.t, b.t)), out = [];
     for (const c of L) if (out.length < n && loin(c)) { out.push(c); choisis.push(c); }
     return out.sort((a, b) => rangCreneau(a).localeCompare(rangCreneau(b)));
   };

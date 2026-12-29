@@ -57,6 +57,9 @@ export const NOM_SEUL = { U18A: 'U18' };
    Jour, et plage d'heures de début (en minutes) ; le début de la plage est essayé d'abord. La catégorie est placée avant les autres
    pour garder ce créneau ; si c'est impossible, un autre créneau autorisé est proposé, au plus près de la plage le même jour. */
 export const HABITUEL = { U18: { jour: 6, de: 990, a: 1050 } }; // samedi, début entre 16h30 et 17h30
+// Heures de début essayées d'abord, dans l'ordre ; les autres horaires autorisés restent possibles en secours.
+// Seniors le samedi : 18h30 puis 20h30, comme le club conclut en général (décidé par Vincent le 29/12/2026).
+export const PRIORITAIRES = { SEN: { 6: [18 * 60 + 30, 20 * 60 + 30] } };
 
 /* ---------- Contraintes des entraîneurs ----------
    eviter  : ne pas programmer l'équipe à domicile en même temps que les matchs d'une autre équipe
