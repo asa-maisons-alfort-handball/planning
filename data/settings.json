@@ -35,6 +35,23 @@
    "c": ""
   }
  ],
+ "demandes": [
+  {
+   "id": "my8ip1uy",
+   "st": "attente",
+   "ty": "report",
+   "qui": "HBC Choisy-le-Roi 2",
+   "obj": "Report Départementale 3",
+   "codes": [
+    "WAGTVXK"
+   ],
+   "was": {
+    "WAGTVXK": "sem. 2027-01 ext."
+   },
+   "env": "2026-12-11",
+   "note": "COC en copie / en attente d'une date de leur côté"
+  }
+ ],
  "limites": {
   "WAGQYHJ": "2026-12-19",
   "WAHBPTL": "2026-12-19",

@@ -372,7 +372,13 @@
      "m": "Courrier de la mairie du 08/12/2026 (reçu le 11/12) : samedi 16 janvier de 13h à 21h30"
     }
    ],
-   "demandes": []
+   "demandes": [
+    {
+     "ty": "report",
+     "st": "attente",
+     "n": 1
+    }
+   ]
   }
  }
 }
