@@ -115,3 +115,8 @@ export function quandImport(at, jour = today()) {
   const m = moment(at);
   return (m.j === jour ? 'aujourd\'hui' : m.j === add(jour, -1) ? 'hier' : 'le ' + m.le) + ' à ' + m.h;
 }
+
+/* ---------- « Fait » : une ligne que le site ne peut pas constater, retirée à la main ----------
+   { k : la ligne, sig : l'échéance visée, le : jour du clic }. La ligne revient dès que l'échéance change. */
+export const estFait = (faits, k, sig) => !!sig && faits.some(f => f.k === k && f.sig === sig);
+export const noterFait = (faits, k, sig, today) => [...faits.filter(f => f.k !== k), { k, sig, le: today }];

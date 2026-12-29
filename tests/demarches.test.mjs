@@ -1,7 +1,7 @@
 // Démarches : inversions, reports, Juilliottes, mairie (assets/demarches.js, assets/admin/demandes.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder, changerStatut, majArchive, bilan, aRevoir, statutsDe, histoireMatch } from '../assets/model.js';
+import { aRelancer, dernierContact, demEnCours, etatMatch, demChange, demGarder, changerStatut, majArchive, bilan, aRevoir, statutsDe, histoireMatch, sigDemarche } from '../assets/model.js';
 import { undated, mk, away } from './helpers.mjs';
 
 const dem = (o = {}) => ({ id: 'a', ty: 'report', qui: 'HBC Choisy-le-Roi', obj: 'Report', codes: [], was: {}, env: '2026-12-07', st: 'attente', ...o });
@@ -77,4 +77,19 @@ test('démarche annulée : close, sans date d\'envoi inventée, non comptée au 
   const r = changerStatut(dem({ sens: 'recue', st: 'repondre', rev: '2027-01-04' }), 'annulee', '2026-12-29');
   assert.ok(!('rep' in r) && !('rev' in r));
   assert.equal(bilan(majArchive({}, { demandes: [changerStatut(dem(), 'annulee', '2026-12-29'), dem()] }, '2026-12-29').saisons['2026-2027']).demandes[0].total, 1);
+});
+
+test('« Fait » : seulement une demande à revoir ou un match modifié ; la marque ne vaut que pour cette échéance', () => {
+  const recue = dem({ sens: 'recue', rev: '2027-01-04', env: '2026-12-11' });
+  assert.equal(sigDemarche(recue, [], '2027-01-03'), '');
+  assert.equal(sigDemarche(recue, [], '2027-01-04'), 'revoir 2027-01-04');
+  assert.equal(sigDemarche({ ...recue, rev: '2027-01-11' }, [], '2027-01-11'), 'revoir 2027-01-11', 'nouvelle date : la ligne revient');
+  assert.equal(sigDemarche(dem(), [], '2026-12-14'), '', 'à relancer : bouton « Relancé aujourd\'hui »');
+  assert.equal(sigDemarche(dem({ st: 'repondre' }), [], '2026-12-14'), '');
+  assert.equal(sigDemarche(dem({ st: 'envoyer' }), [], '2026-12-14'), '');
+  const d = dem({ codes: ['R1'], was: { R1: 'sem. 2027-01 ext.' } });
+  const un = sigDemarche(d, [away({ code: 'R1', le: '2027-03-13', h: '20:00' })], '2026-12-08');
+  const deux = sigDemarche(d, [away({ code: 'R1', le: '2027-03-20', h: '20:00' })], '2026-12-08');
+  assert.match(un, /^change R1 /);
+  assert.notEqual(un, deux, 'nouveau changement : la ligne revient');
 });

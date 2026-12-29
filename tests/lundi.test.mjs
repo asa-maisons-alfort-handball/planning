@@ -1,7 +1,7 @@
 // Accueil « lundi matin », demande groupée des Juilliottes, vacances, indisponibilités qui reviennent (assets/admin/lundi.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { demandesGroupees, mailJuilliottes, mairieDue, alertesVacances, recurrentes, saisonADemander, mailRecurrentes, prochainWeekend, etatMairie, erreurDate } from '../assets/admin/lundi.js';
+import { demandesGroupees, mailJuilliottes, mairieDue, alertesVacances, recurrentes, saisonADemander, mailRecurrentes, prochainWeekend, etatMairie, erreurDate, estFait, noterFait } from '../assets/admin/lundi.js';
 import { demEnCours, aRelancer } from '../assets/model.js';
 import { mk, undated, away, t } from './helpers.mjs';
 
@@ -80,4 +80,12 @@ test('disponibilités : date ou heures incohérentes refusées, rien n\'est perd
   assert.match(e({ d: '2027-02-06', a: '13:00' })[0], /heure de début/);     // enregistrait la journée entière
   assert.match(e({ d: '2027-02-06', de: '18:00', a: '13:00' })[0], /heure de fin/);
   assert.match(e({ d: '2026-02-06' })[0], /saison passée/);                  // disait « Enregistré » sans rien garder
+});
+
+test('« Fait » : la marque vaut pour une ligne et une échéance, et se remplace', () => {
+  const F = noterFait([], 't:reviennent', '2027-2028', '2027-05-03');
+  assert.equal(estFait(F, 't:reviennent', '2027-2028'), true);
+  assert.equal(estFait(F, 't:reviennent', '2028-2029'), false, 'la saison suivante, la ligne revient');
+  assert.equal(estFait(F, 't:mairie', ''), false, 'une ligne sans échéance n\'est jamais cachée');
+  assert.deepEqual(noterFait(F, 't:reviennent', '2028-2029', '2028-05-01'), [{ k: 't:reviennent', sig: '2028-2029', le: '2028-05-01' }]);
 });

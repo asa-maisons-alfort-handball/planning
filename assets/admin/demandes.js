@@ -1,5 +1,5 @@
-import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, aRevoir, recue, statutsDe, demEnCours, changerStatut, demChange, demGarder, etatMatch, etatLisible, hm, nomCourt, nomLong } from '../model.js';
-import { demandesGroupees, mailJuilliottes, liste } from './lundi.js';
+import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, aRevoir, recue, statutsDe, demEnCours, changerStatut, demChange, demGarder, sigDemarche, etatMatch, etatLisible, hm, nomCourt, nomLong } from '../model.js';
+import { demandesGroupees, mailJuilliottes, liste, estFait } from './lundi.js';
 import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
 import { ligne, signal, section, bloc, vide, repli, ficheHtml, ouvrirPanneau, fermerPanneau, telephone } from './socle.js';
@@ -15,7 +15,10 @@ const codesOf = v => [...new Set(String(v || '').toUpperCase().split(/[\s,;]+/).
 // état enregistré à la création (« 2027-01-09 14:00 dom. ») rendu lisible
 const avant = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d)|^sem\. \d{4}-(\d\d)/); return !m ? 'inconnu' : (m[1] ? fd(m[1]) + ' ' + m[2] : 'semaine ' + m[3] + ', non fixé') + (/dom\.$/.test(s) ? ', à domicile' : ', à l\'extérieur'); };
 // demandes qui attendent une action : réponse ou envoi à faire, relance due, demande reçue à revoir, ou match modifié dans Gesthand
-export const demAFaire = () => S.DEM.filter(d => demEnCours(d) && (d.st === 'envoyer' || d.st === 'repondre' || aRelancer(d, TODAY) || aRevoir(d, TODAY) || demChange(d, S.UP).length));
+export const sigDem = d => sigDemarche(d, S.UP, TODAY);
+export const faitDem = d => demEnCours(d) && estFait(S.FAITS, 't:dem-' + d.id, sigDem(d));
+export const demBrut = () => S.DEM.filter(d => demEnCours(d) && (d.st === 'envoyer' || d.st === 'repondre' || aRelancer(d, TODAY) || aRevoir(d, TODAY) || demChange(d, S.UP).length));
+export const demAFaire = () => demBrut().filter(d => !faitDem(d));
 const groupeDue = w => add(w.jours[0].d, -30) <= TODAY; // la mairie veut un mois de délai
 // tout ce qui est à traiter maintenant : ces démarches, et les demandes des Juilliottes à envoyer sans attendre
 export const demMaintenant = () => demAFaire().length + groupees().filter(groupeDue).length;
@@ -29,6 +32,7 @@ const ecart = d => Math.round((Date.parse(TODAY) - Date.parse(d)) / 864e5);
 const depuis = d => { const c = d.rel || d.rep || d.env; if (!c) return ''; const n = ecart(c); return (d.rel ? 'Relancée' : d.rep ? 'Répondu' : recue(d) ? 'Reçue' : 'Envoyée') + (n <= 0 ? ' aujourd\'hui' : n === 1 ? ' hier' : ' il y a ' + n + ' jours'); };
 // signal d'une démarche : [niveau, texte]
 function etatDe(d) {
+  if (faitDem(d)) return ['fait', 'Fait le ' + jourMois(S.FAITS.find(f => f.k === 't:dem-' + d.id).le)];
   if (demEnCours(d) && demChange(d, S.UP).length) return ['verif', 'Modifié dans Gesthand'];
   if (d.st === 'envoyer') return ['urgent', 'À envoyer'];
   if (d.st === 'repondre') return ['urgent', 'À répondre'];

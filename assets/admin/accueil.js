@@ -1,14 +1,14 @@
 import { CONGES, add, dow, esc, limiteSaisie, fd, nomCourt, wkLabel, wkOf, aRelancer, aRevoir, dernierContact } from '../model.js';
-import { $, TODAY, S } from './core.js';
+import { $, TODAY, S, saveSettings } from './core.js';
 import { ligne, ligneMatch, signal, section, bloc, vide, repli, ficheHtml } from './socle.js';
 import { duo } from './duo.js';
 import { mairieMatchs, mairieAFaire, listeCoachs, n2Du } from './communication.js';
 import { conflitsOuverts, conflitsN } from './alertes.js';
 import { competition } from './conclure.js';
-import { demAFaire, groupees, joursDe } from './demandes.js';
+import { demBrut, sigDem, groupees, joursDe } from './demandes.js';
 import { reviennent } from './indispos.js';
 import { rappels } from './rappels.js';
-import { alertesVacances, prochainWeekend, mailJuilliottes, liste } from './lundi.js';
+import { alertesVacances, prochainWeekend, mailJuilliottes, liste, estFait, noterFait } from './lundi.js';
 import { jourMois } from './messages.js';
 import { nb } from './changements.js';
 
@@ -16,11 +16,12 @@ import { nb } from './changements.js';
 const ecran = duo('acc', 'Détail');
 const jours = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const lien = (hash, t, attr = '') => ({ t, href: hash, attr });
-// due : date avant laquelle agir (sert au tri) ; quand : l'étiquette
-const tache = (k, due, titre, texte, boutons, quand) => ({ k: 't:' + k, due, titre, texte, boutons, quand: quand || (due <= TODAY ? 'Aujourd\'hui' : 'Avant le ' + jourMois(due)) });
+// due : date avant laquelle agir (sert au tri) ; quand : l'étiquette ; sig : l'échéance, si la ligne peut être notée « Fait »
+const tache = (k, due, titre, texte, boutons, quand, sig = '') => ({ k: 't:' + k, due, titre, texte, boutons, sig, quand: quand || (due <= TODAY ? 'Aujourd\'hui' : 'Avant le ' + jourMois(due)) });
 const DE_CONFLIT = { coach: ['contrainte d\'entraîneur', 'contraintes d\'entraîneur'], clash: ['chevauchement au Palais', 'chevauchements au Palais'], ind: ['match sur une indisponibilité du Palais', 'matchs sur une indisponibilité du Palais'], jui: ['match aux Juilliottes sans créneau prêté', 'matchs aux Juilliottes sans créneau prêté'], rule: ['horaire hors règlement', 'horaires hors règlement'], plage: ['match hors des plages du Palais', 'matchs hors des plages du Palais'] };
 
-export function taches() {
+// faites : true = les lignes retirées à la main, false = celles qui restent
+export function taches(faites = false) {
   const T = [], A = S.AN.A;
   // ce qui bloque d'abord : conflits, puis rappels techniques et import en retard
   const C = conflitsOuverts(), nc = conflitsN(C);
@@ -35,11 +36,12 @@ export function taches() {
     T.push(tache('jui-' + w.cle, limite < TODAY ? TODAY : limite, 'Demander les Juilliottes pour ' + joursDe(w.jours.map(x => x.d)), liste(w.jours.map(x => fd(x.d))) + (w.motifs.length ? ' · ' + w.motifs.join(' ; ') : ''),
       [{ t: 'Copier le mail', attr: `data-copy="${esc(mailJuilliottes(w))}"` }, lien('#demarches', 'Voir', `data-aller="g:${esc(w.cle)}"`)], limite <= TODAY ? 'Dès que possible' : ''));
   }
-  for (const d of demAFaire()) {
+  for (const d of demBrut()) {
     const rel = aRelancer(d, TODAY), env = d.st === 'envoyer', rep = d.st === 'repondre', revoir = aRevoir(d, TODAY);
     T.push(tache('dem-' + d.id, TODAY, (env ? 'Envoyer la demande à ' : rep ? 'Répondre à ' : revoir ? 'Revoir la demande de ' : rel ? 'Relancer ' : 'Vérifier : ') + d.qui,
       d.obj + (rel ? ' · ' + (d.rel === dernierContact(d) ? 'relance' : 'demande') + ' du ' + jourMois(dernierContact(d)) + ', sans réponse' : env ? '' : rep || revoir ? ' · reçue le ' + jourMois(d.env) : ' · un match a changé dans Gesthand'),
-      [lien('#demarches', rel ? 'Relancer' : 'Voir', `data-aller="d:${esc(d.id)}"`)]));
+      // au téléphone : la relance et la réponse se notent d'ici, avec les boutons de Démarches
+      [...(rel ? [{ t: 'Relancé aujourd\'hui', attr: `data-rel="${esc(d.id)}"` }] : rep ? [{ t: 'Répondu aujourd\'hui', attr: `data-repondu="${esc(d.id)}"` }] : []), lien('#demarches', 'Voir', `data-aller="d:${esc(d.id)}"`)], '', sigDem(d)));
   }
   if (A.todo.length) {
     const d = A.todo.map(m => limiteSaisie(m, S.LIM).d).sort()[0], L = A.todo.filter(m => limiteSaisie(m, S.LIM).d === d);
@@ -49,15 +51,16 @@ export function taches() {
   const neufs = listeCoachs().filter(c => c.N.items.length), n = neufs.reduce((k, c) => k + c.N.items.length, 0);
   if (neufs.length) T.push(tache('coachs', add(TODAY, (7 - dow(TODAY)) % 7), 'Prévenir ' + nb(neufs.length, 'coach'), nb(n, 'nouveauté') + ' pour ' + nb(neufs.length, 'coach'), [lien('#communication', 'Voir les messages', 'data-volet="coachs"')], 'Cette semaine'));
   const mo = +TODAY.slice(5, 7), R = reviennent(), reste = R.lignes.filter(x => !x.notee);
-  if (mo >= 5 && mo <= 9 && reste.length) T.push(tache('reviennent', add(TODAY, 30), 'Demander les dates qui reviennent (' + R.saison + ')', liste(reste.map(x => x.nom)), [lien('#indispos', 'Voir')], 'Avant la sortie des calendriers'));
-  return T.sort((a, b) => a.due.localeCompare(b.due));
+  if (mo >= 5 && mo <= 9 && reste.length) T.push(tache('reviennent', add(TODAY, 30), 'Demander les dates qui reviennent (' + R.saison + ')', liste(reste.map(x => x.nom)), [lien('#indispos', 'Voir')], 'Avant la sortie des calendriers', R.saison));
+  return T.filter(t => estFait(S.FAITS, t.k, t.sig) === faites).sort((a, b) => a.due.localeCompare(b.due));
 }
 
 export function accueil() {
   if (!$('#accL') || !S.AN) return;
   const T = taches(), F = new Map(), now = T.filter(t => t.due <= TODAY), tard = T.filter(t => t.due > TODAY);
   const lt = (t, niveau) => {
-    F.set(t.k, () => ficheHtml({ titre: t.titre, etat: signal(niveau, t.quand), texte: t.texte, boutons: t.boutons }));
+    const fait = t.sig ? [{ t: 'Fait', attr: `data-fait="${esc(t.k)}"` }] : [];
+    F.set(t.k, () => ficheHtml({ titre: t.titre, etat: signal(niveau, t.quand), texte: t.texte, boutons: [...t.boutons, ...fait] }));
     return ligne({ texte: t.titre, sig: signal(niveau, t.quand), attr: `data-k="${esc(t.k)}"` });
   };
   const match = m => {
@@ -66,6 +69,13 @@ export function accueil() {
     return ligneMatch(m, { attr: `data-k="${esc(k)}"` });
   };
   const lNow = now.map(t => lt(t, 'urgent')).join(''), lTard = tard.map(t => lt(t, 'info')).join('');
+
+  // « Faites » : repliées, pour annuler une erreur ; seules celles que la marque cache encore
+  const lFaites = taches(true).map(t => {
+    const le = 'Fait le ' + jourMois(S.FAITS.find(f => f.k === t.k).le);
+    F.set(t.k, () => ficheHtml({ titre: t.titre, etat: signal('fait', le), texte: t.texte, boutons: [{ t: 'Remettre à faire', attr: `data-defait="${esc(t.k)}"` }], principal: false }));
+    return ligne({ texte: t.titre, sig: signal('fait', le), attr: `data-k="${esc(t.k)}"` });
+  });
 
   // « À savoir » : vacances en cours, prochain week-end, vacances et ponts
   const enCours = CONGES.find(c => c.du < c.au && TODAY >= c.du && TODAY <= c.au), W = prochainWeekend(S.UP, TODAY), V = alertesVacances(S.UP, CONGES, TODAY);
@@ -80,7 +90,17 @@ export function accueil() {
   const ko = [...F.keys()].some(k => /^t:(sauv-|jeton|import)/.test(k));
   const html = section('Maintenant', lNow ? bloc(lNow) : vide('Tout est fait pour aujourd\'hui.', true))
     + (lTard ? section('Plus tard', bloc(lTard)) : '')
+    + (lFaites.length ? `<section class="a-sec">${bloc(repli('Faites', nb(lFaites.length, 'ligne'), lFaites.join('')))}</section>` : '')
     + section('À savoir', bloc(savoir))
     + (ko ? '' : `<p class="a-bas">Import${S.SAUV ? ', sauvegardes' : ''} et jeton : tout est à jour.</p>`);
   ecran.montrer(html, F, (now[0] || tard[0] || {}).k || F.keys().next().value);
 }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fait],[data-defait]'); if (!b) return;
+  const k = b.dataset.fait || b.dataset.defait, t = taches(!b.dataset.fait).find(x => x.k === k); if (!t) return;
+  // les marques dont la ligne a disparu d'elle-même sont oubliées au passage
+  const utiles = S.FAITS.filter(f => taches(true).some(x => x.k === f.k));
+  if (b.dataset.fait) saveSettings({ FAITS: noterFait(utiles, k, t.sig, TODAY) }, 'Accueil : ligne faite', 'Ligne retirée. Elle reste dans « Faites ».');
+  else saveSettings({ FAITS: utiles.filter(f => f.k !== k) }, 'Accueil : ligne remise à faire', 'Ligne remise à faire.');
+});

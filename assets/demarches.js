@@ -33,3 +33,11 @@ export const etatLisible = m => !m ? 'plus dans les matchs à venir' : (m.dated 
 export const demChange = (d, UP) => (d.codes || []).filter(c => d.was && c in d.was).map(c => ({ c, m: UP.find(m => m.code === c) || null })).filter(x => etatMatch(x.m) !== d.was[x.c]);
 // démarches terminées : gardées jusqu'à la fin de la saison (31 juillet), pour le bilan
 export const demGarder = (l, TODAY) => l.filter(d => demEnCours(d) || !d.fin || d.fin >= debutSaison(TODAY));
+// Échéance d'une démarche qui peut être notée « Fait » sur l'Accueil : une demande reçue à revoir, ou un match modifié dans Gesthand
+// (le site ne voit ni l'appel ni la vérification). Vide : la démarche a son propre bouton (envoyer, répondre, relancer).
+export function sigDemarche(d, UP, TODAY) {
+  if (d.st === 'envoyer' || d.st === 'repondre' || aRelancer(d, TODAY)) return '';
+  if (aRevoir(d, TODAY)) return 'revoir ' + d.rev;
+  const ch = demChange(d, UP);
+  return ch.length ? 'change ' + ch.map(x => x.c + ' ' + etatMatch(x.m)).join(' ; ') : '';
+}

@@ -57,7 +57,7 @@ async function load() {
   let [p, c, s, h, b, j] = await lire();
   if (enLigne && local()) [p, c, s, h, b, j] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
   if (!local()) Q.synced();
-  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.LIM = s.limites || null; S.DEC = s.decides || []; S.HIST = h.imports || []; S.BIL = b; S.JRN = j; // journal absent de cet appareil (hors ligne) : il n'est pas réécrit
+  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.LIM = s.limites || null; S.DEC = s.decides || []; S.FAITS = s.faits || []; S.HIST = h.imports || []; S.BIL = b; S.JRN = j; // journal absent de cet appareil (hors ligne) : il n'est pas réécrit
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); S.EXT = r.ok ? await r.json() : {}; } catch { S.EXT = {}; }
   try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); S.ENT = r.ok ? await r.json() : null; } catch { S.ENT = null; }

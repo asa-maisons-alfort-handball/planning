@@ -23,6 +23,8 @@ test('réglages : contenu complet de settings.json, changement pris en compte sa
   assert.deepEqual(Object.keys(o), ['indispos', 'prets', 'resolus']);
   assert.deepEqual(o.resolus, [{ k: 'x' }]); assert.deepEqual(S.RES, []);
   assert.deepEqual(Object.keys(stOut({ ...S, N2S: { saison: 2027 }, COA: { le: 'x' } })), ['indispos', 'prets', 'resolus', 'n2Envoye', 'coachs']);
+  const faits = [{ k: 't:reviennent', sig: '2027-2028', le: '2027-05-03' }];
+  assert.deepEqual(stOut({ ...S, FAITS: faits }).faits, faits, 'lignes faites de l\'Accueil gardées à chaque enregistrement');
   assert.deepEqual(stOut({ ...S, DEM: [{ qui: 'HBC Choisy-le-Roi' }] }).demandes, [{ qui: 'HBC Choisy-le-Roi' }], 'démarches écrites seulement s\'il y en a');
 });
 test('enregistrement : main inchangée depuis la lecture → commit, et la version suivie avance', async () => {
