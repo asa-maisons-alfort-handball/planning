@@ -104,7 +104,7 @@ main :is(select,textarea,input:not([type=checkbox],[type=file])),.a-pan :is(sele
 .a-pt>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .a-lm .a-sig.a-pt{grid-area:1/4/span 2/span 1;margin-left:5px}
 /* échéance repliée */
-.a-rp+.a-rp{border-top:1px solid var(--line)}
+.a-rp+.a-rp,.a-bloc .a-note+.a-rp{border-top:1px solid var(--line)}
 .a-rp summary{display:flex;align-items:center;min-height:54px;padding:0 12px;list-style:none;cursor:pointer}
 .a-rp summary::-webkit-details-marker{display:none}
 .a-rp summary small{flex:1}
