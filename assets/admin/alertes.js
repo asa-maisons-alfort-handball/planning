@@ -16,6 +16,7 @@ function sigDe(m) {
   const s = S.AN.sug[m.code];
   if (decide(m)) return rond('fait', 'Décidé');
   if (!s) return rond('urgent', 'Aucun créneau libre');
+  if (s.inc.length) return rond('verif', 'En attente de la ' + s.inc.map(t => nomCourt(t, { seniors: false })).join(' et de la '));
   return s.sv ? rond('verif', coach(m, s) ? 'Coach à consulter' : 'À vérifier') : '';
 }
 const { fiche } = conclure(ecran, 'cc', {

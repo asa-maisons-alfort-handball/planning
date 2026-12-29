@@ -64,3 +64,16 @@ export function fusionClassements(depot, enLigne) {
 // Même principe pour les matchs lus sur la fédération (data/ffhb.json), tant que les équipes suivies sont les mêmes
 export const fusionMatchs = (depot, enLigne) => enLigne && Array.isArray(enLigne.up) && Array.isArray(enLigne.past) && String(enLigne.at || '') > String(depot.at || '')
   && JSON.stringify(enLigne.sources) === JSON.stringify(depot.sources) ? enLigne : depot;
+
+// Dates fixées, déplacées ou retirées depuis la lecture précédente : une entrée par match, avec `vu`, le jour où le site l'a vue
+// (l'Accueil de l'admin les signale). Un code inconnu n'est une nouveauté que si sa compétition était déjà lue. Les dates passées sont oubliées.
+export function suivreDates(avant, up, liste, at) {
+  const A = new Map(avant.map(m => [m.code, m])), comps = new Set(avant.map(m => m.comp)), jour = at.slice(0, 10), L = new Map((liste || []).map(c => [c.code, c]));
+  for (const m of up) {
+    const a = A.get(m.code); if (!a && !comps.has(m.comp)) continue;
+    const avantLe = (a && a.le) || '', avantH = (a && a.h) || '';
+    if (avantLe === m.le && avantH === m.h) continue;
+    L.set(m.code, { code: m.code, le: m.le, h: m.h, avantLe, avantH, vu: jour });
+  }
+  return [...L.values()].filter(c => !c.le || c.le >= jour);
+}

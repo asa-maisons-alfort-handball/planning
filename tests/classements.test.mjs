@@ -74,3 +74,14 @@ test('fédération : adresses des équipes et classements publiés cohérents', 
     for (const r of c.rows) for (const k of ['p', 'pts', 'j', 'g', 'n', 'd', 'diff']) assert.equal(typeof r[k], 'number', t + ' : ' + k);
   }
 });
+
+test('R1 : une date fixée, déplacée ou retirée est notée avec le jour de la lecture, puis gardée', async () => {
+  const { suivreDates } = await import('../scripts/ffhb-core.js');
+  const m = (code, le = '', h = '', comp = 'r1') => ({ code, le, h, comp });
+  const un = suivreDates([m('A'), m('B', '2027-01-23', '20:30')], [m('A', '2027-01-30', '20:30'), m('B', '2027-01-23', '20:30'), m('C', '2027-02-06', '18:00', 'coupe')], [], '2026-12-29T12:00:00Z');
+  assert.deepEqual(un, [{ code: 'A', le: '2027-01-30', h: '20:30', avantLe: '', avantH: '', vu: '2026-12-29' }]);
+  // lecture suivante sans changement : le jour de la découverte est conservé
+  assert.deepEqual(suivreDates([m('A', '2027-01-30', '20:30')], [m('A', '2027-01-30', '20:30')], un, '2027-01-02T04:00:00Z'), un);
+  assert.equal(suivreDates([m('A', '2027-01-30', '20:30')], [m('A')], un, '2027-01-02T04:00:00Z')[0].le, '');
+  assert.deepEqual(suivreDates([], [], un, '2027-02-01T04:00:00Z'), []);
+});

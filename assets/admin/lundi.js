@@ -1,4 +1,4 @@
-import { PLAGES, add, dow, mins, hm, fds, fdc, wkOf, monOf, saisonDe, limiteSaisie, nomLong, pad, MOIS, today } from '../model.js';
+import { PLAGES, add, dow, mins, hm, fds, fdc, wkOf, monOf, saisonDe, limiteSaisie, nomLong, nomCourt, fd, CONTRAINTES, pad, MOIS, today } from '../model.js';
 // Accueil « lundi matin » : calculs et textes, sans accès à la page (testés dans tests/lundi.test.mjs).
 
 const lundiDe = d => add(d, -((dow(d) + 6) % 7));
@@ -120,3 +120,15 @@ export function quandImport(at, jour = today()) {
    { k : la ligne, sig : l'échéance visée, le : jour du clic }. La ligne revient dès que l'échéance change. */
 export const estFait = (faits, k, sig) => !!sig && faits.some(f => f.k === k && f.sig === sig);
 export const noterFait = (faits, k, sig, today) => [...faits.filter(f => f.k !== k), { k, sig, le: today }];
+
+/* ---------- Dates des matchs programmés par un autre club (R1) ----------
+   changements : data/ffhb.json (`suivreDates`). Une ligne par date fixée, déplacée ou retirée, avec les matchs à conclure
+   le même week-end pour les équipes liées par une contrainte d'entraîneur (les U13A pour la R1). */
+export function datesAutresClubs(changements, UP, todo, today) {
+  return (changements || []).filter(c => !c.le || c.le >= today).flatMap(c => {
+    const m = UP.find(x => x.code === c.code); if (!m) return [];
+    const liees = CONTRAINTES.filter(k => k.type === 'eviter' && k.avec === m.team).map(k => k.team), wk = c.le ? wkOf(c.le) : m.wk;
+    return [{ c, m, equipe: nomCourt(m.team, { seniors: false }), titre: nomCourt(m.team, { seniors: false }) + (!c.le ? ' : date retirée' : (c.avantLe ? ' déplacée au ' : ' fixée le ') + fd(c.le) + (c.h ? ' à ' + c.h : '')),
+      lies: todo.filter(x => liees.includes(x.team) && x.wk === wk) }];
+  });
+}

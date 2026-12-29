@@ -89,3 +89,12 @@ test('« Fait » : la marque vaut pour une ligne et une échéance, et se rempla
   assert.equal(estFait(F, 't:mairie', ''), false, 'une ligne sans échéance n\'est jamais cachée');
   assert.deepEqual(noterFait(F, 't:reviennent', '2028-2029', '2028-05-01'), [{ k: 't:reviennent', sig: '2028-2029', le: '2028-05-01' }]);
 });
+
+test('Accueil : une date de R1 signale les U13A à conclure le même week-end', async () => {
+  const { datesAutresClubs } = await import('../assets/admin/lundi.js');
+  const UP = [{ code: 'R', team: 'Seniors R1', wk: '2027-04' }], todo = [{ code: 'a', team: 'U13A', wk: '2027-04' }, { code: 'b', team: 'U13B', wk: '2027-04' }, { code: 'c', team: 'U13A', wk: '2027-05' }];
+  const [l] = datesAutresClubs([{ code: 'R', le: '2027-01-30', h: '20:30', avantLe: '', vu: '2026-12-29' }], UP, todo, '2026-12-29');
+  assert.match(l.titre, /^R1 fixée le .*30.* à 20:30$/);
+  assert.deepEqual(l.lies.map(x => x.code), ['a']);
+  assert.deepEqual(datesAutresClubs([{ code: 'R', le: '2027-01-30', h: '20:30' }], UP, todo, '2027-02-01'), []);
+});

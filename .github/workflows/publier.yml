@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 4 * * *' # chaque nuit : relit le calendrier de la R1 sur ffhandball.fr
+    - cron: '17 11,16 * * *' # et dans la journée : l'admin signale une date de R1 le jour même
 
 permissions:
   contents: read

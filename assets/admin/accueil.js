@@ -8,7 +8,7 @@ import { competition } from './conclure.js';
 import { demBrut, sigDem, groupees, joursDe } from './demandes.js';
 import { reviennent } from './indispos.js';
 import { rappels } from './rappels.js';
-import { alertesVacances, prochainWeekend, mailJuilliottes, liste, estFait, noterFait } from './lundi.js';
+import { alertesVacances, prochainWeekend, datesAutresClubs, mailJuilliottes, liste, estFait, noterFait } from './lundi.js';
 import { jourMois } from './messages.js';
 import { nb } from './changements.js';
 
@@ -27,6 +27,10 @@ export function taches(faites = false) {
   const C = conflitsOuverts(), nc = conflitsN(C);
   if (nc) T.push(tache('conflits', TODAY, 'Régler ' + nb(nc, 'conflit'), liste(Object.entries(C).filter(([, l]) => l.length).map(([ty, l]) => nb(l.length, ...DE_CONFLIT[ty]))) + '.', [lien('#conflits', 'Voir les conflits')]));
   for (const r of rappels()) T.push(tache(r.k, TODAY, r.titre, r.texte, r.boutons, r.quand));
+  // date de la R1 fixée, déplacée ou retirée par le club qui la programme ; « Fait » la retire jusqu'au changement suivant
+  for (const { c, m, equipe, titre, lies } of datesAutresClubs(S.EXT.changements, S.UP, A.todo, TODAY)) T.push(tache('date-' + c.code, TODAY, titre,
+    (m.home ? 'Contre ' : 'À ') + m.opp + (m.villeN ? ', ' + m.villeN : '') + ' · vu le ' + jourMois(c.vu) + '.' + (lies.length ? ' À conclure le même week-end : ' + liste(lies.map(x => nomCourt(x.team))) + '.' : ''),
+    [lies.length ? lien('#a-conclure', 'Voir les matchs') : lien('#planification', 'Voir le week-end')], 'Nouveau', (c.le + ' ' + c.h).trim() || 'retirée'));
   const at = S.ST.importedAt, age = at ? jours(at.slice(0, 10), TODAY) : null;
   if (age === null || age > 7) T.push(tache('import', TODAY, 'Importer les matchs de Gesthand', age === null ? 'Aucun import pour l\'instant.' : 'Dernier import il y a ' + nb(age, 'jour') + '.', [lien('#importer', 'Importer')]));
   if (n2Du()) T.push(tache('n2', TODAY, 'Envoyer le calendrier N2 à la mairie', 'Dès que la fédération le publie, pour que la mairie bloque les dates du Palais des Sports sur la saison.', [lien('#communication', 'Voir le mail', 'data-volet="n2"')], 'Dès sa publication'));
