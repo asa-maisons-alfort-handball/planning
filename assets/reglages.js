@@ -14,7 +14,7 @@ export const DUR = { U11: 60, U13: 75, U15: 90, U18: 120, SEN: 120, N2: 120 }; /
 export const DUR_CONFORT = { U11: 75, U13: 90, U15: 105, U18: 120, SEN: 120, N2: 120 }; // créneau proposé quand rien ne contraint (fiche du Comité 94, arrondie au quart d'heure ; validé par Gilles le 21/12/2026)
 // Enchaînement serré (décidé le 20/12/2026), page d'équipe avec deux équipes suivies : le second match de la journée est signalé
 // s'il commence avant la fin estimée du premier (coup d'envoi + durée `DUR` de la catégorie) augmentée d'une marge, en minutes ;
-// la marge dépend du lieu du premier match. Même heure : toujours signalé. Valeurs de départ, à confirmer avec Gilles.
+// la marge dépend du lieu du premier match. Même heure : toujours signalé. Valeurs confirmées par Vincent le 29/12/2026.
 export const ENCHAINEMENT = { dom: 30, ext: 90 };
 export const RULES = {                                                    // heures de début autorisées, en minutes
   6: { U11: [840, 1050], U13: [840, 1035], U15: [840, 1110], U18: [840, 1110], SEN: [1080, 1260], N2: [1080, 1260] },
