@@ -113,5 +113,34 @@
   "WAHBPIQ": "2027-05-15",
   "WAHBJFR": "2027-05-23",
   "WAHBPWM": "2027-05-22"
- }
+ },
+ "annules": [
+  {
+   "le": "2027-01-16",
+   "motif": "PDS indispo (tournoi badminton)",
+   "cr": [
+    {
+     "label": "École de hand",
+     "team": null,
+     "de": "09:00",
+     "a": "11:00",
+     "s": "PDS"
+    },
+    {
+     "label": "Prim Hand",
+     "team": null,
+     "de": "09:00",
+     "a": "11:00",
+     "s": "PDS"
+    },
+    {
+     "label": "Loisir",
+     "team": null,
+     "de": "11:00",
+     "a": "12:30",
+     "s": "PDS"
+    }
+   ]
+  }
+ ]
 }
