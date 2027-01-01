@@ -127,3 +127,11 @@ test('bandeau à la couleur de l\'équipe : texte lisible sur le bandeau, la ban
   for (const [k, n] of eq) { const c = couleursBandeau(k, n); for (const x of ['fond', 'bande', 'actif']) assert.ok(contraste(c[x], c.encre === '#230508' ? c.encre : '#ffffff') >= 4.5, `${n} ${x} : ${contraste(c[x], c.encre)}`); }
   for (const c of [BANDEAU_DUO, BANDEAU_CLUB]) for (const x of ['fond', 'bande', 'actif']) assert.ok(contraste(c[x], c.encre) >= 4.5);
 });
+
+test('recherche du calendrier : club adverse ou gymnase, sans accents ni tirets ; Palais pour une salle pas encore saisie', async () => {
+  const { cherche } = await import('../assets/model.js');
+  const m = { opp: 'HBC Choisy-le-Roi', salleN: 'Gymnase René Rousseau', villeN: 'Choisy le Roi', pds: false };
+  for (const q of ['choisy', 'CHOISY LE ROI', 'rene rousseau', 'rousseau choisy']) assert.ok(cherche(q, m), q);
+  assert.ok(!cherche('creteil', m)); assert.ok(!cherche('palais', m));
+  assert.ok(cherche('palais', { opp: 'US Autre', salleN: '', pds: true }));
+});

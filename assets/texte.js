@@ -44,4 +44,8 @@ export function nice(s) {
 export const deEquipe = c => (/^U/.test(c) ? 'des ' : 'de la ') + c;
 // partie d'une adresse après le « # » ; un lien abîmé (« #U13A% ») est rendu tel quel au lieu d'arrêter la page
 export const ancre = hash => { const h = String(hash || '').replace(/^#/, ''); try { return decodeURIComponent(h); } catch { return h.replace(/%.*$/, ''); } };
+// Recherche du calendrier : chaque mot tapé se trouve dans le nom du club adverse, du gymnase ou de sa ville (sans accents ni tirets).
+// Un match compté au Palais (salle pas encore saisie) se trouve aussi par « Palais des Sports ».
+const plat = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const cherche = (q, m) => { const t = plat([m.opp, m.salleN, m.villeN, m.pds ? 'Palais des Sports' : ''].join(' ')); return plat(q).split(' ').every(x => t.includes(x)); };
 export const hh = s => s.replace(':00', 'h').replace(':', 'h');

@@ -3,7 +3,10 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync, rea
 import { imprimable } from './imprimable.mjs';
 import { calendrierN2 } from './calendrier-n2.mjs';
 import { versionImports } from './versions.mjs';
-import { withExt, enrich, ics, slug, sortTeams, add, monOf, hm, agendaList, evTitle, evDesc, SITE } from '../assets/model.js';
+import { pageEquipe, carteEquipe, carteClub, couleurCarte, balisesClub, dossier, CARTE_CSS } from './partage.mjs';
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { withExt, enrich, ics, slug, sortTeams, shade, add, monOf, hm, agendaList, evTitle, evDesc, SITE } from '../assets/model.js';
 
 const out = '_site';
 rmSync(out, { recursive: true, force: true });
@@ -30,6 +33,21 @@ const teams = sortTeams(all);
 for (const t of teams) writeFileSync(`${out}/ics/${slug(t.team)}.ics`, ics(all.filter(m => m.team === t.team), t.team, stamp));
 writeFileSync(`${out}/ics/club.ics`, ics(all, 'Tous les matchs', stamp));
 writeFileSync(`${out}/data/teams.json`, JSON.stringify(teams.map(t => ({ ...t, slug: slug(t.team) })), null, 1));
+
+// Aperçu des liens partagés : une page et une image par équipe, une pour le club (voir partage.mjs)
+mkdirSync(out + '/partage');
+writeFileSync(`${out}/partage/carte.css`, CARTE_CSS);
+const cartes = [['club', carteClub(), ['#1f1f1f', '#fff']], ...teams.map(t => [dossier(t), carteEquipe(t), shade(t.k, t.team)])];
+for (const t of teams) { mkdirSync(`${out}/${dossier(t)}`); writeFileSync(`${out}/${dossier(t)}/index.html`, pageEquipe(t, v)); }
+const index = `${out}/index.html`;
+writeFileSync(index, readFileSync(index, 'utf8').replace('</title>', '</title>\n' + balisesClub(v)));
+const chrome = '/usr/bin/google-chrome';
+for (const [nom, html, couleur] of cartes) {
+  writeFileSync(`${out}/partage/${nom}.html`, html); writeFileSync(`${out}/partage/c-${nom}.css`, couleurCarte(couleur));
+  if (existsSync(chrome)) execFileSync(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630',
+    '--virtual-time-budget=5000', `--screenshot=${resolve(out, 'partage', nom + '.png')}`, 'file://' + resolve(out, 'partage', nom + '.html')], { stdio: 'ignore', timeout: 60000 });
+}
+if (!existsSync(chrome)) { if (process.env.CI) throw new Error('Chrome introuvable : images de partage non créées'); console.log('Chrome absent : images de partage non créées'); }
 
 // Événements prêts à l'emploi pour le script Google Agenda (google/synchro.gs).
 const events = all.filter(m => m.code && m.wk).map(m => {

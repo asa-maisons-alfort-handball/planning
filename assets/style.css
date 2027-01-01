@@ -389,6 +389,8 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .fsel select{width:100%;height:48px;padding:0 40px 0 12px;border:0;background:none;color:inherit;font-size:16px;appearance:none}
 .fsel select option{background:#fff;color:var(--ink)}
 .fsel svg{position:absolute;right:12px;top:14px;pointer-events:none}
+.fsel input{width:100%;height:48px;padding:0 12px;border:0;border-radius:var(--coin);background:none;color:inherit;font:400 16px Roboto,sans-serif;appearance:none}
+.cherche+.page{padding-top:0}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:var(--coin);background:#fff;box-shadow:inset 0 0 0 1px #b9c3cf}
 .seg.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .seg button{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0;border:0;border-radius:var(--coin);background:none;cursor:pointer}

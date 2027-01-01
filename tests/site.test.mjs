@@ -341,3 +341,11 @@ test('plot : le même, uni, sur les tuiles d\'entraînement et dans l\'onglet', 
   for (const [, d] of PIC.plot.matchAll(/ d="([^"]+)"/g)) assert.ok(onglet.includes(`d="${d}"`), d);
   assert.equal([...PIC.plot.matchAll(/<path/g)].length, 2);
 });
+
+test('aperçu des liens partagés : chaque équipe a sa page, qui ouvre le site sur elle', async () => {
+  const { pageEquipe, carteEquipe } = await import('../scripts/partage.mjs');
+  const html = pageEquipe({ team: 'Seniors R1', k: 'SEN' }, 'abc');
+  assert.match(html, /og:title" content="Seniors R1 · ASA Handball"/); assert.match(html, /og:image" content="https:[^"]+\/partage\/R1\.png\?v=abc"/);
+  assert.match(html, /data-vers="\.\.\/#R1"/); assert.doesNotMatch(html, /\sstyle="|<script>/);
+  assert.match(carteEquipe({ team: 'Seniors R1', k: 'SEN' }), /Entente Maisons-Alfort Saint-Maur/);
+});

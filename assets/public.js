@@ -1,4 +1,4 @@
-import { saisonDe, analyse, avecCreneaux, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fd, D, JOURS_L, MOIS, shade, catShade, catEquipe, couleursBandeau, BANDEAU_DUO, BANDEAU_CLUB, changementsRecents, sty, dow, ancre, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, prochainsFixes, enCours, pictoSvg } from './model.js';
+import { saisonDe, analyse, avecCreneaux, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fd, D, JOURS_L, MOIS, shade, catShade, catEquipe, couleursBandeau, BANDEAU_DUO, BANDEAU_CLUB, changementsRecents, sty, dow, ancre, cherche, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, prochainsFixes, enCours, pictoSvg } from './model.js';
 import { chiffresRetro, courbeSaison, ficheMatch } from './matchs.js';
 import { dessinerRetro, fichierRetro } from './retro.js';
 import { ficheHtml, sousTitreMatch, resultatsHtml, saisonHtml, sousTitreSaison } from './pages-matchs.js';
@@ -87,7 +87,9 @@ function haut() {
 }
 
 /* ---------- Calendrier : filtres ---------- */
-const okf = (m, past) => (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL' || m.team === F.team) && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (F.st === 'ALL' || stOf(m, past) === F.st);
+// Recherche (club adverse ou gymnase) : pas retenue d'une visite à l'autre, et elle porte sur toute la saison, matchs passés compris
+const saisi = () => $('#q').value.trim();
+const okf = (m, past) => (!saisi() || cherche(saisi(), m)) && (F.cat === 'ALL' || m.k === F.cat) && (F.team === 'ALL' || m.team === F.team) && (F.loc === 'ALL' || (F.loc === 'H') === m.home) && (F.st === 'ALL' || stOf(m, past) === F.st);
 const LIEUX = [['ALL', 'Tous'], ['H', 'Domicile'], ['A', 'Extérieur']];
 const nbFiltres = () => (F.cat !== 'ALL') + (F.team !== 'ALL') + (F.st !== 'ALL') + F.past;
 const options = l => l.map(([v, t, on]) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(t)}</option>`).join('');
@@ -124,7 +126,7 @@ function feuille() {
   <label class="evmine"><input type="checkbox" data-passe${F.past ? ' checked' : ''}><i class="tgl" aria-hidden="true"></i><span>Voir aussi les semaines passées</span></label>
   <button type="button" class="btn pri" id="fgo">Voir ${nm} match${nm > 1 ? 's' : ''}</button>`);
 }
-function planning() { $('#weeks').innerHTML = weeksHtml(UP.filter(m => okf(m, 0)), PAST.filter(m => okf(m, 1)), { TODAY, showPast: F.past, ind: IND, tous: UP }); feuille(); }
+function planning() { $('#weeks').innerHTML = weeksHtml(UP.filter(m => okf(m, 0)), PAST.filter(m => okf(m, 1)), { TODAY, showPast: F.past || !!saisi(), ind: IND, tous: UP }); feuille(); }
 function filtrer(o) { Object.assign(F, o); store.set('filtres', F); donneesFiltres(); planning(); haut(); }
 
 /* ---------- Week-end ---------- */
@@ -188,7 +190,10 @@ function equipe() {
   }
   if (SUB === 'infos') { $('#eqi').innerHTML = infosHtml(teams); }
 }
-const lienEq = t => SITE + '#' + encodeURIComponent(code(t));
+// Lien à envoyer : la page de partage de l'équipe (scripts/partage.mjs), qui donne l'aperçu WhatsApp et ouvre le site.
+// Le QR code imprimé garde l'adresse directe : il reste valable même quand l'équipe n'a plus de match.
+const lienEq = t => SITE + encodeURIComponent(code(t)) + '/';
+const lienQr = t => SITE + '#' + encodeURIComponent(code(t));
 function qrSvg(text, px) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   const n = q.getModuleCount(); let d = '';
@@ -209,13 +214,13 @@ function infosHtml(teams) {
   const s = t => shade(cat(t), t), cr = creneauxEquipes(ENT, teams), retros = teams.map(t => retroHtml(t)).filter(Boolean);
   return `${ENT ? annulationsHtml(ANN, ENT.salles, TODAY, teams) : ''}<div class="colonnes">${bloc('Les matchs dans mon agenda', `<p class="petit">Les matchs s'ajoutent à l'agenda du téléphone et se mettent à jour tout seuls. Les entraînements n'y sont pas.</p>${teams.map(t => agendaHtml(code(t), s(t), slug(t))).join('')}${AIDE}`)}
   ${bloc('Entraînements', cr || '<p class="rien">Créneaux pas encore publiés.</p>', 'créneaux habituels')}
-  ${bloc('Partager la page', teams.map(t => `<div class="tuile action">${carreNom(code(t), s(t))}<div class="tuile-a deux"><button type="button" class="btn pri" data-copy="${esc(lienEq(t))}">Copier le lien</button><button type="button" class="btn" data-printqr="${esc(t)}">Imprimer</button></div>${qrSvg(lienEq(t), 94)}</div>`).join(''), 'lien ou QR code')}
+  ${bloc('Partager la page', teams.map(t => `<div class="tuile action">${carreNom(code(t), s(t))}<div class="tuile-a deux"><button type="button" class="btn pri" data-copy="${esc(lienEq(t))}">Copier le lien</button><button type="button" class="btn" data-printqr="${esc(t)}">Imprimer</button></div>${qrSvg(lienQr(t), 94)}</div>`).join(''), 'lien ou QR code')}
   ${retros.length ? bloc('La rétro', retros.join(''), esc(retroEquipe(teams.find(t => retroEquipe(t, PAST, TODAY)), PAST, TODAY).titre.replace(/^La /, ''))) : ''}</div>`;
 }
 // QR code imprimé seul (une page), pour l'entrée du gymnase ou le tableau d'affichage
 function printQr(t) {
   let el = $('#pqr'); if (!el) { el = document.createElement('div'); el.id = 'pqr'; document.body.appendChild(el); }
-  el.innerHTML = `<p class="pqc">ASA Maisons-Alfort Handball</p><h2>${esc(code(t))}</h2><p>Matchs, classement et entraînements de l'équipe</p>${qrSvg(lienEq(t), 420)}<p class="pqu">${esc(lienEq(t).replace(/^https?:\/\//, ''))}</p>`;
+  el.innerHTML = `<p class="pqc">ASA Maisons-Alfort Handball</p><h2>${esc(code(t))}</h2><p>Matchs, classement et entraînements de l'équipe</p>${qrSvg(lienQr(t), 420)}<p class="pqu">${esc(lienQr(t).replace(/^https?:\/\//, ''))}</p>`;
   document.body.classList.add('pqr'); const fin = () => { document.body.classList.remove('pqr'); removeEventListener('afterprint', fin); };
   addEventListener('afterprint', fin); window.print(); setTimeout(fin, 1500);
 }
@@ -343,7 +348,7 @@ document.addEventListener('click', async e => {
   if (d.wk) { W.wk = d.wk; weekend(); haut(); remonter(); return; }
   if (t.id === 'fab') { openSheet(); return; }
   if (t.id === 'fgo') { closeSheet(); remonter(); return; }
-  if (d.effacer !== undefined) { filtrer(TOUT); return; }
+  if (d.effacer !== undefined) { $('#q').value = ''; filtrer(TOUT); return; }
   if (d.passe !== undefined) { filtrer({ past: !F.past }); return; }
   if (d.c) { filtrer({ cat: (F.cat === 'ALL' && F.team !== 'ALL' ? catEquipe(F.team) : F.cat) === d.c ? 'ALL' : d.c, team: 'ALL' }); return; }
   if (d.loc) { filtrer({ loc: d.loc }); return; }
@@ -359,6 +364,8 @@ document.addEventListener('click', async e => {
     catch { prompt('À copier :', d.copy); }
   }
 });
+$('#q').addEventListener('input', planning);
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); // referme le clavier du téléphone
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.matches('#team,#teamF')) filtrer({ team: t.value, ...(F.cat !== 'ALL' && t.value !== 'ALL' && catEquipe(t.value) !== F.cat ? { cat: 'ALL' } : {}) });
