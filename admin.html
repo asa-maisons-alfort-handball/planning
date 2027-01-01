@@ -117,8 +117,38 @@
   <div id="rep" hidden><div id="rpM"></div><div class="a-duo"><div id="rpL"></div><aside class="a-fiche" id="rpF" aria-label="Proposer au club adverse"></aside></div><p class="a-bas" id="rpN"></p></div>
  </section>
  <section id="v-entrainements" hidden>
+  <div id="evolets" class="evsel" role="group" aria-label="Entraînements"></div>
+  <div id="ev-semaine">
   <div id="entSel" class="evsel" role="group" aria-label="Affichage des entraînements"><button type="button" data-vue="equipe" aria-pressed="true"><span class="a-long">Par équipe</span><span class="a-court">Équipe</span></button><button type="button" data-vue="jour" aria-pressed="false"><span class="a-long">Par jour</span><span class="a-court">Jour</span></button><button type="button" data-vue="salle" aria-pressed="false"><span class="a-long">Par salle</span><span class="a-court">Salle</span></button><button type="button" data-vue="coach" aria-pressed="false"><span class="a-long">Par entraîneur</span><span class="a-court">Coach</span></button><button type="button" data-vue="globale" aria-pressed="false"><span class="a-long">Vue globale</span><span class="a-court">Globale</span></button></div>
   <div id="entr"></div>
+  </div>
+  <div id="ev-annulations" hidden>
+  <div class="a-duo"><div id="eaL"></div><aside class="a-fiche" id="eaF" aria-label="Fiche"></aside>
+  <div class="a-form" id="eaNew" hidden>
+   <div class="a-ft"><h2>Annuler des entraînements</h2></div>
+   <form class="indf" id="eaForm">
+    <label class="fld">Date<input type="date" id="eaD" required></label>
+    <fieldset class="a-coches" id="eaC"><legend>Créneaux annulés</legend></fieldset>
+    <label class="fld">Motif (visible sur le site)<input id="eaM" maxlength="60" placeholder="Gymnase réservé aux matchs"></label>
+    <div class="a-bts a-paire"><button class="btn pri" type="submit">Annuler et publier</button><button class="btn" type="button" data-efermer>Fermer</button></div>
+   </form>
+  </div></div>
+  </div>
+  <div id="ev-creneaux" hidden>
+  <div class="a-duo"><div id="ecL"></div><aside class="a-fiche" id="ecF" aria-label="Fiche"></aside>
+  <div class="a-form" id="ecNew" hidden>
+   <div class="a-ft"><h2 id="ecT">Créneau</h2></div>
+   <form class="indf" id="ecForm">
+    <label class="fld">Groupe<select id="ecG"></select></label>
+    <label class="fld">Jour<select id="ecJ"></select></label>
+    <label class="fld jo">De<input type="time" id="ecDe" step="900" required></label>
+    <label class="fld jo">À<input type="time" id="ecA" step="900" required></label>
+    <label class="fld">Salle<select id="ecS"></select></label>
+    <label class="fld">Précision (facultatif)<input id="ecN" maxlength="30" placeholder="selon dispo"></label>
+    <div class="a-bts a-paire"><button class="btn pri" type="submit">Enregistrer et publier</button><button class="btn" type="button" data-efermer>Fermer</button></div>
+   </form>
+  </div></div>
+  </div>
  </section>
  <section id="v-indispos" hidden>
   <div id="dvolets" class="evsel" role="group" aria-label="Disponibilités"></div>

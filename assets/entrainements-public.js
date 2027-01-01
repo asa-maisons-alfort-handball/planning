@@ -1,6 +1,6 @@
 // Entraînements du site public (data/entrainements.json) : cinq vues, avec la tuile unique du site. Les vues de l'admin sont dans entrainements-vues.js.
 // Les noms des entraîneurs ne paraissent que dans la vue Par entraîneur (décision de Vincent, 22/12/2026), sans leurs contraintes personnelles.
-import { esc, maj, catEquipe, JOURS, JOURS_L, hm, shade, sty, nomCourt, crPlat, crColonnes, crFenetre } from './model.js';
+import { esc, maj, catEquipe, JOURS, JOURS_L, hm, shade, sty, nomCourt, crPlat, crColonnes, crFenetre, fd, annulationsAVenir, creneauxAnnules } from './model.js';
 import { parCoach } from './entrainements-vues.js';
 import { tuile, bloc, grille, rien, PIC } from './ui.js';
 
@@ -16,6 +16,19 @@ const eteint = (l, mine) => !!(mine && mine.size) && !l.some(c => mine.has(c.tea
 export function tuileEntr(l, salles, mine) {
   const c = l.find(x => mine && mine.has(x.team)) || l[0];
   return tuile({ couleurs: eteint(l, mine) ? GRIS : coul(c), haut: JOURS[c.j], gros: hm(c.t0), bas: l.length > 1 ? l.map(nomE).join(', ') : nomE(c), corps: `<b>${esc(salles[c.s])}</b>`, sous: `jusqu'à ${hm(c.t1)}${c.n ? ' · ' + esc(c.n) : ''}`, bande: 's-' + esc(c.s), picto: PIC.plot });
+}
+// Annulations à venir : la tuile habituelle en gris, datée, regroupée par salle et horaire. teams : ces équipes seulement
+function tuileAnnulee(l, a, salles) {
+  const c = l[0], [j, n, m] = fd(a.le).split(' ');
+  return tuile({ couleurs: GRIS, haut: `${j} ${n}`, gros: hm(c.t0), bas: m, corps: `<b>${esc(l.map(nomE).join(', '))}</b>`, sous: esc([`Annulé`, salleC(salles[c.s] || c.s), a.motif].filter(Boolean).join(' · ')), bande: 's-' + esc(c.s), picto: PIC.plot, cls: 'annule' });
+}
+export function annulationsHtml(annules, salles, today, teams = null) {
+  const dates = annulationsAVenir(annules, today).map(a => {
+    const G = new Map();
+    for (const c of creneauxAnnules(a, teams)) { const k = [c.t0, c.t1, c.s].join('|'); G.set(k, [...(G.get(k) || []), c]); }
+    return [a, [...G.values()]];
+  }).filter(([, g]) => g.length);
+  return dates.length ? bloc('Annulations à venir', grille(dates.map(([a, g]) => g.map(l => tuileAnnulee(l, a, salles)).join('')).join(''))) : '';
 }
 const choix = (items, attr, actif) => `<div class="choix ${attr}s">${items.map(([v, nom, n]) => `<button type="button" data-${attr}="${esc(v)}" aria-pressed="${String(v) === String(actif)}">${esc(nom)}<small>${n}</small></button>`).join('')}</div>`;
 
@@ -55,12 +68,12 @@ function vueTout(plat, sl, mine) {
   }).join('')}</div>`;
 }
 // st : { vue, jour, salle } ; mine : équipes suivies ; vif : interrupteur « Mettre en évidence »
-export function entrainementsHtml(ENT, st, { mine = null, vif = true } = {}) {
+export function entrainementsHtml(ENT, st, { mine = null, vif = true, annules = [], today = '' } = {}) {
   const sl = ENT.salles, plat = crPlat(ENT), m = vif ? mine : null, suivi = mine && mine.size;
   const v = st.vue === 'jour' ? vueJour(plat, sl, m, st) : st.vue === 'salle' ? vueSalle(plat, sl, m, st) : { corps: st.vue === 'coach' ? vueCoach(ENT, plat, sl, m) : st.vue === 'globale' ? vueTout(plat, sl, m) : vueEquipe(ENT, mine) };
   const inter = suivi && st.vue !== 'equipe' ? `<label class="evmine"><input type="checkbox" data-vif${vif ? ' checked' : ''}><i class="tgl" aria-hidden="true"></i><span>Mettre en évidence : <b>${[...mine].map(t => esc(nomCourt(t, { seniors: false }))).join(' et ')}</b></span></label>` : '';
   const etoile = ENT.equipes.some(e => e.cr.some(c => c.n));
-  return `${inter || v.outils ? `<div class="outils ${st.vue}">${inter}${v.outils || ''}</div>` : ''}${v.corps}<p class="petit">Créneaux habituels de la saison.${etoile && /equipe|globale/.test(st.vue) ? ' * selon disponibilité.' : ''}</p>`;
+  return `${annulationsHtml(annules, sl, today)}${inter || v.outils ? `<div class="outils ${st.vue}">${inter}${v.outils || ''}</div>` : ''}${v.corps}<p class="petit">Créneaux habituels de la saison.${etoile && /equipe|globale/.test(st.vue) ? ' * selon disponibilité.' : ''}</p>`;
 }
 // Créneaux d'une ou deux équipes (Mon équipe, Infos)
 export const creneauxEquipes = (ENT, teams) => ENT ? crPlat(ENT).filter(c => teams.includes(c.team)).map(c => tuileEntr([c], ENT.salles)).join('') : '';

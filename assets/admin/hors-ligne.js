@@ -4,7 +4,7 @@ import { JETONS } from './socle.js';
 import { $, BRANCH, Q, net, app, say, bloque, gh, commitOnline, unreachable } from './core.js';
 
 let conflit = null; // fichiers modifiés en ligne depuis la dernière synchro, en attente du choix de l'utilisateur
-const NOMS = { 'data/planning.json': 'le planning', 'data/changes.json': 'les changements du dernier import', 'data/settings.json': 'les réglages (salles, conflits, envois)', 'data/imports.json': 'l\'historique des imports', 'data/bilans.json': 'l\'archive des bilans', 'data/journal.json': 'le journal des changements' };
+const NOMS = { 'data/planning.json': 'le planning', 'data/changes.json': 'les changements du dernier import', 'data/settings.json': 'les réglages (salles, conflits, envois)', 'data/imports.json': 'l\'historique des imports', 'data/bilans.json': 'l\'archive des bilans', 'data/journal.json': 'le journal des changements', 'data/entrainements.json': 'les créneaux d\'entraînement' };
 
 export function banner() {
   const el = $('#hl'), A = Q.attente(), n = Q.count();

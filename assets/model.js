@@ -12,6 +12,7 @@
 //   demarches.js  démarches (inversions, reports, Juilliottes, mairie)
 //   saisons.js    archive des saisons, bilan, rappels
 //   matchs.js     journal des changements, résultats d'un week-end, fiche et histoire d'un match
+//   annulations.js entraînements annulés et modification des créneaux
 export * from './reglages.js';
 export * from './pictos.js';
 export * from './dates.js';
@@ -23,3 +24,4 @@ export * from './agendas.js';
 export * from './demarches.js';
 export * from './saisons.js';
 export * from './matchs.js';
+export * from './annulations.js';

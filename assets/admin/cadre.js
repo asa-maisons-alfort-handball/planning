@@ -7,7 +7,7 @@ import { volet } from './reports.js';
 import { demMaintenant } from './demandes.js';
 import { taches } from './accueil.js';
 import { listeCoachs, mairieAFaire } from './communication.js';
-import { vueEntr } from './entrainements.js';
+import { vueEntr, voletEntr } from './entrainements.js';
 import { phraseEntr } from './entrainements-vues.js';
 import { reviennent, voletDispo } from './indispos.js';
 import { contraintes } from './contraintes.js';
@@ -30,7 +30,7 @@ const ETAT = {
   demarches: () => { const n = demMaintenant(); return n ? nb(n, 'démarche') + ' à traiter maintenant.' : 'Rien à traiter maintenant.'; },
   importer: () => etatImport() || dernierImport(),
   conflits: () => { const n = conflitsN(conflitsOuverts()); return n ? nb(n, 'conflit') + ' à régler.' : 'Aucun conflit en cours.'; },
-  entrainements: () => S.ENT ? phraseEntr(S.ENT, vueEntr()) : 'Planning des entraînements indisponible.',
+  entrainements: () => !S.ENT ? 'Planning des entraînements indisponible.' : voletEntr() === 'annulations' ? 'Les dates sans entraînement, affichées sur le site.' : voletEntr() === 'creneaux' ? 'La semaine type, publiée sur le site.' : phraseEntr(S.ENT, vueEntr()),
   indispos: () => { if (voletDispo() === 'coachs') { const k = contraintes(S.ENT).length; return nb(k, 'contrainte') + ' d\'entraîneurs, prises en compte dans les propositions.'; } const n = [...S.IND, ...S.PRETS].filter(i => i.d >= TODAY).length, r = reviennent().lignes.filter(x => !x.notee).length; return (n ? nb(n, 'date') + (n > 1 ? ' notées' : ' notée') : 'Aucune date notée') + (r ? ', ' + r + ' à demander pour la saison prochaine' : '') + '.'; },
   communication: () => { const n = listeCoachs().filter(c => c.N.items.length).length, l = [n ? nb(n, 'coach') + ' à prévenir' : '', mairieAFaire() ? 'planning à envoyer à la mairie' : ''].filter(Boolean).join(', '); return l ? l[0].toUpperCase() + l.slice(1) + '.' : 'Tout est à jour.'; },
   bilan: () => 'Matchs à domicile de la saison, hors R1.',

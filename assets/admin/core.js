@@ -14,7 +14,7 @@ export const SAUVEGARDES = [{ f: 'lundi.txt', nom: 'du lundi', depot: 'vwarckol/
 export const $ = s => document.querySelector(s);
 export const TODAY = today();
 // état partagé entre les onglets (un module ne peut pas réaffecter une variable importée : tout passe par cet objet)
-export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, LIM: null, DEC: [], SAUV: null, JRN: null, FAITS: [] };
+export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, LIM: null, DEC: [], SAUV: null, JRN: null, FAITS: [], ANN: [] };
 // render() est branchée par admin.js au démarrage (évite les imports circulaires)
 export const app = { render() { }, banner() { }, reload() { }, accueil() { }, etat() { } };
 
@@ -26,7 +26,7 @@ export const Q = createQueue((() => { try { localStorage.getItem('x'); return lo
 export const net = { off: false };                     // vrai dès qu'un appel à GitHub échoue faute de connexion
 export const local = () => net.off || Q.count() > 0;
 export const unreachable = e => !e.status || e.status >= 500;
-export const DATA = ['data/planning.json', 'data/changes.json', 'data/settings.json', 'data/imports.json', 'data/bilans.json', 'data/journal.json'];
+export const DATA = ['data/planning.json', 'data/changes.json', 'data/settings.json', 'data/imports.json', 'data/bilans.json', 'data/journal.json', 'data/entrainements.json'];
 
 /* ---------- GitHub ---------- */
 export async function gh(path, opt = {}) {
@@ -84,7 +84,7 @@ export function echec(err, titre = 'Enregistrement impossible.') {
 }
 
 // contenu complet de data/settings.json (chaque enregistrement le réécrit en entier) ; v : état S, avec les changements à enregistrer
-export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.DEM && v.DEM.length ? { demandes: v.DEM } : {}), ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}), ...(v.LIM ? { limites: v.LIM } : {}), ...(v.DEC && v.DEC.length ? { decides: v.DEC } : {}), ...(v.FAITS && v.FAITS.length ? { faits: v.FAITS } : {}) });
+export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.DEM && v.DEM.length ? { demandes: v.DEM } : {}), ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}), ...(v.LIM ? { limites: v.LIM } : {}), ...(v.DEC && v.DEC.length ? { decides: v.DEC } : {}), ...(v.FAITS && v.FAITS.length ? { faits: v.FAITS } : {}), ...(v.ANN && v.ANN.length ? { annules: v.ANN } : {}) });
 // Archive des saisons à joindre à un enregistrement : { fichiers, BIL } ; rien si elle ne change pas. v : état S après l'enregistrement
 export function avecBilan(v = S) {
   // hors ligne sans copie de l'archive sur cet appareil : ne rien écrire (on effacerait les saisons précédentes) ; le prochain enregistrement en ligne la complétera

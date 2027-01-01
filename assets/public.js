@@ -4,13 +4,13 @@ import { dessinerRetro, fichierRetro } from './retro.js';
 import { ficheHtml, sousTitreMatch, resultatsHtml, saisonHtml, sousTitreSaison } from './pages-matchs.js';
 import { ICO, PIC, bandeauHtml, titreEquipes, sousTitreEquipes, bloc, sortPending, palaisHtml, weeksHtml, legendHtml, weekendHtml, weekendResteHtml, teamHtml, matchsAVenir, prochainEq, joues, resultatsEq, classementHtml, sourceClassement } from './ui.js';
 import { DESSINS } from './dessins.js';
-import { entrainementsHtml, creneauxEquipes, VUES } from './entrainements-public.js';
+import { entrainementsHtml, creneauxEquipes, annulationsHtml, VUES } from './entrainements-public.js';
 import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
 
 const $ = s => document.querySelector(s);
 const TODAY = today(), CUR = wkOf(TODAY);
-let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {}, ENT = null, CLS = {}, CHG = {};
+let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {}, ENT = null, CLS = {}, CHG = {}, ANN = [];
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('asa-' + k, JSON.stringify(v)); } catch { } } };
 const TOUT = { cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false };
 const F = Object.assign({}, TOUT, store.get('filtres') || {});
@@ -207,7 +207,7 @@ const AIDE = `<details class="aide"><summary>Comment faire</summary>
  <p><b>Autre application</b> (Outlook, Thunderbird, Calendrier du Mac…) : copiez l'adresse de l'agenda avec le bouton à droite, puis collez-la dans « S'abonner à un agenda » ou « Ajouter par URL ».</p></details>`;
 function infosHtml(teams) {
   const s = t => shade(cat(t), t), cr = creneauxEquipes(ENT, teams), retros = teams.map(t => retroHtml(t)).filter(Boolean);
-  return `<div class="colonnes">${bloc('Les matchs dans mon agenda', `<p class="petit">Les matchs s'ajoutent à l'agenda du téléphone et se mettent à jour tout seuls. Les entraînements n'y sont pas.</p>${teams.map(t => agendaHtml(code(t), s(t), slug(t))).join('')}${AIDE}`)}
+  return `${ENT ? annulationsHtml(ANN, ENT.salles, TODAY, teams) : ''}<div class="colonnes">${bloc('Les matchs dans mon agenda', `<p class="petit">Les matchs s'ajoutent à l'agenda du téléphone et se mettent à jour tout seuls. Les entraînements n'y sont pas.</p>${teams.map(t => agendaHtml(code(t), s(t), slug(t))).join('')}${AIDE}`)}
   ${bloc('Entraînements', cr || '<p class="rien">Créneaux pas encore publiés.</p>', 'créneaux habituels')}
   ${bloc('Partager la page', teams.map(t => `<div class="tuile action">${carreNom(code(t), s(t))}<div class="tuile-a deux"><button type="button" class="btn pri" data-copy="${esc(lienEq(t))}">Copier le lien</button><button type="button" class="btn" data-printqr="${esc(t)}">Imprimer</button></div>${qrSvg(lienEq(t), 94)}</div>`).join(''), 'lien ou QR code')}
   ${retros.length ? bloc('La rétro', retros.join(''), esc(retroEquipe(teams.find(t => retroEquipe(t, PAST, TODAY)), PAST, TODAY).titre.replace(/^La /, ''))) : ''}</div>`;
@@ -238,7 +238,7 @@ async function imageRetro(t, partage) {
 
 /* ---------- Entraînements ---------- */
 const PE = { vue: VUES.some(v => v[0] === store.get('vue-entr')) ? store.get('vue-entr') : MOB.matches ? 'jour' : 'equipe', jour: dow(TODAY) >= 1 ? dow(TODAY) : 1, salle: '', vif: true };
-function entrPub() { poser('#pEntr', ENT ? entrainementsHtml(ENT, PE, { mine: new Set(suivies()), vif: PE.vif }) : '<p class="rien">Planning des entraînements indisponible.</p>'); }
+function entrPub() { poser('#pEntr', ENT ? entrainementsHtml(ENT, PE, { mine: new Set(suivies()), vif: PE.vif, annules: ANN, today: TODAY }) : '<p class="rien">Planning des entraînements indisponible.</p>'); }
 
 /* ---------- sous le Calendrier : agenda de tout le club, PDF ---------- */
 function agendaClub() {
@@ -376,7 +376,7 @@ route();
     // les téléchargements sont lancés dès le <head> (voir index.html) pour ne pas attendre le chargement des scripts
     const pre = window.__pre || {}, j = (k, u) => (pre[k] || fetch(u, { cache: 'no-cache' })).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     const [p0, s, gc, x, en, cl, ch] = await Promise.all([(pre.p || fetch('data/planning.json', { cache: 'no-cache' })).then(r => r.json()), j('s', 'data/settings.json'), j('g', 'data/google.json'), j('f', 'data/ffhb.json'), j('e', 'data/entrainements.json'), j('c', 'data/classements.json'), j('h', 'data/changes.json')]);
-    ENT = en && en.equipes ? en : null; CLS = cl || {}; CHG = ch || {};
+    ENT = en && en.equipes ? en : null; ANN = (s && s.annules) || []; CLS = cl || {}; CHG = ch || {};
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
     // Créneaux provisoires : les mêmes propositions que dans l'admin, pour les matchs à domicile pas encore fixés

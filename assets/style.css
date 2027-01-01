@@ -579,3 +579,4 @@ body.affi{min-height:0;padding-bottom:0}
  .afp{padding:14px}
 }
 /* ---------- saison du club, bilan en graphiques, rétro d'équipe ---------- */
+.pub .tuile.annule .tuile-c b{text-decoration:line-through}

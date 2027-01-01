@@ -5,7 +5,7 @@ import { $, TODAY, S, app, say, gh, readJson, Q, net, local, unreachable, DATA, 
 import { alertes } from './admin/alertes.js';
 import { palais } from './admin/palais.js';
 import { reports } from './admin/reports.js';
-import { entrainements } from './admin/entrainements.js';
+import { entrainements, fermerEntr } from './admin/entrainements.js';
 import { mailN2, mairie, message } from './admin/communication.js';
 import { indispos, fermerDate, montrerVolet } from './admin/indispos.js';
 import { historique } from './admin/historique.js';
@@ -30,7 +30,7 @@ async function login(tok, remember) {
   } catch (e) {
     if (!unreachable(e)) throw e;
     // GitHub injoignable : on travaille sur la copie gardée sur cet appareil, s'il y en a une
-    if (!Q.complete(DATA.filter(f => f !== 'data/bilans.json' && f !== 'data/journal.json'))) { const x = new Error('Pas de connexion, et aucune copie des données sur cet appareil. Connecte-toi une première fois avec internet.'); x.local = true; throw x; }
+    if (!Q.complete(DATA.filter(f => f !== 'data/bilans.json' && f !== 'data/journal.json' && f !== 'data/entrainements.json'))) { const x = new Error('Pas de connexion, et aucune copie des données sur cet appareil. Connecte-toi une première fois avec internet.'); x.local = true; throw x; }
     net.off = true;
   }
   if (remember) store.set(tok);
@@ -52,15 +52,17 @@ async function load() {
   head.sha = null;
   if (!local()) { try { head.sha = (await gh('/git/ref/heads/' + BRANCH)).object.sha; } catch (e) { if (!unreachable(e)) throw e; net.off = true; } }
   const r = head.sha || BRANCH;
-  const lire = () => Promise.all([readJson('data/planning.json', { up: [], past: [] }, r), readJson('data/changes.json', { at: '', items: [], results: [] }, r), readJson('data/settings.json', { indispos: [] }, r), readJson('data/imports.json', { imports: [] }, r), readJson('data/bilans.json', { saisons: {} }, r), readJson('data/journal.json', null, r)]);
+  const lire = () => Promise.all([readJson('data/planning.json', { up: [], past: [] }, r), readJson('data/changes.json', { at: '', items: [], results: [] }, r), readJson('data/settings.json', { indispos: [] }, r), readJson('data/imports.json', { imports: [] }, r), readJson('data/bilans.json', { saisons: {} }, r), readJson('data/journal.json', null, r), readJson('data/entrainements.json', null, r)]);
   const enLigne = !local();
-  let [p, c, s, h, b, j] = await lire();
-  if (enLigne && local()) [p, c, s, h, b, j] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
+  let [p, c, s, h, b, j, en] = await lire();
+  if (enLigne && local()) [p, c, s, h, b, j, en] = await lire(); // GitHub est devenu injoignable en cours de lecture : tout relire depuis la copie locale
   if (!local()) Q.synced();
-  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.LIM = s.limites || null; S.DEC = s.decides || []; S.FAITS = s.faits || []; S.HIST = h.imports || []; S.BIL = b; S.JRN = j; // journal absent de cet appareil (hors ligne) : il n'est pas réécrit
+  S.ST = p; S.CH = c; S.IND = s.indispos || []; S.PRETS = s.prets || []; S.RES = s.resolus || []; S.DEM = s.demandes || []; S.N2S = s.n2Envoye || null; S.MAIR = s.mairie || null; S.COA = s.coachs || null; S.LIM = s.limites || null; S.DEC = s.decides || []; S.FAITS = s.faits || []; S.ANN = s.annules || []; S.HIST = h.imports || []; S.BIL = b; S.JRN = j; // journal absent de cet appareil (hors ligne) : il n'est pas réécrit
   // matchs lus sur ffhandball.fr à la publication du site (R1 programmée par Saint-Maur) : lecture seule
   try { const r = await fetch('data/ffhb.json', { cache: 'no-cache' }); S.EXT = r.ok ? await r.json() : {}; } catch { S.EXT = {}; }
-  try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); S.ENT = r.ok ? await r.json() : null; } catch { S.ENT = null; }
+  // lu sur GitHub comme les autres données (il se modifie ici) ; sans copie sur l'appareil hors ligne : la version publiée
+  S.ENT = en;
+  if (!S.ENT) try { const r = await fetch('data/entrainements.json', { cache: 'no-cache' }); S.ENT = r.ok ? await r.json() : null; } catch { S.ENT = null; }
   render();
   if (!local()) lireSauvegardes(); // sans attendre : l'admin ne dépend pas de cette lecture
 }
@@ -82,7 +84,7 @@ function route() {
   const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : 'accueil';
   fermerPanneau();
   $('#bilbar').hidden = v !== 'bilan';
-  if (vuePrec !== null && v !== vuePrec) { fermerForm(); fermerDate(); montrerVolet('salles'); window.scrollTo(0, 0); debloque(); } // nouvel onglet : retour en haut de page
+  if (vuePrec !== null && v !== vuePrec) { fermerForm(); fermerDate(); montrerVolet('salles'); fermerEntr(true); window.scrollTo(0, 0); debloque(); } // nouvel onglet : retour en haut de page
   vuePrec = v;
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
   const marque = (sel, a) => document.querySelectorAll(sel + ' [data-v]').forEach(t => { if (t.dataset.v === a) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });

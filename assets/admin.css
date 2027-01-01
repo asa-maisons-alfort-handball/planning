@@ -225,15 +225,15 @@ html:has(.a-pan[open]){overflow:hidden}
 .a-jours{margin:10px 0 0;padding:0;list-style:none;font-size:15px;line-height:24px}
 /* formulaire d'une démarche : à la place de la fiche, ou dans le panneau du bas */
 .a-form h2{font:700 var(--fi)/1.33 Roboto,sans-serif}
-:is(#demForm,#indForm){flex-direction:column;align-items:stretch;gap:12px;margin:16px 0 0}
-:is(#demForm,#indForm) .fld{font-size:13px}
-:is(#demForm,#indForm) :is(input,select){box-sizing:border-box;width:100%;min-height:44px}
+:is(#demForm,#indForm,#eaForm,#ecForm){flex-direction:column;align-items:stretch;gap:12px;margin:16px 0 0}
+:is(#demForm,#indForm,#eaForm,#ecForm) .fld{font-size:13px}
+:is(#demForm,#indForm,#eaForm,#ecForm) :is(input:not([type=checkbox]),select){box-sizing:border-box;width:100%;min-height:44px}
 #demForm .dpas{flex-direction:row;align-items:center;gap:10px;min-height:44px}
 #demForm label[hidden]{display:none}
 #demForm .dpas input{order:-1;width:22px;height:22px;min-height:0}
 #demForm #demMsg{margin:0;color:var(--orange-t)}
 #demForm #demMsg:empty{display:none}
-:is(#demForm,#indForm) .a-bts{margin-top:4px}
+:is(#demForm,#indForm,#eaForm,#ecForm) .a-bts{margin-top:4px}
 @media (min-width:700px){
  .a-duo>.a-form{box-sizing:border-box;position:sticky;top:18px;max-height:calc(100vh - var(--barre) - 36px);overflow-y:auto;margin-top:52px;padding:20px 18px;border-radius:var(--coin);background:#fff}
 }
@@ -659,3 +659,10 @@ main h3{font-size:var(--se);font-weight:700;line-height:26px}
  .a-graphes{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:28px}
  .a-bi,.a-bi:hover{grid-template-columns:200px minmax(0,1fr);column-gap:16px}
 }
+
+/* Entraînements : créneaux à cocher dans le formulaire d'annulation */
+.a-coches{flex:1 1 100%;min-width:0;margin:0;padding:0;border:0}
+.a-coches legend{padding:0;font:700 13px/20px Roboto,sans-serif;color:var(--mut)}
+.a-coches label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.a-coches input{width:20px;height:20px;flex:none}
+.a-coches p{margin:6px 0;color:var(--mut)}
