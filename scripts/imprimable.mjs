@@ -18,7 +18,7 @@ function cellule(m) {
   <span class="o">${m.home ? 'contre' : 'à'} <b>${esc(m.opp)}</b></span>
   ${lieu ? `<span class="l">${esc(lieu)}</span>` : ''}${adr ? `<span class="l">${esc(adr)}</span>` : ''}
   ${r.r ? `<span class="s ${r.r}">${r.r === 'v' ? 'Victoire' : r.r === 'd' ? 'Défaite' : 'Nul'} ${r.txt}</span>` : ''}
-  ${cup ? '<span class="cup" title="Coupe">C</span>' : ''}
+  ${cup ? '<span class="cup" title="Coupe"><em>C</em></span>' : ''}
  </div>`;
 }
 
@@ -53,7 +53,7 @@ export function imprimable(all, settings, importedAt, today) {
   <thead><tr><th></th>${bans}</tr><tr><th class="h0">Équipe</th>${wks.map(w => { const s = add(monOf(w), 5); return `<th class="wk">Semaine ${+w.slice(5)}<small>${jm(s)} – ${jm(add(s, 1))}</small></th>`; }).join('')}</tr></thead>
   <tbody>${rows}</tbody>
  </table>
- <footer><span class="lg"><i class="dom">${pictoSvg(true, '2.4mm')}</i>à domicile</span><span class="lg"><i class="ext">${pictoSvg(false, '2.4mm')}</i>à l'extérieur</span><span class="lg"><span class="cup">C</span>match de coupe</span><span class="lg"><i class="bar ok"></i>date fixée</span><span class="lg"><i class="bar todo"></i>à fixer (domicile)</span><span class="lg"><i class="bar wait"></i>attente adversaire</span><span class="url">Toujours à jour sur ${esc(SITE.replace(/^https:\/\/|\/$/g, ''))}</span></footer>
+ <footer><span class="lg"><i class="dom">${pictoSvg(true, '2.4mm')}</i>à domicile</span><span class="lg"><i class="ext">${pictoSvg(false, '2.4mm')}</i>à l'extérieur</span><span class="lg"><span class="cup"><em>C</em></span>match de coupe</span><span class="lg"><i class="bar ok"></i>date fixée</span><span class="lg"><i class="bar todo"></i>à fixer (domicile)</span><span class="lg"><i class="bar wait"></i>attente adversaire</span><span class="url">Toujours à jour sur ${esc(SITE.replace(/^https:\/\/|\/$/g, ''))}</span></footer>
 </section>`);
   }
   const ff = [[400, 'roboto-latin-400'], [600, 'roboto-latin-600'], [700, 'roboto-latin-700']].map(([w, f]) => `@font-face{font-family:Roboto;font-weight:${w};src:url(assets/fonts/${f}-normal.woff2) format('woff2')}`).join('')
@@ -87,12 +87,12 @@ td{background:#fafaf8;border-radius:.8mm;padding:0;height:17mm}
 .m.ok{border-bottom-color:#0f7a4a}.m.todo{border-bottom-color:#ff7a1a}.m.wait{border-bottom-color:#ffc9a0}
 .m .q{font-size:6.8pt;min-height:3.6mm;margin:-.3mm 0 -.1mm;display:flex;align-items:center;justify-content:space-between;gap:1mm}
 .m{position:relative}.m.c .o,.m.c .l,.m.c .s{padding-right:6mm}.m .cup{position:absolute;right:1.6mm;bottom:1.3mm}.cup{flex:none;font:700 6.5pt/1 Roboto,sans-serif;border:.35mm solid #10223a;border-radius:.8mm;padding:.3mm .7mm;color:#10223a;background:#fff}
-.lg .cup{display:inline-block}.m.todo .q,.m.wait .q{color:#a34a00}
+.lg .cup{display:inline-block}.cup em{display:block;font-style:normal;transform:translateY(.17mm)}.m.todo .q,.m.wait .q{color:#a34a00}
 .m .o b{font-weight:700}.m .l{color:#5a6b80;font-size:6pt}
 .m .s{font-weight:700;font-size:6.6pt}.m .s.v{color:#0f7a4a}.m .s.d{color:#5a6b80}
 footer{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:1.5mm 4mm;font-size:6.8pt;color:#5a6b80}
 .lg{display:flex;align-items:center;gap:1.2mm}.lg i{width:4mm;height:2.6mm;border-radius:.6mm}
-.lg .dom{background:${LIEU.dom.fond};color:${LIEU.dom.encre}}.lg .ext{background:${LIEU.ext.fond};color:${LIEU.ext.encre}}.lg i{display:flex;align-items:center;justify-content:center}.pic{display:block;flex:none}.m .q .pic{margin-left:auto}.m.dom .q .pic{color:${LIEU.dom.encre}}.m.ext .q .pic{color:${LIEU.ext.encre}}.lg .bar{height:1.1mm}.lg .ok{background:#0f7a4a}.lg .todo{background:#ff7a1a}.lg .wait{background:#ffc9a0}
+.lg .dom{background:${LIEU.dom.fond};color:${LIEU.dom.encre}}.lg .ext{background:${LIEU.ext.fond};color:${LIEU.ext.encre}}.lg i{display:flex;align-items:center;justify-content:center}.pic{display:block;flex:none}.m .q .pic{margin-left:auto;position:relative;top:-.26mm}.lg i .pic{width:100%;height:2.6mm}.m.dom .q .pic{color:${LIEU.dom.encre}}.m.ext .q .pic{color:${LIEU.ext.encre}}.lg .bar{height:1.1mm}.lg .ok{background:#0f7a4a}.lg .todo{background:#ff7a1a}.lg .wait{background:#ffc9a0}
 .url{margin-left:auto;font-weight:600;color:#10223a}
 @media screen{body{background:#e9e9e5}.page{width:210mm;margin:8mm auto;background:#fff;padding:9mm;min-height:297mm;box-shadow:0 2px 12px rgba(0,0,0,.12)}}
 </style></head><body>
