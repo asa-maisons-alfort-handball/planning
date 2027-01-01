@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { creneauxDu, annuler, annulationsAVenir, creneauxAnnules, erreurCreneau, majCreneau } from '../assets/model.js';
+import { creneauxDu, annuler, annulationsAVenir, creneauxAnnules, erreurCreneau, majCreneau, entrainementsTouches } from '../assets/model.js';
 import { entrainementsHtml, annulationsHtml } from '../assets/entrainements-public.js';
 
 const ENT = { maj: '2026-09-01', salles: { PDS: 'Palais des Sports', DEL: 'Gymnase Delacroix' }, equipes: [
@@ -47,4 +47,17 @@ test('site public : les annulations sont en tête, avec le motif, et disparaisse
   assert.doesNotMatch(entrainementsHtml(ENT, st, { annules, today: '2027-01-17' }), /Annulations/);
   assert.equal(annulationsHtml(annules, ENT.salles, '2027-01-02', ['U18A']), '');
   assert.match(annulationsHtml(annules, ENT.salles, '2027-01-02', ['U13A']), /U13A/);
+});
+test('indisponibilité du Palais : les entraînements pris, selon les heures, sauf ceux déjà annulés', () => {
+  const noms = (ind, ann) => entrainementsTouches(ENT, { d: SAM, ...ind }, ann).map(c => c.label);
+  assert.deepEqual(noms({}), ['U13A', 'Loisir']);
+  assert.deepEqual(noms({ de: '11:00' }), ['Loisir']);
+  assert.deepEqual(noms({ de: '08:00', a: '11:00' }), ['U13A']);
+  assert.deepEqual(noms({}, annuler([], { le: SAM, cr: creneauxDu(ENT, SAM).slice(0, 1) }, '2027-01-01')), ['Loisir']);
+  assert.deepEqual(entrainementsTouches(ENT, { d: '2027-01-14' }), []); // jeudi : Loisir à Delacroix
+});
+test('tuile annulée : le motif remplace la salle, qui ne reste que sans motif', () => {
+  const html = motif => annulationsHtml(annuler([], { le: SAM, motif, cr: creneauxDu(ENT, SAM) }, '2027-01-01'), ENT.salles, '2027-01-02');
+  assert.match(html('Tournoi'), />Annulé · Tournoi</);
+  assert.match(html(''), />Annulé · PDS</);
 });

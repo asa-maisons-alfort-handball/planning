@@ -1,6 +1,6 @@
 import { VUES_ENTR } from '../entrainements-vues.js';
 import { vuesEntr } from './entrainements-vues.js';
-import { esc, maj, fd, fdl, JOURS_L, nomCourt, crPlat, creneauxDu, annulationsAVenir, annuler, creneauxAnnules, erreurCreneau, majCreneau } from '../model.js';
+import { esc, maj, fd, fdl, JOURS_L, nomCourt, crPlat, creneauxDu, annulationsAVenir, annuler, creneauxAnnules, erreurCreneau, majCreneau, entrainementsTouches } from '../model.js';
 import { ligne, signal, section, bloc, vide, ficheHtml, telephone, ouvrirPanneau, fermerPanneau, enCours } from './socle.js';
 import { duo } from './duo.js';
 import { $, S, TODAY, app, commit, saved, echec, bloque, saveSettings } from './core.js';
@@ -79,14 +79,23 @@ export function fermerEntr(retour = false) {
   if (retour && $('#ev-semaine')) montrerVolet('semaine');
 }
 
-// les créneaux du jour choisi, tous cochés ; ceux déjà annulés ce jour-là si la date l'est déjà
-function cocher() {
+// les créneaux du jour choisi, tous cochés ; ceux déjà annulés ce jour-là si la date l'est déjà.
+// en plus : créneaux proposés après une indisponibilité du Palais (eux seuls sont cochés, avec les déjà annulés)
+function cocher(en = null) {
   const le = $('#eaD').value, deja = (S.ANN || []).find(a => a.le === le), C = creneauxDu(S.ENT, le);
-  const pris = c => !deja || deja.cr.some(x => x.label === c.label && x.de === c.de && x.s === c.s);
+  const meme = (x, c) => x.label === c.label && x.de === c.de && x.s === c.s;
+  const pris = c => (deja || en ? !!(deja && deja.cr.some(x => meme(x, c))) || !!(en && en.some(x => meme(x, c))) : true);
   $('#eaC').innerHTML = '<legend>Créneaux annulés</legend>' + (C.length ? C.map((c, i) => `<label><input type="checkbox" value="${i}"${pris(c) ? ' checked' : ''}><span><b>${esc(nomG(c))}</b> ${esc(heures(c))} · ${esc(salle(c.s))}</span></label>`).join('') : `<p>${le ? 'Aucun entraînement ce jour-là.' : 'Choisis d\'abord la date.'}</p>`);
   $('#eaM').value = deja ? deja.motif || '' : $('#eaM').value;
 }
-function formAnnulation(le = '') { $('#eaForm').reset(); $('#eaD').value = le; $('#eaD').min = TODAY; cocher(); ouvrir('eaNew'); }
+function formAnnulation(le = '', en = null, motif = '') { $('#eaForm').reset(); $('#eaD').value = le; $('#eaD').min = TODAY; $('#eaM').value = motif; cocher(en); ouvrir('eaNew'); }
+// depuis Disponibilités : le formulaire rempli avec les entraînements du Palais pris ce jour-là ; rien n'est publié avant validation
+function proposer(le) {
+  const ind = S.IND.find(i => i.d === le); if (!ind) return;
+  fermerPanneau(); location.hash = 'entrainements';
+  // après le changement d'onglet, qui remet ce volet sur « Semaine »
+  setTimeout(() => { montrerVolet('annulations'); app.etat(); formAnnulation(le, entrainementsTouches(S.ENT, ind, S.ANN), ind.m === 'Indisponible' ? 'Palais indisponible' : ind.m.slice(0, 60)); }, 60);
+}
 
 function formCreneau(ref = null) {
   EDIT = ref ? { i: +ref.split('.')[0], k: +ref.split('.')[1] } : null;
@@ -113,7 +122,7 @@ $('#entSel').addEventListener('click', e => {
   entrainements(); app.etat();
 });
 $('#evolets').addEventListener('click', e => { const b = e.target.closest('[data-ev]'); if (!b) return; fermerEntr(); montrerVolet(b.dataset.ev); app.etat(); b.focus(); });
-$('#eaD').addEventListener('change', cocher);
+$('#eaD').addEventListener('change', () => cocher());
 for (const id of ['eaL', 'ecL']) $('#' + id).addEventListener('click', e => { if (e.target.closest('[data-k]')) fermerEntr(); }, true);
 $('#eaForm').addEventListener('submit', async e => {
   e.preventDefault(); const le = $('#eaD').value; if (!le) return;
@@ -131,6 +140,7 @@ $('#ecForm').addEventListener('submit', async e => {
 document.addEventListener('click', async e => {
   const t = e.target;
   if (t.closest('[data-efermer]')) { fermerEntr(); return; }
+  const ep = t.closest('[data-eaprop]'); if (ep) { proposer(ep.dataset.eaprop); return; }
   if (t.closest('#eaNouv')) { formAnnulation(); return; }
   if (t.closest('#ecNouv')) { formCreneau(); return; }
   const am = t.closest('[data-eamod]'); if (am) { fermerPanneau(); formAnnulation(am.dataset.eamod); return; }

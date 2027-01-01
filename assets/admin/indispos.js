@@ -1,4 +1,4 @@
-import { esc, fd, debutSaison, RECURRENTES } from '../model.js';
+import { esc, fd, debutSaison, entrainementsTouches, RECURRENTES } from '../model.js';
 import { recurrentes, mailRecurrentes, erreurDate } from './lundi.js';
 import { $, TODAY, S, bloque, saveSettings } from './core.js';
 import { ligne, signal, section, bloc, vide, ficheHtml, btn, telephone, ouvrirPanneau, fermerPanneau } from './socle.js';
@@ -17,9 +17,12 @@ const SALLES = { pds: 'Palais des Sports', jui: 'Gymnase des Juilliottes' };
 export const reviennent = () => recurrentes(RECURRENTES, { indispos: S.IND, archive: S.BIL, today: TODAY });
 const horaire = i => i.de ? (i.a ? 'de ' + i.de + ' à ' + i.a : 'à partir de ' + i.de) : i.t === 'pds' ? 'toute la journée' : '';
 const etatDe = i => i.t === 'pds' ? ['verif', 'Indisponible'] : ['fait', 'Prêté'];
+// entraînements du Palais pris ce jour-là et pas encore annulés : l'admin propose de les annuler
+const touches = i => i && S.ENT ? entrainementsTouches(S.ENT, i, S.ANN) : [];
+const aAnnuler = d => ({ t: 'Annuler les entraînements', attr: `data-eaprop="${esc(d)}"` });
 const ficheDate = i => ficheHtml({ titre: fd(i.d), principal: false,
   etat: `${esc(SALLES[i.t])}<br><span class="${i.t === 'pds' ? 'a-orange' : 'a-bien'}">${esc([i.t === 'pds' ? 'Indisponible' : 'Créneau prêté par la mairie', horaire(i)].filter(Boolean).join(' · '))}</span>`,
-  texte: i.m || '', boutons: [{ t: 'Retirer', attr: `data-del="${i.t}|${esc(i.d)}"` }] });
+  texte: i.m || '', boutons: [...(i.t === 'pds' && touches(i).length ? [aAnnuler(i.d)] : []), { t: 'Retirer', attr: `data-del="${i.t}|${esc(i.d)}"` }] });
 const copier = (R, t) => ({ t, attr: `data-copy="${esc(mailRecurrentes(R))}"` });
 const ficheRec = (R, x) => ficheHtml({ titre: x.nom,
   etat: `<span class="${x.notee ? 'a-bien' : 'a-orange'}">${x.notee ? 'Notée' : 'À demander'}</span>`,
@@ -80,7 +83,10 @@ $('#indForm').addEventListener('submit', async e => {
   let ok, k;
   if ($('#indS').value === 'pds') { const m = $('#indM').value.trim() || 'Indisponible', de = $('#indDe').value || null, a = $('#indA').value || null; k = 'i:pds|' + d; ok = await saveDisp(S.IND.filter(i => i.d !== d).concat([de ? { d, m, de, a } : { d, m }]), S.PRETS, 'Palais indisponible le ' + d); }
   else { const de = $('#indDe').value || '13:00', a = $('#indA').value || null, m = $('#indM').value.trim(); k = 'i:jui|' + d; ok = await saveDisp(S.IND, S.PRETS.filter(i => i.d !== d).concat([{ d, s: 'Juilliottes', de, a, m }]), 'Juilliottes prêtées le ' + d); }
-  if (ok) { fermerDate(); $('#indForm').reset(); juiF(); ecran.choisir(k); } // en cas d'échec, la saisie reste dans le formulaire
+  if (!ok) return; // en cas d'échec, la saisie reste dans le formulaire
+  fermerDate(); $('#indForm').reset(); juiF(); ecran.choisir(k);
+  const n = k.startsWith('i:pds|') ? touches(S.IND.find(i => i.d === d)).length : 0;
+  if (n) bloque('Date enregistrée.', n + (n > 1 ? ' entraînements tombent' : ' entraînement tombe') + ' au Palais à ce moment-là.', { b: aAnnuler(d), orange: true });
 });
 document.addEventListener('click', async e => {
   if (e.target.closest('#dpNouv')) { ouvrir(); return; }

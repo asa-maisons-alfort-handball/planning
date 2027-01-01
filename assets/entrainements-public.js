@@ -20,7 +20,7 @@ export function tuileEntr(l, salles, mine) {
 // Annulations à venir : la tuile habituelle en gris, datée, regroupée par salle et horaire. teams : ces équipes seulement
 function tuileAnnulee(l, a, salles) {
   const c = l[0], [j, n, m] = fd(a.le).split(' ');
-  return tuile({ couleurs: GRIS, haut: `${j} ${n}`, gros: hm(c.t0), bas: m, corps: `<b>${esc(l.map(nomE).join(', '))}</b>`, sous: esc([`Annulé`, salleC(salles[c.s] || c.s), a.motif].filter(Boolean).join(' · ')), bande: 's-' + esc(c.s), picto: PIC.plot, cls: 'annule' });
+  return tuile({ couleurs: GRIS, haut: `${j} ${n}`, gros: hm(c.t0), bas: m, corps: `<b>${esc(l.map(nomE).join(', '))}</b>`, sous: esc(`Annulé · ${a.motif || salleC(salles[c.s] || c.s)}`), bande: 's-' + esc(c.s), picto: PIC.plot, cls: 'annule' });
 }
 export function annulationsHtml(annules, salles, today, teams = null) {
   const dates = annulationsAVenir(annules, today).map(a => {
