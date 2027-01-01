@@ -80,6 +80,8 @@ export const RELANCE = 7;
 export const REPORT_DELAI = 14;
 // Encadrés « nouveau match », « date fixée », « changement » de Mon équipe : durée d'affichage après l'import, en jours (21/12/2026) ; ils disparaissent aussi dès que la date du match est passée
 export const JOURS_CHANGEMENTS = 6;
+// Volet « Ce qui a changé » du site public (derrière la date de mise à jour) : durée couverte, en jours
+export const JOURS_JOURNAL = 14;
 // Garde-fou d'import (22/12/2026) : au-delà de ce nombre de matchs disparus d'un coup, l'import s'arrête et demande confirmation.
 // Du 07/12 au 22/12/2026, un import normal en faisait disparaître 3 au plus (brassages terminés, match de coupe recréé sous un autre code).
 export const DISPARUS_MAX = 5;

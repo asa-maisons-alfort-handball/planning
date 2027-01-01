@@ -1,16 +1,16 @@
-import { saisonDe, analyse, avecCreneaux, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fd, D, JOURS_L, MOIS, shade, catShade, catEquipe, couleursBandeau, BANDEAU_DUO, BANDEAU_CLUB, changementsRecents, sty, dow, ancre, cherche, ics, weekendsJoues, resultatsWeekend, texteResultats, retroEquipe, prochainsFixes, enCours, pictoSvg } from './model.js';
+import { saisonDe, analyse, avecCreneaux, nomCourt, nomActuel, CATS, TEAM_CAT_ORDER, esc, withExt, enrich, today, wkOf, wkLabel, stOf, slug, sortTeams, fd, D, JOURS_L, MOIS, shade, catShade, catEquipe, couleursBandeau, BANDEAU_DUO, BANDEAU_CLUB, changementsRecents, sty, dow, ancre, cherche, ics, weekendsJoues, changementsClub, resultatsWeekend, texteResultats, retroEquipe, prochainsFixes, enCours, pictoSvg } from './model.js';
 import { chiffresRetro, courbeSaison, ficheMatch } from './matchs.js';
 import { dessinerRetro, fichierRetro } from './retro.js';
 import { ficheHtml, sousTitreMatch, resultatsHtml, saisonHtml, sousTitreSaison } from './pages-matchs.js';
-import { ICO, PIC, bandeauHtml, titreEquipes, sousTitreEquipes, bloc, sortPending, palaisHtml, weeksHtml, legendHtml, weekendHtml, weekendResteHtml, teamHtml, matchsAVenir, prochainEq, joues, resultatsEq, classementHtml, sourceClassement } from './ui.js';
+import { ICO, PIC, bandeauHtml, titreEquipes, sousTitreEquipes, bloc, sortPending, palaisHtml, weeksHtml, legendHtml, weekendHtml, weekendResteHtml, teamHtml, matchsAVenir, prochainEq, joues, resultatsEq, classementHtml, sourceClassement, changementsHtml, TY_CHANGEMENT } from './ui.js';
 import { DESSINS } from './dessins.js';
 import { entrainementsHtml, creneauxEquipes, annulationsHtml, VUES } from './entrainements-public.js';
-import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS } from './reglages.js';
+import { CONGES, CONTACT, SITE, JOURS_CHANGEMENTS, JOURS_JOURNAL } from './reglages.js';
 import qrcode from './vendor/qrcode.js';
 
 const $ = s => document.querySelector(s);
 const TODAY = today(), CUR = wkOf(TODAY);
-let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {}, ENT = null, CLS = {}, CHG = {}, ANN = [];
+let UP = [], PAST = [], IND = new Map(), META = {}, GCAL = {}, ENT = null, CLS = {}, CHG = {}, ANN = [], JOURNAL = [];
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('asa-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('asa-' + k, JSON.stringify(v)); } catch { } } };
 const TOUT = { cat: 'ALL', team: 'ALL', loc: 'ALL', st: 'ALL', past: false };
 const F = Object.assign({}, TOUT, store.get('filtres') || {});
@@ -42,7 +42,7 @@ function majTxt() {
   const d = new Date(META.importedAt), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
   const n = Math.round((day(now) - day(d)) / 864e5), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   const court = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  for (const el of document.querySelectorAll('[data-maj]')) { el.innerHTML = `<i></i>Mis à jour le ${court}`; el.title = `Mis à jour le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${h}`; el.classList.toggle('old', n > 1); el.hidden = false; }
+  for (const el of document.querySelectorAll('[data-maj]')) { el.innerHTML = `<i></i><span><em>Mis à jour le </em>${court}</span>${JOURNAL.length ? PIC.bas(14) : ''}`; el.classList.toggle('chg', JOURNAL.length > 0); el.disabled = !JOURNAL.length; el.title = `Mis à jour le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${h}`; el.classList.toggle('old', n > 1); el.hidden = false; }
 }
 
 /* ---------- haut de page : bandeau puis bande, les mêmes sur toutes les pages ---------- */
@@ -161,7 +161,29 @@ function menuHtml(ts) {
     + groupes(ts).map(([t, l]) => `<b>${t}</b><div class="cases">${l.map(x => { const s = shade(x.k, x.team), on = MENU.includes(x.team), off = !on && MENU.length > 1; return `<button type="button" data-pick="${esc(x.team)}" aria-pressed="${on}"${off ? ' aria-disabled="true"' : ''} style="--c:${s[0]};--t:${s[1]}"><i>${on ? PIC.coche : ''}</i>${esc(code(x.team))}</button>`; }).join('')}</div>`).join('')
     + `<button type="button" class="btn pri" data-valider${MENU.length ? '' : ' disabled'}>${MENU.length > 1 ? 'Voir mes équipes' : MENU.length ? 'Voir mon équipe' : 'Choisissez une équipe'}</button><a href="#calendrier">Voir tout le club</a>`;
 }
-const bloquer = () => { document.body.style.overflow = $('#fsheet').classList.contains('open') || (MENU && MOB.matches) ? 'hidden' : ''; $('#voile').hidden = !MENU && !$('#fsheet').classList.contains('open'); };
+const bloquer = () => {
+  const filtres = $('#fsheet').classList.contains('open'), journal = !$('#fchg').hidden;
+  document.body.style.overflow = filtres || ((MENU || journal) && MOB.matches) ? 'hidden' : '';
+  $('#voile').hidden = !MENU && !filtres && !journal;
+};
+/* ---------- « Ce qui a changé » : volet du bas sur téléphone, bulle sous la date sur ordinateur ---------- */
+const dateVisible = () => [...document.querySelectorAll('[data-maj]')].find(x => x.offsetParent || x.getClientRects().length);
+function placerChg() {
+  const p = $('#fchg'), d = dateVisible();
+  if (p.hidden || MOB.matches || !d) { p.style.top = p.style.right = p.style.maxHeight = ''; return; }
+  const r = d.getBoundingClientRect(), top = Math.max(8, r.bottom + 4);
+  p.style.top = top + 'px'; p.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px'; p.style.maxHeight = `calc(100vh - ${top + 16}px)`;
+}
+function ouvrirChg() {
+  fermerMenu(); closeSheet();
+  const p = $('#fchg'); poser('#fchg', changementsHtml(JOURNAL)); p.hidden = false; p.scrollTop = 0;
+  document.querySelectorAll('[data-maj]').forEach(x => x.setAttribute('aria-expanded', 'true'));
+  placerChg(); bloquer(); p.focus({ preventScroll: true });
+}
+function fermerChg() {
+  if ($('#fchg').hidden) return;
+  $('#fchg').hidden = true; document.querySelectorAll('[data-maj]').forEach(x => x.setAttribute('aria-expanded', 'false')); bloquer();
+}
 function ouvrirMenu() { MENU = MY.slice(); poser('#eqmenu', menuHtml(teamsAll())); $('#eqmenu').hidden = false; bloquer(); haut(); }
 // Referme la liste des équipes, rend le défilement à la page et suit les équipes cochées (aucune : rien ne change)
 function fermerMenu() {
@@ -176,10 +198,9 @@ function alertesEq(teams) {
   const out = [], lus = store.get('lus') || [], v = VACS.find(c => c.du <= TODAY && TODAY <= c.au);
   if (v && !lus.includes('vac|' + v.du)) { const d = D(v.au); out.push(infoHtml('vac|' + v.du, `<b>${esc(v.m)}</b> jusqu'au ${JOURS_L[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : vérifiez les entraînements auprès du coach.`)); }
   // derniers changements du calendrier de l'équipe : import de JOURS_CHANGEMENTS jours au plus, match pas encore passé, pas masqué par le visiteur (croix, mémorisé sur cet appareil)
-  const TY = { nouveau: 'Nouveau match', conclu: 'Date fixée', modif: 'Changement' };
   for (const c of changementsRecents(CHG, teams, TODAY, JOURS_CHANGEMENTS, lus)) {
     const d = D(c.at.slice(0, 10)), h = (/ à (\d\d:\d\d)/.exec(c.txt || '') || [])[1];
-    out.push(infoHtml(c.id, `<b>${TY[c.ty] || 'Changement'}</b> le ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : ${teams.length > 1 ? esc(code(c.team)) + ' ' : ''}${c.home ? 'contre' : 'à'} ${esc(c.opp)}, ${c.le && h ? `${fd(c.le)} à ${h}` : esc(String(c.txt || '').replace(/ · .*$/, ''))}.`));
+    out.push(infoHtml(c.id, `<b>${TY_CHANGEMENT[c.ty] || TY_CHANGEMENT.modif}</b> le ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} : ${teams.length > 1 ? esc(code(c.team)) + ' ' : ''}${c.home ? 'contre' : 'à'} ${esc(c.opp)}, ${c.le && h ? `${fd(c.le)} à ${h}` : esc(String(c.txt || '').replace(/ · .*$/, ''))}.`));
   }
   return out.length ? `<div class="alertes">${out.join('')}</div>` : '';
 }
@@ -303,7 +324,7 @@ function lienEquipe(h) {
 function route() {
   let h = ancre(location.hash);
   fermerMenu(); // bouton Retour avec la liste des équipes ouverte : sinon la page resterait bloquée (défilement coupé)
-  closeSheet();
+  closeSheet(); fermerChg();
   if (h.startsWith('match=')) { FM.code = h.slice(6); h = 'match'; }
   if (h === 'resultats') { h = 'week-end'; if (META.up) { W.wk = weekendsJoues(PAST).pop() || null; adresse('#week-end'); weekend(); } }
   if (h === 'agendas') { SUB = 'infos'; h = 'mon-equipe'; adresse('#mon-equipe'); if (UP.length) equipe(); }
@@ -322,28 +343,33 @@ const remonter = () => { const h = document.querySelector('.hautpage'), y = h.of
 /* ---------- volets du téléphone : filtres, équipes (on tire la poignée vers le bas, ou on la touche, pour refermer) ---------- */
 function openSheet() { feuille(); $('#fsheet').classList.add('open'); $('#fab').setAttribute('aria-expanded', 'true'); bloquer(); $('#fgo').focus({ preventScroll: true }); }
 function closeSheet() { if (!$('#fsheet').classList.contains('open')) return; $('#fsheet').classList.remove('open'); $('#fab')?.setAttribute('aria-expanded', 'false'); bloquer(); }
-for (const [el, fermer] of [[$('#fsheet'), closeSheet], [$('#eqmenu'), fermerMenu]]) {
+for (const [el, fermer] of [[$('#fsheet'), closeSheet], [$('#eqmenu'), fermerMenu], [$('#fchg'), fermerChg]]) {
   let y0 = null, dy = 0;
   el.addEventListener('pointerdown', e => { const g = e.target.closest('.poignee'); if (!g) return; y0 = e.clientY; dy = 0; el.style.transition = 'none'; g.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); el.style.transform = `translateY(${dy}px)`; });
   const fin = () => { if (y0 === null) return; y0 = null; el.style.transition = el.style.transform = ''; if (dy > 70 || dy < 6) fermer(); };
   el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
 }
-$('#voile').addEventListener('click', () => { closeSheet(); fermerMenu(); });
+$('#voile').addEventListener('click', () => { closeSheet(); fermerMenu(); fermerChg(); });
+window.addEventListener('scroll', placerChg, { passive: true });
+window.addEventListener('resize', placerChg);
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   const l = $('.legende[open]'); if (l) { l.open = false; l.querySelector('summary').focus(); }
-  if (MENU) { fermerMenu(); $('#bandeau [data-menu]').focus(); } else if ($('#fsheet').classList.contains('open')) { closeSheet(); $('#fab').focus({ preventScroll: true }); }
+  if (!$('#fchg').hidden) { fermerChg(); dateVisible()?.focus({ preventScroll: true }); }
+  else if (MENU) { fermerMenu(); $('#bandeau [data-menu]').focus(); } else if ($('#fsheet').classList.contains('open')) { closeSheet(); $('#fab').focus({ preventScroll: true }); }
 });
-MOB.addEventListener('change', () => { closeSheet(); fermerMenu(); });
+MOB.addEventListener('change', () => { closeSheet(); fermerMenu(); fermerChg(); });
 
 /* ---------- clics ---------- */
 document.addEventListener('click', async e => {
   const l = $('.legende[open]'); if (l && !l.contains(e.target)) l.open = false;
   if (e.target.closest('#eqmenu a')) { fermerMenu(); return; }
+  if (e.target.closest('#fchg a')) { fermerChg(); return; }
   const t = e.target.closest('button,[data-retour]'); if (!t) return;
   const d = t.dataset;
   if (d.retour !== undefined) { if (nav) { e.preventDefault(); history.back(); } return; }
+  if (d.maj !== undefined) { if ($('#fchg').hidden) ouvrirChg(); else fermerChg(); return; }
   if (d.menu !== undefined) { if (MENU) fermerMenu(); else ouvrirMenu(); return; }
   if (d.valider !== undefined) { fermerMenu(); $('#bandeau [data-menu]').focus({ preventScroll: true }); return; }
   if (d.pick) { if (MENU.includes(d.pick)) MENU = MENU.filter(x => x !== d.pick); else if (MENU.length < 2) MENU = [...MENU, d.pick]; else return; poser('#eqmenu', menuHtml(teamsAll())); return; }
@@ -391,13 +417,14 @@ route();
   try {
     // les téléchargements sont lancés dès le <head> (voir index.html) pour ne pas attendre le chargement des scripts
     const pre = window.__pre || {}, j = (k, u) => (pre[k] || fetch(u, { cache: 'no-cache' })).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-    const [p0, s, gc, x, en, cl, ch] = await Promise.all([(pre.p || fetch('data/planning.json', { cache: 'no-cache' })).then(r => r.json()), j('s', 'data/settings.json'), j('g', 'data/google.json'), j('f', 'data/ffhb.json'), j('e', 'data/entrainements.json'), j('c', 'data/classements.json'), j('h', 'data/changes.json')]);
+    const [p0, s, gc, x, en, cl, ch, jn] = await Promise.all([(pre.p || fetch('data/planning.json', { cache: 'no-cache' })).then(r => r.json()), j('s', 'data/settings.json'), j('g', 'data/google.json'), j('f', 'data/ffhb.json'), j('e', 'data/entrainements.json'), j('c', 'data/classements.json'), j('h', 'data/changes.json'), j('j', 'data/journal.json')]);
     ENT = en && en.equipes ? en : null; ANN = (s && s.annules) || []; CLS = cl || {}; CHG = ch || {};
     const p = withExt(p0, x);
     UP = (p.up || []).map(enrich); PAST = (p.past || []).map(enrich); META = p; GCAL = gc || {};
     // Créneaux provisoires : les mêmes propositions que dans l'admin, pour les matchs à domicile pas encore fixés
     try { UP = avecCreneaux(UP, analyse(UP, s.indispos || [], TODAY, null, s.decides || []).sug, TODAY); } catch (e) { /* sans propositions */ }
     IND = new Map((s.indispos || []).map(i => [i.d, i.m + (i.de ? ' (' + i.de.replace(':00', 'h') + (i.a ? '-' + i.a.replace(':00', 'h') : ' et après') + ')' : '')]));
+    try { JOURNAL = changementsClub(jn, META.importedAt, UP, TODAY, JOURS_JOURNAL); } catch (e) { /* sans volet */ }
     majTxt(); donneesFiltres(); planning(); weekend(); equipe(); entrPub(); agendaClub(); route();
     // la page peut rester ouverte : à chaque coup d'envoi, « match dans … jours » passe au suivant ; après minuit, la page se recharge (tout dépend de la date du jour)
     const etat = () => prochainsFixes(UP, TODAY)[0]?.code + '|' + UP.filter(m => enCours(m)).map(m => m.code).join(',');

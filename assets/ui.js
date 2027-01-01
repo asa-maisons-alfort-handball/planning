@@ -1,5 +1,5 @@
 // Morceaux d'affichage du site public (haut de page, tuile unique, titres, listes) et quelques pastilles partagées avec l'admin (chip, ICO).
-import { pictoSvg, CAT_ORDER, TEAM_CAT_ORDER, CATS, sortTeams, rankTeam, esc, nomCourt, shade, sty, acc, hm, stOf, add, monOf, fd, wkOf, wkLabel, D, JOURS, JOURS_L, MOIS, maj, fdc, rue, ville, nowMin, enCours, rang, aScore, ENCHAINEMENT, prochainsFixes } from './model.js';
+import { pictoSvg, CAT_ORDER, TEAM_CAT_ORDER, CATS, sortTeams, rankTeam, esc, nomCourt, shade, sty, acc, hm, stOf, add, monOf, fd, wkOf, wkLabel, D, JOURS, JOURS_L, MOIS, maj, fdc, rue, ville, nowMin, enCours, rang, aScore, quandTxt, ENCHAINEMENT, prochainsFixes } from './model.js';
 
 const SV = p => `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 export const ICO = { ok: SV('M3 8.5l3.2 3L13 4.5'), l: SV('M10 3 5 8l5 5'), r: SV('M6 3l5 5-5 5') };
@@ -40,6 +40,20 @@ const court = t => nomCourt(t, { seniors: false });
 // c : couleurs { fond, encre } ; titre et dessin : HTML ; sous : texte
 export const bandeauHtml = ({ titre, sous, dessin, c }) => `<div class="bandeau" style="background:${c.fond};color:${c.encre}">${dessin}<h1>${titre}</h1><p>${esc(sous)}</p></div>`;
 // Titre de la page d'une ou deux équipes : le nom ouvre le choix des équipes
+/* ---------- « Ce qui a changé » : volet derrière la date de mise à jour ---------- */
+export const TY_CHANGEMENT = { nouveau: 'Nouveau match', conclu: 'Date fixée', modif: 'Changement', retrait: 'Date retirée' };
+function detailChangement(e) {
+  const a = e.avant;
+  if (e.ty === 'retrait') return a ? `était prévu le ${quandTxt(a)}` : '';
+  if (e.ty !== 'modif' || !a) return quandTxt(e);
+  if (a.le !== e.le || a.h !== e.h) return `${quandTxt(e)}, au lieu du ${quandTxt(a)}`;
+  return `${quandTxt(e)}, ${a.home !== e.home ? (e.home ? 'à domicile' : 'à l\'extérieur') : 'nouvelle salle'}`;
+}
+export function changementsHtml(groupes) {
+  const ligne = e => `<a class="chl" href="#match=${encodeURIComponent(e.code)}"><b style="${sty(shade(e.k, e.team))}">${esc(court(e.team))}</b><span>${e.home ? 'contre' : 'à'} ${esc(e.opp)}<small>${TY_CHANGEMENT[e.ty] || TY_CHANGEMENT.modif} : ${esc(detailChangement(e))}</small></span>${pictoSvg(e.home, 22)}</a>`;
+  return `<div class="poignee"></div><div class="feuille-t"><h2>Ce qui a changé</h2><span>matchs à venir</span></div>`
+    + groupes.map(g => { const d = D(g.jour); return `<div class="chj"><div><b>${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</b><span>${g.evts.length} match${g.evts.length > 1 ? 's' : ''}</span></div>${g.evts.map(ligne).join('')}</div>`; }).join('');
+}
 export const titreEquipes = (teams, { cats, ouvert }) => `<button type="button" class="eqnom" data-menu aria-haspopup="dialog" aria-expanded="${!!ouvert}" aria-controls="eqmenu">${teams.length > 1 ? teams.map(t => `<i style="background:${acc(shade(cats[t] || 'AUT', t))}"></i>${esc(court(t))}`).join('<em>+</em>') : esc(court(teams[0]))}${PIC.bas(28)}</button>`;
 const dans = n => n <= 0 ? 'aujourd\'hui' : n === 1 ? 'demain' : `dans ${n} jours`;
 // « 1re de sa poule · match dans 17 jours », « 12 matchs à venir · prochain dans 17 jours »

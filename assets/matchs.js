@@ -1,5 +1,5 @@
 import { enrich, aScore, us } from './rencontres.js';
-import { fds, hm, saisonDe, wkOf } from './dates.js';
+import { add, fds, hm, saisonDe, wkOf } from './dates.js';
 import { nomCourt } from './texte.js';
 // Pages des matchs : journal des changements (data/journal.json), résultats d'un week-end, fiche et histoire d'un match
 
@@ -29,6 +29,19 @@ export function ajouterJournal(journal, evts, precedent) {
 // Ce qui correspond au planning en ligne
 export const journalEnLigne = (journal, importedAt) => ((journal && journal.evts) || []).filter(e => !importedAt || e.at <= importedAt);
 const jourParis = at => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date(at));
+// Volet « Ce qui a changé » : le dernier changement de chaque match à venir depuis `jours` jours, groupé par jour d'import, le plus récent d'abord
+export function changementsClub(journal, importedAt, up, today, jours) {
+  const avenir = new Set(up.filter(m => m.code && (!m.le || m.le >= today)).map(m => m.code)), vus = new Set(), out = [];
+  const debut = add(today, -jours);
+  for (const e of journalEnLigne(journal, importedAt).slice().reverse()) {
+    const jour = jourParis(e.at);
+    if (jour < debut || vus.has(e.code) || !avenir.has(e.code)) continue;
+    vus.add(e.code);
+    if (out[out.length - 1]?.jour !== jour) out.push({ jour, evts: [] });
+    out[out.length - 1].evts.push(e);
+  }
+  return out;
+}
 const salleTxt = s => /juilliott/i.test(s || '') ? 'Juilliottes' : '';
 // « sam. 9/01 à 14:30 » (avec la salle quand ce n'est pas le Palais)
 export const quandTxt = p => p.le ? fds(p.le) + (p.h ? ' à ' + p.h : '') + (p.home && salleTxt(p.salle) ? ', ' + salleTxt(p.salle) : '') : 'sans date';

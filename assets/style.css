@@ -181,6 +181,10 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 .maj{display:flex;align-items:center;gap:6px;font:400 12.5px/1 Roboto,sans-serif;text-transform:none;color:#cfcfcf;white-space:nowrap}
 .maj i{width:8px;height:8px;border-radius:50%;background:#3fae78}
 .maj.old i{background:var(--or)}
+.maj em{font-style:normal;white-space:pre}
+button.maj{padding:0;border:0;background:none;cursor:default}
+.maj.chg{min-height:44px;cursor:pointer}
+.maj.chg span{text-decoration:underline;text-decoration-color:#8a8a8a;text-underline-offset:3px}
 .hautpage{position:relative}
 .bandeau{position:relative;height:88px;padding:13px var(--bord) 0;overflow:hidden;background:#1f1f1f;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.17)}
 .pub .bandeau h1{position:relative;height:40px;font-size:36px;line-height:40px;font-weight:600;white-space:nowrap}
@@ -382,6 +386,16 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
 :is(#fcorps,.eqmenu)>b{margin-top:4px;font-size:14px;line-height:19px}
 :is(#fcorps,.eqmenu)>.btn{flex:none;min-height:48px;margin-top:6px}
 .eqmenu>a{align-self:center;min-height:44px;display:flex;align-items:center}
+/* « Ce qui a changé » : les lignes d'un import, sous sa date */
+.jchg:focus{outline:0}
+.chj{flex:none}
+.chj>div{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;color:var(--gris);font-size:14px}
+.chj>div b{color:var(--ink);font-size:15px}
+.chl{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 0;border-top:1px solid #dfe7ef;color:inherit;text-decoration:none}
+.chl>b{flex:none;width:52px;border-radius:var(--coin);font:600 15px/26px Oswald,sans-serif;text-align:center}
+.chl>span{flex:1;min-width:0;line-height:19px;overflow-wrap:anywhere}
+.chl small{display:block;color:var(--gris);font-size:13px;line-height:17px}
+.chl>svg{flex:none}
 .fcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px}
 .fcats .fcat{height:48px;padding:0;border:0;border-bottom:5px solid var(--c);border-radius:var(--coin);background:#fff;font:400 15px/1 var(--disp);text-transform:uppercase;cursor:pointer}
 .fcats .fcat[aria-pressed=true]{background:var(--c);color:var(--t);-webkit-text-stroke:.45px}
@@ -513,6 +527,8 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  .voile{background:rgba(16,24,36,.35)}
  .eqmenu{position:absolute;left:var(--bord);right:auto;top:100%;bottom:auto;width:430px;max-height:none;padding:10px 20px 18px;box-shadow:0 12px 32px rgba(16,24,36,.35);transition:none}
  .pub .eqmenu[hidden]{display:none!important}
+ .eqmenu.jchg{position:fixed;left:auto;top:54px;padding:12px 20px 16px}
+ .jchg .poignee{display:none!important}
  .poignee,.feuille{display:none!important}
  .suite-cal{padding-top:0}
  .pied{padding:0 var(--bord) 40px}
@@ -536,7 +552,10 @@ html{scrollbar-gutter:stable;overflow-y:scroll}
  .groupe .fcat{padding:0 6px}
  .liste{gap:3px;padding:0 6px}
  .bande>.icone,.legende summary{width:34px}
- .rubs-d .maj{display:none}
+ /* tablette : la date seule, pour que les rubriques restent entières (« Mis à jour le » reste lu à voix haute) */
+ .rubs-d .maj em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .rubs-d{gap:10px}
+ .rubs-d .maj>svg{display:none}
 }
 /* ===== Studio d'affiches (affiches.html) ===== */
 body.affi{min-height:0;padding-bottom:0}

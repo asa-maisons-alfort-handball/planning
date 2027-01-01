@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evenements, ajouterJournal, journalEnLigne, histoireMatch, weekendsJoues, resultatsWeekend, titreVedette, texteResultats, ficheMatch, positions, invaincueDepuis, saisonClub, retroEquipe, chiffresRetro, courbeSaison } from '../assets/model.js';
+import { evenements, ajouterJournal, journalEnLigne, histoireMatch, weekendsJoues, resultatsWeekend, titreVedette, texteResultats, ficheMatch, positions, invaincueDepuis, saisonClub, retroEquipe, chiffresRetro, courbeSaison , changementsClub } from '../assets/model.js';
 import { DESSINS } from '../assets/dessins.js';
 import { ficheHtml } from '../assets/pages-matchs.js';
 import { raw, mk, TODAY } from './helpers.mjs';
@@ -115,4 +115,12 @@ test('fiche, « Les deux équipes » : « Ent. » pour les équipes de l\'entent
     return h.match(/<thead><tr><th scope="col">([^<]*)/)[1];
   };
   assert.deepEqual(['N2 (Entente)', 'Seniors R1', 'Seniors D1', 'U18A', 'U13A'].map(nous), ['Ent. N2', 'Ent. R1', 'ASA D1', 'ASA U18', 'ASA U13A']);
+});
+
+test('Ce qui a changé : dernier changement par match à venir, récent, groupé par jour d\'import', () => {
+  const e = (at, code, le) => ({ at, ty: 'conclu', code, le });
+  const j = { evts: [e('2026-12-01T09:00:00Z', 'VIEUX', '2027-02-01'), e('2026-12-22T09:00:00Z', 'A', '2027-01-30'), e('2026-12-22T09:00:00Z', 'PASSE', '2026-12-30'), e('2026-12-28T23:30:00Z', 'A', '2027-01-31'), e('2026-12-28T23:30:00Z', 'SANS', ''), e('2027-01-05T09:00:00Z', 'B', '2027-02-01')] };
+  const up = ['VIEUX', 'A', 'SANS', 'B', 'PASSE'].map(code => ({ code, le: code === 'PASSE' ? '2026-12-30' : code === 'SANS' ? '' : '2027-02-01' }));
+  const g = changementsClub(j, '2026-12-29T00:00:00Z', up, '2027-01-01', 14);
+  assert.deepEqual(g.map(x => [x.jour, x.evts.map(v => v.code + ' ' + v.le)]), [['2026-12-29', ['SANS ', 'A 2027-01-31']]]);
 });
