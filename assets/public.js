@@ -107,9 +107,11 @@ function bandeFiltres() {
   const liste = (id, nom, on, opts, style = '') => `<label class="liste ordi${on ? ' on' : ''}"${style ? ` style="${style}"` : ''}><span>${esc(nom)}</span>${PIC.bas(18)}<select id="${id}" aria-label="${id === 'team' ? 'Équipe' : 'Matchs'}">${options(opts)}</select></label>`;
   return LIEUX.map(([v, t]) => onglet(`data-loc="${v}"`, t, { actif: F.loc === v })).join('')
     + `<button type="button" id="fab" class="tel" aria-haspopup="dialog" aria-expanded="false" aria-controls="fsheet">${PIC.filtre}<span>Filtrer</span>${nf ? `<b class="nb">${nf}</b>` : ''}</button>`
+    + `<button type="button" class="icone tel" data-loupe aria-pressed="${!$('#qbox').hidden}" aria-controls="qbox" aria-label="Chercher un club ou un gymnase">${PIC.loupe}</button>`
     + `<span class="ordi groupe">${catsHtml(d)}</span>`
     + liste('team', eq ? code(F.team) : 'Équipe', eq, [['ALL', 'Toutes les équipes', !eq], ...d.teams.map(t => [t.team, code(t.team), t.team === F.team])], eq ? `--c:${eq[0]};--t:${eq[1]}` : '')
     + liste('stSel', st ? st[1] : 'Matchs', st, [['ALL', 'Tous les matchs', !st], ...STATUTS.map(([v, t]) => [v, `${t} (${d.n[v]})`, F.st === v])])
+    + `<button type="button" class="ordi icone" data-loupe aria-pressed="${!$('#qbox').hidden}" aria-controls="qbox" aria-label="Chercher un club ou un gymnase" title="Chercher">${PIC.loupe}</button>`
     + `<button type="button" class="ordi icone" data-passe aria-pressed="${F.past}" aria-label="Semaines passées" title="Afficher les semaines passées">${PIC.passe}</button>`
     + `<details class="ordi legende"><summary title="Légende" aria-label="Légende">${PIC.info}</summary><div>${legendHtml(UP)}</div></details>`
     + (nf || F.loc !== 'ALL' ? `<button type="button" class="ordi icone" data-effacer aria-label="Tout effacer" title="Tout effacer">${PIC.croix}</button>` : '');
@@ -128,6 +130,12 @@ function feuille() {
 }
 function planning() { $('#weeks').innerHTML = weeksHtml(UP.filter(m => okf(m, 0)), PAST.filter(m => okf(m, 1)), { TODAY, showPast: F.past || !!saisi(), ind: IND, tous: UP }); feuille(); }
 function filtrer(o) { Object.assign(F, o); store.set('filtres', F); donneesFiltres(); planning(); haut(); }
+
+// Champ de recherche : caché tant qu'on n'a pas touché la loupe ; le refermer efface la recherche
+function chercher(ouvert) {
+  $('#qbox').hidden = !ouvert; if (!ouvert) $('#q').value = '';
+  planning(); haut(); if (ouvert) { remonter(); $('#q').focus({ preventScroll: true }); }
+}
 
 /* ---------- Week-end ---------- */
 // Week-ends passés (leurs résultats), puis semaine en cours et suivantes (les horaires)
@@ -348,7 +356,8 @@ document.addEventListener('click', async e => {
   if (d.wk) { W.wk = d.wk; weekend(); haut(); remonter(); return; }
   if (t.id === 'fab') { openSheet(); return; }
   if (t.id === 'fgo') { closeSheet(); remonter(); return; }
-  if (d.effacer !== undefined) { $('#q').value = ''; filtrer(TOUT); return; }
+  if (d.effacer !== undefined) { $('#q').value = ''; $('#qbox').hidden = true; filtrer(TOUT); return; }
+  if (d.loupe !== undefined) { chercher($('#qbox').hidden); return; }
   if (d.passe !== undefined) { filtrer({ past: !F.past }); return; }
   if (d.c) { filtrer({ cat: (F.cat === 'ALL' && F.team !== 'ALL' ? catEquipe(F.team) : F.cat) === d.c ? 'ALL' : d.c, team: 'ALL' }); return; }
   if (d.loc) { filtrer({ loc: d.loc }); return; }
@@ -365,7 +374,7 @@ document.addEventListener('click', async e => {
   }
 });
 $('#q').addEventListener('input', planning);
-$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); // referme le clavier du téléphone
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { chercher(false); [...document.querySelectorAll('[data-loupe]')].find(b => b.offsetParent)?.focus(); } }); // Entrée referme le clavier du téléphone
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.matches('#team,#teamF')) filtrer({ team: t.value, ...(F.cat !== 'ALL' && t.value !== 'ALL' && catEquipe(t.value) !== F.cat ? { cat: 'ALL' } : {}) });

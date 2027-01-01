@@ -12,6 +12,7 @@ const PLOT = '<path d="M10.2 3h3.6L18 21H6z"/><path d="M3 21h18"/>', COUPE = '<p
 const CAL = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
 export const PIC = {
   plot: TRAIT(PLOT, 24, 1.4), coupe: TRAIT(COUPE, 20), cal: TRAIT(CAL, 18), bas: t => TRAIT('<path d="M6 9l6 6 6-6"/>', t), gauche: TRAIT('<path d="M15 5l-7 7 7 7"/>', 18), droite: TRAIT('<path d="M9 5l7 7-7 7"/>', 18),
+  loupe: TRAIT('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', 20),
   filtre: TRAIT('<path d="M4 6h16M7 12h10M10 18h4"/>', 18), cloche: TRAIT('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>', 18), partage: TRAIT('<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.2 10.8l6.6-3.6M8.2 13.2l6.6 3.6"/>', 18),
   passe: TRAIT('<path d="M4 5v5h5M4.6 10A8.5 8.5 0 1 1 3.5 13M12 8v5l3 2"/>', 20), info: TRAIT('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>', 20), croix: TRAIT('<path d="M6 6l12 12M18 6L6 18"/>', 18), copie: TRAIT('<rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5h10"/>', 20), coche: TRAIT('<path d="M5 12l5 5L20 7"/>', 16, 3)
 };
