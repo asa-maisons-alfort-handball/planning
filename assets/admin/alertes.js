@@ -1,10 +1,11 @@
-import { esc, add, maj, nomCourt, nomLong, limiteSaisie, fd, fds, hm, DEM_TY, DEM_ST } from '../model.js';
+import { esc, add, maj, nomCourt, nomLong, limiteSaisie, fd, fds, hm, DEM_TY, DEM_ST, CONGES } from '../model.js';
 import { $, TODAY, S, saveSettings, pretOf, sansPret } from './core.js';
 import { demDe } from './demandes.js';
 import { ligneMatch, ligne, signal, rond, section, bloc, vide, repli, ficheHtml } from './socle.js';
 import { duo } from './duo.js';
 import { nb } from './changements.js';
 import { jourMois } from './messages.js';
+import { inversion, mailInversion, mailInversionHtml } from './inversion.js';
 import { conclure, ligneGesthand, competition, decide, delai, creneauDe, coach, copierLignes } from './conclure.js';
 
 /* ---------- À conclure : « Maintenant » (première date limite de saisie), puis les échéances suivantes repliées ---------- */
@@ -48,14 +49,27 @@ const COURT = { coach: 'Entraîneur', clash: 'Chevauchement', ind: 'Palais indis
 const conf = duo('co', 'Conflit');
 let RESOUT = null; // conflit en train d'être déclaré résolu (commentaire facultatif)
 const phrase = t => maj(t) + (/[.!?]$/.test(t) ? '' : '.');
+// « Inversion possible ? » : réponse affichée avant d'écrire au club adverse, avec le mail quand le Palais est libre à la date retour
+function avisInversion(m) {
+  const x = inversion(m, { UP: S.UP, AN: S.AN, conges: CONGES, today: TODAY });
+  if (!x) return null;
+  const dire = (niveau, titre, detail) => `<p class="a-fe">${signal(niveau, titre)}</p><p class="a-gris">${esc(detail)}</p>`;
+  if (!x.retour) return { avis: dire('urgent', 'Inversion impossible', 'Aucun match à venir chez ce club dans la poule : reste le report.') };
+  const r = x.retour, quandR = r.dated ? 'le ' + fd(r.le) : 'la semaine ' + r.wk.slice(5);
+  if (!x.creneau) return { avis: dire('urgent', 'Inversion impossible', `Match chez eux ${quandR} : aucun créneau libre au Palais ce week-end-là. Reste le report.`) };
+  const sv = [...x.creneau.sv, x.conge].filter(Boolean);
+  return { avis: dire(sv.length ? 'verif' : 'info', sv.length ? 'Inversion possible, à vérifier' : 'Inversion possible', `Match chez eux ${quandR} : Palais libre ${fd(x.creneau.d)} à ${hm(x.creneau.t)}.${sv.length ? ' ' + phrase(sv.join(' ; ')) : ''}`), mail: mailInversion(m, x.creneau) };
+}
 function ficheConflit(c) {
   const m = c.m, pied = competition(m);
   if (RESOUT === c.k) return ficheHtml({ m, pied, corps: '<div class="a-saisie"><label>Commentaire (facultatif)<input class="a-com" type="text" maxlength="200"></label></div>', paire: true,
     boutons: [{ t: 'Valider', attr: `data-resok="${esc(c.k)}"` }, { t: 'Annuler', attr: 'data-resno="1"' }] });
   const d = c.ty === 'ind' && demDe(m.code), resolu = { t: 'Résolu', attr: `data-res="${esc(c.k)}"` };
-  const boutons = c.ty !== 'ind' ? [resolu] : [d ? { t: 'Voir la démarche en cours', href: '#demarches', attr: `data-aller="d:${esc(d.id)}"` } : { t: 'Créer une démarche', attr: `data-suivre="${esc(m.code)}"` }, { t: 'Trouver une date', attr: `data-rep="${esc(m.code)}"` }, resolu];
+  const inv = c.ty === 'ind' ? avisInversion(m) : null;
+  const boutons = c.ty !== 'ind' ? [resolu] : [d ? { t: 'Voir la démarche en cours', href: '#demarches', attr: `data-aller="d:${esc(d.id)}"` } : { t: 'Créer une démarche', attr: `data-suivre="${esc(m.code)}"` }, ...(inv?.mail ? [{ t: 'Copier le mail d\'inversion', attr: `data-copy="${esc(inv.mail)}"` }] : []), { t: 'Trouver une date', attr: `data-rep="${esc(m.code)}"` }, resolu];
   const conseil = c.ty === 'ind' && !d && m.le < add(TODAY, 30) ? '<p class="a-gris">À moins d\'un mois : demander les Juilliottes à la mairie. Sinon, inversion ou report avec l\'adversaire, COC en copie.</p>' : '';
-  return ficheHtml({ m, pied, boutons, corps: `<p class="a-rge">${esc(c.extra)}</p>${d ? `<p class="a-gris">Démarche en cours : ${esc(DEM_TY[d.ty] || d.ty)}, ${esc((DEM_ST[d.st] || '').toLowerCase())}.</p>` : conseil}` });
+  return ficheHtml({ m, pied, boutons, corps: `<p class="a-rge">${esc(c.extra)}</p>${d ? `<p class="a-gris">Démarche en cours : ${esc(DEM_TY[d.ty] || d.ty)}, ${esc((DEM_ST[d.st] || '').toLowerCase())}.</p>` : conseil}${inv ? inv.avis : ''}`,
+    apres: inv?.mail ? mailInversionHtml(m, inv.mail) : '' });
 }
 // Conflit résolu : la clé garde le code, la date et l'heure qu'avait le match
 const ligneResolue = (r, F) => {

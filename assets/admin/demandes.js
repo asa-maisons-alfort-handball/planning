@@ -1,10 +1,11 @@
-import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, aRevoir, recue, statutsDe, demEnCours, changerStatut, demChange, demGarder, sigDemarche, noterContact, annulable, annulerContact, etatMatch, etatLisible, hm, nomCourt, nomLong } from '../model.js';
+import { esc, fd, fds, add, cleanCode, wkOf, wkLabel, DEM_TY, DEM_ST, RELANCE, dernierContact, aRelancer, aRevoir, recue, statutsDe, demEnCours, changerStatut, demChange, demGarder, sigDemarche, noterContact, annulable, annulerContact, etatMatch, etatLisible, hm, nomCourt, nomLong, CONGES } from '../model.js';
 import { demandesGroupees, mailJuilliottes, liste, estFait } from './lundi.js';
 import { chip } from '../ui.js';
 import { $, TODAY, S, app, saveSettings } from './core.js';
 import { ligne, signal, section, bloc, vide, repli, ficheHtml, ouvrirPanneau, fermerPanneau, telephone } from './socle.js';
 import { duo } from './duo.js';
 import { jourMois } from './messages.js';
+import { inversion, mailInversion, mailInversionHtml } from './inversion.js';
 import { nb } from './changements.js';
 
 /* ---------- demandes en cours (inversions, reports, Juilliottes, mairie) ---------- */
@@ -46,6 +47,12 @@ const titre = d => (demEnCours(d) && d.st === 'envoyer' ? 'Envoyer à ' : d.st =
 // entrante (reçue) ou sortante : la même mention sur chaque ligne et dans la fiche
 const sens = d => `<span class="a-sens"><i aria-hidden="true">${recue(d) ? '↙' : '↗'}</i> ${recue(d) ? 'Entrante' : 'Sortante'}</span>`;
 const bHist = c => ({ t: 'Histoire du match', attr: `data-hist="${esc(c)}"` });
+// mail d'inversion : tant que la demande est à envoyer ou sans réponse, et que le Palais est libre à la date retour
+function mailDe(d) {
+  const m = d.ty === 'inversion' && !recue(d) && ['envoyer', 'attente'].includes(d.st) && (d.codes || []).length === 1 && matchOf(d.codes[0]);
+  const x = m && inversion(m, { UP: S.UP, AN: S.AN, conges: CONGES, today: TODAY });
+  return x && x.creneau ? { m, txt: mailInversion(m, x.creneau) } : null;
+}
 function fiche(d) {
   const ch = demChange(d, S.UP), codes = d.codes || [], ouvert = demEnCours(d);
   const info = [recue(d) ? 'Reçue le ' + fd(d.env) : '', d.st === 'envoyer' ? 'Pas encore envoyée' : d.st === 'repondre' ? 'Sans réponse de notre part' : ouvert ? (recue(d) && !d.rep && !d.rel ? '' : depuis(d)) : (DEM_ST[d.st] || '') + (d.fin ? ' le ' + fd(d.fin) : ''), d.note || ''].filter(Boolean).join(' · ');
@@ -56,10 +63,11 @@ function fiche(d) {
       + (m && codes.length > 1 ? `<button class="btn" type="button" data-hist="${esc(c)}">Histoire du match</button>` : '') + '</div>';
   }).join('');
   const b = (t, a) => ({ t, attr: `${a}="${esc(d.id)}"` });
+  const mail = mailDe(d);
   const action = d.st === 'repondre' ? b('Répondu aujourd\'hui', 'data-repondu') : d.st === 'attente' ? b('Relancé aujourd\'hui', 'data-rel') : d.st === 'envoyer' ? b('Marquer comme envoyée', 'data-envoye') : null;
   return ficheHtml({ titre: titre(d), etat: signal(...etatDe(d)), texte: (DEM_TY[d.ty] || d.ty) + ' · ' + d.qui, corps: sens(d) + corps, principal: !!action,
-    boutons: [action, annulable(d, TODAY) ? b(d.avant.act === 'relance' ? 'Annuler la relance' : 'Annuler la réponse', 'data-annule') : null, b('Modifier', 'data-dedit'), ouvert ? b('Annuler la demande', 'data-dann') : null, b('Retirer', 'data-ddel'), codes.length === 1 && matchOf(codes[0]) ? bHist(codes[0]) : null].filter(Boolean),
-    apres: `<label class="a-statut">Statut<select data-st="${esc(d.id)}">${statutsDe(d).map(k => `<option value="${k}"${k === d.st ? ' selected' : ''}>${DEM_ST[k]}</option>`).join('')}</select></label>` });
+    boutons: [action, mail ? { t: 'Copier le mail d\'inversion', attr: `data-copy="${esc(mail.txt)}"` } : null, annulable(d, TODAY) ? b(d.avant.act === 'relance' ? 'Annuler la relance' : 'Annuler la réponse', 'data-annule') : null, b('Modifier', 'data-dedit'), ouvert ? b('Annuler la demande', 'data-dann') : null, b('Retirer', 'data-ddel'), codes.length === 1 && matchOf(codes[0]) ? bHist(codes[0]) : null].filter(Boolean),
+    apres: `<label class="a-statut">Statut<select data-st="${esc(d.id)}">${statutsDe(d).map(k => `<option value="${k}"${k === d.st ? ' selected' : ''}>${DEM_ST[k]}</option>`).join('')}</select></label>${mail ? mailInversionHtml(mail.m, mail.txt) : ''}` });
 }
 // Proposition du site : un week-end sans Palais pour lequel aucune démarche n'est notée
 const titreG = w => 'Demander les Juilliottes pour ' + joursDe(w.jours.map(x => x.d));
@@ -145,7 +153,7 @@ const maj = async (id, f, what, ok) => { const d = S.DEM.find(x => x.id === id);
 function suivre(code, ty) {
   const m = matchOf(code); if (!m) return;
   const rep = ty === 'report', jui = !rep && m.le < add(TODAY, 30); vider();
-  remplir({ ty: rep ? 'report' : jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (rep ? 'Report de ' : jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + nomLong(m.team) + (m.home ? ' contre ' : ' à ') + m.opp + ' (' + (m.dated ? fds(m.le) : 'semaine ' + m.wk.slice(5)) + ')', codes: [m.code], ...(rep ? { st: 'envoyer' } : {}) });
+  remplir({ ty: rep ? 'report' : jui ? 'juilliottes' : 'inversion', qui: jui ? QUI.juilliottes : m.opp, obj: (rep ? 'Report de ' : jui ? 'Gymnase des Juilliottes pour ' : 'Inversion de ') + nomLong(m.team) + (m.home ? ' contre ' : ' à ') + m.opp + ' (' + (m.dated ? fds(m.le) : 'semaine ' + m.wk.slice(5)) + ')', codes: [m.code], ...(!jui ? { st: 'envoyer' } : {}) }); // report ou inversion : le mail reste à envoyer
   location.hash = '#demarches'; setTimeout(ouvrir, 60); /* après le changement d'onglet, qui ferme le panneau */
 }
 document.addEventListener('click', e => {

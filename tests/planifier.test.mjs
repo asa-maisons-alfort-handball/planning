@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { analyse, avecCreneaux } from '../assets/model.js';
 import { datesReport, possible, mailReport } from '../assets/admin/report.js';
 import { congeDe } from '../assets/admin/lundi.js';
+import { inversion, mailInversion, copiesInversion } from '../assets/admin/inversion.js';
 import { mk, away, undated, TODAY, t } from './helpers.mjs';
 
 const SAT = '2027-01-09', SUN = '2027-01-10';
@@ -100,4 +101,29 @@ test('site public : un créneau décidé un autre week-end range le match à sa 
   assert.equal(m.wk === '2027-16', false); assert.equal(m.sug, undefined, 'la liste de départ ne change pas');
   // décidé, jamais saisi, date passée : plus rien d'annoncé, le match reste à sa semaine de Gesthand
   const [p] = voir('2026-01-03'); assert.equal(p.sug, undefined); assert.equal(p.wk, m.wk);
+});
+
+const ALLER = { h: '16:00' }, RETOUR = { le: '2027-03-13', sem: '2027-10', h: '15:00' };
+const inv = (m, UP, IND = []) => inversion(m, ctx(UP, IND));
+test('inversion : Palais libre ou non le week-end du match retour', () => {
+  const m = mk(ALLER), r = away(RETOUR), x = inv(m, [m, r]);
+  assert.equal(x.retour, r); assert.equal(x.creneau.d, '2027-03-13'); assert.equal(x.conge, null);
+  assert.equal(inv(m, [m, r], [{ d: '2027-03-13', m: 'x' }]).creneau.d, '2027-03-14', 'samedi pris : dimanche');
+  const non = inv(m, [m, r], [{ d: '2027-03-13', m: 'x' }, { d: '2027-03-14', m: 'x' }]);
+  assert.equal(non.retour, r); assert.equal(non.creneau, null);
+  assert.ok(inv(m, [m, away({ le: '', h: '', sem: '2027-10' })]).creneau, 'retour sans date : sa semaine');
+});
+test('inversion : match retour absent, autre poule ou autre adversaire, et match à l\'extérieur', () => {
+  const m = mk(ALLER);
+  for (const o of [{ poule: 'AUTRE' }, { rec: 'US TIERS HB' }, { le: '2026-12-05', sem: '2026-49' }, { le: '', h: '', sem: '2026-48' }]) assert.equal(inv(m, [m, away({ ...RETOUR, ...o })]).retour, null);
+  assert.equal(inv(away(RETOUR), [m]), null);
+});
+test('mail d\'inversion : date prévue, date proposée, code, aucune adresse', () => {
+  const m = mk(ALLER), txt = mailInversion(m, { d: '2027-03-13', t: t('14:00') });
+  assert.match(txt, /Rencontre ASA \/ .+ \(N° rencontre Gesthand T\d+\)/);
+  assert.match(txt, /vous recevoir le samedi 9 janvier à 16:00/);
+  assert.match(txt, /nous vous recevrons le samedi 13 mars à 14:00/);
+  assert.doesNotMatch(txt, /@/);
+  assert.match(copiesInversion(m), /5894000\.coc@/);
+  assert.match(copiesInversion(mk({ comp: 'regionale 2 -15 ans' })), /5800000\.coc@/);
 });

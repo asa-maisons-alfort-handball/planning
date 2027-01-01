@@ -37,7 +37,9 @@ neuf = json.loads(json.dumps(P['up'])); x = next(m for m in neuf if not m['le'] 
 # un créneau décidé que Gesthand ne reprend pas, et un Palais indisponible un jour de match : de quoi remplir Créneaux décidés et Conflits
 ST = json.loads(lire('data/settings.json'))
 ST['decides'] = [{'code': x['code'], 'le': '2027-03-06', 'h': '18:00', 'at': '2026-12-20'}]
-dom = next(m for m in P['up'] if m['le'] > '2027-01-05' and 'MAISONS' in m['rec'])
+# à plus d'un mois (inversion, pas Juilliottes) et avec un match retour à venir
+retour = lambda m: any(o['vis'] == m['rec'] and o['rec'] == m['vis'] and o['comp'] == m['comp'] and o['poule'] == m['poule'] and o['sem'] >= '2027-09' for o in P['up'])
+dom = next(m for m in P['up'] if m['le'] >= '2027-01-23' and 'MAISONS' in m['rec'] and retour(m))
 ST.setdefault('indispos', []).append({'t': 'pds', 'd': dom['le'], 'm': 'gala'})
 ecrits['data/settings.json'] = json.dumps(ST)
 try:
@@ -78,12 +80,12 @@ try:
             # conflits
             pg.goto(B + '#conflits'); pg.wait_for_selector('#coL [data-k]', state='attached'); shot('conflits')
             key = f"ind|{dom['code']}"; l = pg.locator(f'#coL [data-k^="{key}"]'); ok('conflit du Palais listé', l.count() == 1); key = l.get_attribute('data-k')
-            ligne('coL', key); ok('fiche : trois actions', pg.locator(fiche('#coF .a-bts .btn')).count() == 3); shot('conflit-fiche')
+            ligne('coL', key); ok('fiche : quatre actions (inversion possible)', pg.locator(fiche('#coF .a-bts .btn')).count() == 4 and pg.locator(fiche('#coF .a-mail')).count() == 1); shot('conflit-fiche')
             pg.click(fiche('#coF [data-res]')); pg.fill(fiche('#coF .a-com'), 'joué aux Juilliottes'); shot('conflit-resoudre')
             pg.click(fiche('#coF [data-resok]')); pg.wait_for_timeout(700); ok('résolu enregistré', any(r['k'] == key and r['c'] == 'joué aux Juilliottes' for r in json.loads(ecrits['data/settings.json']).get('resolus', [])))
             ferme(); ligne('coL', 'r:' + key); shot('conflit-resolu'); pg.click(fiche('#coF [data-reopen]')); pg.wait_for_timeout(700)
             ok('rouvert', all(r['k'] != key for r in json.loads(ecrits['data/settings.json']).get('resolus', []))); ferme()
-            ligne('coL', key); pg.click(fiche('#coF [data-suivre]')); pg.wait_for_selector('#demQui', state='visible'); ok('démarche préremplie', pg.input_value('#demCodes') == dom['code']); pg.press('#demObj', 'Enter'); pg.wait_for_timeout(700); ok('démarche créée', any(dom['code'] in d.get('codes', []) for d in json.loads(ecrits['data/settings.json']).get('demandes', []))); ferme()
+            ligne('coL', key); pg.click(fiche('#coF [data-suivre]')); pg.wait_for_selector('#demQui', state='visible'); ok('démarche préremplie', pg.input_value('#demCodes') == dom['code']); pg.press('#demObj', 'Enter'); pg.wait_for_timeout(700); ok('démarche créée, à envoyer', any(dom['code'] in d.get('codes', []) and d['st'] == 'envoyer' for d in json.loads(ecrits['data/settings.json']).get('demandes', []))); pg.wait_for_timeout(300); ok('mail dans la démarche', pg.locator('.a-mail').filter(has_text=dom['code']).count() >= 1); shot('demarche-inversion'); ferme()
             pg.goto(B + '#conflits'); pg.wait_for_timeout(200); ligne('coL', key); ok('démarche en cours', 'Démarche en cours' in pg.text_content(fiche('#coF'))); ferme()
             # historique
             pg.goto(B + '#historique'); pg.wait_for_selector('#hiL [data-k]', state='attached'); pg.wait_for_timeout(500); shot('historique')
