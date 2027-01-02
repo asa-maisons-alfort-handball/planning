@@ -204,6 +204,8 @@ button.maj{padding:0;border:0;background:none;cursor:default}
 .bande.cinq>button{flex:1 1 auto}
 .pub .bande :is(a,button,summary):focus-visible{outline-color:#fff;outline-offset:-4px}
 @media (max-width:699px){.bande>[data-retour]:only-child{justify-content:flex-start;padding-left:var(--bord)}}
+/* téléphone : le fond de l'onglet actif ne dépasse pas de la bande (arrondi des pixels, visible en zoomant) */
+@media (max-width:699px){.bande{overflow:clip}}
 .nb{min-width:18px;padding:0 4px;border-radius:var(--coin);background:#d8201b;color:#fff;font:700 12px/18px Roboto,sans-serif;text-align:center}
 /* ---------- rubriques : barre noire en bas de l'écran (téléphone) ---------- */
 .rubs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#1f1f1f;color:#b9b9b9}
