@@ -3,10 +3,13 @@
 import { montrerFiche, fermerPanneau } from './socle.js';
 import { $ } from './core.js';
 
+// Clé d'une échéance repliée, pour la rouvrir après un enregistrement. Deux sections peuvent avoir le même titre de repli
+// (« Afficher » dans Démarches) : le titre de la section en fait partie.
+export const cleRepli = d => (d.closest('.a-sec')?.querySelector('h2')?.textContent || '') + '|' + d.querySelector('summary b').textContent;
+
 export function duo(nom, titre) {
   let sel = null, fiches = new Map(), defaut = null, branche = false;
   const ouverts = new Set(), liste = () => $('#' + nom + 'L'), aside = () => $('#' + nom + 'F');
-  const cle = d => d.querySelector('summary b').textContent;
   function fiche() {
     const a = aside(), f = fiches.get(sel);
     a.innerHTML = f ? f() : ''; a.classList.toggle('a-sans', !f);
@@ -15,7 +18,7 @@ export function duo(nom, titre) {
   // voir : ouvrir l'échéance repliée qui contient la ligne choisie
   function voir() {
     const d = liste().querySelector('[data-k][aria-current="true"]')?.closest('details');
-    if (d) { d.open = true; ouverts.add(cle(d)); }
+    if (d) { d.open = true; ouverts.add(cleRepli(d)); }
   }
   function brancher() {
     if (branche) return; branche = true;
@@ -23,7 +26,7 @@ export function duo(nom, titre) {
       const l = e.target.closest('button[data-k]'); if (!l) return;
       sel = l.dataset.k; fiche(); aside().scrollTop = 0; montrerFiche(aside(), titre);
     });
-    liste().addEventListener('toggle', e => { const d = e.target; if (d.matches('details')) ouverts[d.open ? 'add' : 'delete'](cle(d)); }, true);
+    liste().addEventListener('toggle', e => { const d = e.target; if (d.matches('details')) ouverts[d.open ? 'add' : 'delete'](cleRepli(d)); }, true);
   }
   return {
     get sel() { return sel; },
@@ -38,7 +41,7 @@ export function duo(nom, titre) {
       fiches = F; defaut = premier;
       if (!F.has(sel)) sel = defaut;
       l.innerHTML = html;
-      for (const d of l.querySelectorAll('details')) if (ouverts.has(cle(d))) d.open = true;
+      for (const d of l.querySelectorAll('details')) if (ouverts.has(cleRepli(d))) d.open = true;
       fiche();
       if (perdu) { voir(); if (aside().closest('#panneau')) fermerPanneau(); }
       if (dansListe) l.querySelector('[data-k="' + CSS.escape(dansListe) + '"]')?.focus({ preventScroll: true });

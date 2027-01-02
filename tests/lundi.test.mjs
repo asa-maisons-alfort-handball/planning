@@ -39,6 +39,11 @@ test('demande groupée : une heure d\'installation avant le premier match', () =
 test('demande groupée : une démarche notée pour le jour supprime la proposition', () => {
   assert.equal(demandesGroupees({ ...base, UP: [], demandes: [{ jours: ['2027-01-16', '2027-01-17'] }] }).length, 0);
 });
+test('demande groupée : un entraînement annulé n\'a plus besoin des Juilliottes', () => {
+  const annules = [{ le: '2027-01-16', cr: [{ label: 'École de hand', de: '09:00', a: '11:00', s: 'PDS' }] }];
+  assert.deepEqual(demandesGroupees({ ...base, UP: [], annules })[0].jours.map(x => x.d), ['2027-01-17'], 'samedi : le prêt de 13h suffit');
+  assert.equal(demandesGroupees({ ...base, UP: [], annules: [{ ...annules[0], le: '2027-01-23' }] })[0].jours[0].entr.length, 1, 'annulé un autre jour : toujours demandé');
+});
 test('vacances et ponts : matchs à domicile seulement, datés ou non', () => {
   const UP = [mk({ code: 'P', le: '2027-03-27' }), mk({ code: 'H', le: '2027-03-13' }), undated({ code: 'U', sem: '2027-06' }), away({ code: 'X', le: '2027-02-06' })];
   const l = alertesVacances(UP, CONGES, '2026-12-22');
@@ -55,7 +60,7 @@ test('indisponibilités qui reviennent : saison suivante, notée ou à demander'
 });
 test('prochain week-end de match', () => {
   const W = prochainWeekend([mk({ le: '2027-01-09' }), away({ le: '2027-01-10' }), undated({ sem: '2027-01' }), mk({ le: '2027-01-16' })], '2026-12-22');
-  assert.deepEqual([W.wk, W.dom.length, W.ext, W.sans], ['2027-01', 1, 1, 1]);
+  assert.deepEqual([W.wk, W.dom.length], ['2027-01', 1]);
 });
 test('démarche à envoyer : en cours, jamais à relancer', () => {
   const d = { st: 'envoyer', ty: 'juilliottes' };

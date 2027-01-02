@@ -6,7 +6,7 @@ import { duo } from './duo.js';
 import { nb } from './changements.js';
 import { jourMois } from './messages.js';
 import { inversion, mailInversion, mailInversionHtml } from './inversion.js';
-import { conclure, ligneGesthand, competition, decide, delai, creneauDe, coach, copierLignes } from './conclure.js';
+import { conclure, ligneGesthand, competition, decide, delai, creneauDe, rondCreneau, copierLignes } from './conclure.js';
 
 /* ---------- À conclure : « Maintenant » (première date limite de saisie), puis les échéances suivantes repliées ---------- */
 const ecran = duo('cc', 'Match');
@@ -17,8 +17,7 @@ function sigDe(m) {
   const s = S.AN.sug[m.code];
   if (decide(m)) return rond('fait', 'Décidé');
   if (!s) return rond('urgent', 'Aucun créneau libre');
-  if (s.inc.length) return rond('verif', 'En attente de la ' + s.inc.map(t => nomCourt(t, { seniors: false })).join(' et de la '));
-  return s.sv ? rond('verif', coach(m, s) ? 'Coach à consulter' : 'À vérifier') : '';
+  return rondCreneau(m, s);
 }
 const { fiche } = conclure(ecran, 'cc', {
   vue: m => ({ an: S.AN, cr: creneau(m), prop: propose(m), alt: !decide(m) && ALT[m.code], dc: decide(m) }),

@@ -39,7 +39,6 @@ const court = t => nomCourt(t, { seniors: false });
 /* ---------- haut de page : le même sur toutes les pages (bandeau, puis bande en onglets) ---------- */
 // c : couleurs { fond, encre } ; titre et dessin : HTML ; sous : texte
 export const bandeauHtml = ({ titre, sous, dessin, c }) => `<div class="bandeau" style="background:${c.fond};color:${c.encre}">${dessin}<h1>${titre}</h1><p>${esc(sous)}</p></div>`;
-// Titre de la page d'une ou deux équipes : le nom ouvre le choix des équipes
 /* ---------- « Ce qui a changé » : volet derrière la date de mise à jour ---------- */
 export const TY_CHANGEMENT = { nouveau: 'Nouveau match', conclu: 'Date fixée', modif: 'Changement', retrait: 'Date retirée' };
 function detailChangement(e) {
@@ -54,6 +53,7 @@ export function changementsHtml(groupes) {
   return `<div class="poignee"></div><div class="feuille-t"><h2>Ce qui a changé</h2><span>matchs à venir</span></div>`
     + groupes.map(g => { const d = D(g.jour); return `<div class="chj"><div><b>${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}</b><span>${g.evts.length} match${g.evts.length > 1 ? 's' : ''}</span></div>${g.evts.map(ligne).join('')}</div>`; }).join('');
 }
+// Titre de la page d'une ou deux équipes : le nom ouvre le choix des équipes
 export const titreEquipes = (teams, { cats, ouvert }) => `<button type="button" class="eqnom" data-menu aria-haspopup="dialog" aria-expanded="${!!ouvert}" aria-controls="eqmenu">${teams.length > 1 ? teams.map(t => `<i style="background:${acc(shade(cats[t] || 'AUT', t))}"></i>${esc(court(t))}`).join('<em>+</em>') : esc(court(teams[0]))}${PIC.bas(28)}</button>`;
 const dans = n => n <= 0 ? 'aujourd\'hui' : n === 1 ? 'demain' : `dans ${n} jours`;
 // « 1re de sa poule · match dans 17 jours », « 12 matchs à venir · prochain dans 17 jours »

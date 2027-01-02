@@ -39,7 +39,7 @@ with sync_playwright() as p:
         pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         # site public : (nom, onglet, préférences de l'appareil) ; None = préférence absente
         DEUX, UNE = ['U13 · équipe 1', 'Seniors R1'], ['U11B']
-        for nom, v, pref in [('calendrier', 'calendrier', {}), ('week-end', 'week-end', {}),
+        for nom, v, pref in [('calendrier', 'calendrier', {}), ('recherche', 'calendrier', {}), ('changements', 'calendrier', {}), ('week-end', 'week-end', {}),
                              ('eq2-matchs', 'mon-equipe', {'equipes': DEUX, 'sous': 'matchs'}), ('eq2-classement', 'mon-equipe', {'equipes': DEUX, 'sous': 'classement'}), ('eq2-infos', 'mon-equipe', {'equipes': DEUX, 'sous': 'infos'}),
                              ('eq1-matchs', 'mon-equipe', {'equipes': UNE, 'sous': 'matchs'}), ('eq1-classement', 'mon-equipe', {'equipes': UNE, 'sous': 'classement'}), ('eq1-infos', 'mon-equipe', {'equipes': UNE, 'sous': 'infos'}),
                              ('eq1-menu', 'mon-equipe', {'equipes': UNE, 'sous': 'matchs'}), ('choix', 'mon-equipe', {'equipes': []}),
@@ -48,7 +48,9 @@ with sync_playwright() as p:
             pg.evaluate("p => { for (const k of ['equipes', 'sous', 'vue-entr']) k in p ? localStorage.setItem('asa-' + k, JSON.stringify(p[k])) : localStorage.removeItem('asa-' + k); }", pref)
             pg.reload(); pg.wait_for_selector('#weeks .week, #weeks .rien', state='attached'); pg.wait_for_timeout(400)
             if nom.endswith('menu'): pg.click('#bandeau [data-menu]'); pg.wait_for_timeout(400)
-            pg.screenshot(path=f'{out}/pub-{nom}-{w}.png', full_page=not nom.endswith('menu'))
+            if nom == 'recherche': pg.locator('[data-loupe]:visible').click(); pg.fill('#q', 'palais'); pg.wait_for_timeout(300)
+            if nom == 'changements': pg.locator('[data-maj]:visible').click(); pg.wait_for_timeout(300)
+            pg.screenshot(path=f'{out}/pub-{nom}-{w}.png', full_page=not nom.endswith(('menu', 'changements')))
             report[f'pub-{nom}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
         P = json.loads(pathlib.Path(site, 'data/planning.json').read_text())
         code = lambda l: l[0]['code'] if l else ''
@@ -60,6 +62,11 @@ with sync_playwright() as p:
             pg.goto(BASE + 'admin.html#' + v); pg.wait_for_selector('#app[data-pret]', state='attached'); pg.wait_for_timeout(300)
             pg.screenshot(path=f'{out}/adm-{v}-{w}.png', full_page=True)
             report[f'adm-{v}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+        # volets : (nom, onglet, bouton à toucher)
+        for nom, v, sel in [('annulations', 'entrainements', '#evolets [data-ev=annulations]'), ('creneaux', 'entrainements', '#evolets [data-ev=creneaux]'), ('coachs', 'indispos', '#dvolets [data-dv=coachs]')]:
+            pg.goto(BASE + 'admin.html#accueil'); pg.goto(BASE + 'admin.html#' + v); pg.click(sel); pg.wait_for_timeout(300)
+            pg.screenshot(path=f'{out}/adm-{nom}-{w}.png', full_page=True)
+            report[f'adm-{nom}-{w}'] = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
         for ev in ['jour', 'salle', 'coach', 'globale']:
             pg.evaluate(f"localStorage.setItem('asa-admin-vue-entr','{ev}')")
             pg.goto(BASE + 'admin.html#entrainements'); pg.reload(); pg.wait_for_selector('#app[data-pret]', state='attached'); pg.wait_for_timeout(300)

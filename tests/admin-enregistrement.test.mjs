@@ -1,7 +1,9 @@
 // Admin : enregistrement des réglages, garde-fou contre l'écrasement, archive des bilans (assets/admin/core.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { S, stOut, head, commitOnline, avecBilan, Q } from '../assets/admin/core.js';
+import { S, CLES, stOut, lireReglages, reglages, head, commitOnline, avecBilan, Q } from '../assets/admin/core.js';
+import { recoder } from '../assets/model.js';
+import { readFileSync } from 'node:fs';
 import { mk } from './helpers.mjs';
 
 const simule = (refSha, changed) => {
@@ -26,6 +28,18 @@ test('réglages : contenu complet de settings.json, changement pris en compte sa
   const faits = [{ k: 't:reviennent', sig: '2027-2028', le: '2027-05-03' }];
   assert.deepEqual(stOut({ ...S, FAITS: faits }).faits, faits, 'lignes faites de l\'Accueil gardées à chaque enregistrement');
   assert.deepEqual(stOut({ ...S, DEM: [{ qui: 'HBC Choisy-le-Roi' }] }).demandes, [{ qui: 'HBC Choisy-le-Roi' }], 'démarches écrites seulement s\'il y en a');
+});
+test('réglages : tout ce qui est lu est réécrit, rien ne se perd d\'un enregistrement à l\'autre', () => {
+  const plein = Object.fromEntries(Object.values(CLES).map(c => [c, [c]]));
+  assert.deepEqual(stOut({ ...S, ...lireReglages(plein) }), plein);
+  assert.deepEqual(stOut({ ...S, ...lireReglages({}) }), { indispos: [], prets: [], resolus: [] });
+});
+test('import : un match recréé sous un nouveau code est suivi dans tous les réglages, mairie et « Fait » compris', () => {
+  const v = { ...S, ...lireReglages({ mairie: { le: '2027-01-04', m: { VIEUX: { k: '2027-01-16|840|Palais des Sports' } } }, faits: [{ k: 't:dem-a', sig: 'change VIEUX 2027-03-13 20:00 dom. ; AUTRE ', le: '2027-01-04' }] }) };
+  const R = recoder(reglages(v), [{ de: 'VIEUX', vers: 'NEUF' }]);
+  assert.deepEqual(Object.keys(R.MAIR.m), ['NEUF'], 'sinon le match serait « retiré » puis « ajouté » en rouge sur le planning de la mairie');
+  assert.equal(R.FAITS[0].sig, 'change NEUF 2027-03-13 20:00 dom. ; AUTRE ', 'sinon la ligne faite reviendrait');
+  assert.match(readFileSync(new URL('../assets/admin/importer.js', import.meta.url), 'utf8'), /recoder\(\{ \.\.\.reglages\(\)/, 'l\'import passe par la liste complète des réglages');
 });
 test('enregistrement : main inchangée depuis la lecture → commit, et la version suivie avance', async () => {
   head.sha = 'lu'; const c = simule('lu', []);

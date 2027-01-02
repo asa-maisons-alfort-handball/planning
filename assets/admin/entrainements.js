@@ -1,6 +1,6 @@
 import { VUES_ENTR } from '../entrainements-vues.js';
 import { vuesEntr } from './entrainements-vues.js';
-import { esc, maj, fd, fdl, JOURS_L, nomCourt, crPlat, creneauxDu, annulationsAVenir, annuler, creneauxAnnules, erreurCreneau, majCreneau, entrainementsTouches } from '../model.js';
+import { esc, maj, fd, fdl, JOURS_L, nomCourt, crPlat, creneauxDu, annulationsAVenir, annuler, creneauxAnnules, erreurCreneau, majCreneau, entrainementsTouches, memeCreneau, creneauAnnule } from '../model.js';
 import { ligne, signal, section, bloc, vide, ficheHtml, telephone, ouvrirPanneau, fermerPanneau, enCours } from './socle.js';
 import { duo } from './duo.js';
 import { $, S, TODAY, app, commit, saved, echec, bloque, saveSettings } from './core.js';
@@ -83,8 +83,7 @@ export function fermerEntr(retour = false) {
 // en plus : créneaux proposés après une indisponibilité du Palais (eux seuls sont cochés, avec les déjà annulés)
 function cocher(en = null) {
   const le = $('#eaD').value, deja = (S.ANN || []).find(a => a.le === le), C = creneauxDu(S.ENT, le);
-  const meme = (x, c) => x.label === c.label && x.de === c.de && x.s === c.s;
-  const pris = c => (deja || en ? !!(deja && deja.cr.some(x => meme(x, c))) || !!(en && en.some(x => meme(x, c))) : true);
+  const pris = c => deja || en ? creneauAnnule(S.ANN, le, c) || (en || []).some(x => memeCreneau(x, c)) : true;
   $('#eaC').innerHTML = '<legend>Créneaux annulés</legend>' + (C.length ? C.map((c, i) => `<label><input type="checkbox" value="${i}"${pris(c) ? ' checked' : ''}><span><b>${esc(nomG(c))}</b> ${esc(heures(c))} · ${esc(salle(c.s))}</span></label>`).join('') : `<p>${le ? 'Aucun entraînement ce jour-là.' : 'Choisis d\'abord la date.'}</p>`);
   $('#eaM').value = deja ? deja.motif || '' : $('#eaM').value;
 }
@@ -135,7 +134,9 @@ $('#ecForm').addEventListener('submit', async e => {
   const c = { j: +$('#ecJ').value, de: $('#ecDe').value, a: $('#ecA').value, s: $('#ecS').value, n: $('#ecN').value.trim() };
   const ko = erreurCreneau(c, S.ENT.salles); if (ko) { bloque(...ko, { orange: true }); return; }
   const i = EDIT ? EDIT.i : +$('#ecG').value, k = EDIT ? EDIT.k : null;
-  if (await enregistrerCreneaux(majCreneau(S.ENT, i, k, c, TODAY), (EDIT ? 'créneau modifié, ' : 'créneau ajouté, ') + S.ENT.equipes[i].label)) fermerEntr();
+  if (!await enregistrerCreneaux(majCreneau(S.ENT, i, k, c, TODAY), (EDIT ? 'créneau modifié, ' : 'créneau ajouté, ') + S.ENT.equipes[i].label)) return;
+  // les créneaux sont retriés : la fiche suit celui qu'on vient d'enregistrer
+  fermerEntr(); ecranC.choisir(`c:${i}.` + S.ENT.equipes[i].cr.findIndex(x => x.j === c.j && x.de === c.de && x.a === c.a && x.s === c.s));
 });
 document.addEventListener('click', async e => {
   const t = e.target;

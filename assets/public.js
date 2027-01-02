@@ -26,7 +26,8 @@ if (JSON.stringify(MY) !== JSON.stringify(store.get('equipes'))) saveMy();
 function poser(sel, html) {
   const el = $(sel), a = document.activeElement, at = el.contains(a) && [...a.attributes].find(x => x.name.startsWith('data-') || x.name === 'id');
   el.innerHTML = html;
-  const n = at && el.querySelector(`[${at.name}="${CSS.escape(at.value)}"]`); if (n) n.focus({ preventScroll: true });
+  // un même bouton peut exister en deux exemplaires (téléphone, ordinateur) : celui qui est visible
+  const n = at && [...el.querySelectorAll(`[${at.name}="${CSS.escape(at.value)}"]`)].find(x => x.getClientRects().length); if (n) n.focus({ preventScroll: true });
 }
 
 /* ---------- liens d'agenda ---------- */
@@ -106,7 +107,7 @@ function bandeFiltres() {
   const d = donneesFiltres(), nf = nbFiltres(), eq = F.team !== 'ALL' ? shade(catEquipe(F.team), F.team) : null, st = STATUTS.find(x => x[0] === F.st);
   const liste = (id, nom, on, opts, style = '') => `<label class="liste ordi${on ? ' on' : ''}"${style ? ` style="${style}"` : ''}><span>${esc(nom)}</span>${PIC.bas(18)}<select id="${id}" aria-label="${id === 'team' ? 'Équipe' : 'Matchs'}">${options(opts)}</select></label>`;
   return LIEUX.map(([v, t]) => onglet(`data-loc="${v}"`, t, { actif: F.loc === v })).join('')
-    + `<button type="button" id="fab" class="tel" aria-haspopup="dialog" aria-expanded="false" aria-controls="fsheet">${PIC.filtre}<span>Filtrer</span>${nf ? `<b class="nb">${nf}</b>` : ''}</button>`
+    + `<button type="button" id="fab" class="tel" aria-haspopup="dialog" aria-expanded="false" aria-controls="fsheet">${nf ? '' : PIC.filtre}<span>Filtrer</span>${nf ? `<b class="nb">${nf}</b>` : ''}</button>` /* le nombre prend la place du dessin : les deux ne tiennent pas à côté de la loupe */
     + `<button type="button" class="icone tel" data-loupe aria-pressed="${!$('#qbox').hidden}" aria-controls="qbox" aria-label="Chercher un club ou un gymnase">${PIC.loupe}</button>`
     + `<span class="ordi groupe">${catsHtml(d)}</span>`
     + liste('team', eq ? code(F.team) : 'Équipe', eq, [['ALL', 'Toutes les équipes', !eq], ...d.teams.map(t => [t.team, code(t.team), t.team === F.team])], eq ? `--c:${eq[0]};--t:${eq[1]}` : '')

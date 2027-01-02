@@ -15,11 +15,11 @@ export function annuler(liste, { le, motif = '', cr = [] }, today) {
 // Les créneaux d'une annulation, avec les champs des tuiles ; teams : ceux de ces équipes seulement
 export const creneauxAnnules = (a, teams = null) => a.cr.filter(c => !teams || teams.includes(c.team)).map(c => ({ ...c, j: dow(a.le), t0: mins(c.de), t1: mins(c.a), n: '' })).sort((x, y) => x.t0 - y.t0 || x.t1 - y.t1);
 
+export const memeCreneau = (x, c) => x.label === c.label && x.de === c.de && x.s === c.s;
+export const creneauAnnule = (annules, le, c) => (annules || []).some(a => a.le === le && a.cr.some(x => memeCreneau(x, c)));
 // Entraînements du Palais pris dans une indisponibilité { d, de, a } (sans heure : toute la journée) et pas encore annulés
 export function entrainementsTouches(ENT, { d, de, a }, annules = []) {
-  const deja = (annules || []).find(x => x.le === d);
-  return creneauxDu(ENT, d).filter(c => c.s === 'PDS' && (!de || c.t1 > mins(de)) && (!a || c.t0 < mins(a))
-    && !(deja && deja.cr.some(x => x.label === c.label && x.de === c.de && x.s === c.s)));
+  return creneauxDu(ENT, d).filter(c => c.s === 'PDS' && (!de || c.t1 > mins(de)) && (!a || c.t0 < mins(a)) && !creneauAnnule(annules, d, c));
 }
 
 // Ce qui empêche d'enregistrer un créneau : [titre, explication], ou null

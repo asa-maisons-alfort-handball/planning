@@ -13,8 +13,13 @@ export const ETAT = 'vwarckol/planning-sauvegarde-etat';
 export const SAUVEGARDES = [{ f: 'lundi.txt', nom: 'du lundi', depot: 'vwarckol/planning-sauvegarde' }, { f: 'jeudi.txt', nom: 'du jeudi', depot: 'asa-maisonsalfort-handball/planning-sauvegarde' }];
 export const $ = s => document.querySelector(s);
 export const TODAY = today();
+// Réglages (data/settings.json) : clé de l'état S → clé du fichier. Seule liste : la lecture, l'enregistrement et le report des codes à l'import en dépendent.
+export const CLES = { IND: 'indispos', PRETS: 'prets', RES: 'resolus', DEM: 'demandes', N2S: 'n2Envoye', MAIR: 'mairie', COA: 'coachs', LIM: 'limites', DEC: 'decides', FAITS: 'faits', ANN: 'annules' };
+const LISTES = ['IND', 'PRETS', 'RES', 'DEM', 'DEC', 'FAITS', 'ANN'], TOUJOURS = ['IND', 'PRETS', 'RES']; // TOUJOURS : écrites même vides
+export const lireReglages = s => Object.fromEntries(Object.entries(CLES).map(([k, c]) => [k, s[c] || (LISTES.includes(k) ? [] : null)]));
+export const reglages = (v = S) => Object.fromEntries(Object.keys(CLES).map(k => [k, v[k]]));
 // état partagé entre les onglets (un module ne peut pas réaffecter une variable importée : tout passe par cet objet)
-export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], IND: [], PRETS: [], RES: [], DEM: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, N2S: null, MAIR: null, COA: null, LIM: null, DEC: [], SAUV: null, JRN: null, FAITS: [], ANN: [] };
+export const S = { TOKEN: null, ST: { up: [], past: [] }, CH: { at: '', items: [], results: [] }, HIST: [], BIL: { saisons: {} }, UP: [], AN: null, PENDING: null, EXT: {}, ENT: null, SAUV: null, JRN: null, ...lireReglages({}) };
 // render() est branchée par admin.js au démarrage (évite les imports circulaires)
 export const app = { render() { }, banner() { }, reload() { }, accueil() { }, etat() { } };
 
@@ -84,7 +89,7 @@ export function echec(err, titre = 'Enregistrement impossible.') {
 }
 
 // contenu complet de data/settings.json (chaque enregistrement le réécrit en entier) ; v : état S, avec les changements à enregistrer
-export const stOut = (v = S) => ({ indispos: v.IND, prets: v.PRETS, resolus: v.RES, ...(v.DEM && v.DEM.length ? { demandes: v.DEM } : {}), ...(v.N2S ? { n2Envoye: v.N2S } : {}), ...(v.MAIR ? { mairie: v.MAIR } : {}), ...(v.COA ? { coachs: v.COA } : {}), ...(v.LIM ? { limites: v.LIM } : {}), ...(v.DEC && v.DEC.length ? { decides: v.DEC } : {}), ...(v.FAITS && v.FAITS.length ? { faits: v.FAITS } : {}), ...(v.ANN && v.ANN.length ? { annules: v.ANN } : {}) });
+export const stOut = (v = S) => Object.fromEntries(Object.entries(CLES).filter(([k]) => TOUJOURS.includes(k) || (LISTES.includes(k) ? v[k] && v[k].length : v[k])).map(([k, c]) => [c, v[k]]));
 // Archive des saisons à joindre à un enregistrement : { fichiers, BIL } ; rien si elle ne change pas. v : état S après l'enregistrement
 export function avecBilan(v = S) {
   // hors ligne sans copie de l'archive sur cet appareil : ne rien écrire (on effacerait les saisons précédentes) ; le prochain enregistrement en ligne la complétera

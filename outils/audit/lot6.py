@@ -5,9 +5,13 @@ from playwright.sync_api import sync_playwright
 site = sys.argv[1]; out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/lot6'); out.mkdir(exist_ok=True)
 srv = subprocess.Popen(['python3', '-m', 'http.server', '8768', '-d', site], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 commits = []
+# changements d'exemple : ceux du dépôt peuvent être vides ou périmés, et il faut au moins deux coachs à prévenir
+chg = lambda team, k, code: {'ty': 'conclu', 'k': k, 'team': team, 'opp': 'US Exemple', 'home': True, 'le': '2027-01-30', 'code': code, 'txt': 'sam. 30/01 à 14:00', 'at': '2026-12-12'}
+CHG = {'at': '2026-12-12T10:00:00.000Z', 'items': [chg('U11A', 'U11', 'EX1'), chg('U13A', 'U13', 'EX2')], 'results': [], 'cumul': [chg('U11A', 'U11', 'EX1'), chg('U13A', 'U13', 'EX2')]}
 def gh(route):
     u = route.request.url; m = route.request.method
     j = lambda o, st=200: route.fulfill(status=st, content_type='application/json', body=json.dumps(o))
+    if m == 'GET' and '/contents/data/changes.json' in u: return j(CHG)
     if m == 'GET' and '/contents/data/' in u: return route.fulfill(status=200, body=pathlib.Path(site, u.split('/contents/')[1].split('?')[0]).read_text())
     if m == 'GET' and u.rstrip('/').endswith('/planning'): return j({'permissions': {'push': True}})
     if '/git/ref/heads' in u and m == 'GET': return j({'object': {'sha': 'a'}})

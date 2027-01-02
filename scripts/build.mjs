@@ -42,10 +42,12 @@ for (const t of teams) { mkdirSync(`${out}/${dossier(t)}`); writeFileSync(`${out
 const index = `${out}/index.html`;
 writeFileSync(index, readFileSync(index, 'utf8').replace('</title>', '</title>\n' + balisesClub(v)));
 const chrome = '/usr/bin/google-chrome';
+// Deuxième essai si Chrome échoue : une image ratée ne doit pas bloquer la mise en ligne d'un horaire
+const photo = args => { try { execFileSync(chrome, args, { stdio: 'ignore', timeout: 60000 }); } catch { execFileSync(chrome, args, { stdio: 'ignore', timeout: 60000 }); } };
 for (const [nom, html, couleur] of cartes) {
   writeFileSync(`${out}/partage/${nom}.html`, html); writeFileSync(`${out}/partage/c-${nom}.css`, couleurCarte(couleur));
-  if (existsSync(chrome)) execFileSync(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630',
-    '--virtual-time-budget=5000', `--screenshot=${resolve(out, 'partage', nom + '.png')}`, 'file://' + resolve(out, 'partage', nom + '.html')], { stdio: 'ignore', timeout: 60000 });
+  if (existsSync(chrome)) photo(['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630',
+    '--virtual-time-budget=5000', `--screenshot=${resolve(out, 'partage', nom + '.png')}`, 'file://' + resolve(out, 'partage', nom + '.html')]);
 }
 if (!existsSync(chrome)) { if (process.env.CI) throw new Error('Chrome introuvable : images de partage non créées'); console.log('Chrome absent : images de partage non créées'); }
 

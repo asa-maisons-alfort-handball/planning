@@ -4,7 +4,7 @@ import { chip, ICO } from '../ui.js';
 import { changements, perdusEn, rangees, phrases, etat, nb } from './changements.js';
 import { section, bloc, vide as rien, signal, debloque } from './socle.js';
 import { pastille } from './cadre.js';
-import { $, S, TODAY, app, say, bloque, echec, commit, local, avecBilan, stOut, saveSettings } from './core.js';
+import { $, S, TODAY, app, say, bloque, echec, commit, local, avecBilan, stOut, reglages, saveSettings } from './core.js';
 
 /* ---------- import ---------- */
 let XL = null;
@@ -182,15 +182,15 @@ async function publish() {
     return;
   }
   try {
-    // codes reportés dans les réglages (créneaux décidés, démarches, dates limites, envois aux coachs, conflits résolus) et le journal
-    const R = recoder({ DEC: S.DEC, DEM: S.DEM, LIM: S.LIM, COA: S.COA, RES: S.RES, JRN: S.JRN, BIL: S.BIL }, X.codes);
+    // codes reportés dans tous les réglages (créneaux décidés, démarches, dates limites, envois aux coachs et à la mairie, lignes « Fait »…), le journal et le bilan
+    const R = recoder({ ...reglages(), JRN: S.JRN, BIL: S.BIL }, X.codes);
     const { items, results, at } = X.changes, dec = decidesAGarder(R.DEC, X.vieux, TODAY);
     const entry = { at, source: 'fichiers', up: X.planning.up.length, past: X.planning.past.length, changes: items.length, results: results.length, resume: resumeImport(items, results), ...(X.perdus.length ? { disparus: X.perdus.length } : {}) };
     const hist = [entry, ...S.HIST].slice(0, 100);
     const v = { ...S, ...R, ST: X.planning, LIM: X.lim || R.LIM, DEC: dec }, a = avecBilan(v);
     const jrn = R.JRN && ajouterJournal(R.JRN, evenements(X.vieux, X.planning, at), S.ST.importedAt);
     const r = await commit({ ...a.fichiers, ...(X.lim || X.codes.length || dec.length !== S.DEC.length ? { 'data/settings.json': stOut(v) } : {}), 'data/planning.json': X.planning, 'data/changes.json': X.changes, 'data/imports.json': { imports: hist }, ...(jrn ? { 'data/journal.json': jrn } : {}) }, 'Import Gesthand du ' + new Date().toLocaleString('fr-FR') + '\n\nFichiers : ' + X.noms.join(', ') + (X.perdus.length > DISPARUS_MAX ? '\nConfirmé malgré ' + X.perdus.length + ' matchs disparus' : ''));
-    S.ST = X.planning; S.CH = X.changes; S.HIST = hist; S.BIL = a.BIL; S.LIM = v.LIM; S.DEC = dec; S.DEM = v.DEM; S.COA = v.COA; S.RES = v.RES; S.JRN = jrn; F = vide(); voir = false; occupe = false;
+    Object.assign(S, reglages(v), { ST: X.planning, CH: X.changes, HIST: hist, BIL: a.BIL, JRN: jrn }); F = vide(); voir = false; occupe = false;
     FAIT = (r === 'queued' ? '<p class="a-orange"><b>Enregistré sur cet appareil.</b> Pas de connexion avec GitHub : le site public n\'est pas encore à jour. Clique sur « Envoyer à GitHub » en haut de la page quand la connexion sera revenue.</p>'
       : '<p class="a-bien"><b>Publié.</b> Le site et les agendas seront à jour d\'ici une à deux minutes.</p>') + '<p>Les messages pour les coachs sont prêts.</p><div class="a-bts"><a class="btn pri" href="#communication">Voir le message</a></div>';
     app.render();

@@ -84,3 +84,15 @@ test('rond : le texte reste dans la page, rien quand tout va bien', async () => 
   assert.match(rond('verif', 'Coach à consulter'), /a-pt a-verif" title="Coach à consulter".*<span>Coach à consulter<\/span>/);
   assert.equal(rond('', 'x'), '');
 });
+
+test('rond d\'un créneau proposé : le même dans À conclure et Planification, avec l\'équipe attendue', async () => {
+  const src = await read('assets/admin/conclure.js');
+  assert.match(src, /export const rondCreneau/);
+  for (const f of ['alertes', 'palais']) { const t = await read(`assets/admin/${f}.js`); assert.match(t, /rondCreneau\(m, s\)/, f); assert.doesNotMatch(t, /'Coach à consulter'/, f); }
+});
+test('sections repliées : deux « Afficher » de la même page s\'ouvrent séparément', async () => {
+  const { cleRepli } = await import('../assets/admin/duo.js');
+  const d = section => ({ closest: () => ({ querySelector: () => ({ textContent: section }) }), querySelector: () => ({ textContent: 'Afficher' }) });
+  assert.notEqual(cleRepli(d('Terminées')), cleRepli(d('Annulées')));
+  assert.equal(cleRepli({ closest: () => null, querySelector: () => ({ textContent: 'Faites' }) }), '|Faites');
+});

@@ -3,7 +3,7 @@ import { $, TODAY, S, app, atJ, mins, pretOf, couvre, saveSettings } from './cor
 import { ligneMatch, signal, rond, section, bloc, vide, ficheHtml, btn } from './socle.js';
 import { duo } from './duo.js';
 import { nb } from './changements.js';
-import { conclure, ligneGesthand, competition, decide, creneauDe, coach, copierLignes } from './conclure.js';
+import { conclure, ligneGesthand, competition, decide, creneauDe, rondCreneau, copierLignes } from './conclure.js';
 import { prochaineLimite } from './lundi.js';
 import { jourMois } from './messages.js';
 
@@ -111,7 +111,7 @@ function sigDe(m) {
   const s = AE.sug[m.code];
   if (!s) return rond('urgent', 'Aucun créneau libre');
   if (impossible(s)) return rond('urgent', s.essai ? 'À l\'essai, impossible' : 'Plus possible');
-  return s.essai ? signal('info', 'à l\'essai') : s.pin ? rond('fait', 'Décidé') : s.sv ? rond('verif', coach(m, s) ? 'Coach à consulter' : 'À vérifier') : '';
+  return s.essai ? signal('info', 'à l\'essai') : s.pin ? rond('fait', 'Décidé') : rondCreneau(m, s);
 }
 
 /* ---------- affichage ---------- */

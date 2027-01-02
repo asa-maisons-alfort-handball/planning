@@ -1,4 +1,4 @@
-import { PLAGES, add, dow, mins, hm, fds, fdc, wkOf, monOf, saisonDe, limiteSaisie, nomLong, nomCourt, fd, CONTRAINTES, pad, MOIS, today } from '../model.js';
+import { PLAGES, add, dow, mins, hm, fds, fdc, wkOf, monOf, saisonDe, limiteSaisie, nomLong, nomCourt, fd, CONTRAINTES, pad, MOIS, today, creneauxDu, creneauAnnule } from '../model.js';
 // Accueil « lundi matin » : calculs et textes, sans accès à la page (testés dans tests/lundi.test.mjs).
 
 const lundiDe = d => add(d, -((dow(d) + 6) % 7));
@@ -16,9 +16,9 @@ export const erreurDate = ({ d, de, a }, debut) => d < debut ? ['Cette date est 
   : a && a <= de ? ['L\'heure de fin est avant l\'heure de début.', 'Corrige les heures, puis recommence.'] : null;
 
 /* ---------- Demande groupée à la mairie : un week-end où le Palais est indisponible ----------
-   Par jour : matchs à domicile et entraînements au Palais tombant sur l'indisponibilité et non couverts par un prêt.
+   Par jour : matchs à domicile et entraînements au Palais tombant sur l'indisponibilité et non couverts par un prêt (un entraînement annulé ce jour-là n'a pas besoin de salle).
    Un jour de week-end sans aucun prêt est demandé même si rien n'y est encore fixé. Démarche notée pour ce jour (champ jours) : plus de proposition. */
-export function demandesGroupees({ indispos, prets = [], UP, ENT, demandes = [], today }) {
+export function demandesGroupees({ indispos, prets = [], UP, ENT, demandes = [], annules = [], today }) {
   const W = new Map();
   for (const i of [...indispos].sort((a, b) => a.d.localeCompare(b.d))) {
     const d = i.d, j = dow(d);
@@ -27,7 +27,7 @@ export function demandesGroupees({ indispos, prets = [], UP, ENT, demandes = [],
     const gene = (t, f) => t < a && f > de, couvert = (t, f) => !!pret && t >= mins(pret.de) && (!pret.a || f <= mins(pret.a));
     const matchs = UP.filter(m => m.home && m.dated && m.le === d && (m.pds || atJ(m)) && gene(m.t, m.t + m.dur) && !couvert(m.t, m.t + m.dur))
       .sort((x, y) => x.t - y.t);
-    const entr = ((ENT && ENT.equipes) || []).flatMap(e => (e.cr || []).filter(c => c.s === 'PDS' && c.j === j).map(c => ({ label: e.label, t: mins(c.de), f: mins(c.a) })))
+    const entr = creneauxDu(ENT, d).filter(c => c.s === 'PDS' && !creneauAnnule(annules, d, c)).map(c => ({ label: c.label, t: c.t0, f: c.t1 }))
       .filter(c => gene(c.t, c.f) && !couvert(c.t, c.f)).sort((x, y) => x.t - y.t);
     const weekend = j === 6 || j === 0;
     if (!matchs.length && !entr.length && !(weekend && !pret)) continue;
@@ -97,8 +97,8 @@ export function mailRecurrentes(R) {
 export function prochainWeekend(UP, today) {
   const futurs = UP.filter(m => m.dated && m.le >= today).map(m => wkOf(m.le)).sort();
   if (!futurs.length) return null;
-  const wk = futurs[0], L = UP.filter(m => (m.dated ? m.le >= today && wkOf(m.le) === wk : m.wk === wk));
-  return { wk, dom: L.filter(m => m.dated && m.home).sort((a, b) => a.le.localeCompare(b.le) || a.t - b.t), ext: L.filter(m => m.dated && !m.home).length, sans: L.filter(m => !m.dated).length };
+  const wk = futurs[0];
+  return { wk, dom: UP.filter(m => m.dated && m.home && m.le >= today && wkOf(m.le) === wk).sort((a, b) => a.le.localeCompare(b.le) || a.t - b.t) };
 }
 
 /* ---------- cadre de l'admin : pastilles et phrases d'état (affichage dans cadre.js) ---------- */

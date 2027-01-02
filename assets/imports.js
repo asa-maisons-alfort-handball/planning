@@ -21,10 +21,10 @@ export function recodes(avant, apres) {
   }
   return out;
 }
-// Reporte les nouveaux codes partout où l'ancien est gardé (planning, réglages, journal, changements) : valeurs, listes et clés
+// Reporte les nouveaux codes partout où l'ancien est gardé (planning, réglages, journal, changements) : valeurs, listes et clés, y compris au milieu d'un texte (« change WAGTVXV … »)
 export function recoder(donnees, paires) {
   if (!paires.length) return donnees;
-  const M = new Map(paires.map(p => [p.de, p.vers])), neuf = s => s.split('|').map(x => M.get(x) || x).join('|');
+  const M = new Map(paires.map(p => [p.de, p.vers])), neuf = s => s.replace(/[A-Za-z0-9-]+/g, x => M.get(x) || x);
   const passe = v => typeof v === 'string' ? neuf(v) : Array.isArray(v) ? v.map(passe)
     : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [neuf(k), passe(x)])) : v;
   return passe(donnees);

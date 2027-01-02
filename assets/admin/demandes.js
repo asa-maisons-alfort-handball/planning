@@ -24,7 +24,7 @@ const groupeDue = w => add(w.jours[0].d, -30) <= TODAY; // la mairie veut un moi
 // tout ce qui est à traiter maintenant : ces démarches, et les demandes des Juilliottes à envoyer sans attendre
 export const demMaintenant = () => demAFaire().length + groupees().filter(groupeDue).length;
 export const demDe = code => S.DEM.find(d => demEnCours(d) && (d.codes || []).includes(code));
-export const groupees = () => demandesGroupees({ indispos: S.IND, prets: S.PRETS, UP: S.UP, ENT: S.ENT, demandes: S.DEM, today: TODAY });
+export const groupees = () => demandesGroupees({ indispos: S.IND, prets: S.PRETS, UP: S.UP, ENT: S.ENT, demandes: S.DEM, annules: S.ANN, today: TODAY });
 // « les 16-17 janv. », « le 28 févr. »
 export const joursDe = L => L.length > 1 ? 'les ' + wkLabel(wkOf(L[0])).big : 'le ' + fd(L[0]).replace(/^\S+ /, '');
 
@@ -89,11 +89,11 @@ export function demandes() {
   const lg = w => { const k = 'g:' + w.cle; F.set(k, () => ficheG(w)); return ligne({ sur: sens({}), texte: titreG(w), sig: signal(...etatG(w)), attr: `data-k="${esc(k)}"` }); };
   const now = ouv.filter(d => af.includes(d)).map(l).join('') + G.filter(groupeDue).map(lg).join('');
   const tard = ouv.filter(d => !af.includes(d) && d.st !== 'acceptee').map(l).join('') + G.filter(w => !groupeDue(w)).map(lg).join('');
-  const acc = ouv.filter(d => !af.includes(d) && d.st === 'acceptee'), liste = (L, rien) => L.length ? bloc(L.map(l).join('')) : vide(rien);
+  const acc = ouv.filter(d => !af.includes(d) && d.st === 'acceptee');
   const html = '<p class="a-plus"><button class="btn" type="button" id="demNouv">+ Nouvelle démarche</button></p>'
     + section('Maintenant', now ? bloc(now) : vide('Rien à traiter maintenant.', true))
     + section('Plus tard', tard ? bloc(tard) : vide('Rien de prévu.'))
-    + section('Acceptées, à saisir dans Gesthand', liste(acc, 'Aucune.'))
+    + section('Acceptées, à saisir dans Gesthand', acc.length ? bloc(acc.map(l).join('')) : vide('Aucune.'))
     + section('Terminées', fin.length ? bloc(repli('Afficher', String(fin.length), fin.map(l).join(''))) : vide('Aucune.'))
     + section('Annulées', ann.length ? bloc(repli('Afficher', String(ann.length), ann.map(l).join(''))) : vide('Aucune.'));
   ecran.montrer(html, F, F.keys().next().value);

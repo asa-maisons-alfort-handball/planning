@@ -4,7 +4,7 @@
 import { aContacter, esc, limiteSaisie, fd, hm, mins, maj, deEquipe, nomCourt } from '../model.js';
 import { pouleTxt } from '../ui.js';
 import { $, TODAY, S, bloque, saveSettings } from './core.js';
-import { signal, ficheHtml } from './socle.js';
+import { signal, rond, ficheHtml } from './socle.js';
 import { questionCoach, coachsDe, lienWa, jourMois } from './messages.js';
 
 export const ligneGesthand = (m, cr) => `${m.code} ; ${cr.le.split('-').reverse().join('/')} ; ${cr.h} ; Palais des Sports`;
@@ -16,6 +16,9 @@ const court = c => maj(fd(c.le).split(' ')[0]) + ' ' + c.h;
 const pareil = (a, b) => !!a && !!b && a.le === b.le && a.h === b.h;
 // coach à consulter : seulement si le créneau s (analyse) est à surveiller, ou s'il n'y en a pas
 export const coach = (m, s) => !s || s.sv ? aContacter(m) : '';
+// rond d'un créneau proposé, le même dans À conclure et Planification : match de l'autre équipe de l'entraîneur pas encore fixé (R1…), sinon coach à consulter ou à vérifier
+export const rondCreneau = (m, s) => s.inc.length ? rond('verif', 'En attente de la ' + s.inc.map(t => nomCourt(t, { seniors: false })).join(' et de la '))
+  : s.sv ? rond('verif', coach(m, s) ? 'Coach à consulter' : 'À vérifier') : '';
 // boutons « Copier les N lignes » en tête de liste
 export const copierLignes = l => l.length ? `<button class="btn" type="button" data-copy="${esc(l.join('\n'))}">Copier ${l.length > 1 ? 'les ' + l.length + ' lignes' : 'la ligne'}</button>` : '';
 

@@ -109,9 +109,9 @@ export function accueil() {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-fait],[data-defait]'); if (!b) return;
-  const k = b.dataset.fait || b.dataset.defait, t = taches(!b.dataset.fait).find(x => x.k === k); if (!t) return;
+  const k = b.dataset.fait || b.dataset.defait, faites = taches(true), t = (b.dataset.fait ? taches() : faites).find(x => x.k === k); if (!t) return;
   // les marques dont la ligne a disparu d'elle-même sont oubliées au passage
-  const utiles = S.FAITS.filter(f => taches(true).some(x => x.k === f.k));
+  const utiles = S.FAITS.filter(f => faites.some(x => x.k === f.k));
   if (b.dataset.fait) saveSettings({ FAITS: noterFait(utiles, k, t.sig, TODAY) }, 'Accueil : ligne faite', 'Ligne retirée. Elle reste dans « Faites ».');
   else saveSettings({ FAITS: utiles.filter(f => f.k !== k) }, 'Accueil : ligne remise à faire', 'Ligne remise à faire.');
 });
